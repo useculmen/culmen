@@ -2,6 +2,7 @@ import type { SortDirection } from "../../data-table.ts";
 import { filterFieldOptions, type FilterFieldType, type FilterOption } from "../../filter.ts";
 import type { dataGridMessages } from "../../messages/data-grid.ts";
 import type { TranslateGroup } from "../../translate.ts";
+import { orderColumns, shownWidth, type ColumnWidths } from "../columns/arrange.ts";
 import type { GridColumn } from "./view.ts";
 
 const defaultWidth = 10;
@@ -18,14 +19,22 @@ export const columnAlign = <T extends object>(column: GridColumn<T>) =>
 export const cellValue = <T extends object>(column: GridColumn<T>, row: T): unknown =>
   column.value ? column.value(row) : (row as Record<string, unknown>)[column.key];
 
-export const arrangeColumns = <C extends { pin?: "start" | "end" }>(columns: readonly C[]): C[] => [
-  ...columns.filter(({ pin }) => pin === "start"),
-  ...columns.filter(({ pin }) => pin === undefined),
-  ...columns.filter(({ pin }) => pin === "end"),
-];
+export const arrangeColumns = <C extends { key: string; pin?: "start" | "end" }>(
+  columns: readonly C[],
+  order?: readonly string[],
+): C[] => {
+  const ordered = orderColumns(columns, order);
+  return [
+    ...ordered.filter(({ pin }) => pin === "start"),
+    ...ordered.filter(({ pin }) => pin === undefined),
+    ...ordered.filter(({ pin }) => pin === "end"),
+  ];
+};
 
-const widthOf = <T extends object>({ width, minWidth }: GridColumn<T>) =>
-  width === undefined ? (minWidth ?? defaultWidth) : Math.max(width, minWidth ?? 0);
+export const widthOfColumn = <T extends object>(
+  column: GridColumn<T>,
+  widths: ColumnWidths = {},
+): number => shownWidth(column, widths) ?? column.minWidth ?? defaultWidth;
 
 export const columnTitle = <T extends object>({ bands = [], header }: GridColumn<T>): string =>
   [...bands, header].join(", ");
@@ -67,32 +76,65 @@ export interface ColumnLayout {
   insets: ReadonlyMap<string, string>;
 }
 
-export const columnLayout = <T extends object>(columns: readonly GridColumn<T>[]): ColumnLayout => {
+export const columnLayout = <T extends object>(
+  columns: readonly GridColumn<T>[],
+  widths: ColumnWidths = {},
+): ColumnLayout => {
+  const sizes = columns.map((column) => widthOfColumn(column, widths));
   const insets = new Map<string, string>();
-  for (const [side, group] of [
-    ["start", columns],
-    ["end", columns.toReversed()],
-  ] as const) {
+  const pinTo = (side: "start" | "end", places: Iterable<number>) => {
     let inset = 0;
-    for (const column of group) {
-      if (column.pin !== side) continue;
-      insets.set(column.key, `${inset}rem`);
-      inset += widthOf(column);
+    for (const at of places) {
+      const { key, pin } = columns[at]!;
+      if (pin !== side) continue;
+      insets.set(key, `${inset}rem`);
+      inset += sizes[at]!;
     }
-  }
+    return inset;
+  };
+  const pinned = pinTo("start", columns.keys());
+  pinTo("end", [...columns.keys()].toReversed());
   return {
     template: columns
-      .map((column) =>
-        column.width === undefined && !column.pin
-          ? `minmax(${widthOf(column)}rem, 1fr)`
-          : `${widthOf(column)}rem`,
+      .map(({ key, width, pin }, at) =>
+        width === undefined && !pin && widths[key] === undefined
+          ? `minmax(${sizes[at]}rem, 1fr)`
+          : `${sizes[at]}rem`,
       )
       .join(" "),
-    pinned: `${columns.reduce((sum, column) => sum + (column.pin === "start" ? widthOf(column) : 0), 0)}rem`,
-    width: `${columns.reduce((sum, column) => sum + widthOf(column), 0)}rem`,
+    pinned: `${pinned}rem`,
+    width: `${sizes.reduce((sum, size) => sum + size, 0)}rem`,
     insets,
   };
 };
+
+const insetProperty = (at: number) => `--culmen-data-grid-inset-${at + 1}`;
+
+export const insetValues = (
+  columns: readonly { key: string; pin?: "start" | "end" }[],
+): ReadonlyMap<string, string> =>
+  new Map(columns.flatMap(({ key, pin }, at) => (pin ? [[key, `var(${insetProperty(at)})`]] : [])));
+
+export const insetProperties = (
+  columns: readonly { key: string; pin?: "start" | "end" }[],
+  { insets }: ColumnLayout,
+): Record<string, string> =>
+  Object.fromEntries(
+    columns.flatMap(({ key }, at) => {
+      const inset = insets.get(key);
+      return inset === undefined ? [] : [[insetProperty(at), inset]];
+    }),
+  );
+
+export interface ColumnControls {
+  move: boolean;
+  resize: boolean;
+}
+
+export const hasColumnMenu = (
+  { movable = true, resizable = true }: { movable?: boolean; resizable?: boolean },
+  can: ColumnControls,
+): boolean => (can.move && movable) || (can.resize && resizable);
 
 const isBlank = (value: unknown) =>
   value === undefined || value === null || value === "" || Number.isNaN(value);

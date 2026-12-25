@@ -15,6 +15,7 @@ import {
 import type { Component } from "solid-js";
 import { Dynamic, type JSX } from "@solidjs/web";
 import {
+  columnsMessages,
   createChange,
   dataGridMessages,
   isSafeUrl,
@@ -38,12 +39,19 @@ import {
   columnType,
   createCellText,
   createGrid,
+  hasColumnMenu,
   headerBands,
   headerRow,
+  insetProperties,
+  insetValues,
+  shownWidths,
+  startColumnDrag,
   stagedCount,
   rowAt,
   type CellChange,
   type CellDraft,
+  type ColumnDrag,
+  type ColumnMenu,
   type ChangeMaker,
   type GridCell,
   type GridColumn,
@@ -51,6 +59,7 @@ import {
   type GridRow,
   type RowSource,
 } from "@culmen/core/engines/grid";
+import { measuredWidth, type ColumnAction } from "@culmen/core/engines/columns";
 import type spec from "@culmen/core/specs/data-grid";
 import { Button } from "../button/button.tsx";
 import type { UrlLink } from "@culmen/core/url-state";
@@ -74,6 +83,10 @@ export interface DataGridProps<T extends object> extends DataGridSpecProps, Refe
   columns: readonly DataGridColumnProps<T>[];
   sort?: DataTableSort | null;
   defaultSort?: DataTableSort | null;
+  columnOrder?: readonly string[];
+  defaultColumnOrder?: readonly string[];
+  columnWidths?: Readonly<Record<string, number>>;
+  defaultColumnWidths?: Readonly<Record<string, number>>;
   filters?: readonly FilterRule[];
   defaultFilters?: readonly FilterRule[];
   groupBy?: string | null;
@@ -83,6 +96,8 @@ export interface DataGridProps<T extends object> extends DataGridSpecProps, Refe
   isOutline?: boolean;
   empty?: JSX.Element;
   onSortChange?: (sort: DataTableSort | null, details: ChangeDetails) => void;
+  onColumnOrderChange?: (order: string[], details: ChangeDetails) => void;
+  onColumnWidthsChange?: (widths: Record<string, number>, details: ChangeDetails) => void;
   onCollapsedGroupsChange?: (keys: readonly string[], details: ChangeDetails) => void;
   onCellsChange?: (changes: readonly CellChange[], details: ChangeDetails) => void;
   class?: string;
@@ -94,8 +109,13 @@ const toSorts = (sort: DataTableSort | null | undefined) =>
 const isDrawnByCell = <T extends object>({ cell, href }: DataGridColumnProps<T>) =>
   cell !== undefined || href !== undefined;
 
+const isOnHandle = ({ target }: Event) =>
+  (target as Element).closest(".culmen-data-grid__resize") !== null;
+
 const linkIn = (element: Element | null | undefined) =>
   element?.querySelector<HTMLAnchorElement>(".culmen-data-grid__link");
+
+const messages = { ...dataGridMessages, ...columnsMessages };
 
 const quietKeys = ["Tab", "Shift", "Control", "Alt", "AltGraph", "Meta", "CapsLock", "Escape"];
 
@@ -189,7 +209,7 @@ function Editor<T extends object>(props: {
 }
 
 export function DataGrid<T extends object>(props: DataGridProps<T>) {
-  const { t, locale } = useMessages(dataGridMessages);
+  const { t, locale } = useMessages(messages);
   const speaker = createSpeaker(() => ({ level: "quiet" }));
   const id = createUniqueId();
   const given = createMemo<readonly DataGridColumnProps<T>[]>((last) =>
@@ -198,6 +218,8 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   const settings = createMemo(() => ({
     source: props.source,
     columns: given(),
+    columnOrder: props.columnOrder && deep(props.columnOrder),
+    columnWidths: props.columnWidths && deep(props.columnWidths),
     sorts: toSorts(props.sort),
     filters: props.filters && deep(props.filters),
     groupBy: props.groupBy,
@@ -207,7 +229,12 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   const grid = untrack(() =>
     createGrid<T, DataGridColumnProps<T>>(settings(), {
       t,
+      columnText: t,
       locale,
+      defaultColumnOrder: props.defaultColumnOrder,
+      defaultColumnWidths: props.defaultColumnWidths,
+      onColumnOrderChange: (order, details) => props.onColumnOrderChange?.(order, details),
+      onColumnWidthsChange: (widths, details) => props.onColumnWidthsChange?.(widths, details),
       defaultSorts: toSorts(props.defaultSort),
       defaultFilters: props.defaultFilters,
       defaultCollapsedGroups: props.defaultCollapsedGroups,
@@ -222,7 +249,16 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   const columns = createMemo(() => state().columns);
   const bands = createMemo(() => headerBands(columns()));
   const firstRow = () => bands().length + 2;
-  const layout = createMemo(() => columnLayout(columns()));
+  const columnDrag = createMemo(() => state().columnDrag);
+  const columnWidths = createMemo(() => state().columnWidths);
+  const layout = createMemo(() =>
+    columnLayout(columns(), shownWidths(columnWidths(), columnDrag())),
+  );
+  const insets = createMemo(() => (props.columnResize ? insetValues(columns()) : layout().insets));
+  const canArrange = () => ({
+    move: props.columnMove ?? false,
+    resize: props.columnResize ?? false,
+  });
   const blocks = createMemo(() => state().blocks);
   const drafts = createMemo(() => state().drafts);
   const stagedCells = createMemo(() => state().stagedCells);
@@ -261,9 +297,10 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   const [Menu, setMenu] = createSignal<Component<DataGridMenuProps>>();
   const [menuAnchor, setMenuAnchor] = createSignal<HTMLElement | null>(null);
   const [menuOpen, setMenuOpen] = createSignal(false);
+  const [menuColumn, setMenuColumn] = createSignal<ColumnMenu | null>(null);
   const messageId = `${id}-message`;
   const inset = (column: GridColumn<T>) =>
-    column.pin && { [`inset-inline-${column.pin}`]: layout().insets.get(column.key) };
+    column.pin && { [`inset-inline-${column.pin}`]: insets().get(column.key) };
 
   const [alignEnd, setAlignEnd] = createSignal(false);
   let viewport!: HTMLDivElement;
@@ -408,12 +445,9 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     );
   };
 
-  const onContextMenu = (event: MouseEvent) => {
-    const cell = canRefer() ? cellOf(event) : undefined;
-    if (!cell || grid.state().lines.rowAt(cell.row) === undefined) return;
-    if (!isInRange(cell) && !grid.activate(cell, changeFrom("cell-edit", event))) return;
-    event.preventDefault();
-    setMenuAnchor(cellElement(cell) ?? viewport);
+  const openMenu = (anchor: HTMLElement, column: ColumnMenu | null) => {
+    setMenuAnchor(anchor);
+    setMenuColumn(column);
     setMenuOpen(true);
     if (!Menu())
       void import("./data-grid-menu.tsx").then(
@@ -423,6 +457,43 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
           throw error;
         },
       );
+  };
+
+  const openColumnMenu = (cell: GridCell | undefined, event: Event) => {
+    if (cell?.row !== headerRow) return false;
+    const button = cellElement(cell)?.querySelector<HTMLElement>(".culmen-data-grid__menu");
+    if (!button) return false;
+    event.preventDefault();
+    if (grid.activate(cell, changeFrom("cell-edit", event)))
+      openMenu(button, grid.columnMenu(cell.key, untrack(canArrange), isRtl()));
+    return true;
+  };
+
+  const columnMenuHeader = () => {
+    const column = menuColumn();
+    return column ? cellElement({ row: headerRow, key: column.key }) : undefined;
+  };
+
+  const actOnColumn = (action: ColumnAction, event: Event) => {
+    const { key } = menuColumn() ?? {};
+    const header = columnMenuHeader();
+    if (key === undefined || !header) return;
+    const details = changeFrom("item-press", event);
+    if (action === "move-before") grid.stepColumn(key, -1, details);
+    else if (action === "move-after") grid.stepColumn(key, 1, details);
+    else if (action === "reset-width") grid.resizeColumn(key, null, details);
+    else grid.stepColumnWidth(key, action === "wider" ? 1 : -1, details, measuredWidth(header));
+    flush();
+    showColumn(key);
+  };
+
+  const onContextMenu = (event: MouseEvent) => {
+    if (openColumnMenu(cellOf(event), event)) return;
+    const cell = canRefer() ? cellOf(event) : undefined;
+    if (!cell || grid.state().lines.rowAt(cell.row) === undefined) return;
+    if (!isInRange(cell) && !grid.activate(cell, changeFrom("cell-edit", event))) return;
+    event.preventDefault();
+    openMenu(cellElement(cell) ?? viewport, null);
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -437,6 +508,8 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
       if (!event.repeat) refer("cells", event);
       return;
     }
+    if (isAltOnly && event.key === "ArrowDown" && !event.repeat && !grid.state().editor)
+      if (openColumnMenu(grid.state().active, event)) return;
     const isPlain = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
     const link =
       event.key === "Enter" && isPlain && !grid.state().editor
@@ -543,6 +616,16 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     const cell = cellOf(event);
     if (keepsRange(event, cell)) return;
     const { active: at } = grid.state();
+    if (cell?.row === headerRow && event.isPrimary && event.button === 0) {
+      stopDrag?.();
+      stopDrag = startColumnDrag(grid, event, {
+        can: untrack(canArrange),
+        viewport,
+        headers: () => [...head.lastElementChild!.children] as HTMLElement[],
+        rtl: isRtl(),
+        change: (cause) => changeFrom("drag", cause),
+      });
+    }
     pressedActive = holdsFocus && cell?.row === at.row && cell.key === at.key;
     if (!cell || cell.row === headerRow || event.button !== 0 || event.pointerType === "touch")
       return;
@@ -553,6 +636,10 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
 
   const onMouseDown = (event: MouseEvent) => {
     if (keepsRange(event, cellOf(event))) {
+      event.preventDefault();
+      return;
+    }
+    if (isOnHandle(event)) {
       event.preventDefault();
       return;
     }
@@ -593,8 +680,19 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     grid.paste(event.clipboardData?.getData("text/plain") ?? "", changeFrom("cell-paste", event));
   };
 
+  const onDoubleClick = (event: MouseEvent) => {
+    const cell = isOnHandle(event) ? cellOf(event) : undefined;
+    if (cell) grid.resizeColumn(cell.key, null, changeFrom("reset-press", event));
+    else openAt(event);
+  };
+
   const onClick = (event: MouseEvent) => {
+    if (isOnHandle(event)) return;
     const cell = cellOf(event);
+    if ((event.target as Element).closest(".culmen-data-grid__menu")) {
+      openColumnMenu(cell, event);
+      return;
+    }
     const group = cell && (grid.state().lines.groupAt(cell.row) ?? grid.branchAt(cell));
     if (group && !event.shiftKey) {
       grid.toggleGroup(group, changeFrom("group-press", event));
@@ -645,6 +743,14 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     },
     { defer: true },
   );
+
+  const hasMenu = (column: GridColumn<T>) => hasColumnMenu(column, canArrange());
+  const isDragged = (key: string, kind: ColumnDrag["kind"]) =>
+    columnDrag()?.kind === kind && columnDrag()?.key === key;
+  const dropAt = (key: string) => {
+    const drag = columnDrag();
+    return drag?.kind === "move" && drag.over === key ? drag.side : undefined;
+  };
 
   const formatCount = (count: number) => new Intl.NumberFormat(locale()).format(count);
 
@@ -769,6 +875,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
         "--culmen-data-grid-columns": layout().template,
         "--culmen-data-grid-width": layout().width,
         "--culmen-data-grid-pinned": layout().pinned,
+        ...(props.columnResize && insetProperties(columns(), layout())),
       }}
     >
       <div
@@ -787,7 +894,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
         onPointerDown={onPointerDown}
         onMouseDown={onMouseDown}
         onClick={onClick}
-        onDblClick={openAt}
+        onDblClick={onDoubleClick}
         onContextMenu={onContextMenu}
       >
         <div ref={head} class="culmen-data-grid__head" role="rowgroup">
@@ -833,11 +940,30 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
                       : undefined
                   }
                   tabindex={active().row === headerRow && active().key === column.key ? "0" : "-1"}
+                  aria-label={hasMenu(column) ? column.header : undefined}
+                  aria-haspopup={hasMenu(column) ? "menu" : undefined}
                   data-align={columnAlign(column)}
                   data-pin={column.pin}
+                  data-moving={isDragged(column.key, "move") ? "" : undefined}
+                  data-resizing={isDragged(column.key, "resize") ? "" : undefined}
+                  data-drop={dropAt(column.key)}
                   style={inset(column)}
                 >
                   <span class="culmen-data-grid__label">{column.header}</span>
+                  <Show when={hasMenu(column)}>
+                    <button
+                      class="culmen-data-grid__menu"
+                      type="button"
+                      tabindex="-1"
+                      aria-label={t("columns.options")}
+                      aria-expanded={
+                        menuOpen() && menuColumn()?.key === column.key ? "true" : undefined
+                      }
+                    />
+                  </Show>
+                  <Show when={props.columnResize && column.resizable !== false}>
+                    <div class="culmen-data-grid__resize" aria-hidden="true" />
+                  </Show>
                 </div>
               )}
             </For>
@@ -1018,7 +1144,10 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
           open={menuOpen()}
           isRange={range() !== null}
           isManyRows={range() !== null && range()!.top !== range()!.bottom}
+          column={menuColumn()}
+          finalFocus={columnMenuHeader}
           onRefer={refer}
+          onColumnAction={actOnColumn}
           onClose={() => setMenuOpen(false)}
         />
       </Show>

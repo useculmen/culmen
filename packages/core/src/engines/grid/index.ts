@@ -3,6 +3,8 @@ export type * from "./view.ts";
 export * from "./actions.ts";
 export { rowAt } from "./blocks.ts";
 export type { GridBlocks, RowSpan } from "./blocks.ts";
+export { shownWidths, startColumnDrag } from "./column-drag.ts";
+export type { ColumnDragOptions } from "./column-drag.ts";
 export * from "./columns.ts";
 export * from "./drafts.ts";
 export * from "./memory.ts";

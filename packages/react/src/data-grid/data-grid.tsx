@@ -1,13 +1,17 @@
 "use client";
 
-import { dataGridMessages } from "@culmen/core";
+import { columnsMessages, dataGridMessages } from "@culmen/core";
 import {
   columnLayout,
   createCellText,
   headerRow,
   headerRows,
+  insetProperties,
+  insetValues,
   rowAt,
+  shownWidths,
   stagedCount,
+  type ColumnMenu,
 } from "@culmen/core/engines/grid";
 import {
   memo,
@@ -31,6 +35,8 @@ import { GroupLine, Line } from "./grid-line.tsx";
 import { createGridView, toSorts } from "./grid-view.ts";
 import type { DataGridProps } from "./types.ts";
 
+const messages = { ...dataGridMessages, ...columnsMessages };
+
 const loadMenu = () => import("./data-grid-menu.tsx");
 
 const insetFrom = (side: "start" | "end", size: string | undefined): CSSProperties =>
@@ -47,6 +53,12 @@ export function DataGrid<T extends object>({
   source,
   columns: givenColumns,
   density = "comfortable",
+  columnResize = false,
+  columnMove = false,
+  columnOrder: givenOrder,
+  defaultColumnOrder,
+  columnWidths: givenWidths,
+  defaultColumnWidths,
   sort,
   defaultSort,
   filters: givenFilters,
@@ -58,6 +70,8 @@ export function DataGrid<T extends object>({
   isOutline = false,
   empty,
   onSortChange,
+  onColumnOrderChange,
+  onColumnWidthsChange,
   onCollapsedGroupsChange,
   onCellsChange,
   surface,
@@ -65,40 +79,76 @@ export function DataGrid<T extends object>({
   onRefer,
   className,
 }: DataGridProps<T>) {
-  const { t, locale } = useMessages(dataGridMessages);
+  const { t, locale } = useMessages(messages);
   const messageId = useId();
   const speaker = useSpeaker<HTMLDivElement>(() => ({ level: "quiet" }));
   const wantedColumns = useKept(givenColumns);
+  const columnOrder = useKept(givenOrder);
+  const columnWidths = useKept(givenWidths);
   const sorts = useKept(toSorts(sort));
   const filters = useKept(givenFilters);
   const collapsedGroups = useKept(givenCollapsed);
   const settings = useMemo(
-    () => ({ source, columns: wantedColumns, sorts, filters, groupBy, collapsedGroups, staged }),
-    [source, wantedColumns, sorts, filters, groupBy, collapsedGroups, staged],
+    () => ({
+      source,
+      columns: wantedColumns,
+      columnOrder,
+      columnWidths,
+      sorts,
+      filters,
+      groupBy,
+      collapsedGroups,
+      staged,
+    }),
+    [
+      source,
+      wantedColumns,
+      columnOrder,
+      columnWidths,
+      sorts,
+      filters,
+      groupBy,
+      collapsedGroups,
+      staged,
+    ],
   );
   const input = {
     t,
     locale,
     surface,
     onRefer,
+    columnResize,
+    columnMove,
     onSortChange,
+    onColumnOrderChange,
+    onColumnWidthsChange,
     onCollapsedGroupsChange,
     onCellsChange,
   };
 
   const [alignEnd, setAlignEnd] = useState(false);
   const [LoadedMenu, setLoadedMenu] = useState<LoadedMenu>();
-  const [menu, setMenu] = useState<{ anchor: HTMLElement; open: boolean }>();
+  const [menu, setMenu] = useState<{
+    anchor: HTMLElement;
+    column: ColumnMenu | null;
+    open: boolean;
+  }>();
   const closeMenu = () => setMenu((last) => last && { ...last, open: false });
   const [view] = useState(() =>
     createGridView(
       settings,
       input,
-      { defaultSort, defaultFilters, defaultCollapsedGroups },
+      {
+        defaultSort,
+        defaultFilters,
+        defaultCollapsedGroups,
+        defaultColumnOrder,
+        defaultColumnWidths,
+      },
       {
         setAlignEnd,
-        openMenu: (anchor) => {
-          setMenu({ anchor, open: true });
+        openMenu: (anchor, column) => {
+          setMenu({ anchor, column, open: true });
           loadMenu().then(setLoadedMenu, (error: unknown) => {
             setMenu(undefined);
             throw error;
@@ -127,16 +177,19 @@ export function DataGrid<T extends object>({
 
   const { columns, span, active, editor, lines, total } = state;
   const textOf = useMemo(() => createCellText(locale), [locale]);
-  const layout = useMemo(() => columnLayout(columns), [columns]);
-  const insets = useMemo(
-    () =>
-      new Map<string, CSSProperties>(
-        columns.flatMap(({ key, pin }) =>
-          pin ? [[key, insetFrom(pin, layout.insets.get(key))]] : [],
-        ),
-      ),
-    [columns, layout],
+  const { columnDrag, columnWidths: keptWidths } = state;
+  const layout = useMemo(
+    () => columnLayout(columns, shownWidths(keptWidths, columnDrag)),
+    [columns, keptWidths, columnDrag],
   );
+  const fixedInsets = columnResize ? null : layout.insets;
+  const insets = useMemo(() => {
+    const values = fixedInsets ?? insetValues(columns);
+    return new Map<string, CSSProperties>(
+      columns.flatMap(({ key, pin }) => (pin ? [[key, insetFrom(pin, values.get(key))]] : [])),
+    );
+  }, [columns, fixedInsets]);
+  const drop = columnDrag?.kind === "move" ? columnDrag : undefined;
   const firstRow = headerRows(columns) + 1;
   const referredRows = useMemo(() => new Set(state.referred?.rows), [state.referred]);
   const waiting = stagedCount(state.stagedCells);
@@ -205,6 +258,7 @@ export function DataGrid<T extends object>({
           "--culmen-data-grid-columns": layout.template,
           "--culmen-data-grid-width": layout.width,
           "--culmen-data-grid-pinned": layout.pinned,
+          ...(columnResize && insetProperties(columns, layout)),
         } as CSSProperties
       }
     >
@@ -233,6 +287,14 @@ export function DataGrid<T extends object>({
             insets={insets}
             sort={state.sorts[0]}
             activeKey={active.row === headerRow ? active.key : undefined}
+            canMove={columnMove}
+            canResize={columnResize}
+            menuLabel={t("columns.options")}
+            menuKey={menu?.open ? menu.column?.key : undefined}
+            dragKind={columnDrag?.kind}
+            dragKey={columnDrag?.key}
+            dropKey={drop?.over}
+            dropSide={drop?.side}
           />
         </div>
         <div
@@ -369,7 +431,10 @@ export function DataGrid<T extends object>({
           open={menu.open}
           isRange={range !== null}
           isManyRows={range !== null && range.top !== range.bottom}
+          column={menu.column}
+          finalFocus={() => view.headerOf(menu.column)}
           onRefer={view.refer}
+          onColumnAction={(action, event) => view.actOnColumn(menu.column, action, event)}
           onClose={closeMenu}
         />
       )}

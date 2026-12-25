@@ -30,6 +30,12 @@ export default defineSpec({
     "Each edit that reaches commit says in by who made it, a person or an agent with its id, so a history can name them. An agent's change that a person keeps still counts as the agent's.",
     "parse on a column returns the value for a text. It throws an Error with a message for the person when it cannot, or returns undefined.",
     "width and minWidth of a column are in rem. A column without a width shares the space that is left, except when it is pinned.",
+    "columnResize lets people change the width of a column: they drag the edge of its header, or double-click that edge to go back to the first width. The rows follow while the edge moves, and onColumnWidthsChange hears once, at the end. A column pinned to the end has the edge on its other side.",
+    "columnMove lets people drag a header to another place with a mouse or a pen. A line shows where the column lands, and Escape puts it back. A press that does not move still sorts.",
+    "A column moves only among the columns next to it with the same pin and the same bands, so a pinned column stays pinned and a band stays whole. Set movable or resizable to false on a column that must stay as it is.",
+    "With either prop, every header has a Column options button with the same actions for the keyboard and for touch: move left or right, make narrower or wider, and reset the width. Each choice is announced.",
+    "onColumnOrderChange gets every column key and onColumnWidthsChange every chosen width, so the app can save both and pass them back as defaultColumnOrder and defaultColumnWidths, or control them. Keys that no longer exist are ignored.",
+    "A width stays between minWidth, or 4 rem, and 60 rem. Dragging an edge also sets the width of the columns before it that had none, so the edge stays under the pointer. A move saves the open editor first and clears the selected range, and the active cell stays on its column.",
     "With onRefer and a surface name, a person can refer to the selected cells or rows. A reference holds ids, so it means the same rows after a sort or a filter, and at most 1,000 cells.",
     "With references from createReferences, a reference can be shown in the grid: it scrolls there, opens a closed group and draws a dashed outline. The focus moves only when a person pressed. A target that a filter hides stays hidden, and the grid says so.",
     "Showing a row that is not loaded yet needs locate on the source. It gives the position of each row id in the given order, and the groups that hide it. createMemoryRows has it.",
@@ -41,6 +47,8 @@ export default defineSpec({
     head: { element: "div" },
     header: { element: "div" },
     label: { element: "span" },
+    menu: { element: "button" },
+    resize: { element: "div" },
     bands: { element: "div" },
     band: { element: "div" },
     "band-label": { element: "span" },
@@ -67,10 +75,20 @@ export default defineSpec({
   },
   props: {
     density: { type: ["comfortable", "compact"], default: "comfortable" },
+    columnResize: { type: "boolean", default: false },
+    columnMove: { type: "boolean", default: false },
   },
   state: {
     sort: { type: "DataTableSort | null", holds: "The sorted column and its direction" },
     filters: { type: "readonly FilterRule[]", holds: "The filters every shown row matches" },
+    columnOrder: {
+      type: "readonly string[]",
+      holds: "The column keys in the order they show. A column that is not in it comes last",
+    },
+    columnWidths: {
+      type: "Readonly<Record<string, number>>",
+      holds: "The widths a person chose, in rem, by column key",
+    },
     collapsedGroups: { type: "readonly string[]", holds: "The keys of the groups that are closed" },
   },
   actions: { sort, filter, editCells },
@@ -85,11 +103,12 @@ export default defineSpec({
     },
   },
   spoken: {
-    "A person sorts, selects or edits, or something is not saved or loaded": {
-      says: { holds: "What changed, or what went wrong" },
-      priority: "next",
-      level: "quiet",
-    },
+    "A person sorts, selects, edits or arranges columns from the menu, or something is not saved or loaded":
+      {
+        says: { holds: "What changed, or what went wrong" },
+        priority: "next",
+        level: "quiet",
+      },
   },
   markup: {
     html: '<div class="culmen-data-grid" data-density="comfortable"><div class="culmen-data-grid__viewport" role="grid" aria-label="Tasks" aria-rowcount="3" aria-colcount="6" aria-multiselectable="true" tabindex="-1"><div class="culmen-data-grid__head" role="rowgroup"><div class="culmen-data-grid__row" role="row" aria-rowindex="1"><div class="culmen-data-grid__header" role="columnheader" aria-colindex="1" tabindex="-1" data-align="start" data-pin="start"><span class="culmen-data-grid__label">Id</span></div><div class="culmen-data-grid__header" role="columnheader" aria-colindex="2" aria-sort="none" tabindex="-1" data-align="start"><span class="culmen-data-grid__label">Title</span></div><div class="culmen-data-grid__header" role="columnheader" aria-colindex="3" aria-sort="none" tabindex="-1" data-align="end"><span class="culmen-data-grid__label">Points</span></div><div class="culmen-data-grid__header" role="columnheader" aria-colindex="4" tabindex="-1" data-align="start"><span class="culmen-data-grid__label">Due</span></div><div class="culmen-data-grid__header" role="columnheader" aria-colindex="5" tabindex="-1" data-align="start"><span class="culmen-data-grid__label">Status</span></div><div class="culmen-data-grid__header" role="columnheader" aria-colindex="6" tabindex="-1" data-align="start"><span class="culmen-data-grid__label">Team</span></div></div></div><div class="culmen-data-grid__body" role="rowgroup"><div class="culmen-data-grid__rows" role="presentation"><div class="culmen-data-grid__row" role="row" aria-rowindex="2"><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="1" aria-readonly="true" tabindex="0" data-align="start" data-pin="start">T-1</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="2" tabindex="-1" data-align="start">Task 1</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="3" tabindex="-1" data-align="end">0</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="4" tabindex="-1" data-align="start">Dec 1, 2026</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="5" tabindex="-1" data-align="start">To do</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="6" aria-readonly="true" tabindex="-1" data-align="start">Platform</div></div><div class="culmen-data-grid__row" role="row" aria-rowindex="3"><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="1" aria-readonly="true" tabindex="-1" data-align="start" data-pin="start">T-2</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="2" tabindex="-1" data-align="start">Task 2</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="3" tabindex="-1" data-align="end">7</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="4" tabindex="-1" data-align="start">Dec 1, 2026</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="5" tabindex="-1" data-align="start">Done</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="6" aria-readonly="true" tabindex="-1" data-align="start">Platform</div></div></div></div></div><div class="culmen-data-grid__status" aria-live="polite"></div></div>',
@@ -101,8 +120,11 @@ export default defineSpec({
     "data-density",
     "data-align",
     "data-loading",
+    "data-drop",
+    "data-moving",
     "data-pin",
     "data-referred",
+    "data-resizing",
     "data-side",
     "data-status",
     "data-total",
@@ -136,9 +158,11 @@ export default defineSpec({
     Space: "open or close the focused group",
     F2: "edit the cell",
     "Alt+Enter": "refer to the selected cells, when the app takes references",
-    ContextMenu: "open a menu that refers to the selected cells or rows",
+    "Alt+ArrowDown": "open the options of the focused column, to move or resize it",
+    ContextMenu:
+      "open a menu that refers to the selected cells or rows, or on a header the options of its column",
     Escape:
-      "close the editor without saving, select only the active cell, or go from the message of a cell back to it",
+      "close the editor without saving, select only the active cell, or go from the message of a cell back to it. While a column is dragged, put it back",
     Delete: "clear the selected cells",
     Backspace: "clear the selected cells",
     "Shift+Arrow": "select more or fewer cells, or up to the edge of the grid with Ctrl or Cmd",
@@ -159,6 +183,7 @@ export default defineSpec({
       "2.1.1",
       "2.4.3",
       "2.4.7",
+      "2.5.7",
       "2.5.8",
       "3.3.1",
       "3.3.3",
@@ -172,6 +197,7 @@ export default defineSpec({
     "Thousands of rows to scroll through and sort, from memory or from a server",
     "Rows that several people or agents change at the same time",
     "Many columns, with the ones that name a row kept in view by pin",
+    "Wide records whose columns each person arranges and resizes to suit their work",
   ],
   doNotUseWhen: [
     "Records the person reads, selects or pages through: use DataTable",

@@ -21,7 +21,7 @@ import { createStagedChanges, type StagedChanges } from "@culmen/core/engines/op
 import type { GridFilter } from "@culmen/core/filter";
 import spec from "@culmen/core/specs/data-grid";
 import type { UrlLink } from "@culmen/core/url-state";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { clipboardEvent } from "./clipboard.ts";
 import { renderMarkup, structure } from "./markup.ts";
@@ -93,6 +93,12 @@ export interface DataGridContract extends SpecProps<typeof spec>, ReferenceProps
   defaultCollapsedGroups?: readonly string[];
   groupBy?: string | null;
   collapsedGroups?: readonly string[];
+  columnOrder?: readonly string[];
+  defaultColumnOrder?: readonly string[];
+  onColumnOrderChange?: (order: string[], details: ChangeDetails) => void;
+  columnWidths?: Readonly<Record<string, number>>;
+  defaultColumnWidths?: Readonly<Record<string, number>>;
+  onColumnWidthsChange?: (widths: Record<string, number>, details: ChangeDetails) => void;
   onCollapsedGroupsChange?: (keys: readonly string[], details: ChangeDetails) => void;
   onSortChange?: (sort: DataTableSort | null, details: ChangeDetails) => void;
   onCellsChange?: (changes: readonly CellChange[], details: ChangeDetails) => void;
@@ -145,6 +151,60 @@ const pointAt = (target: Element) => {
   const box = target.getBoundingClientRect();
   return { clientX: box.left + 8, clientY: box.top + 8, bubbles: true };
 };
+
+const pointer = (target: EventTarget, type: string, clientX: number, pointerType = "mouse") => {
+  const box = target instanceof Element ? target.getBoundingClientRect() : { top: 0, height: 0 };
+  target.dispatchEvent(
+    new PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 1,
+      isPrimary: true,
+      pointerType,
+      buttons: type === "pointerup" ? 0 : 1,
+      clientX,
+      clientY: box.top + box.height / 2,
+    }),
+  );
+};
+
+const middle = (element: Element) => {
+  const box = element.getBoundingClientRect();
+  return box.left + box.width / 2;
+};
+
+const hold = async (target: Element, by: number, pointerType?: string) => {
+  const from = middle(target);
+  pointer(target, "pointerdown", from, pointerType);
+  pointer(target, "pointermove", from + by, pointerType);
+  await settle();
+  return async () => {
+    pointer(target, "pointerup", from + by, pointerType);
+    await settle();
+  };
+};
+
+const dragMouse = async (from: Element, to: Element, x: number, targetPosition?: number) => {
+  const y = from.getBoundingClientRect().height / 2;
+  await userEvent.dragAndDrop(from, to, {
+    sourcePosition: { x, y },
+    targetPosition: { x: targetPosition ?? to.getBoundingClientRect().width - 6, y },
+    steps: 8,
+  } as object);
+  await settle();
+};
+
+const unsized = <C extends { width?: number }>(column: C): C => {
+  const copy = { ...column };
+  delete copy.width;
+  return copy;
+};
+
+const refuse = (_: unknown, details: ChangeDetails) => details.cancel();
+
+const bandedColumns = dataGridColumns.map((column) =>
+  ["points", "due"].includes(column.key) ? { ...column, bands: ["Plan"] } : column,
+);
 
 const suggestAs = (rowId: string, key: string, before: unknown, after: unknown) => ({
   target: rowId,
@@ -241,6 +301,51 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       click: async (element: Element) => {
         await userEvent.click(element);
         await settle();
+      },
+    };
+  };
+
+  const arranged = async (props: Partial<DataGridContract> = {}, style = "") => {
+    const orders: string[][] = [];
+    const widths: Record<string, number>[] = [];
+    const mounted = await mount(
+      {
+        columnMove: true,
+        columnResize: true,
+        onColumnOrderChange: (order) => void orders.push(order),
+        onColumnWidthsChange: (next) => void widths.push(next),
+        ...props,
+      },
+      `inline-size: 60rem; ${style}`,
+    );
+    const { root } = mounted;
+    const headers = () => [...root.querySelectorAll<HTMLElement>(".culmen-data-grid__header")];
+    const header = (name: string) => headers().find(({ ariaLabel }) => ariaLabel === name)!;
+    const part = (name: string, of: "menu" | "resize") =>
+      header(name).querySelector<HTMLElement>(`.culmen-data-grid__${of}`)!;
+    return {
+      ...mounted,
+      orders,
+      widths,
+      headerOf: header,
+      part,
+      names: () => headers().map(({ ariaLabel }) => ariaLabel!),
+      cells: (row: number) =>
+        mounted.drawn()[row]!.querySelectorAll<HTMLElement>('[role="gridcell"]'),
+      size: (name: string) => header(name).getBoundingClientRect().width / 16,
+      choose: async (name: string) => {
+        await userEvent.click(page.getByRole("menuitem", { name, exact: true }));
+        await settle();
+        await expect.poll(() => document.querySelector('[role="menu"]')).toBeNull();
+        await settle();
+      },
+      disabled: () =>
+        [...document.querySelectorAll('[role="menuitem"][aria-disabled="true"]')].map(
+          ({ textContent }) => textContent,
+        ),
+      open: async (name: string) => {
+        await mounted.click(part(name, "menu"));
+        await expect.element(page.getByRole("menu")).toBeVisible();
       },
     };
   };
@@ -1207,6 +1312,462 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       await props.references.reveal(target, pressed());
       await settle();
       expect(referred(second.root)).toEqual(["Task 700"]);
+    });
+  });
+
+  describe.runIf(scripted)("DataGrid columns", () => {
+    beforeAll(() => page.viewport(1280, 900));
+    afterAll(() => page.viewport(414, 896));
+
+    const start = ["Id", "Title", "Points", "Due", "Status", "Team"];
+
+    test("adds one options button and one edge to each header, and no tab stop", async () => {
+      const { root, headerOf } = await arranged();
+      expect(root.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+      expect(structure(headerOf("Id")).children.map(({ attributes }) => attributes)).toEqual([
+        { class: "culmen-data-grid__label" },
+        {
+          class: "culmen-data-grid__menu",
+          type: "button",
+          tabindex: "-1",
+          "aria-label": "Column options",
+        },
+        { class: "culmen-data-grid__resize", "aria-hidden": "true" },
+      ]);
+      expect(headerOf("Id").ariaHasPopup).toBe("menu");
+      await expectNoAxeViolations();
+    });
+
+    test("leaves out what a column does not allow", async () => {
+      const { root, names } = await arranged({
+        columnMove: false,
+        columns: dataGridColumns.map((column) => ({ ...column, resizable: column.key === "due" })),
+      });
+      expect(root.querySelectorAll(".culmen-data-grid__resize")).toHaveLength(1);
+      expect(root.querySelectorAll(".culmen-data-grid__menu")).toHaveLength(1);
+      expect(names()).toEqual([null, null, null, "Due", null, null]);
+    });
+
+    test("moves a column with the mouse, and does not sort", async () => {
+      const onSortChange = vi.fn();
+      const { root, headerOf, names, orders, cells } = await arranged({ onSortChange });
+      await dragMouse(headerOf("Title"), headerOf("Due"), 40);
+      expect(names()).toEqual(["Id", "Points", "Due", "Title", "Status", "Team"]);
+      expect(orders).toEqual([["id", "points", "due", "title", "status", "team"]]);
+      expect(root.querySelectorAll("[data-moving], [data-drop]")).toHaveLength(0);
+      expect(onSortChange).not.toHaveBeenCalled();
+      expect([...cells(0)].map(({ textContent }) => textContent).slice(0, 4)).toEqual([
+        "T-1",
+        "0",
+        "Dec 1, 2026",
+        "Task 1",
+      ]);
+      expect(document.activeElement).toBe(headerOf("Title"));
+      await userEvent.click(headerOf("Title"), { position: { x: 20, y: 10 } });
+      expect(onSortChange).toHaveBeenCalledOnce();
+    });
+
+    test("shows where a column lands while the pointer holds it", async () => {
+      const { root, headerOf } = await arranged();
+      const title = headerOf("Title");
+      const marks = () => {
+        const drop = root.querySelector<HTMLElement>("[data-drop]");
+        return [
+          root.querySelector("[data-moving]")?.ariaLabel,
+          drop?.dataset["drop"],
+          drop?.ariaLabel,
+        ];
+      };
+      pointer(title, "pointerdown", middle(title));
+      for (const over of ["Points", "Due"]) {
+        pointer(title, "pointermove", middle(headerOf(over)) + 4);
+        await settle();
+        expect(marks()).toEqual(["Title", "after", over]);
+      }
+      pointer(title, "pointerup", middle(headerOf("Due")) + 4);
+      await settle();
+      expect(marks()).toEqual([undefined, undefined, undefined]);
+    });
+
+    test("keeps a pinned column in its zone and a banded one in its band", async () => {
+      const { headerOf, names, orders } = await arranged({ columns: bandedColumns });
+      await dragMouse(headerOf("Id"), headerOf("Due"), 20);
+      await dragMouse(headerOf("Title"), headerOf("Due"), 20);
+      expect(names()).toEqual(start);
+      expect(orders).toEqual([]);
+      await dragMouse(headerOf("Points"), headerOf("Team"), 60);
+      expect(names()).toEqual(["Id", "Title", "Due", "Points", "Status", "Team"]);
+    });
+
+    test("puts a header back with Escape, and does not drag it by touch", async () => {
+      const { root, headerOf, names, orders } = await arranged();
+      const moving = () => root.querySelectorAll("[data-moving]").length;
+      const drop = await hold(headerOf("Title"), 300);
+      expect(moving()).toBe(1);
+      await userEvent.keyboard("{Escape}");
+      await settle();
+      expect(moving()).toBe(0);
+      await drop();
+      const lift = await hold(headerOf("Title"), 300, "touch");
+      expect(moving()).toBe(0);
+      await lift();
+      expect(names()).toEqual(start);
+      expect(orders).toEqual([]);
+    });
+
+    test("resizes a column with the mouse, hears it once, and does not sort", async () => {
+      const onSortChange = vi.fn();
+      const { root, part, size, widths, cells, click, cell } = await arranged({ onSortChange });
+      await click(cell(2, 1));
+      const focus = document.activeElement;
+      await dragMouse(part("Title", "resize"), root, 4, 17 * 16 - 4 + 64);
+      expect(size("Title")).toBeCloseTo(16, 0);
+      expect(cells(0)[1]!.offsetWidth / 16).toBeCloseTo(16, 0);
+      expect(widths).toHaveLength(1);
+      expect(Object.keys(widths[0]!)).toEqual(["title"]);
+      expect(document.activeElement).toBe(focus);
+      expect(onSortChange).not.toHaveBeenCalled();
+      await userEvent.dblClick(part("Title", "resize"));
+      await settle();
+      expect(size("Title")).toBe(12);
+      expect(widths.at(-1)).toEqual({});
+      expect(onSortChange).not.toHaveBeenCalled();
+    });
+
+    test("changes only the variables on the root while the edge moves, and Escape restores", async () => {
+      const { root, part, size, widths, headerOf } = await arranged({
+        columns: dataGridColumns.map((column) =>
+          column.key === "title" ? { ...column, pin: "start" } : column,
+        ),
+      });
+      const changed = new Set<string>();
+      const watch = new MutationObserver((records) => {
+        for (const { target, attributeName } of records)
+          changed.add(`${(target as Element).className} ${attributeName}`);
+      });
+      watch.observe(root, { attributes: true, childList: true, subtree: true });
+      const drop = await hold(part("Id", "resize"), 32, "touch");
+      expect(size("Id")).toBe(7);
+      expect(headerOf("Id").dataset["resizing"]).toBe("");
+      const { left } = root.getBoundingClientRect();
+      expect(headerOf("Title").getBoundingClientRect().left - left).toBeCloseTo(7 * 16 + 1, 0);
+      expect(getComputedStyle(headerOf("Title")).insetInlineStart).toBe("112px");
+      expect(widths).toEqual([]);
+      watch.disconnect();
+      expect([...changed].toSorted()).toEqual([
+        "culmen-data-grid style",
+        "culmen-data-grid__header data-resizing",
+      ]);
+      await userEvent.keyboard("{Escape}");
+      await settle();
+      await drop();
+      expect(size("Id")).toBe(5);
+      expect(widths).toEqual([]);
+    });
+
+    test("keeps a width between its limits, and starts from the width that shows", async () => {
+      const { part, size, widths } = await arranged({
+        columns: dataGridColumns.map(({ width, ...column }) => ({
+          ...column,
+          ...(column.key === "team" ? {} : { width: width! }),
+          ...(column.key === "title" && { minWidth: 9 }),
+        })),
+      });
+      const shown = size("Team");
+      expect(shown).toBeGreaterThan(12);
+      await (
+        await hold(part("Title", "resize"), -900)
+      )();
+      expect(size("Title")).toBe(9);
+      await (
+        await hold(part("Status", "resize"), -900)
+      )();
+      expect(size("Status")).toBe(4);
+      const before = size("Team");
+      await (
+        await hold(part("Team", "resize"), -32)
+      )();
+      expect(size("Team")).toBeCloseTo(before - 2, 0);
+      expect(Object.keys(widths.at(-1)!)).toEqual(["title", "status", "team"]);
+    });
+
+    test("the edge follows the pointer past columns that share the space", async () => {
+      const { part, widths, headerOf } = await arranged({
+        columns: dataGridColumns.map(unsized),
+      });
+      const edge = () => headerOf("Points").getBoundingClientRect().right;
+      const before = edge();
+      const drop = await hold(part("Points", "resize"), 48);
+      expect(Math.abs(edge() - before - 48)).toBeLessThan(3);
+      await drop();
+      expect(Math.abs(edge() - before - 48)).toBeLessThan(3);
+      expect(Object.keys(widths.at(-1)!)).toEqual(expect.arrayContaining(["title", "points"]));
+    });
+
+    test("fills less than the view when every column is narrow", async () => {
+      const { part, headerOf, grid, size } = await arranged({
+        columns: dataGridColumns.slice(0, 3),
+      });
+      await (
+        await hold(part("Points", "resize"), -48)
+      )();
+      expect(size("Points")).toBe(5);
+      expect(grid.scrollWidth).toBe(grid.clientWidth);
+      expect(headerOf("Points").getBoundingClientRect().right).toBeLessThan(
+        grid.getBoundingClientRect().right,
+      );
+    });
+
+    test("follows the pointer in right-to-left text, and on a column pinned to the end", async () => {
+      const { part, size, headerOf, names, setProps, open, choose } = await arranged(
+        {},
+        "direction: rtl",
+      );
+      await (
+        await hold(part("Title", "resize"), -32)
+      )();
+      expect(size("Title")).toBe(14);
+      const step = middle(headerOf("Due")) - middle(headerOf("Title"));
+      expect(step).toBeLessThan(0);
+      await (
+        await hold(headerOf("Title"), step * 0.8)
+      )();
+      expect(names().slice(0, 4)).toEqual(["Id", "Points", "Title", "Due"]);
+      await open("Title");
+      await choose("Move right");
+      expect(names().slice(0, 4)).toEqual(["Id", "Title", "Points", "Due"]);
+      document.body.dir = "ltr";
+      headerOf("Id").closest("main")!.style.direction = "ltr";
+      setProps({
+        columns: dataGridColumns.map((column) =>
+          column.key === "team" ? { ...column, pin: "end" } : column,
+        ),
+      });
+      await settle();
+      const edge = part("Team", "resize").getBoundingClientRect();
+      const { left } = headerOf("Team").getBoundingClientRect();
+      expect(Math.abs(edge.left - left)).toBeLessThanOrEqual(1);
+      await (
+        await hold(part("Team", "resize"), -32)
+      )();
+      expect(size("Team")).toBe(14);
+    });
+
+    test("moves and resizes with the keyboard, says so, and goes back to the header", async () => {
+      const { cell, click, press, headerOf, names, size, said, widths } = await arranged();
+      await click(cell(1, 2));
+      await press("{ArrowUp}{Alt>}{ArrowDown}{/Alt}");
+      await expect.element(page.getByRole("menu")).toBeVisible();
+      expect(document.activeElement!.role).toBe("menuitem");
+      const pick = async (name: string) => {
+        await expect.element(page.getByRole("menuitem", { name })).toBeVisible();
+        page.getByRole("menuitem", { name }).element().closest<HTMLElement>("[role]")!.focus();
+        await press("{Enter}");
+        await expect.poll(() => document.activeElement).toBe(headerOf("Title"));
+        await settle();
+      };
+      await pick("Move right");
+      expect(names().slice(0, 3)).toEqual(["Id", "Points", "Title"]);
+      expect(said()).toBe("Title moved to column 3 of 6");
+      await press("{Alt>}{ArrowDown}{/Alt}");
+      await pick("Make wider");
+      expect(size("Title")).toBe(14);
+      expect(widths).toEqual([{ title: 14 }]);
+      expect(said()).toBe("Title is wider");
+      await press("{ArrowRight}");
+      expect(document.activeElement).toBe(headerOf("Due"));
+      await press("{Alt>}{ArrowDown}{/Alt}");
+      await expect.element(page.getByRole("menu")).toBeVisible();
+      await press("{Escape}");
+      await expect.poll(() => document.activeElement).toBe(headerOf("Due"));
+    });
+
+    test("offers the options by button and by right-click, and turns off what would do nothing", async () => {
+      const { headerOf, open, choose, disabled, names, size, part } = await arranged({
+        defaultColumnWidths: { team: 60 },
+        defaultColumnOrder: ["team"],
+      });
+      expect(names()).toEqual(["Id", "Team", "Title", "Points", "Due", "Status"]);
+      await userEvent.click(headerOf("Team"), { button: "right", position: { x: 20, y: 10 } });
+      await expect.element(page.getByRole("menu")).toBeVisible();
+      expect(part("Team", "menu").ariaExpanded).toBe("true");
+      await expectNoAxeViolations();
+      expect(disabled()).toEqual(["Move left", "Make wider"]);
+      await choose("Reset width");
+      expect(size("Team")).toBe(12);
+      expect(document.activeElement).toBe(headerOf("Team"));
+      await open("Status");
+      expect(disabled()).toEqual(["Move right", "Reset width"]);
+      await choose("Move left");
+      expect(names().slice(4)).toEqual(["Status", "Due"]);
+      expect(document.activeElement).toBe(headerOf("Status"));
+    });
+
+    test("stays as it was when the app refuses or keeps its own value", async () => {
+      const { headerOf, part, names, size, open, choose, said, setProps, dispose } = await arranged(
+        {
+          onColumnOrderChange: refuse,
+          onColumnWidthsChange: refuse,
+        },
+      );
+      const tryAll = async () => {
+        await dragMouse(headerOf("Title"), headerOf("Due"), 20);
+        await (
+          await hold(part("Title", "resize"), 64)
+        )();
+        await open("Title");
+        await choose("Make wider");
+        expect(names()).toEqual(start);
+        expect(size("Title")).toBe(12);
+      };
+      await tryAll();
+      expect(said()).toBe("");
+      const onColumnOrderChange = vi.fn();
+      const onColumnWidthsChange = vi.fn();
+      setProps({
+        columnOrder: [],
+        columnWidths: {},
+        onColumnOrderChange,
+        onColumnWidthsChange,
+      });
+      await settle();
+      await tryAll();
+      expect(onColumnOrderChange).toHaveBeenCalledWith(
+        ["id", "points", "due", "title", "status", "team"],
+        expect.objectContaining({ reason: "drag", source: "mouse" }),
+      );
+      expect(onColumnWidthsChange.mock.lastCall).toMatchObject([
+        { title: 14 },
+        { reason: "item-press" },
+      ]);
+      setProps({ columnOrder: ["id", "gone", "team"], columnWidths: { title: 20, gone: 3 } });
+      await settle();
+      expect(names()).toEqual(["Id", "Team", "Title", "Points", "Due", "Status"]);
+      expect(size("Title")).toBe(20);
+      dispose();
+    });
+
+    test("saves an open editor before a move, clears the range and keeps the active cell", async () => {
+      const onCellsChange = vi.fn();
+      const { cell, click, press, headerOf, field, root, setProps, names } = await arranged({
+        onCellsChange,
+      });
+      await click(cell(1, 2));
+      await press("{Shift>}{ArrowRight}{/Shift}");
+      expect(root.querySelectorAll("[aria-selected]")).toHaveLength(2);
+      setProps({ columnOrder: ["id", "points", "title"] });
+      await settle();
+      expect(root.querySelectorAll("[aria-selected]")).toHaveLength(0);
+      expect(document.activeElement).toBe(cell(1, 3));
+      expect(focusedText()).toBe("Task 1");
+      await press("Changed");
+      expect(field()!.value).toBe("Changed");
+      setProps({ columnOrder: ["id", "title", "points"] });
+      await settle();
+      expect(field()!.closest('[role="gridcell"]')!.ariaColIndex).toBe("2");
+      expect(document.activeElement).toBe(field());
+      setProps({ onColumnOrderChange: (columnOrder) => setProps({ columnOrder }) });
+      await settle();
+      await dragMouse(headerOf("Title"), headerOf("Due"), 20);
+      expect(field()).toBeNull();
+      expect(onCellsChange).toHaveBeenCalledOnce();
+      expect(names().slice(0, 4)).toEqual(["Id", "Points", "Due", "Title"]);
+      expect(cell(1, 4).textContent).toBe("Changed");
+    });
+
+    test("never shrinks a column that shows wider than the widest width", async () => {
+      const { part, size, widths, headerOf, said, open, choose } = await arranged(
+        {
+          columns: dataGridColumns
+            .slice(1, 3)
+            .map(({ width, ...column }) =>
+              column.key === "title" ? column : { ...column, width: width! },
+            ),
+        },
+        "inline-size: 90rem",
+      );
+      const shown = size("Title");
+      expect(shown).toBeGreaterThan(60);
+      await open("Title");
+      await choose("Make wider");
+      expect(size("Title")).toBeCloseTo(shown, 0);
+      expect(said()).toBe("Title is as wide as it can be");
+      const edge = () => headerOf("Points").getBoundingClientRect().right;
+      const before = edge();
+      await (
+        await hold(part("Points", "resize"), -32)
+      )();
+      expect(Math.abs(edge() - before + 32)).toBeLessThan(3);
+      await (
+        await hold(part("Title", "resize"), -32)
+      )();
+      expect(size("Title")).toBeCloseTo(shown - 2, 0);
+      expect(widths.at(-1)!["title"]).toBeGreaterThan(60);
+    });
+
+    test("says that a column at its narrowest is as narrow as it can be", async () => {
+      const { size, said, open, choose } = await arranged(
+        {
+          columns: [{ ...unsized(dataGridColumns[1]!), minWidth: 40 }],
+        },
+        "inline-size: 30rem",
+      );
+      expect(size("Title")).toBe(40);
+      await open("Title");
+      await choose("Make narrower");
+      expect(said()).toBe("Title is as narrow as it can be");
+    });
+
+    test("keeps an edge drag through a second finger, and lets it go for a new press", async () => {
+      const { root, part, size, headerOf, widths } = await arranged();
+      const drop = await hold(part("Title", "resize"), 32, "touch");
+      headerOf("Points").dispatchEvent(
+        new PointerEvent("pointerdown", {
+          bubbles: true,
+          pointerId: 2,
+          pointerType: "touch",
+          isPrimary: false,
+        }),
+      );
+      await settle();
+      expect(headerOf("Title").hasAttribute("data-resizing")).toBe(true);
+      await drop();
+      expect(root.querySelector("[data-resizing]")).toBeNull();
+      expect(widths).toEqual([{ title: 14 }]);
+      await hold(part("Title", "resize"), 32, "touch");
+      await (
+        await hold(headerOf("Points"), 0)
+      )();
+      expect(root.querySelector("[data-resizing]")).toBeNull();
+      expect(size("Title")).toBe(14);
+    });
+
+    test("does not drag a header from a press on its options button", async () => {
+      const { root, part } = await arranged();
+      const drop = await hold(part("Title", "menu"), 40);
+      expect(root.querySelector("[data-moving]")).toBeNull();
+      await drop();
+    });
+
+    test("keeps the edges and buttons clear of the label", async () => {
+      const { root, part, headerOf } = await arranged();
+      await userEvent.unhover(root);
+      const opacity = (name: string) => getComputedStyle(part(name, "menu")).opacity;
+      expect(opacity("Title")).toBe("0");
+      await userEvent.hover(headerOf("Title"));
+      expect(opacity("Title")).toBe("1");
+      expect(getComputedStyle(part("Title", "resize")).opacity).toBe("1");
+      headerOf("Points").focus();
+      await settle();
+      expect(opacity("Points")).toBe("1");
+      for (const name of start) {
+        const label = headerOf(name).querySelector(".culmen-data-grid__label")!;
+        const box = label.getBoundingClientRect();
+        for (const of of ["menu", "resize"] as const) {
+          const other = part(name, of).getBoundingClientRect();
+          expect(other.left >= box.right || other.right <= box.left, `${name} ${of}`).toBe(true);
+        }
+      }
     });
   });
 }

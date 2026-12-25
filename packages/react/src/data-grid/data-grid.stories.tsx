@@ -143,6 +143,23 @@ export const PinnedColumns: Story = {
   },
 };
 
+export const ArrangedColumns: Story = {
+  args: {
+    columnResize: true,
+    columnMove: true,
+    defaultColumnOrder: ["id", "customer", "due", "total", "status", "city", "owner", "note"],
+    defaultColumnWidths: { customer: 11, total: 9 },
+    columns: [
+      { ...id, width: 9, pin: "start" },
+      { ...customer, width: 9 },
+      { ...total, width: 8, bands: ["Payment"] },
+      { ...due, bands: ["Payment"] },
+      { ...status, width: 8, bands: ["Payment"] },
+      ...more.map((column) => ({ ...column, bands: ["Follow-up"] })),
+    ],
+  },
+};
+
 export const HundredThousandRows: Story = {
   args: {
     source: source(100_000),
