@@ -1,4 +1,5 @@
-import { checkData, stateProps, type ComponentSpec } from "@culmen/core";
+import { checkData } from "@culmen/core";
+import { declaringId, type Part, type PartProp } from "./api.ts";
 import { find, inFramework, type Entry, type Framework } from "./catalog.ts";
 
 const words = (text: string) =>
@@ -65,8 +66,6 @@ export interface Finding {
   message: string;
 }
 
-const passThrough = /^(?:on[A-Z]|aria-|data-)|^(?:class|className|id|style|children|ref)$/;
-
 const distance = (a: string, b: string) => {
   let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
   for (const [i, left] of [...a].entries()) {
@@ -98,34 +97,163 @@ export const closest = (catalog: readonly Entry[], name: string) => {
   return near.length > 0 ? near.slice(0, 3) : search(catalog, name, 3).map((hit) => hit.name);
 };
 
-const stateNames = (spec: ComponentSpec) =>
-  Object.keys(spec.state ?? {}).flatMap((name) => {
-    const { value, initial } = stateProps(name);
-    return [value, initial];
+interface Place {
+  entry: Entry;
+  name: string;
+  parts: readonly Part[];
+  bare: boolean;
+}
+
+const placeOf = (
+  catalog: readonly Entry[],
+  name: string,
+  framework: Framework,
+): Place | undefined => {
+  const entry = find(catalog, name);
+  if (!entry) return undefined;
+  const all = entry.api[framework] ?? [];
+  const [, inner] = name.split(".");
+  const full = inner === undefined ? entry.spec.name : `${entry.spec.name}.${inner}`;
+  const exact = all.filter((part) => part.name.toLowerCase() === full.toLowerCase());
+  const bare = exact.length === 0 && inner === undefined;
+  return { entry, name: exact[0]?.name ?? full, parts: bare ? all : exact, bare };
+};
+
+const isOuter = ({ entry, name, bare }: Place) =>
+  bare || name === entry.spec.name || name === `${entry.spec.name}.Root`;
+
+const holderOf = ({ api, spec }: Entry, framework: Framework) =>
+  [`${spec.name}.Provider`, `${spec.name}.Root`].find((name) =>
+    api[framework]?.some((part) => part.name === name),
+  );
+
+const simple: Readonly<Record<string, (value: unknown) => boolean>> = {
+  string: (value) => typeof value === "string",
+  number: (value) => typeof value === "number",
+  boolean: (value) => typeof value === "boolean",
+  true: (value) => value === true,
+  false: (value) => value === false,
+  null: (value) => value === null,
+  "string[]": (value) =>
+    Array.isArray(value) && value.every((item: unknown) => typeof item === "string"),
+  "number[]": (value) =>
+    Array.isArray(value) && value.every((item: unknown) => typeof item === "number"),
+};
+
+const fits = (type: string, value: unknown) =>
+  type.split(" | ").some((each) => {
+    const known = each.replace(/^readonly /, "");
+    if (/^"[^"]*"$|^-?\d+$/.test(known)) return JSON.stringify(value) === known;
+    return simple[known]?.(value) ?? true;
   });
 
-const checkProp = (spec: ComponentSpec, path: string, name: string, value: unknown) => {
-  const prop = spec.props[name];
-  if (!prop && (passThrough.test(name) || stateNames(spec).includes(name))) return [];
-  if (!prop) {
-    return {
-      path,
-      severity: "note",
-      message: `${name} is not in ${spec.name}'s spec, so it passes through to the rendered element. Spec props: ${[...Object.keys(spec.props), ...Object.keys(spec.data ?? {})].join(", ") || "none"}.`,
-    } satisfies Finding;
+const checkValue = (
+  catalog: readonly Entry[],
+  { entry }: Place,
+  prop: PartProp,
+  value: unknown,
+): string | undefined => {
+  const owner = catalog.find(({ id }) => id === declaringId(prop)) ?? entry;
+  const look = Object.hasOwn(owner.spec.props, prop.name) ? owner.spec.props[prop.name] : undefined;
+  if (fits(prop.type, value)) return undefined;
+  if (prop.type === "boolean") return `${prop.name} takes true or false.`;
+  const takes = look && look.type !== "boolean" ? `one of ${look.type.join(", ")}` : prop.type;
+  return `${prop.name} takes ${takes}, not ${JSON.stringify(value)}.`;
+};
+
+const closestProps = (names: Iterable<string>, name: string) => {
+  const key = name.toLowerCase();
+  const near = [...new Set(names)]
+    .map((each) => {
+      const other = each.toLowerCase();
+      const isPrefix = other.length > 3 && (key.startsWith(other) || other.startsWith(key));
+      return { name: each, distance: Math.min(isPrefix ? 2 : Infinity, distance(key, other)) };
+    })
+    .toSorted((a, b) => a.distance - b.distance);
+  const most = Math.max(1, Math.min(3, Math.floor(name.length / 3)));
+  return near
+    .filter((candidate) => candidate.distance <= most && candidate.distance === near[0]?.distance)
+    .slice(0, 3)
+    .map((candidate) => candidate.name);
+};
+
+const belongsOn = ({ entry }: Place, name: string, parts: readonly Part[]) => {
+  const own = parts.filter(({ props }) =>
+    props.some((prop) => prop.name === name && declaringId(prop) === entry.id),
+  );
+  const names = (own.length > 0 ? own : parts).map((part) => part.name);
+  return `${name} belongs on ${names.join(" or ")}.`;
+};
+
+const checkProp = (
+  catalog: readonly Entry[],
+  place: Place,
+  framework: Framework,
+  name: string,
+  value: unknown,
+): Omit<Finding, "path">[] => {
+  if (name === "key" && framework === "react") return [];
+  const takesIt = ({ props, attributes }: Part) =>
+    props.some((prop) => prop.name === name) ||
+    (attributes !== undefined && (/^(?:aria|data)-/.test(name) || attributes.includes(name)));
+  const takers = place.parts.filter(takesIt);
+  const declared = takers.flatMap(({ name: part, props }) =>
+    props.flatMap((prop) => (prop.name === name ? [{ part, prop }] : [])),
+  );
+  if (takers.length === 0) {
+    const others = (place.entry.api[framework] ?? []).filter(({ props }) =>
+      props.some((prop) => prop.name === name),
+    );
+    if (others.length > 0)
+      return [
+        {
+          severity: "error",
+          message: `${place.name} has no ${name}. ${belongsOn(place, name, others)}`,
+        },
+      ];
+    const own = place.parts.flatMap(({ props }) => props.map((prop) => prop.name));
+    const near = closestProps(
+      [...own, ...place.parts.flatMap(({ attributes }) => attributes ?? [])],
+      name,
+    );
+    const hint =
+      near.length > 0
+        ? `Closest: ${near.join(", ")}.`
+        : `Its props: ${[...new Set(own)].join(", ") || "none"}.`;
+    return [{ severity: "error", message: `${place.name} has no ${name} prop. ${hint}` }];
   }
-  if (prop.type === "boolean") {
-    return typeof value === "boolean"
-      ? []
-      : ({ path, severity: "error", message: `${name} takes true or false.` } satisfies Finding);
-  }
-  return typeof value === "string" && prop.type.includes(value)
-    ? []
-    : ({
-        path,
-        severity: "error",
-        message: `${name} takes one of ${prop.type.join(", ")}, not ${JSON.stringify(value)}.`,
-      } satisfies Finding);
+  const problems = declared.map(({ prop }) => checkValue(catalog, place, prop, value));
+  const [problem] = problems;
+  if (problem !== undefined && !problems.includes(undefined))
+    return [{ severity: "error", message: problem }];
+  const isOnRoot = takers.some((part) => part.name === `${place.entry.spec.name}.Root`);
+  return place.bare && declared.length > 0 && !isOnRoot
+    ? [{ severity: "note", message: belongsOn(place, name, takers) }]
+    : [];
+};
+
+const checkNesting = (
+  place: Place,
+  outer: readonly Place[],
+  framework: Framework,
+  isConnected: boolean,
+): string[] => {
+  const { entry, name } = place;
+  const avoided = isOuter(place)
+    ? outer.filter(isOuter).find((each) => entry.spec.notInside?.includes(each.entry.spec.name))
+    : undefined;
+  const holder = holderOf(entry, framework);
+  const isLoose =
+    !place.bare &&
+    !isConnected &&
+    holder !== undefined &&
+    name.includes(".") &&
+    name !== holder &&
+    !outer.some((each) => each.entry === entry && (each.bare || each.name === holder));
+  return [
+    ...(avoided ? [`${entry.spec.name} does not go inside ${avoided.entry.spec.name}.`] : []),
+    ...(isLoose ? [`${name} goes inside ${holder}.`] : []),
+  ];
 };
 
 export const checkPlan = (
@@ -133,36 +261,55 @@ export const checkPlan = (
   node: PlanNode,
   path = node.component,
   framework: Framework = "solid",
+  outer: readonly Place[] = [],
 ): Finding[] => {
-  const entry = find(catalog, node.component);
+  const place = placeOf(catalog, node.component, framework);
   const children = (node.children ?? []).flatMap((child, index) =>
-    checkPlan(catalog, child, `${path} > ${child.component}[${index}]`, framework),
+    checkPlan(
+      catalog,
+      child,
+      `${path} > ${child.component}[${index}]`,
+      framework,
+      place ? [...outer, place] : outer,
+    ),
   );
-  if (!entry) {
+  const errors = (messages: readonly string[]) =>
+    messages.map((message): Finding => ({ path, severity: "error", message }));
+  if (!place) {
     const suggestions = closest(inFramework(catalog, framework), node.component);
     return [
-      {
-        path,
-        severity: "error",
-        message: `Culmen has no ${node.component} component.${suggestions.length > 0 ? ` Closest: ${suggestions.join(", ")}.` : ""}`,
-      },
+      ...errors([
+        `Culmen has no ${node.component} component.${suggestions.length > 0 ? ` Closest: ${suggestions.join(", ")}.` : ""}`,
+      ]),
       ...children,
     ];
   }
-  const { data = {} } = entry.spec;
+  const { entry } = place;
+  if (entry.examples[framework] === undefined) return [...errors([notInReact(entry)]), ...children];
+  if (place.parts.length === 0)
+    return [
+      ...errors([
+        `${entry.spec.name} has no ${node.component.split(".")[1]} part. Its parts: ${(entry.api[framework] ?? []).map(({ name }) => name).join(", ")}.`,
+      ]),
+      ...children,
+    ];
+  const data = place.bare || place.name === entry.spec.name ? (entry.spec.data ?? {}) : {};
   const props = Object.entries(node.props ?? {});
   const given = {
     ...(data["children"] && node.children?.length ? { children: node.children } : {}),
     ...Object.fromEntries(props.filter(([name]) => Object.hasOwn(data, name))),
   };
   return [
-    ...(entry.examples[framework] === undefined
-      ? [{ path, severity: "error", message: notInReact(entry) } satisfies Finding]
-      : []),
+    ...errors(checkNesting(place, outer, framework, node.props?.["controller"] !== undefined)),
     ...props
       .filter(([name]) => !Object.hasOwn(data, name))
-      .flatMap(([name, value]) => checkProp(entry.spec, path, name, value)),
-    ...checkData(data, given).map(({ message }): Finding => ({ path, severity: "error", message })),
+      .flatMap(([name, value]) =>
+        checkProp(catalog, place, framework, name, value).map((finding): Finding => ({
+          path,
+          ...finding,
+        })),
+      ),
+    ...errors(checkData(data, given).map(({ message }) => message)),
     ...children,
   ];
 };

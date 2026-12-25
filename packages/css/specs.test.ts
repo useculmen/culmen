@@ -49,6 +49,13 @@ test("components import the icons they draw, so none needs a provider", () => {
   ).toEqual([]);
 });
 
+test("specs name only components that must not go around them", () => {
+  const names = new Set(specs.map(([, spec]) => spec.name));
+  expect(
+    specs.flatMap(([, { notInside = [] }]) => notInside.filter((name) => !names.has(name))),
+  ).toEqual([]);
+});
+
 describe.each(specs)("%s spec", (name, spec) => {
   test("is named after its file", () => {
     expect(kebab(spec.name).replace(/^a2-ui/, "a2ui")).toBe(name);

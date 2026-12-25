@@ -43,4 +43,5 @@ export default defineSpec({
     "Content that floats over the page: use Popover or Dialog",
     "A whole page section: use a heading and spacing",
   ],
+  notInside: ["Card"],
 });

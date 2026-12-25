@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { loadCatalog } from "./catalog.ts";
-import { checkPlan, search } from "./query.ts";
+import { frameworks, loadCatalog, type Framework } from "./catalog.ts";
+import { checkPlan, search, type PlanNode } from "./query.ts";
 
 const catalog = await loadCatalog();
 
@@ -36,20 +36,110 @@ describe("search", () => {
   });
 });
 
+const messages = (node: PlanNode, framework?: Framework) =>
+  checkPlan(catalog, node, undefined, framework).map(({ message }) => message);
+
+const nested = (outer: string, inner: string): PlanNode => ({
+  component: outer,
+  children: [{ component: "Stack", children: [{ component: inner }] }],
+});
+
+const checkValue = (component: string, props: Record<string, unknown>) =>
+  messages({ component, props: { children: "Agree", ...props } });
+
 describe("checkPlan", () => {
   test("accepts a plan that matches the specs", () => {
     expect(
       checkPlan(catalog, {
-        component: "Dialog",
-        props: { size: "sm" },
+        component: "Dialog.Root",
+        props: { defaultOpen: true },
         children: [
+          { component: "Dialog.Trigger", props: { variant: "outline", children: "Edit" } },
           {
-            component: "Button",
-            props: { children: "Save", variant: "outline", loading: true, onClick: "save" },
+            component: "Dialog.Content",
+            props: { size: "sm" },
+            children: [
+              {
+                component: "Button",
+                props: { children: "Save", variant: "outline", loading: true, onClick: "save" },
+              },
+            ],
           },
         ],
       }),
     ).toEqual([]);
+  });
+
+  test("names the part a prop belongs on when a plan names only the component", () => {
+    expect(checkPlan(catalog, { component: "Dialog", props: { open: true, size: "sm" } })).toEqual([
+      { path: "Dialog", severity: "note", message: "size belongs on Dialog.Content." },
+    ]);
+    expect(messages({ component: "Dialog.Root", props: { size: "sm" } })).toEqual([
+      "Dialog.Root has no size. size belongs on Dialog.Content.",
+    ]);
+  });
+
+  test("asks for a part's root, unless a controller connects the part", () => {
+    expect(messages({ component: "Dialog.Trigger" })).toEqual([
+      "Dialog.Trigger goes inside Dialog.Root.",
+    ]);
+    expect(messages({ component: "Dialog.Trigger", props: { controller: "editing" } })).toEqual([]);
+    expect(
+      messages({
+        component: "Sidebar.Provider",
+        children: [{ component: "Sidebar.Root" }, { component: "Sidebar.Inset" }],
+      }),
+    ).toEqual([]);
+    expect(messages({ component: "Dialog.Footer" })[0]).toMatch(
+      /^Dialog has no Footer part\. Its parts: Dialog\.Root, /,
+    );
+  });
+
+  test("names the closest prop for one that does not exist", () => {
+    const table = { caption: "Orders", data: [], columns: [] };
+    const check = (props: Record<string, unknown>) =>
+      messages({ component: "DataTable", props: { ...table, ...props } });
+    expect(check({ column: [] })).toEqual(["DataTable has no column prop. Closest: columns."]);
+    expect(check({ onPageChanged: "load" })).toEqual([
+      expect.stringMatching(/^DataTable has no onPageChanged prop\. Closest: onPageChange/),
+    ]);
+    expect(messages({ component: "Stack", props: { children: "Hi", className: "wide" } })).toEqual([
+      "Stack has no className prop. Closest: class.",
+    ]);
+    expect(
+      messages({ component: "Stack", props: { children: "Hi", className: "wide" } }, "react"),
+    ).toEqual([]);
+  });
+
+  test("checks a value against the prop's type", () => {
+    expect(checkValue("Checkbox", { checked: "false" })).toEqual(["checked takes true or false."]);
+    expect(checkValue("Checkbox", { defaultChecked: true })).toEqual([]);
+    expect(checkValue("Tabs.Root", { value: 1 })).toEqual(["value takes string | null, not 1."]);
+    expect(checkValue("Tabs.Root", { value: null })).toEqual([]);
+  });
+
+  test("lets attributes and events of the element through", () => {
+    const props = {
+      id: "save",
+      title: "Saves the draft",
+      "aria-describedby": "hint",
+      "data-testid": "save",
+      onFocus: "track",
+      children: "Save",
+    };
+    for (const framework of frameworks) {
+      expect(messages({ component: "Button", props }, framework)).toEqual([]);
+    }
+    expect(messages({ component: "Dialog.Root", props: { "data-testid": "edit" } })).toEqual([
+      expect.stringContaining("Dialog.Root has no data-testid prop."),
+    ]);
+  });
+
+  test("refuses a card in a card and allows a dialog in a dialog", () => {
+    expect(messages(nested("Card", "Card"))).toEqual(["Card does not go inside Card."]);
+    expect(messages(nested("Card.Root", "Card.Root"))).toEqual(["Card does not go inside Card."]);
+    expect(messages(nested("Card.Root", "Card.Content"))).toEqual([]);
+    expect(messages(nested("Dialog.Root", "Dialog.Root"))).toEqual([]);
   });
 
   test("flags values outside the spec and suggests a component for a typo", () => {
@@ -93,10 +183,15 @@ describe("checkPlan", () => {
     ).toEqual([]);
   });
 
-  test("notes a prop the spec does not list", () => {
+  test("lists the props when none is close to one that does not exist", () => {
     expect(
       checkPlan(catalog, { component: "Button", props: { children: "Save", tone: "info" } }),
-    ).toEqual([expect.objectContaining({ severity: "note" })]);
+    ).toEqual([
+      expect.objectContaining({
+        severity: "error",
+        message: expect.stringMatching(/^Button has no tone prop\. Its props: .*variant/),
+      }),
+    ]);
   });
 
   test("names a component that React does not have yet", () => {
