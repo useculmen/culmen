@@ -133,6 +133,8 @@ import type accordionSpec from "@culmen/core/specs/accordion";
 import type descriptionListSpec from "@culmen/core/specs/description-list";
 import type emptySpec from "@culmen/core/specs/empty";
 import type itemSpec from "@culmen/core/specs/item";
+import type actionGroupSpec from "@culmen/core/specs/action-group";
+import type { ActionGroupProps } from "./action-group/types.ts";
 import type progressSpec from "@culmen/core/specs/progress";
 import type statSpec from "@culmen/core/specs/stat";
 import type toolCallSpec from "@culmen/core/specs/tool-call";
@@ -390,6 +392,7 @@ export type SpecDataMatchesProps = AllMatch<{
   DescriptionList: Matches<typeof descriptionListSpec, DescriptionListProps>;
   Empty: Matches<typeof emptySpec, EmptyProps>;
   Item: Matches<typeof itemSpec, ItemProps>;
+  ActionGroup: Matches<typeof actionGroupSpec, ActionGroupProps>;
   Progress: Matches<typeof progressSpec, ProgressProps>;
   Stat: Matches<typeof statSpec, StatProps>;
   Switch: Matches<typeof switchSpec, SwitchProps>;

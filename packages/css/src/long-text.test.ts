@@ -64,6 +64,7 @@ const freeText = {
   "memory-panel": ".culmen-memory-panel__title, .culmen-memory-panel__text",
   markdown: ".culmen-markdown",
   meter: ".culmen-meter__label",
+  "page-header": ".culmen-page-header__title, .culmen-page-header__description",
   "permission-rules": ".culmen-permission-rules__rule, .culmen-permission-rules__detail",
   plan: ".culmen-plan__title, .culmen-plan__label",
   "plan-review": ".culmen-plan-review__title, .culmen-plan-review__label",
