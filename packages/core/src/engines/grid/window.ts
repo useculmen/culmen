@@ -24,6 +24,7 @@ export interface RowLayout {
   indexAt: (offset: number) => number;
   window: (options: RowWindowOptions) => RowWindow;
   placeAt: (scrollTop: number) => RowPlace | undefined;
+  placeAmong: (place: RowPlace, next: readonly string[], viewportSize: number) => RowPlace;
   scrollTopFor: (place: RowPlace) => number | undefined;
 }
 
@@ -104,6 +105,16 @@ export function createRowLayout({ estimate }: { estimate: number }): RowLayout {
       if (keys.length === 0) return undefined;
       const index = indexAt(scrollTop);
       return { key: keys[index]!, offset: scrollTop - offsetOf(index) };
+    },
+    placeAmong: (place, next, viewportSize) => {
+      const index = indexes.get(place.key);
+      const held = new Set(next);
+      if (index === undefined || held.has(place.key)) return place;
+      const after = keys.findIndex((key, at) => at > index && held.has(key));
+      const at = after === -1 ? keys.findLastIndex((key) => held.has(key)) : after;
+      if (at === -1) return place;
+      const offset = offsetOf(index) + place.offset - offsetOf(at);
+      return { key: keys[at]!, offset: offset > -viewportSize ? offset : 0 };
     },
     scrollTopFor: ({ key, offset }) => {
       const index = indexes.get(key);

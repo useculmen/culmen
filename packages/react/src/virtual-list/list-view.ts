@@ -54,9 +54,15 @@ export function createListView({ estimateSize, startsAtEnd, redraw }: ListViewOp
   let missed = false;
   let redraws = 0;
 
+  const placeIn = (rows: Rows) =>
+    place && shown && shown.rows !== rows
+      ? shown.rows.layout.placeAmong(place, rows.keys, size)
+      : place;
+
   const topIn = (rows: Rows) => {
     const isAtEnd = startsAtEnd ? endOf !== undefined : endOf === rows;
-    const wanted = isAtEnd ? undefined : ((place && rows.layout.scrollTopFor(place)) ?? applied);
+    const held = placeIn(rows);
+    const wanted = isAtEnd ? undefined : ((held && rows.layout.scrollTopFor(held)) ?? applied);
     const last = Math.max(0, rows.layout.size() - size);
     return wanted === undefined ? last : Math.max(0, Math.min(wanted, last));
   };
@@ -78,7 +84,8 @@ export function createListView({ estimateSize, startsAtEnd, redraw }: ListViewOp
       return true;
     }
     const wasCut = top < applied && isShort(viewport.scrollHeight - height - top);
-    if (isShort(top - applied) || wasCut) return false;
+    if (wasCut) applied = top;
+    if (isShort(top - applied)) return false;
     const { layout } = shown.rows;
     place = layout.placeAt(top);
     endOf = layout.size() - top - height <= 2 ? shown.rows : undefined;
@@ -161,6 +168,7 @@ export function createListView({ estimateSize, startsAtEnd, redraw }: ListViewOp
     show: (next: ShownList) => {
       const isStale = shown?.rows !== next.rows && next.rows.revision !== revision;
       followReader();
+      place = placeIn(next.rows);
       shown = next;
       dropOldSizes(sizes, next.rows.keys);
       const added = [...fresh];
