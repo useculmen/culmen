@@ -2,8 +2,10 @@ import "@culmen/css/activity-log.css";
 import "@culmen/css/button.css";
 import "@culmen/css/stack.css";
 import type { ActivityEntry } from "@culmen/core";
+import { undoEntries, undoNow } from "@culmen/conformance/samples/undo-deadline";
 import spec from "@culmen/core/specs/activity-log";
 import { useState } from "react";
+import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "../button/button.tsx";
 import { Stack } from "../stack/stack.tsx";
@@ -78,4 +80,8 @@ export const LongEntries: Story = {
       },
     ],
   },
+};
+
+export const UndoesEntries: Story = {
+  args: { entries: undoEntries, now: () => undoNow, onUndo: fn() },
 };

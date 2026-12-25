@@ -34,6 +34,8 @@ const changesAfterMount: Record<string, string> = {
   ".culmen-navigation-menu": "moves the open panel into its viewport",
   ".culmen-pivot-table__fields": "offers to close every group once its rows have loaded",
   ".culmen-scroll-area": "shows a scrollbar only when its measured content overflows",
+  ".culmen-undo-deadline":
+    "says the time left once the clock and the time zone of the browser are known",
   ".culmen-toast-region": "holds the toasts that a story adds after mount",
   ".culmen-virtual-list": "shows the rows that fit its measured height",
 };

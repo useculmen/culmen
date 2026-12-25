@@ -1,7 +1,7 @@
 import "@culmen/tokens/theme.css";
 import "./app.css";
 import { render } from "@solidjs/web";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { screenProblems } from "../../screens.ts";
 import { App } from "./app.tsx";
@@ -78,9 +78,42 @@ test("no email goes out until the person allows it", async () => {
   await prompt.fill("Email the customers of late orders");
   await userEvent.keyboard("{Enter}");
   await page.getByRole("button", { name: "Allow" }).click();
-  await expect.element(page.getByText(/^I emailed the customers of/).last()).toBeVisible();
+  await expect.element(page.getByText(/^I wrote to the customers of/).last()).toBeVisible();
   await page.getByRole("grid").getByRole("link").first().click();
-  await expect.element(page.getByText("The assistant emailed the customer")).toBeVisible();
+  await expect.element(page.getByText("The assistant wrote to the customer")).toBeVisible();
+});
+
+const writeToCustomer = async () => {
+  open();
+  await page.getByRole("button", { name: "Assistant" }).click();
+  await ask("Email the customers of late orders");
+  await page.getByRole("button", { name: "Allow" }).click();
+  await expect.element(page.getByText(/^I wrote to the customers of/).last()).toBeVisible();
+  await page.getByRole("grid").getByRole("link").first().click();
+};
+
+test("an email is undone before it leaves, and can wait longer", async () => {
+  await writeToCustomer();
+  await expect.element(page.getByText(/^4 minutes left|^5 minutes left/)).toBeVisible();
+  await page.getByRole("button", { name: "More time" }).click();
+  await expect.element(page.getByText(/^9 minutes left/)).toBeVisible();
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect.element(page.getByText(/^Undone · The email was not sent/)).toBeVisible();
+});
+
+test("an undo that reaches the server too late says that the email had left", async () => {
+  await writeToCustomer();
+  const undo = page.getByRole("button", { name: "Undo", exact: true });
+  await expect.element(undo).toBeVisible();
+  await undo.click();
+  await expect.element(page.getByText(/^Undoing/)).toBeVisible();
+  const late = Date.now() + 5 * 60_000;
+  const clock = vi.spyOn(Date, "now").mockReturnValue(late);
+  await expect
+    .element(page.getByText(/^Not undone · Too late to undo since .* · The email had already left/))
+    .toBeVisible();
+  await expect.element(undo).toHaveAttribute("aria-disabled", "true");
+  clock.mockRestore();
 });
 
 test("an order goes through its steps, and the focus stays on the page", async () => {

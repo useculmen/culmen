@@ -33,6 +33,7 @@ import { TextArea } from "./text-area/text-area.tsx";
 import { TextField } from "./text-field/text-field.tsx";
 import { TimeField } from "./time-field/time-field.tsx";
 import { Toggle } from "./toggle/toggle.tsx";
+import { UndoDeadline } from "./undo-deadline/undo-deadline.tsx";
 
 const cleanups: (() => void)[] = [];
 afterEach(() => {
@@ -504,6 +505,7 @@ test("an agent cannot answer or approve in place of the person", async () => {
         onAnswer={() => {}}
       />
       <ChangeReview changes={changeReviewFixture} onKeep={() => {}} onUndo={() => {}} />
+      <UndoDeadline onUndo={() => {}} onExtend={() => {}} until={Date.now() + 120_000} />
     </>
   ));
   expect(agent.snapshot().filter(({ offPage }) => !offPage)).toEqual([]);

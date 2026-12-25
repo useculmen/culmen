@@ -18,6 +18,7 @@ import { Suggestions } from "@culmen/solid/suggestions";
 import { ToolCall } from "@culmen/solid/tool-call";
 import { For, Show, useContext } from "solid-js";
 import { DeskContext } from "../desk/context.ts";
+import { holdMinutes } from "../desk/outbox.ts";
 import { suggestions } from "./sample-agent.ts";
 
 const toolNames: Record<string, string> = {
@@ -87,11 +88,13 @@ export function AssistantPanel(props: { onClose: () => void }) {
           {(approval) => (
             <ApprovalRequest
               title={`${approval().title}?`}
+              undo="possible"
+              undoLabel={`Each email can be undone for ${holdMinutes} minutes.`}
               onApprove={() => decide(true)}
               onDeny={() => decide(false)}
             >
               <Markdown>
-                {`To the customers of ${approval().orders.join(", ")}:\n\n> ${approval().message}\n\nAn email cannot be taken back.`}
+                {`To the customers of ${approval().orders.join(", ")}:\n\n> ${approval().message}`}
               </Markdown>
             </ApprovalRequest>
           )}

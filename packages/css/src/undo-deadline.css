@@ -1,0 +1,52 @@
+@import "./button.css";
+
+@layer culmen.components {
+  .culmen-undo-deadline {
+    --culmen-undo-deadline-gap: var(--culmen-space-2);
+    --culmen-undo-deadline-time: var(--culmen-color-fg-default);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-undo-deadline-gap);
+    color: var(--culmen-color-fg-muted);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
+
+    &[data-time="soon"] {
+      --culmen-undo-deadline-time: var(--culmen-color-warning-text);
+    }
+
+    &:is([data-time="closed"], [data-status="done"], [data-status="impossible"]) {
+      --culmen-undo-deadline-time: var(--culmen-color-fg-muted);
+
+      &:not(:focus-within) > .culmen-button {
+        display: none;
+      }
+    }
+  }
+
+  .culmen-undo-deadline:not([data-time]) > .culmen-undo-deadline__extend:not(:focus) {
+    display: none;
+  }
+
+  .culmen-undo-deadline > .culmen-button[aria-disabled="true"] {
+    --culmen-button-bg-hover: var(--culmen-button-bg);
+
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .culmen-undo-deadline__line {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-undo-deadline__time {
+    color: var(--culmen-undo-deadline-time);
+    font-variant-numeric: tabular-nums;
+  }
+}
