@@ -1,22 +1,34 @@
 import "@culmen/css/whiteboard.css";
 import { launchBoard } from "@culmen/conformance/samples/whiteboard";
-import { describeWhiteboard } from "@culmen/conformance/whiteboard";
+import { describeWhiteboard, type WhiteboardContract } from "@culmen/conformance/whiteboard";
+import { checkIcon } from "@culmen/icons";
 import { mount, mountWith } from "../story-support/mount.tsx";
+import { TaskCard } from "../story-support/task-card.tsx";
 import { Whiteboard } from "./whiteboard.tsx";
 
+const drawn = (kinds: WhiteboardContract["kinds"] = []) =>
+  kinds.map((kind) => ({ ...kind, icon: checkIcon, component: TaskCard }));
+
 describeWhiteboard(
-  ({ class: className, ...props }, container) =>
+  ({ class: className, kinds, ...props }, container) =>
     mount(
       <Whiteboard
         aria-label="Release retrospective"
         defaultBoard={launchBoard}
+        kinds={drawn(kinds)}
         {...props}
         className={className}
       />,
       container,
     ),
   {
-    renderGiven: (first, container) =>
-      mountWith(first, (board) => <Whiteboard board={board} />, container),
+    renderGiven: (first, container, { class: className, kinds, ...props } = {}) =>
+      mountWith(
+        first,
+        (board) => (
+          <Whiteboard {...props} className={className} kinds={drawn(kinds)} board={board} />
+        ),
+        container,
+      ),
   },
 );

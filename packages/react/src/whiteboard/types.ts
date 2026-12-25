@@ -4,6 +4,8 @@ import type {
   WhiteboardColor,
   WhiteboardConnector,
   WhiteboardContent,
+  WhiteboardCustom,
+  WhiteboardCustomKind,
   WhiteboardEnd,
   WhiteboardForm,
   WhiteboardFrame,
@@ -19,7 +21,8 @@ import type {
   WhiteboardView,
 } from "@culmen/core/engines/whiteboard-primitive";
 import type spec from "@culmen/core/specs/whiteboard";
-import type { ComponentProps } from "react";
+import type { IconSource } from "@culmen/icons";
+import type { ComponentProps, ReactNode } from "react";
 
 export type {
   WhiteboardArrows,
@@ -27,6 +30,7 @@ export type {
   WhiteboardColor,
   WhiteboardConnector,
   WhiteboardContent,
+  WhiteboardCustom,
   WhiteboardEnd,
   WhiteboardForm,
   WhiteboardFrame,
@@ -39,10 +43,16 @@ export type {
   WhiteboardView,
 };
 
+export interface WhiteboardKind extends WhiteboardCustomKind {
+  icon?: IconSource;
+  component(props: { item: WhiteboardCustom }): ReactNode;
+}
+
 type WhiteboardSpecProps = SpecProps<typeof spec>;
 
 export interface WhiteboardProps
   extends WhiteboardSpecProps, Omit<ComponentProps<"div">, "children" | keyof WhiteboardSpecProps> {
+  kinds?: readonly WhiteboardKind[] | undefined;
   board?: WhiteboardContent<WhiteboardItem> | undefined;
   defaultBoard?: WhiteboardContent<WhiteboardItem> | undefined;
   onBoardChange?:

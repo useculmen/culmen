@@ -2,6 +2,7 @@
 
 import { whiteboardMessages } from "@culmen/core";
 import {
+  customKindOf,
   itemLabel,
   kindNameOf,
   sameValue,
@@ -17,6 +18,7 @@ import type { PrimitiveHandle } from "@ui-sdk/react/primitive";
 import { memo, useSyncExternalStore } from "react";
 import { useMessages } from "../locale/locale.tsx";
 import { Part } from "../part.tsx";
+import type { WhiteboardKind } from "./types.ts";
 
 export type WhiteboardHandle = PrimitiveHandle<typeof whiteboardPrimitive>;
 
@@ -31,12 +33,20 @@ export function useBoardState<Name extends keyof WhiteboardPrimitiveState>(
 interface ItemProps {
   canvas: WhiteboardHandle;
   item: WhiteboardItem;
+  component: WhiteboardKind["component"] | undefined;
   label: string;
   position: number;
   count: number;
 }
 
-const Item = memo(function ObjectPart({ canvas, item, label, position, count }: ItemProps) {
+const Item = memo(function ObjectPart({
+  canvas,
+  item,
+  component: Drawing,
+  label,
+  position,
+  count,
+}: ItemProps) {
   const { t } = useMessages(whiteboardMessages);
   const { id, kind, text } = item;
   const keyed =
@@ -51,7 +61,7 @@ const Item = memo(function ObjectPart({ canvas, item, label, position, count }: 
       as="div"
       role="option"
       className="culmen-whiteboard__object"
-      aria-label={label}
+      aria-label={Drawing ? undefined : label}
       aria-posinset={position}
       aria-setsize={count}
       data-object={id}
@@ -81,6 +91,13 @@ const Item = memo(function ObjectPart({ canvas, item, label, position, count }: 
         <span className="culmen-whiteboard__title" data-title="">
           {text || kindNameOf(item, t)}
         </span>
+      ) : kind === "custom" && Drawing ? (
+        <>
+          <span className="culmen-whiteboard__name">{label}</span>
+          <div className="culmen-whiteboard__custom" inert>
+            <Drawing item={item} />
+          </div>
+        </>
       ) : (
         <span className="culmen-whiteboard__text">{text}</span>
       )}
@@ -91,11 +108,13 @@ const Item = memo(function ObjectPart({ canvas, item, label, position, count }: 
 interface BoardProps {
   canvas: WhiteboardHandle;
   board: WhiteboardContent<WhiteboardItem>;
+  kinds: readonly WhiteboardKind[];
 }
 
 const ObjectList = memo(function ObjectParts({
   canvas,
   board,
+  kinds,
   hintId,
 }: BoardProps & { hintId: string }) {
   const { t } = useMessages(whiteboardMessages);
@@ -122,7 +141,8 @@ const ObjectList = memo(function ObjectParts({
               key={id}
               canvas={canvas}
               item={item}
-              label={itemLabel(item, t, (other) => places[other])}
+              component={item.kind === "custom" ? customKindOf(kinds, item)?.component : undefined}
+              label={itemLabel(item, t, kinds, (other) => places[other])}
               position={positions.get(id)!}
               count={reading.length}
             />
@@ -166,7 +186,7 @@ function Editor({ canvas, item }: { canvas: WhiteboardHandle; item: WhiteboardIt
   );
 }
 
-const OpenEditor = memo(function EditorPart({ canvas, board }: BoardProps) {
+const OpenEditor = memo(function EditorPart({ canvas, board }: Omit<BoardProps, "kinds">) {
   const editing = useBoardState(canvas, "editing");
   const item = editing === null ? undefined : readWhiteboard(board).places[editing];
   return item ? <Editor key={item.id} canvas={canvas} item={item} /> : null;
