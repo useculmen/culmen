@@ -21,6 +21,7 @@ export default defineSpec({
     "`x`, `y` and `value` name the fields of a row that hold its column, its row and its number. Columns and rows appear in the order first seen in the data.",
     "A cell with no row, or whose value is not a number, is blank and never 0. When two rows fill the same cell, the last one wins.",
     "The steps run from the lowest to the highest value, or between `min` and `max` when given. A value outside them takes the first or the last step, and values that are all equal take the middle one.",
+    "When the lowest is below 0 and the highest above it, the scale has two sides: 0 is neutral, two steps of a second color show values below it and two steps of the first show values above. The larger of the two distances from 0 sets the size of a step on both sides, so their colors compare. The legend then shows the lowest value, 0 and the highest.",
     "Where the table is wider than its space, it scrolls sideways and the row headers stay in view.",
   ],
   parts: {
@@ -37,6 +38,7 @@ export default defineSpec({
     legend: { element: "div" },
     end: { element: "span" },
     step: { element: "span" },
+    zero: { element: "span" },
   },
   props: {},
   data: {
@@ -61,8 +63,13 @@ export default defineSpec({
     slots: {},
     attributes: {},
   },
-  dataAttributes: ["data-level"],
-  cssVars: ["--culmen-heatmap-bg", "--culmen-heatmap-hue", "--culmen-heatmap-gap"],
+  dataAttributes: ["data-level", "data-scale"],
+  cssVars: [
+    "--culmen-heatmap-bg",
+    "--culmen-heatmap-hue",
+    "--culmen-heatmap-low-hue",
+    "--culmen-heatmap-gap",
+  ],
   keyboard: {
     Tab: "focus the region that scrolls the table",
     ArrowRight: "scroll the focused table sideways",

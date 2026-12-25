@@ -69,6 +69,22 @@ export function describeHeatmap(render: Render) {
       expect(new Set(colors).size).toBe(5);
     });
 
+    test.each(["light", "dark"])(
+      "keeps both sides of a two-sided scale readable and distinct in %s mode",
+      (mode) => {
+        document.body.dataset.mode = mode;
+        const root = mount() as HTMLElement;
+        root.dataset.scale = "two-sided";
+        const cell = root.querySelector("tbody td")!;
+        const colors = [1, 2, 3, 4, 5].map((level) => {
+          cell.setAttribute("data-level", String(level));
+          expect(contrast(cell)).toBeGreaterThanOrEqual(4.5);
+          return getComputedStyle(cell).backgroundColor;
+        });
+        expect(new Set(colors).size).toBe(5);
+      },
+    );
+
     test("keeps the row headers in view while a wide table scrolls", () => {
       const host = document.createElement("main");
       host.style.inlineSize = "12rem";

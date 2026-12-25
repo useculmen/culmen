@@ -36,7 +36,11 @@ export function Heatmap(props: HeatmapProps) {
   const layout = createMemo(() => heatmapLayout(props));
   const number = createMemo(() => new Intl.NumberFormat(locale(), props.format));
   return (
-    <div {...rest} class={["culmen-heatmap", props.class]}>
+    <div
+      {...rest}
+      class={["culmen-heatmap", props.class]}
+      data-scale={layout().twoSided ? "two-sided" : undefined}
+    >
       <div class="culmen-heatmap__scroll" role="region" tabindex="0" aria-labelledby={captionId}>
         <table class="culmen-heatmap__table">
           <caption class="culmen-heatmap__caption" id={captionId}>
@@ -93,7 +97,16 @@ export function Heatmap(props: HeatmapProps) {
         <div class="culmen-heatmap__legend" aria-hidden="true">
           <span class="culmen-heatmap__end">{number().format(layout().low!)}</span>
           <For each={heatmapLevels}>
-            {(level) => <span class="culmen-heatmap__step" data-level={level} />}
+            {(level) => (
+              <Show
+                when={level === 3 && layout().twoSided}
+                fallback={<span class="culmen-heatmap__step" data-level={level} />}
+              >
+                <span class="culmen-heatmap__zero" data-level={level}>
+                  {number().format(0)}
+                </span>
+              </Show>
+            )}
           </For>
           <span class="culmen-heatmap__end">{number().format(layout().high!)}</span>
         </div>
