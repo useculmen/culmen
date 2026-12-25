@@ -1,4 +1,5 @@
-import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, omit, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import {
   chartLayout,
   chartSpot,
@@ -27,7 +28,8 @@ export interface ChartPress {
   series: string;
 }
 
-export interface ChartProps extends ChartSpecProps {
+export interface ChartProps
+  extends ChartSpecProps, Omit<JSX.HTMLAttributes<HTMLElement>, keyof ChartSpecProps | "children"> {
   "aria-label": string;
   data: readonly ChartRow[];
   x: string;
@@ -58,6 +60,24 @@ const lineSlots = (kind: ChartKind, { series }: ChartLayout) =>
 
 export function Chart(props: ChartProps) {
   const { t } = useMessages(chartMessages);
+  const rest = omit(
+    props,
+    "aria-label",
+    "data",
+    "x",
+    "series",
+    "bubble",
+    "bubbleLabel",
+    "total",
+    "targets",
+    "kind",
+    "stacked",
+    "onPointPress",
+    "xLabel",
+    "format",
+    "dataLabel",
+    "class",
+  );
   const plot = createPlot();
 
   const kind = () => props.kind ?? "bar";
@@ -133,6 +153,7 @@ export function Chart(props: ChartProps) {
 
   return (
     <ChartFrame
+      attributes={rest}
       aria-label={props["aria-label"]}
       class={props.class}
       kind={kind()}

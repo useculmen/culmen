@@ -3,11 +3,14 @@ import type { DataTableSort } from "@culmen/core/data-table";
 import type { PivotField, PivotLayout, PivotSource } from "@culmen/core/engines/pivot";
 import type { FilterRule } from "@culmen/core/filter";
 import type spec from "@culmen/core/specs/pivot-table";
-import type { ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 
 type PivotTableSpecProps = SpecProps<typeof spec>;
 
-export interface PivotTableProps extends PivotTableSpecProps {
+export interface PivotTableProps
+  extends
+    PivotTableSpecProps,
+    Omit<ComponentPropsWithRef<"div">, keyof PivotTableSpecProps | "children"> {
   "aria-label": string;
   source: PivotSource;
   fields: readonly PivotField[];

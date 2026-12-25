@@ -30,6 +30,8 @@ export interface ChartContract extends SpecProps<typeof spec> {
   bubble?: string;
   bubbleLabel?: string;
   total?: string;
+  id?: string;
+  "data-testid"?: string;
   series?: readonly ChartSeries[];
   targets?: readonly ChartTarget[];
   onPointPress?: (
@@ -463,6 +465,11 @@ export function describeChart(render: Render, { scripted = true } = {}) {
     test("keeps the plot at --culmen-chart-height", async () => {
       const plot = part(await mount(), "plot")!;
       expect(plot.getBoundingClientRect().height).toBe(256);
+    });
+
+    test.runIf(scripted)("forwards an id and data attributes to the root", async () => {
+      const root = await mount({ id: "app-part", "data-testid": "part" });
+      expect([root.id, root.dataset["testid"]]).toEqual(["app-part", "part"]);
     });
 
     test("forwards class to the root", async () => {

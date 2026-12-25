@@ -1,15 +1,16 @@
 import { createPopoverController } from "@ui-sdk/solid/popover";
 import { createEffect, createSignal, flush, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { tourMessages } from "@culmen/core";
 import { Button } from "../button/button.tsx";
 import { ignoreHeldEnter } from "../held-enter.ts";
 import { useMessages } from "../locale/locale.tsx";
 import { createSpeaker } from "../speaker.ts";
-import { Popover } from "../popover/popover.tsx";
+import { Popover, type PopoverContentProps } from "../popover/popover.tsx";
 import type { TourStep } from "./tour.tsx";
 
 export interface TourCardProps {
-  class: string | undefined;
+  attributes: JSX.HTMLAttributes<HTMLDivElement> & { class?: string };
   open: boolean;
   step: TourStep;
   index: number;
@@ -149,8 +150,14 @@ export function TourCard(props: TourCardProps) {
         }}
       >
         <Popover.Content
-          ref={card}
-          class={["culmen-tour", props.class]}
+          {...(props.attributes as PopoverContentProps)}
+          ref={[
+            props.attributes.ref,
+            (element: HTMLDivElement) => {
+              card = element;
+            },
+          ]}
+          class={["culmen-tour", props.attributes.class]}
           anchor={target() ?? middle}
           side={props.step.side ?? "bottom"}
           sideOffset={gap}

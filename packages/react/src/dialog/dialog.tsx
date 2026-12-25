@@ -110,19 +110,13 @@ export function Content({
   );
 }
 
-export function Title({ className, children }: DialogTextProps) {
-  return (
-    <DialogTitlePart className={classes("culmen-dialog__title", className)}>
-      {children}
-    </DialogTitlePart>
-  );
+export function Title({ className, ...rest }: DialogTextProps) {
+  return <DialogTitlePart {...rest} className={classes("culmen-dialog__title", className)} />;
 }
 
-export function Description({ className, children }: DialogTextProps) {
+export function Description({ className, ...rest }: DialogTextProps) {
   return (
-    <DialogDescriptionPart className={classes("culmen-dialog__description", className)}>
-      {children}
-    </DialogDescriptionPart>
+    <DialogDescriptionPart {...rest} className={classes("culmen-dialog__description", className)} />
   );
 }
 

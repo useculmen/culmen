@@ -78,6 +78,8 @@ export function DataGrid<T extends object>({
   references,
   onRefer,
   className,
+  style,
+  ...rest
 }: DataGridProps<T>) {
   const { t, locale } = useMessages(messages);
   const messageId = useId();
@@ -251,10 +253,12 @@ export function DataGrid<T extends object>({
 
   return (
     <div
+      {...rest}
       className={classes("culmen-data-grid", className)}
       data-density={density}
       style={
         {
+          ...style,
           "--culmen-data-grid-columns": layout.template,
           "--culmen-data-grid-width": layout.width,
           "--culmen-data-grid-pinned": layout.pinned,

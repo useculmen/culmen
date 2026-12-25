@@ -1,6 +1,6 @@
 import type { ChangeDetails, CommandPaletteData, ToolCall } from "@culmen/core";
 import type { AgentTool, ToolResult } from "@culmen/core/engines/bridge";
-import type { ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 
 export type {
   CommandPaletteData,
@@ -18,7 +18,10 @@ export interface CommandPaletteModel {
   onResults?: ((results: readonly ToolResult[]) => void) | undefined;
 }
 
-export interface CommandPaletteProps {
+export interface CommandPaletteProps extends Omit<
+  ComponentPropsWithRef<"div">,
+  "children" | "aria-label"
+> {
   className?: string | undefined;
   items: CommandPaletteData;
   search?:

@@ -85,6 +85,8 @@ interface LinkedColumn extends GridColumn<GridTask> {
 
 export interface DataGridContract extends SpecProps<typeof spec>, ReferenceProps {
   class?: string;
+  id?: string;
+  "data-testid"?: string;
   source: RowSource<GridTask>;
   columns?: readonly LinkedColumn[];
   sort?: DataTableSort | null;
@@ -445,6 +447,11 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
     test("defines every documented CSS variable", async () => {
       const style = getComputedStyle((await mount()).root);
       for (const name of spec.cssVars) expect(style.getPropertyValue(name)).not.toBe("");
+    });
+
+    test.runIf(scripted)("forwards an id and data attributes to the root", async () => {
+      const { root } = await mount({ id: "app-part", "data-testid": "part" });
+      expect([root.id, root.dataset["testid"]]).toEqual(["app-part", "part"]);
     });
 
     test("forwards class to the root", async () => {

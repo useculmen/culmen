@@ -13,6 +13,8 @@ interface TourChange {
 export interface TourContract {
   steps: { target?: string; title: string; description: string }[];
   class?: string;
+  id?: string;
+  "data-testid"?: string;
   onOpenChange?: (open: boolean, details: TourChange) => void;
   onStepChange?: (step: number, details: TourChange) => void;
 }
@@ -102,6 +104,12 @@ export function describeTour(render: Render, { scripted = true } = {}) {
     });
 
     describe.runIf(scripted)("behavior", () => {
+      test("forwards an id and data attributes to the card", async () => {
+        await mount({ id: "app-tour", "data-testid": "part" });
+        await expect.poll(() => card()?.id).toBe("app-tour");
+        expect(card()!.dataset["testid"]).toBe("part");
+      });
+
       test("walks each step by keyboard, lights its target and returns focus", async () => {
         const onOpenChange = vi.fn();
         const onStepChange = vi.fn();

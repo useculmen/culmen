@@ -266,18 +266,12 @@ export function Handle({ className, ...rest }: DrawerHandleProps) {
   );
 }
 
-export function Title({ className, children }: DrawerTextProps) {
-  return (
-    <DrawerTitlePart className={classes("culmen-drawer__title", className)}>
-      {children}
-    </DrawerTitlePart>
-  );
+export function Title({ className, ...rest }: DrawerTextProps) {
+  return <DrawerTitlePart {...rest} className={classes("culmen-drawer__title", className)} />;
 }
 
-export function Description({ className, children }: DrawerTextProps) {
+export function Description({ className, ...rest }: DrawerTextProps) {
   return (
-    <DrawerDescriptionPart className={classes("culmen-drawer__description", className)}>
-      {children}
-    </DrawerDescriptionPart>
+    <DrawerDescriptionPart {...rest} className={classes("culmen-drawer__description", className)} />
   );
 }

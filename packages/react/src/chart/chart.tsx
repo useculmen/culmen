@@ -259,7 +259,7 @@ export function Chart({
   format,
   dataLabel,
   className,
-  ref,
+  ...rest
 }: ChartProps) {
   const { t } = useMessages(chartMessages);
   const latest = useRef({ data, onPointPress });
@@ -314,9 +314,9 @@ export function Chart({
 
   return (
     <ChartFrame
+      attributes={rest}
       aria-label={label}
       className={className}
-      ref={ref}
       kind={kind}
       stacked={stacked}
       plot={plot.ref}

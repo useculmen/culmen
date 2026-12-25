@@ -2,7 +2,7 @@ import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type { DataTableColumn, DataTableSort, SubRowsOf } from "@culmen/core/data-table";
 import type { FilterRule } from "@culmen/core/filter";
 import type spec from "@culmen/core/specs/data-table";
-import type { ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 
 type DataTableSpecProps = SpecProps<typeof spec>;
 
@@ -13,7 +13,7 @@ export interface DataTableColumnProps<T extends object> extends DataTableColumn<
   total?: (rows: readonly T[]) => ReactNode;
 }
 
-export interface DataTableProps<T extends object> extends DataTableSpecProps {
+export interface DataTableOptions<T extends object> extends DataTableSpecProps {
   caption: string;
   data: readonly T[];
   columns: readonly DataTableColumnProps<T>[];
@@ -61,5 +61,9 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
   onColumnWidthsChange?:
     | ((widths: Record<string, number>, details: ChangeDetails) => void)
     | undefined;
-  className?: string | undefined;
 }
+
+export interface DataTableProps<T extends object>
+  extends
+    DataTableOptions<T>,
+    Omit<ComponentPropsWithRef<"div">, keyof DataTableOptions<T> | "children"> {}

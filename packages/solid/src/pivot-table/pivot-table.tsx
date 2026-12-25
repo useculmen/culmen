@@ -5,6 +5,7 @@ import {
   deep,
   flush,
   For,
+  omit,
   onSettled,
   Show,
   untrack,
@@ -47,7 +48,10 @@ import { createNotice, createSpeaker } from "../speaker.ts";
 
 type PivotTableSpecProps = SpecProps<typeof spec>;
 
-export interface PivotTableProps extends PivotTableSpecProps {
+export interface PivotTableProps
+  extends
+    PivotTableSpecProps,
+    Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof PivotTableSpecProps | "children"> {
   "aria-label": string;
   source: PivotSource;
   fields: readonly PivotField[];
@@ -73,6 +77,26 @@ const noFilters: readonly FilterRule[] = [];
 
 export function PivotTable(props: PivotTableProps) {
   const { t, locale } = useMessages(pivotTableMessages);
+  const rest = omit(
+    props,
+    "aria-label",
+    "source",
+    "fields",
+    "density",
+    "fixed",
+    "layout",
+    "defaultLayout",
+    "filters",
+    "sort",
+    "defaultSort",
+    "collapsedGroups",
+    "defaultCollapsedGroups",
+    "empty",
+    "onLayoutChange",
+    "onSortChange",
+    "onCollapsedGroupsChange",
+    "class",
+  );
   const speaker = createSpeaker(() => ({ level: "quiet" }));
   const [ownLayout, setOwnLayout] = createSignal(untrack(() => props.defaultLayout ?? emptyLayout));
   const [ownSort, setOwnSort] = createSignal(untrack(() => props.defaultSort ?? null));
@@ -183,7 +207,13 @@ export function PivotTable(props: PivotTableProps) {
 
   return (
     <div
-      ref={root}
+      {...rest}
+      ref={[
+        props.ref,
+        (element: HTMLDivElement) => {
+          root = element;
+        },
+      ]}
       class={["culmen-pivot-table", props.class]}
       data-density={props.density ?? "comfortable"}
     >

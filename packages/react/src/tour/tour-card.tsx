@@ -2,13 +2,14 @@
 
 import { tourMessages } from "@culmen/core";
 import { createPopoverController } from "@ui-sdk/react/popover";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "../button/button.tsx";
 import { classes } from "../classes.ts";
 import { useMessages } from "../locale/locale.tsx";
+import { mergeRefs } from "../refs.ts";
 import { ignoreHeldEnter } from "../menu/held-enter.ts";
-import { Popover } from "../popover/index.ts";
+import { Popover, type PopoverContentProps } from "../popover/index.ts";
 import { useSpeaker } from "../speak.ts";
 import type { TourCardProps, TourStep } from "./types.ts";
 
@@ -39,11 +40,22 @@ function TourText({ title, description }: Pick<TourStep, "title" | "description"
   );
 }
 
-export function TourCard({ className, open, step, index, total, onStep, onClose }: TourCardProps) {
+export function TourCard({
+  className,
+  open,
+  step,
+  index,
+  total,
+  onStep,
+  onClose,
+  ref,
+  ...rest
+}: TourCardProps) {
   const { t } = useMessages(tourMessages);
   const [controller] = useState(() => createPopoverController());
   const [target, setTarget] = useState<HTMLElement>();
   const card = useRef<HTMLDivElement>(null);
+  const attachCard = useMemo(() => mergeRefs<HTMLDivElement | null>(card, ref), [ref]);
   const next = useRef<HTMLButtonElement>(null);
   const spotlight = useRef<HTMLDivElement>(null);
   const before = useRef<Element>(null);
@@ -150,7 +162,8 @@ export function TourCard({ className, open, step, index, total, onStep, onClose 
         }}
       >
         <Popover.Content
-          ref={card}
+          {...(rest as PopoverContentProps)}
+          ref={attachCard}
           className={classes("culmen-tour", className)}
           anchor={target ?? middle}
           side={step.side ?? "bottom"}

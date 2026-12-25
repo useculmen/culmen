@@ -32,9 +32,11 @@ export type PopoverTriggerProps = ButtonLookProps<ComponentProps<typeof PopoverT
 
 export type PopoverCloseProps = ButtonLookProps<ComponentProps<typeof PopoverClosePart>>;
 
-export interface PopoverTextProps {
+type PopoverTitleProps = ComponentProps<typeof PopoverTitlePart>;
+
+export interface PopoverTextProps extends Omit<PopoverTitleProps, "class" | "render" | "children"> {
   class?: string;
-  children: ComponentProps<typeof PopoverTitlePart>["children"];
+  children: PopoverTitleProps["children"];
 }
 
 const Trigger: (props: PopoverTriggerProps) => JSX.Element = withButtonLook(PopoverTriggerPart);
@@ -54,19 +56,13 @@ function Content(props: PopoverContentProps) {
 }
 
 function Title(props: PopoverTextProps) {
-  return (
-    <PopoverTitlePart class={["culmen-popover__title", props.class]}>
-      {props.children}
-    </PopoverTitlePart>
-  );
+  const rest = omit(props, "class");
+  return <PopoverTitlePart {...rest} class={["culmen-popover__title", props.class]} />;
 }
 
 function Description(props: PopoverTextProps) {
-  return (
-    <PopoverDescriptionPart class={["culmen-popover__description", props.class]}>
-      {props.children}
-    </PopoverDescriptionPart>
-  );
+  const rest = omit(props, "class");
+  return <PopoverDescriptionPart {...rest} class={["culmen-popover__description", props.class]} />;
 }
 
 function Root(props: PopoverRootProps) {

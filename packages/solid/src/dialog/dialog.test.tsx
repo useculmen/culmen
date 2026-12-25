@@ -7,14 +7,18 @@ import { afterEach, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { Dialog, type DialogRootProps } from "./dialog.tsx";
 
+const own = (id: string | undefined) => (id === undefined ? {} : { id });
+
 describeDialog((props, container) => {
   const dispose = render(
     () => (
       <Dialog.Root defaultOpen={props.defaultOpen ?? false}>
         <Dialog.Trigger>Open</Dialog.Trigger>
         <Dialog.Content size={props.size ?? "md"} class={props.class ?? ""}>
-          <Dialog.Title>{props.title}</Dialog.Title>
-          <Dialog.Description>{props.description}</Dialog.Description>
+          <Dialog.Title {...own(props.titleId)} data-testid="title">
+            {props.title}
+          </Dialog.Title>
+          <Dialog.Description {...own(props.descriptionId)}>{props.description}</Dialog.Description>
           <Dialog.Body>{props.text}</Dialog.Body>
           <Dialog.Actions>
             <Dialog.Close variant="outline">Close</Dialog.Close>

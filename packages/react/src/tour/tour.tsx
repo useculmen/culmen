@@ -7,7 +7,6 @@ import type { TourCardProps, TourProps } from "./types.ts";
 const loadCard = () => import("./tour-card.tsx");
 
 export function Tour({
-  className,
   steps,
   open: givenOpen,
   defaultOpen = false,
@@ -15,6 +14,7 @@ export function Tour({
   step: givenStep,
   defaultStep = 0,
   onStepChange,
+  ...rest
 }: TourProps) {
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const [ownStep, setOwnStep] = useState<number>();
@@ -49,7 +49,7 @@ export function Tour({
     loaded &&
     step && (
       <loaded.Card
-        className={className}
+        {...rest}
         open={open}
         step={step}
         index={index}

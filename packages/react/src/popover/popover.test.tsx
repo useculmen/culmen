@@ -4,6 +4,8 @@ import { describePopover } from "@culmen/conformance/popover";
 import { mount } from "../story-support/mount.tsx";
 import { Popover } from "./index.ts";
 
+const own = (id: string | undefined) => (id === undefined ? {} : { id });
+
 describePopover((props, container) =>
   mount(
     <Popover.Root defaultOpen={props.defaultOpen ?? false}>
@@ -13,8 +15,10 @@ describePopover((props, container) =>
         align={props.align ?? "center"}
         className={props.class}
       >
-        <Popover.Title>{props.title}</Popover.Title>
-        <Popover.Description>{props.description}</Popover.Description>
+        <Popover.Title {...own(props.titleId)} data-testid="title">
+          {props.title}
+        </Popover.Title>
+        <Popover.Description {...own(props.descriptionId)}>{props.description}</Popover.Description>
         <Popover.Close variant="outline">Done</Popover.Close>
       </Popover.Content>
     </Popover.Root>,

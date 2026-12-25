@@ -5,6 +5,8 @@ import { render } from "@solidjs/web";
 import { flush } from "solid-js";
 import { Popover } from "./popover.tsx";
 
+const own = (id: string | undefined) => (id === undefined ? {} : { id });
+
 describePopover((props, container) => {
   const dispose = render(
     () => (
@@ -15,8 +17,12 @@ describePopover((props, container) => {
           align={props.align ?? "center"}
           class={props.class ?? ""}
         >
-          <Popover.Title>{props.title}</Popover.Title>
-          <Popover.Description>{props.description}</Popover.Description>
+          <Popover.Title {...own(props.titleId)} data-testid="title">
+            {props.title}
+          </Popover.Title>
+          <Popover.Description {...own(props.descriptionId)}>
+            {props.description}
+          </Popover.Description>
           <Popover.Close variant="outline">Done</Popover.Close>
         </Popover.Content>
       </Popover.Root>

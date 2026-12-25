@@ -1,0 +1,6 @@
+---
+"@culmen/solid": minor
+"@culmen/react": minor
+---
+
+The title and description of Dialog, AlertDialog, Drawer and Popover take an id, data attributes and every other attribute of their element. So do the roots of Chart, CommandPalette, DataGrid, DataTable, PivotTable and Tour.

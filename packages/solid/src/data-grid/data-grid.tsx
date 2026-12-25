@@ -8,6 +8,7 @@ import {
   createUniqueId,
   deep,
   flush,
+  omit,
   onCleanup,
   onSettled,
   untrack,
@@ -77,7 +78,11 @@ export interface DataGridColumnProps<T extends object> extends GridColumn<T> {
   href?: (row: T) => string | UrlLink | undefined;
 }
 
-export interface DataGridProps<T extends object> extends DataGridSpecProps, ReferenceProps {
+export interface DataGridProps<T extends object>
+  extends
+    DataGridSpecProps,
+    ReferenceProps,
+    Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof DataGridSpecProps | "children"> {
   "aria-label": string;
   source: RowSource<T>;
   columns: readonly DataGridColumnProps<T>[];
@@ -210,6 +215,39 @@ function Editor<T extends object>(props: {
 
 export function DataGrid<T extends object>(props: DataGridProps<T>) {
   const { t, locale } = useMessages(messages);
+  const rest = omit(
+    props,
+    "aria-label",
+    "source",
+    "columns",
+    "density",
+    "sort",
+    "defaultSort",
+    "filters",
+    "defaultFilters",
+    "groupBy",
+    "collapsedGroups",
+    "defaultCollapsedGroups",
+    "staged",
+    "isOutline",
+    "empty",
+    "onSortChange",
+    "onCollapsedGroupsChange",
+    "onCellsChange",
+    "columnResize",
+    "columnMove",
+    "columnOrder",
+    "defaultColumnOrder",
+    "columnWidths",
+    "defaultColumnWidths",
+    "onColumnOrderChange",
+    "onColumnWidthsChange",
+    "surface",
+    "references",
+    "onRefer",
+    "class",
+    "style",
+  );
   const speaker = createSpeaker(() => ({ level: "quiet" }));
   const id = createUniqueId();
   const given = createMemo<readonly DataGridColumnProps<T>[]>((last) =>
@@ -259,6 +297,17 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     move: props.columnMove ?? false,
     resize: props.columnResize ?? false,
   });
+  const style = () => {
+    const own = {
+      "--culmen-data-grid-columns": layout().template,
+      "--culmen-data-grid-width": layout().width,
+      "--culmen-data-grid-pinned": layout().pinned,
+      ...(props.columnResize && insetProperties(columns(), layout())),
+    };
+    if (typeof props.style !== "string") return { ...(props.style || undefined), ...own };
+    const sizes = Object.entries(own).map(([name, size]) => `; ${name}: ${size}`);
+    return props.style + sizes.join("");
+  };
   const blocks = createMemo(() => state().blocks);
   const drafts = createMemo(() => state().drafts);
   const stagedCells = createMemo(() => state().stagedCells);
@@ -869,14 +918,10 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
 
   return (
     <div
+      {...rest}
       class={["culmen-data-grid", props.class]}
       data-density={props.density ?? "comfortable"}
-      style={{
-        "--culmen-data-grid-columns": layout().template,
-        "--culmen-data-grid-width": layout().width,
-        "--culmen-data-grid-pinned": layout().pinned,
-        ...(props.columnResize && insetProperties(columns(), layout())),
-      }}
+      style={style()}
     >
       <div
         ref={viewport}

@@ -1,5 +1,5 @@
 import type { ChangeDetails } from "@culmen/core";
-import type { ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 import type { PopoverSide } from "../popover/types.ts";
 
 export interface TourStep {
@@ -9,7 +9,7 @@ export interface TourStep {
   side?: PopoverSide | undefined;
 }
 
-export interface TourProps {
+export interface TourProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
   className?: string | undefined;
   steps: readonly TourStep[];
   open?: boolean | undefined;
@@ -20,8 +20,7 @@ export interface TourProps {
   onStepChange?: ((step: number, details: ChangeDetails) => void) | undefined;
 }
 
-export interface TourCardProps {
-  className: string | undefined;
+export interface TourCardProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
   open: boolean;
   step: TourStep;
   index: number;

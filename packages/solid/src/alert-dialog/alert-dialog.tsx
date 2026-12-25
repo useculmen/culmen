@@ -28,9 +28,14 @@ export type AlertDialogTriggerProps = ButtonLookProps<
 
 export type AlertDialogCloseProps = ButtonLookProps<ComponentProps<typeof AlertDialogClosePart>>;
 
-export interface AlertDialogTextProps {
+type AlertDialogTitleProps = ComponentProps<typeof AlertDialogTitlePart>;
+
+export interface AlertDialogTextProps extends Omit<
+  AlertDialogTitleProps,
+  "class" | "render" | "children"
+> {
   class?: string;
-  children: ComponentProps<typeof AlertDialogTitlePart>["children"];
+  children: AlertDialogTitleProps["children"];
 }
 
 export type AlertDialogBodyProps = ScrollBodyProps;
@@ -56,18 +61,17 @@ function Content(props: AlertDialogContentProps) {
 }
 
 function Title(props: AlertDialogTextProps) {
-  return (
-    <AlertDialogTitlePart class={["culmen-alert-dialog__title", props.class]}>
-      {props.children}
-    </AlertDialogTitlePart>
-  );
+  const rest = omit(props, "class");
+  return <AlertDialogTitlePart {...rest} class={["culmen-alert-dialog__title", props.class]} />;
 }
 
 function Description(props: AlertDialogTextProps) {
+  const rest = omit(props, "class");
   return (
-    <AlertDialogDescriptionPart class={["culmen-alert-dialog__description", props.class]}>
-      {props.children}
-    </AlertDialogDescriptionPart>
+    <AlertDialogDescriptionPart
+      {...rest}
+      class={["culmen-alert-dialog__description", props.class]}
+    />
   );
 }
 

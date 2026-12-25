@@ -5,7 +5,7 @@ import type { StagedChanges } from "@culmen/core/engines/operate";
 import type { FilterRule } from "@culmen/core/filter";
 import type spec from "@culmen/core/specs/data-grid";
 import type { UrlLink } from "@culmen/core/url-state";
-import type { ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 
 type DataGridSpecProps = SpecProps<typeof spec>;
 
@@ -14,7 +14,11 @@ export interface DataGridColumnProps<T extends object> extends GridColumn<T> {
   href?: (row: T) => string | UrlLink | undefined;
 }
 
-export interface DataGridProps<T extends object> extends DataGridSpecProps, ReferenceProps {
+export interface DataGridProps<T extends object>
+  extends
+    DataGridSpecProps,
+    ReferenceProps,
+    Omit<ComponentPropsWithRef<"div">, keyof DataGridSpecProps | "children"> {
   "aria-label": string;
   source: RowSource<T>;
   columns: readonly DataGridColumnProps<T>[];

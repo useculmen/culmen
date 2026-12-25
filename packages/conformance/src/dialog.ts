@@ -20,6 +20,8 @@ export interface DialogContract extends SpecProps<typeof spec> {
   class?: string;
   title: string;
   description: string;
+  titleId?: string;
+  descriptionId?: string;
   text?: string;
   defaultOpen?: boolean;
 }
@@ -144,6 +146,21 @@ export function describeDialog(render: Render, { scripted = true } = {}) {
       const style = getComputedStyle(dialog()!);
       for (const name of spec.cssVars) expect(style.getPropertyValue(name)).not.toBe("");
     });
+
+    test.runIf(scripted)(
+      "is still named and described by parts with an id of their own",
+      async () => {
+        await mount({ titleId: "app-title", descriptionId: "app-description", defaultOpen: true });
+        const root = document.querySelector<HTMLElement>(".culmen-dialog")!;
+        const title = root.querySelector<HTMLElement>("#app-title")!;
+        expect(title.dataset["testid"]).toBe("title");
+        await expect.poll(() => root.getAttribute("aria-labelledby")).toBe("app-title");
+        expect(root).toHaveAccessibleName(title.textContent);
+        expect(root).toHaveAccessibleDescription(
+          root.querySelector("#app-description")!.textContent,
+        );
+      },
+    );
 
     test("forwards class to the dialog", async () => {
       const { dialog } = await mount({ class: "app-share", defaultOpen: true });

@@ -54,6 +54,8 @@ export const dataTableFixture = {
 
 export interface DataTableContract extends SpecProps<typeof spec> {
   class?: string;
+  id?: string;
+  "data-testid"?: string;
   people?: readonly Person[];
   onSelectionChange?: (ids: string[]) => void;
   pageSizes?: readonly number[];
@@ -918,6 +920,11 @@ export function describeDataTable(render: Render, { scripted = true } = {}) {
       const root = await mount({ selectable: true });
       for (const box of root.querySelectorAll(".culmen-data-table__select"))
         expect(box.getBoundingClientRect().width).toBeGreaterThanOrEqual(16);
+    });
+
+    test.runIf(scripted)("forwards an id and data attributes to the root", async () => {
+      const root = await mount({ id: "app-part", "data-testid": "part" });
+      expect([root.id, root.dataset["testid"]]).toEqual(["app-part", "part"]);
     });
 
     test("forwards class to the root", async () => {
