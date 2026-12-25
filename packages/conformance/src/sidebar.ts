@@ -359,6 +359,20 @@ export function describeSidebarSections(render: RenderSections) {
       await expect.poll(() => document.activeElement).toBe(handle);
     });
 
+    test("move from the handle with Alt and an arrow key, which does not open its menu", async () => {
+      const reasons: string[] = [];
+      const { named, labels } = mount({ onChange: ({ reason }) => reasons.push(reason) });
+      const handle = named("Move Pinned");
+      handle.focus();
+      await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+      await expect.poll(() => texts(labels())).toEqual(["Research", "Pinned"]);
+      await expect.poll(() => document.activeElement).toBe(handle);
+      await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+      expect(texts(labels())).toEqual(["Research", "Pinned"]);
+      expect(handle.getAttribute("aria-expanded")).toBe("false");
+      expect(reasons).toEqual(["move-key"]);
+    });
+
     test("move by dragging the handle, which does not open its menu", async () => {
       const { named, labels } = mount();
       await userEvent.dragAndDrop(named("Move Pinned"), named("Move Research"), {

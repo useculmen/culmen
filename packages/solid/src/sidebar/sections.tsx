@@ -1,7 +1,7 @@
 import { createMemo, createSignal, For, omit, onCleanup, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { attributeChange, sidebarMessages, type ChangeDetails } from "@culmen/core";
-import { sidebarSectionsPrimitive } from "@culmen/core/engines/sidebar-primitive";
+import { reorderPrimitive } from "@culmen/core/engines/reorder-primitive";
 import { dragHandleIcon } from "@culmen/icons";
 import { usePrimitive } from "@ui-sdk/solid/primitive";
 import { useMessages } from "../locale/locale.tsx";
@@ -28,10 +28,10 @@ export function SidebarSections<Section extends SidebarSection>(
   const { t } = useMessages(sidebarMessages);
   const rest = omit(props, "sections", "onOrderChange", "children", "class");
   const byId = createMemo(() => new Map(props.sections.map((section) => [section.id, section])));
-  const primitive = usePrimitive(sidebarSectionsPrimitive, () => ({
+  const primitive = usePrimitive(reorderPrimitive, () => ({
     order: props.sections.map((section) => section.id),
     onOrderChange: (order, details) => props.onOrderChange(order, attributeChange(details)),
-    sectionLabel: (id) => byId().get(id)?.label,
+    itemLabel: (id) => byId().get(id)?.label,
     message: ({ type, label, position, total }) =>
       t(`sidebar.${type}`, { section: label, position, total }),
   }));
@@ -43,7 +43,7 @@ export function SidebarSections<Section extends SidebarSection>(
   );
   const step = (id: string, by: -1 | 1, event: Event, handle: HTMLElement) => {
     handle.focus();
-    primitive.api.step(id, by, event);
+    primitive.api.step(id, by, { reason: "item-press", event });
   };
   const handleOf = (section: () => Section) => () => {
     const part = useSlot("handle", () => ({ value: section().id }));
@@ -75,7 +75,7 @@ export function SidebarSections<Section extends SidebarSection>(
     <div {...rest} class={["culmen-sidebar__sections", props.class]}>
       <For each={shown()} keyed={(section) => section.id}>
         {(section) => {
-          const part = useSlot("section", () => ({ value: section().id }), {
+          const part = useSlot("item", () => ({ value: section().id }), {
             class: "culmen-sidebar__section",
           });
           return (

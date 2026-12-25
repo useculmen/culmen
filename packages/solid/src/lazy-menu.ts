@@ -42,6 +42,7 @@ export function createLazyMenu<Loaded extends object>(load: () => Promise<Loaded
       },
       onKeyDown: (event: KeyboardEvent) => {
         ignoreHeldEnter(event);
+        if (event.defaultPrevented) return;
         if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
         event.preventDefault();
         show(event.key === "ArrowDown" ? "first" : "last");

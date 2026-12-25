@@ -8,7 +8,7 @@ export default defineSpec({
     "The app's main navigation in a panel beside the page, which collapses off canvas or to icons, toggles with a shortcut and becomes a drawer when its provider is narrower than its breakpoint.",
   behavior: [
     "A group can collapse from its label, which is then a button. Its links leave the page while it is closed, so a long list costs nothing.",
-    "`SidebarSections` lets people put the groups in their own order. They drag a handle, or press it to move the group up or down.",
+    "`SidebarSections` lets people put the groups in their own order. They drag a handle, press it to move the group up or down, or press Alt and an arrow key on it.",
     "An unread link has bold text and a dot that is named Unread. With a badge, the badge takes the place of the dot.",
     "`Sidebar.ItemActions` holds the buttons of a row, and `Sidebar.ItemMenu` is a menu button for it. They appear while the pointer is over the row or focus is inside, and always on a touch screen. The menu loads when the pointer or focus first reaches its button.",
     "Inside `Sidebar.Selection`, each `Sidebar.Select` shows a checkbox over its whole row while `active` is set. Holding Shift selects every row since the last one.",
@@ -85,6 +85,7 @@ export default defineSpec({
       "expand or collapse the sidebar, or open and close it on narrow screens; set by shortcut",
     Escape: "close the sidebar drawer on narrow screens, or put back a group that is being dragged",
     "Enter / Space": "open or close a group from its label, or open the menu of a row or a handle",
+    "Alt + Up / Down arrow": "move the group one place, from its handle",
     "Shift+Space": "select every row since the last one, while rows are being selected",
   },
   a11y: {
