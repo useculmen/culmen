@@ -384,6 +384,33 @@ export function describeSidebarSections(render: RenderSections) {
       expect(named("Move Pinned").getAttribute("aria-expanded")).toBe("false");
     });
 
+    test("make room for the section while it is dragged, and Escape puts it back", async () => {
+      const { host, named, labels } = mount();
+      const handle = named("Move Pinned");
+      const { x, y } = handle.getBoundingClientRect();
+      const end = labels()[1]!.getBoundingClientRect().bottom + 40;
+      const point = (type: string, clientY: number) =>
+        handle.dispatchEvent(
+          new PointerEvent(type, {
+            bubbles: true,
+            cancelable: true,
+            pointerId: 1,
+            isPrimary: true,
+            pointerType: "mouse",
+            buttons: 1,
+            clientX: x + 4,
+            clientY,
+          }),
+        );
+      point("pointerdown", y + 4);
+      point("pointermove", end);
+      await expect.poll(() => texts(labels())).toEqual(["Research", "Pinned"]);
+      expect(host.querySelectorAll(".culmen-sidebar__section[data-dragging]")).toHaveLength(1);
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(() => texts(labels())).toEqual(["Pinned", "Research"]);
+      expect(host.querySelector("[data-dragging]")).toBeNull();
+    });
+
     test("name an unread link", () => {
       const { host } = mount();
       const unread = [...host.querySelectorAll("a")].filter((link) =>

@@ -6,6 +6,7 @@ import { dragHandleIcon } from "@culmen/icons";
 import { usePart, usePrimitive, type PrimitiveHandle } from "@ui-sdk/react/primitive";
 import type { ReactNode } from "react";
 import { classes } from "../classes.ts";
+import { useDraftedOrder } from "../drafted-order.ts";
 import { useMessages } from "../locale/locale.tsx";
 import { ActionMenu } from "../menu/action-menu.tsx";
 import type { ActionMenuProps } from "../menu/types.ts";
@@ -54,14 +55,15 @@ export function SidebarSections<Given extends SidebarSection>({
 }: SidebarSectionsProps<Given>) {
   const { t } = useMessages(sidebarMessages);
   const byId = new Map(sections.map((section) => [section.id, section]));
+  const order = sections.map(({ id }) => id);
   const primitive = usePrimitive(reorderPrimitive, {
-    order: sections.map(({ id }) => id),
-    onOrderChange: (order, details) => onOrderChange(order, attributeChange(details)),
+    order,
+    onOrderChange: (changed, details) => onOrderChange(changed, attributeChange(details)),
     itemLabel: (id) => byId.get(id)?.label,
     message: ({ type, label, position, total }) =>
       t(`sidebar.${type}`, { section: label, position, total }),
   });
-  const shown = primitive.api.reorder.order(primitive.state).flatMap((id) => byId.get(id) ?? []);
+  const shown = useDraftedOrder(primitive.instance, order).flatMap((id) => byId.get(id) ?? []);
   const step = (id: string, by: -1 | 1) => (event: Event, handle: HTMLElement) => {
     handle.focus();
     primitive.api.step(id, by, { reason: "item-press", event });
