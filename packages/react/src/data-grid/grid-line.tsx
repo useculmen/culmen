@@ -221,6 +221,7 @@ export function Line<T extends object>({
       aria-level={outline?.level}
       aria-expanded={outline?.isOpen}
       data-total={outline?.isTotal ? "" : undefined}
+      data-loading={row ? undefined : ""}
       style={
         outline?.level === undefined
           ? undefined

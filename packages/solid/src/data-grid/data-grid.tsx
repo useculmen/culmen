@@ -703,6 +703,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
         aria-level={outline()?.level}
         aria-expanded={isOpen() === undefined ? undefined : isOpen() ? "true" : "false"}
         data-total={outline()?.isTotal ? "" : undefined}
+        data-loading={row() ? undefined : ""}
         style={
           outline()?.level === undefined
             ? undefined

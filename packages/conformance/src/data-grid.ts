@@ -406,7 +406,7 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       expect(header(2).getBoundingClientRect().left).toBeCloseTo(second - 120, 0);
     });
 
-    test("is busy and leaves rows empty until they are loaded", async () => {
+    test("is busy and shows a bar in each cell until its row is loaded", async () => {
       const rows = memory();
       const answers: (() => void)[] = [];
       const { grid, cell, scrollTo } = await mount({
@@ -417,15 +417,19 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
             }),
         },
       });
+      const bar = (at: number) => getComputedStyle(cell(at, 2), "::before").content;
       expect(grid.ariaBusy).toBe("true");
       expect(cell(1, 2).textContent).toBe("");
+      expect(bar(1)).toBe('""');
       answers.shift()!();
       await settle();
       expect(grid.ariaBusy).toBeNull();
       expect(cell(1, 2).textContent).toBe("Task 1");
+      expect(bar(1)).toBe("none");
       await scrollTo(18_000);
       expect(grid.ariaBusy).toBe("true");
       expect(cell(505, 2).textContent).toBe("");
+      expect(bar(505)).toBe('""');
       expect(cell(505, 2).hasAttribute("aria-readonly")).toBe(false);
     });
 
