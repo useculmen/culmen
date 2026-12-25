@@ -1,4 +1,9 @@
-import { createRowLayout, type RowLayout, type RowPlace } from "@culmen/core/engines/grid";
+import {
+  createRowLayout,
+  dropOldSizes,
+  type RowLayout,
+  type RowPlace,
+} from "@culmen/core/engines/grid";
 import { flushSync } from "react-dom";
 
 export interface Rows {
@@ -157,6 +162,7 @@ export function createListView({ estimateSize, startsAtEnd, redraw }: ListViewOp
       const isStale = shown?.rows !== next.rows && next.rows.revision !== revision;
       followReader();
       shown = next;
+      dropOldSizes(sizes, next.rows.keys);
       const added = [...fresh];
       fresh.clear();
       if (hidden) return;

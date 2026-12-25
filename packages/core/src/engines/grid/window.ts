@@ -27,6 +27,14 @@ export interface RowLayout {
   scrollTopFor: (place: RowPlace) => number | undefined;
 }
 
+const spareSizes = 1000;
+
+export const dropOldSizes = (sizes: Map<string, number>, keys: readonly string[]) => {
+  if (sizes.size <= keys.length + spareSizes) return;
+  const shown = new Set(keys);
+  for (const key of sizes.keys()) if (!shown.has(key)) sizes.delete(key);
+};
+
 const roundSize = (size: number) => Math.round(size * 64) / 64;
 
 export function createRowLayout({ estimate }: { estimate: number }): RowLayout {
@@ -39,6 +47,7 @@ export function createRowLayout({ estimate }: { estimate: number }): RowLayout {
 
   const setRows = (next: readonly string[]) => {
     keys = next;
+    dropOldSizes(measured, keys);
     indexes = new Map(keys.map((key, index) => [key, index]));
     sums = new Float64Array(keys.length + 1);
     for (let at = 1; at < sums.length; at += 1) {
