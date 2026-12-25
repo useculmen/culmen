@@ -3,18 +3,21 @@ import type { TreeRootProps } from "../tree/types.ts";
 
 export interface RunTreeProps extends Omit<
   TreeRootProps,
+  | "accepts"
   | "activation"
   | "checkable"
   | "checked"
   | "checkStrategy"
   | "children"
   | "defaultChecked"
+  | "defaultItems"
   | "expandOnPress"
   | "items"
   | "loadChildren"
   | "mode"
   | "onCheckedChange"
   | "onExpandedChange"
+  | "onItemsChange"
   | "onValueChange"
   | "paths"
   | "renderLabel"

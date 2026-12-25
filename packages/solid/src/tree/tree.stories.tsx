@@ -84,3 +84,11 @@ export const CustomLabels: Story = {
     ),
   },
 };
+
+export const Movable: Story = {
+  render: (args) => (
+    <div style={{ "inline-size": "18rem" }}>
+      <Tree.Root {...args} items={undefined!} defaultItems={files} onItemsChange={() => {}} />
+    </div>
+  ),
+};

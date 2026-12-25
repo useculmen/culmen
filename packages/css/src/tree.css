@@ -1,3 +1,5 @@
+@import "./menu.css";
+
 @layer culmen.components {
   .culmen-tree {
     --culmen-tree-indent: var(--culmen-space-4);
@@ -46,6 +48,11 @@
     text-decoration: none;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+
+    [data-item] > & {
+      -webkit-user-select: none;
+      user-select: none;
+    }
 
     &[data-branch] {
       padding-inline-start: calc(
