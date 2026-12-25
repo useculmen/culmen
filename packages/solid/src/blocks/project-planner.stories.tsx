@@ -11,12 +11,11 @@ import "@culmen/css/gantt.css";
 import "@culmen/css/heading.css";
 import "@culmen/css/native-select.css";
 import "@culmen/css/scheduler.css";
+import "@culmen/css/segmented-control.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/table.css";
 import "@culmen/css/text.css";
 import "@culmen/css/toast.css";
-import "@culmen/css/toggle.css";
-import "@culmen/css/toggle-group.css";
 import "@culmen/css/scope-switcher.css";
 import {
   badges,
@@ -57,12 +56,11 @@ import { Heading } from "../heading/heading.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { ScopeSwitcher } from "../scope-switcher/scope-switcher.tsx";
 import { Scheduler } from "../scheduler/scheduler.tsx";
+import { SegmentedControl } from "../segmented-control/segmented-control.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { Table } from "../table/table.tsx";
 import { Text } from "../text/text.tsx";
 import { createToaster, Toaster, undoAction } from "../toast/toast.tsx";
-import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
-import { Toggle } from "../toggle/toggle.tsx";
 
 function ProjectPlanner(props: { view: View; tasks?: PlanTask[] }) {
   const toaster = createToaster();
@@ -318,23 +316,14 @@ function ProjectPlanner(props: { view: View; tasks?: PlanTask[] }) {
               done
             </Text>
           </Stack>
-          <ToggleGroup
-            aria-label="View"
-            value={[view()]}
-            onValueChange={(value, details) => {
-              const next = value.find((entry) => entry !== view());
-              if (next) setView(next as View);
-              else details.cancel();
-            }}
-          >
-            <For each={views}>
-              {(entry) => (
-                <Toggle value={entry} variant="outline" size="sm">
-                  {entry}
-                </Toggle>
-              )}
-            </For>
-          </ToggleGroup>
+          <SegmentedControl
+            label="View"
+            labelHidden
+            size="sm"
+            items={views}
+            value={view()}
+            onValueChange={(next) => setView(next as View)}
+          />
         </Stack>
         <div
           ref={(element) => (region = element)}

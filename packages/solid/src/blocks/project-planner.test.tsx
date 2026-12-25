@@ -27,7 +27,7 @@ afterEach(async () => {
 });
 
 const row = (name: string) => page.getByRole("row", { name: new RegExp(`^${name}`) });
-const view = (name: string) => page.getByRole("group", { name: "View" }).getByText(name);
+const view = (name: string) => page.getByRole("radio", { name });
 
 test("a move in the calendar shows which others move, and changes nothing until it is confirmed", async () => {
   await show("PlannerCalendar");

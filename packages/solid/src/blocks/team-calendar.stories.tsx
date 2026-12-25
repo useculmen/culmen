@@ -7,13 +7,12 @@ import "@culmen/css/heading.css";
 import "@culmen/css/native-select.css";
 import "@culmen/css/resource-timeline.css";
 import "@culmen/css/scheduler.css";
+import "@culmen/css/segmented-control.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/text-field.css";
 import "@culmen/css/text.css";
 import "@culmen/css/time-field.css";
 import "@culmen/css/toast.css";
-import "@culmen/css/toggle.css";
-import "@culmen/css/toggle-group.css";
 import "@culmen/css/visually-hidden.css";
 import {
   firstEvents,
@@ -26,7 +25,7 @@ import {
   type Layout,
 } from "@culmen/conformance/samples/team-calendar";
 import type { ScheduleChangeDetails, ScheduledEvent } from "@culmen/core/engines/time";
-import { createMemo, createSignal, For, Show, untrack } from "solid-js";
+import { createMemo, createSignal, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AppShell } from "../app-shell/app-shell.tsx";
 import { Avatar } from "../avatar/avatar.tsx";
@@ -37,13 +36,12 @@ import { Heading } from "../heading/heading.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { ResourceTimeline } from "../resource-timeline/resource-timeline.tsx";
 import { Scheduler, type ScheduleView } from "../scheduler/scheduler.tsx";
+import { SegmentedControl } from "../segmented-control/segmented-control.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { TextField } from "../text-field/text-field.tsx";
 import { Text } from "../text/text.tsx";
 import { TimeField } from "../time-field/time-field.tsx";
 import { createToaster, Toaster, undoAction } from "../toast/toast.tsx";
-import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
-import { Toggle } from "../toggle/toggle.tsx";
 
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
 
@@ -160,23 +158,14 @@ function TeamCalendar(props: { layout: Layout }) {
               value={person()}
               onValueChange={setPerson}
             />
-            <ToggleGroup
-              aria-label="Layout"
-              value={[layout()]}
-              onValueChange={(value, details) => {
-                const next = value.find((entry) => entry !== layout());
-                if (next) setLayout(next as Layout);
-                else details.cancel();
-              }}
-            >
-              <For each={layouts}>
-                {(entry) => (
-                  <Toggle value={entry} variant="outline" size="sm">
-                    {entry}
-                  </Toggle>
-                )}
-              </For>
-            </ToggleGroup>
+            <SegmentedControl
+              label="Layout"
+              labelHidden
+              size="sm"
+              items={layouts}
+              value={layout()}
+              onValueChange={(next) => setLayout(next as Layout)}
+            />
             <Button
               size="sm"
               startIcon="add"

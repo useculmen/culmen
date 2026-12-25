@@ -13,6 +13,7 @@ import "@culmen/css/heading.css";
 import "@culmen/css/icon.css";
 import "@culmen/css/icon-button.css";
 import "@culmen/css/kbd.css";
+import "@culmen/css/segmented-control.css";
 import "@culmen/css/split-view.css";
 import "@culmen/css/link-list.css";
 import "@culmen/css/shortcut-list.css";
@@ -23,9 +24,7 @@ import "@culmen/css/skeleton.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/text.css";
 import "@culmen/css/toast.css";
-import "@culmen/css/toggle.css";
 import "@culmen/css/tool-call.css";
-import "@culmen/css/toggle-group.css";
 import "@culmen/css/tooltip.css";
 import { keepEqual, type CommandPaletteData } from "@culmen/core";
 import { urlText } from "@culmen/core/url-state";
@@ -74,14 +73,13 @@ import { LiveRegion } from "../live-region/live-region.tsx";
 import { Message } from "../message/message.tsx";
 import { Plan } from "../plan/plan.tsx";
 import { RequestInbox } from "../request-inbox/request-inbox.tsx";
+import { SegmentedControl } from "../segmented-control/index.ts";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
 import { SplitView } from "../split-view/index.ts";
 import { Stack } from "../stack/stack.tsx";
 import { Text } from "../text/text.tsx";
 import { createToaster, Toaster } from "../toast/index.ts";
-import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
-import { Toggle } from "../toggle/toggle.tsx";
 import { ToolCall } from "../tool-call/tool-call.tsx";
 import { createHashStore } from "./hash-store.ts";
 import { cached, useScreen } from "./screen-store.ts";
@@ -329,18 +327,13 @@ function CenterShortcuts({ center, request }: RequestPart) {
 function FilterSwitch({ center }: CenterPart) {
   const filter = useScreen(center, center.filter);
   return (
-    <ToggleGroup
-      aria-label="Filter runs"
-      value={[filter]}
-      deselectable={false}
-      onValueChange={([next]: readonly string[]) => center.setFilter((next ?? "all") as Filter)}
-    >
-      {filters.map(({ value, label }) => (
-        <Toggle key={value} variant="outline" value={value}>
-          {label}
-        </Toggle>
-      ))}
-    </ToggleGroup>
+    <SegmentedControl
+      label="Filter runs"
+      labelHidden
+      items={filters}
+      value={filter}
+      onValueChange={(next) => center.setFilter(next as Filter)}
+    />
   );
 }
 

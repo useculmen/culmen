@@ -5,13 +5,12 @@ import "@culmen/css/dashboard-grid.css";
 import "@culmen/css/heading.css";
 import "@culmen/css/live-region.css";
 import "@culmen/css/menu.css";
+import "@culmen/css/segmented-control.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/stat.css";
 import "@culmen/css/table.css";
 import "@culmen/css/text.css";
 import "@culmen/css/toast.css";
-import "@culmen/css/toggle.css";
-import "@culmen/css/toggle-group.css";
 import {
   channels,
   metrics,
@@ -35,13 +34,12 @@ import { DashboardGrid, type DashboardChangeDetails } from "../dashboard-grid/da
 import { Heading } from "../heading/heading.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { Menu } from "../menu/menu.tsx";
+import { SegmentedControl } from "../segmented-control/segmented-control.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { Stat } from "../stat/stat.tsx";
 import { Table } from "../table/table.tsx";
 import { Text } from "../text/text.tsx";
 import { createToaster, Toaster, undoAction } from "../toast/toast.tsx";
-import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
-import { Toggle } from "../toggle/toggle.tsx";
 
 function TileContent(props: { tile: Tile; days: number }) {
   const metric = createMemo(() => metrics[props.tile.metric]);
@@ -190,20 +188,13 @@ function DashboardBuilder(props: { editing?: boolean }) {
                   when={isEditing()}
                   fallback={
                     <>
-                      <ToggleGroup
-                        aria-label="Time range"
-                        value={[days()]}
-                        deselectable={false}
-                        onValueChange={(value: string[]) => setDays(value[0] ?? "30")}
-                      >
-                        <For each={ranges}>
-                          {(range) => (
-                            <Toggle variant="outline" value={range.value}>
-                              {range.label}
-                            </Toggle>
-                          )}
-                        </For>
-                      </ToggleGroup>
+                      <SegmentedControl
+                        label="Time range"
+                        labelHidden
+                        items={ranges}
+                        value={days()}
+                        onValueChange={setDays}
+                      />
                       <Button
                         data-edit=""
                         variant="outline"

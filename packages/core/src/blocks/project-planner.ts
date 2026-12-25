@@ -19,11 +19,10 @@ export default {
     "native-select",
     "scheduler",
     "scope-switcher",
+    "segmented-control",
     "stack",
     "table",
     "text",
     "toast",
-    "toggle",
-    "toggle-group",
   ],
 } as const satisfies BlockSpec;

@@ -7,13 +7,12 @@ import "@culmen/css/heading.css";
 import "@culmen/css/native-select.css";
 import "@culmen/css/resource-timeline.css";
 import "@culmen/css/scheduler.css";
+import "@culmen/css/segmented-control.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/text-field.css";
 import "@culmen/css/text.css";
 import "@culmen/css/time-field.css";
 import "@culmen/css/toast.css";
-import "@culmen/css/toggle.css";
-import "@culmen/css/toggle-group.css";
 import "@culmen/css/visually-hidden.css";
 import {
   firstEvents,
@@ -41,13 +40,12 @@ import { Heading } from "../heading/heading.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { ResourceTimeline } from "../resource-timeline/resource-timeline.tsx";
 import { Scheduler } from "../scheduler/scheduler.tsx";
+import { SegmentedControl } from "../segmented-control/index.ts";
 import { Stack } from "../stack/stack.tsx";
 import { TextField } from "../text-field/text-field.tsx";
 import { Text } from "../text/text.tsx";
 import { TimeField } from "../time-field/time-field.tsx";
 import { createToaster, Toaster, undoAction } from "../toast/index.ts";
-import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
-import { Toggle } from "../toggle/toggle.tsx";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
 import { createScreenStore, useScreen } from "./screen-store.ts";
 
@@ -169,23 +167,14 @@ function PersonFilter({ calendar }: CalendarProps) {
 function LayoutChoice({ calendar }: CalendarProps) {
   const layout = useScreen(calendar, () => calendar.get().layout);
   return (
-    <ToggleGroup
-      aria-label="Layout"
-      value={[layout]}
-      onValueChange={(value, details) => {
-        const next = value.find((entry) => entry !== layout);
-        if (next) calendar.setLayout(next as Layout);
-        else details.cancel();
-      }}
-    >
-      <>
-        {layouts.map((entry) => (
-          <Toggle key={entry} value={entry} variant="outline" size="sm">
-            {entry}
-          </Toggle>
-        ))}
-      </>
-    </ToggleGroup>
+    <SegmentedControl
+      label="Layout"
+      labelHidden
+      size="sm"
+      items={layouts}
+      value={layout}
+      onValueChange={(next) => calendar.setLayout(next as Layout)}
+    />
   );
 }
 

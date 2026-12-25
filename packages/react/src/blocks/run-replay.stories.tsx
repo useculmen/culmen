@@ -5,10 +5,9 @@ import "@culmen/css/icon-button.css";
 import "@culmen/css/message.css";
 import "@culmen/css/plan.css";
 import "@culmen/css/run-timeline.css";
+import "@culmen/css/segmented-control.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/text.css";
-import "@culmen/css/toggle-group.css";
-import "@culmen/css/toggle.css";
 import "@culmen/css/tool-call.css";
 import "@culmen/css/tooltip.css";
 import { minute, recordRun } from "@culmen/conformance/samples/recorded-run";
@@ -29,10 +28,9 @@ import { IconButton } from "../icon-button/icon-button.tsx";
 import { Message } from "../message/message.tsx";
 import { Plan } from "../plan/plan.tsx";
 import { RunTimeline } from "../run-timeline/run-timeline.tsx";
+import { SegmentedControl } from "../segmented-control/index.ts";
 import { Stack } from "../stack/stack.tsx";
 import { Text } from "../text/text.tsx";
-import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
-import { Toggle } from "../toggle/toggle.tsx";
 import { ToolCall } from "../tool-call/tool-call.tsx";
 
 const clock = new Intl.DateTimeFormat("en", {
@@ -42,9 +40,9 @@ const clock = new Intl.DateTimeFormat("en", {
 });
 
 const speeds = [
-  ["10", "10×"],
-  ["60", "60×"],
-  ["200", "200×"],
+  { value: "10", label: "10×" },
+  { value: "60", label: "60×" },
+  { value: "200", label: "200×" },
 ] as const;
 
 const createReplayView = (minutes: number, run: string) => {
@@ -101,7 +99,7 @@ const createReplayView = (minutes: number, run: string) => {
     select: (next: string | null) => {
       if (next !== null && log.state().runs.has(next)) set({ selected: next });
     },
-    setSpeed: ([next]: readonly string[]) => set({ speed: next! }),
+    setSpeed: (speed: string) => set({ speed }),
   };
 };
 
@@ -139,20 +137,14 @@ function Moment({ view }: ViewProps) {
 function Speed({ view }: ViewProps) {
   const speed = useView(view, () => view.state().speed);
   return (
-    <ToggleGroup
-      aria-label="Speed"
-      deselectable={false}
-      value={[speed]}
+    <SegmentedControl
+      label="Speed"
+      labelHidden
+      size="sm"
+      items={speeds}
+      value={speed}
       onValueChange={view.setSpeed}
-    >
-      <>
-        {speeds.map(([value, label]) => (
-          <Toggle key={value} variant="outline" size="sm" value={value}>
-            {label}
-          </Toggle>
-        ))}
-      </>
-    </ToggleGroup>
+    />
   );
 }
 

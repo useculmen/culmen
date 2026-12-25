@@ -11,12 +11,11 @@ import "@culmen/css/gantt.css";
 import "@culmen/css/heading.css";
 import "@culmen/css/native-select.css";
 import "@culmen/css/scheduler.css";
+import "@culmen/css/segmented-control.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/table.css";
 import "@culmen/css/text.css";
 import "@culmen/css/toast.css";
-import "@culmen/css/toggle.css";
-import "@culmen/css/toggle-group.css";
 import "@culmen/css/scope-switcher.css";
 import {
   badges,
@@ -62,12 +61,11 @@ import { Heading } from "../heading/heading.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { ScopeSwitcher } from "../scope-switcher/scope-switcher.tsx";
 import { Scheduler } from "../scheduler/scheduler.tsx";
+import { SegmentedControl } from "../segmented-control/index.ts";
 import { Stack } from "../stack/stack.tsx";
 import { Table } from "../table/index.ts";
 import { Text } from "../text/text.tsx";
 import { createToaster, Toaster, undoAction } from "../toast/index.ts";
-import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
-import { Toggle } from "../toggle/toggle.tsx";
 import { createScreenStore, useScreen } from "./screen-store.ts";
 
 type BoardTask = PlanTask & { column: string };
@@ -449,23 +447,14 @@ function TasksDone({ planner }: PlannerProps) {
 function ViewChoice({ planner }: PlannerProps) {
   const view = useScreen(planner, () => planner.get().view);
   return (
-    <ToggleGroup
-      aria-label="View"
-      value={[view]}
-      onValueChange={(value, details) => {
-        const next = value.find((entry) => entry !== view);
-        if (next) planner.setView(next as View);
-        else details.cancel();
-      }}
-    >
-      <>
-        {views.map((entry) => (
-          <Toggle key={entry} value={entry} variant="outline" size="sm">
-            {entry}
-          </Toggle>
-        ))}
-      </>
-    </ToggleGroup>
+    <SegmentedControl
+      label="View"
+      labelHidden
+      size="sm"
+      items={views}
+      value={view}
+      onValueChange={(next) => planner.setView(next as View)}
+    />
   );
 }
 

@@ -5,10 +5,9 @@ import "@culmen/css/icon-button.css";
 import "@culmen/css/message.css";
 import "@culmen/css/plan.css";
 import "@culmen/css/run-timeline.css";
+import "@culmen/css/segmented-control.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/text.css";
-import "@culmen/css/toggle-group.css";
-import "@culmen/css/toggle.css";
 import "@culmen/css/tool-call.css";
 import "@culmen/css/tooltip.css";
 import { minute, recordRun } from "@culmen/conformance/samples/recorded-run";
@@ -24,10 +23,9 @@ import { IconButton } from "../icon-button/icon-button.tsx";
 import { Message } from "../message/message.tsx";
 import { Plan } from "../plan/plan.tsx";
 import { RunTimeline } from "../run-timeline/run-timeline.tsx";
+import { SegmentedControl } from "../segmented-control/segmented-control.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { Text } from "../text/text.tsx";
-import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
-import { Toggle } from "../toggle/toggle.tsx";
 import { ToolCall } from "../tool-call/tool-call.tsx";
 
 const clock = new Intl.DateTimeFormat("en", {
@@ -37,9 +35,9 @@ const clock = new Intl.DateTimeFormat("en", {
 });
 
 const speeds = [
-  ["10", "10×"],
-  ["60", "60×"],
-  ["200", "200×"],
+  { value: "10", label: "10×" },
+  { value: "60", label: "60×" },
+  { value: "200", label: "200×" },
 ] as const;
 
 function RunReplayBlock(props: { minutes: number; run: string }) {
@@ -126,20 +124,14 @@ function RunReplayBlock(props: { minutes: number; run: string }) {
                 {clock.format(time())}, {formatElapsed(time() - start, "en")} into the run
               </Text>
             </span>
-            <ToggleGroup
-              aria-label="Speed"
-              deselectable={false}
-              value={[speed()]}
-              onValueChange={([next]) => setSpeed(next!)}
-            >
-              <For each={speeds}>
-                {([value, label]) => (
-                  <Toggle variant="outline" size="sm" value={value}>
-                    {label}
-                  </Toggle>
-                )}
-              </For>
-            </ToggleGroup>
+            <SegmentedControl
+              label="Speed"
+              labelHidden
+              size="sm"
+              items={speeds}
+              value={speed()}
+              onValueChange={setSpeed}
+            />
           </Stack>
           <RunTimeline
             items={rows}

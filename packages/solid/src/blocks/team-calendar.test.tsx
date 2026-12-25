@@ -36,7 +36,7 @@ test("an added event shows in both layouts and can be undone", async () => {
   await userEvent.selectOptions(form.getByLabelText("Person"), "Ada Okafor");
   await form.getByRole("button", { name: "Add event" }).click();
   await expect.element(event(/^Retro/)).toBeVisible();
-  await page.getByText("People", { exact: true }).click();
+  await page.getByRole("radio", { name: "People" }).click();
   await expect.element(event(/^Retro.*Ada Okafor/)).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).click();
   await expect.element(event(/^Retro/)).not.toBeInTheDocument();

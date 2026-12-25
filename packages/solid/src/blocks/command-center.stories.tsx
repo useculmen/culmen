@@ -13,6 +13,7 @@ import "@culmen/css/heading.css";
 import "@culmen/css/icon.css";
 import "@culmen/css/icon-button.css";
 import "@culmen/css/kbd.css";
+import "@culmen/css/segmented-control.css";
 import "@culmen/css/split-view.css";
 import "@culmen/css/link-list.css";
 import "@culmen/css/shortcut-list.css";
@@ -23,9 +24,7 @@ import "@culmen/css/skeleton.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/text.css";
 import "@culmen/css/toast.css";
-import "@culmen/css/toggle.css";
 import "@culmen/css/tool-call.css";
-import "@culmen/css/toggle-group.css";
 import "@culmen/css/tooltip.css";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { urlText } from "@culmen/core/url-state";
@@ -45,6 +44,7 @@ import { Empty } from "../empty/empty.tsx";
 import { Heading } from "../heading/heading.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { Kbd } from "../kbd/kbd.tsx";
+import { SegmentedControl } from "../segmented-control/segmented-control.tsx";
 import { SplitView } from "../split-view/split-view.tsx";
 import { LinkList } from "../link-list/link-list.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
@@ -55,8 +55,6 @@ import { Skeleton } from "../skeleton/skeleton.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { Text } from "../text/text.tsx";
 import { createToaster, Toaster } from "../toast/toast.tsx";
-import { Toggle } from "../toggle/toggle.tsx";
-import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { ToolCall } from "../tool-call/tool-call.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { ShortcutButton } from "./shortcut-button.tsx";
@@ -282,20 +280,13 @@ function CommandCenter(props: {
                 Play a busy minute
               </Button>
             </Show>
-            <ToggleGroup
-              aria-label="Filter runs"
-              value={[filter()]}
-              deselectable={false}
-              onValueChange={(value: string[]) => go({ filter: (value[0] ?? "all") as Filter })}
-            >
-              <For each={filters}>
-                {(entry) => (
-                  <Toggle variant="outline" value={entry.value}>
-                    {entry.label}
-                  </Toggle>
-                )}
-              </For>
-            </ToggleGroup>
+            <SegmentedControl
+              label="Filter runs"
+              labelHidden
+              items={filters}
+              value={filter()}
+              onValueChange={(next) => go({ filter: next as Filter })}
+            />
             <ShortcutButton
               startIcon="command"
               keys="mod+k"

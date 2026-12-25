@@ -12,12 +12,11 @@ export default {
     "heading",
     "live-region",
     "menu",
+    "segmented-control",
     "stack",
     "stat",
     "table",
     "text",
     "toast",
-    "toggle",
-    "toggle-group",
   ],
 } as const satisfies BlockSpec;
