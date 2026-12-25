@@ -81,6 +81,21 @@ export const urlFilters: UrlCodec<GridFilter[]> = {
   },
 };
 
+export const urlWidths: UrlCodec<Record<string, number>> = {
+  parse: (raw) =>
+    Object.fromEntries(
+      (raw?.split(",") ?? []).flatMap((item) => {
+        const [key = "", width = ""] = item.split(":");
+        const value = /^\d+(\.\d+)?$/.test(width) ? Number(width) : 0;
+        return key && value > 0 ? [[decode(key), value]] : [];
+      }),
+    ),
+  serialize: (widths) =>
+    Object.entries(widths)
+      .map(([key, width]) => `${encodeURIComponent(key)}:${width}`)
+      .join(",") || null,
+};
+
 export type UrlHistory = "push" | "replace";
 
 export type LinkPress = Pick<

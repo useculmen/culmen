@@ -10,6 +10,7 @@ import {
   urlRange,
   urlSort,
   urlText,
+  urlWidths,
   writeUrlParam,
   type UrlCodec,
   type UrlHistory,
@@ -132,4 +133,10 @@ test("browserStorage falls back when storage is missing or blocked", () => {
   vi.stubGlobal("localStorage", undefined);
   expect(readUrlParam(source, "collapsed", urlFlag)).toBe(false);
   vi.unstubAllGlobals();
+});
+
+test("column widths round-trip, and a width that is no size is left out", () => {
+  expect(roundTrip(urlWidths, { name: 12.5, "a:b,c": 8 })).toEqual({ name: 12.5, "a:b,c": 8 });
+  expect(urlWidths.serialize({})).toBeNull();
+  expect(urlWidths.parse("name:0,role:wide,:4,age:6")).toEqual({ age: 6 });
 });

@@ -103,6 +103,10 @@ export interface DataTableColumn<T extends object> {
   hideable?: boolean;
   align?: "start" | "end";
   nowrap?: boolean;
+  width?: number;
+  minWidth?: number;
+  resizable?: boolean;
+  movable?: boolean;
   value?: (row: T) => unknown;
 }
 
