@@ -61,7 +61,10 @@ export function useModel(model: CommandPaletteModel | undefined, words: string, 
       (event instanceof MouseEvent && event.detail > 1);
     const isUnread = (event?.timeStamp ?? performance.now()) - at < readingTime;
     if (isSamePress || isUnread) return false;
-    setTimeout(async () => model.onResults?.(await wanted.run()));
+    setTimeout(async () => {
+      const results = await wanted.run();
+      model.onResults?.(results);
+    });
     return true;
   };
 

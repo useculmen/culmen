@@ -267,7 +267,10 @@ export function CommandPalette(props: CommandPaletteProps) {
       (event instanceof MouseEvent && event.detail > 1);
     const isUnread = (event?.timeStamp ?? performance.now()) - at < readingTime;
     if (isSamePress || isUnread) return false;
-    setTimeout(async () => model.onResults?.(await wanted.run()));
+    setTimeout(async () => {
+      const results = await wanted.run();
+      model.onResults?.(results);
+    });
     return true;
   };
   const publicValue = (key: string) => commands().valueOf(key);

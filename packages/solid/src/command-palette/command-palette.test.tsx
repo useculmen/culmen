@@ -415,6 +415,18 @@ test("turns words into an action that runs only once the person chooses it", asy
   expect(title()).toBe("Apollo");
 });
 
+test("runs the chosen action when the app does not ask for results", async () => {
+  const { title, model } = askFor(() =>
+    Promise.resolve([{ name: "rename", input: { title: "Atlas" } }]),
+  );
+  Reflect.deleteProperty(model, "onResults");
+  await userEvent.type(search(), "call it atlas{Enter}");
+  await expect.poll(rows).toEqual(["Rename it: “Atlas”"]);
+  await readAnswer();
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(title).toBe("Atlas");
+});
+
 test("keeps the app's commands before the words", async () => {
   askFor(() => Promise.resolve([]));
   await userEvent.type(search(), "settings");
