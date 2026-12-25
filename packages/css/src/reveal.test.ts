@@ -32,6 +32,13 @@ const tableTools = {
 
 const revealed: Record<string, readonly [string, string, Revealed?]> = {
   board: [".culmen-board__card", ".culmen-board__move"],
+  chart: [
+    ".culmen-chart",
+    ".culmen-chart__quiet",
+    {
+      adds: '<button type="button" class="culmen-button culmen-icon-button culmen-chart__quiet" aria-haspopup="menu" aria-expanded="false">Save</button>',
+    },
+  ],
   checkpoint: [".culmen-checkpoint", ".culmen-checkpoint__restore"],
   "code-block": [".culmen-code-block", ".culmen-code-block__copy"],
   "dashboard-grid": [".culmen-dashboard-grid__tile", ".culmen-dashboard-grid__menu"],

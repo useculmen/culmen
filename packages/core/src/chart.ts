@@ -53,6 +53,11 @@ export interface ChartTarget {
   axis?: ChartAxis;
 }
 
+export interface ChartRange {
+  from: string | number;
+  to: string | number;
+}
+
 export type ChartRow = Readonly<Record<string, unknown>>;
 
 export interface ChartOptions {
@@ -63,6 +68,7 @@ export interface ChartOptions {
   series: readonly ChartSeries[];
   bubble?: string | undefined;
   bubbleLabel?: string | undefined;
+  bubbleMax?: number | undefined;
   total?: string | undefined;
   totalLabel?: string | undefined;
   targets?: readonly ChartTarget[];
@@ -186,6 +192,9 @@ export interface ChartSpot {
 
 export const isRoundChart = (kind: ChartKind) =>
   kind === "pie" || kind === "donut" || kind === "radial";
+
+export const isZoomableChart = (kind: ChartKind) =>
+  kind === "scatter" || (chartMarks as readonly string[]).includes(kind);
 
 const sweep = 1.5 * Math.PI;
 

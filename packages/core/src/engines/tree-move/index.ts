@@ -68,7 +68,6 @@ const placeIn = <T extends MovableTreeItem<T>>(items: readonly T[], item: string
   return [parentOf(found), siblings[index - 1]?.value, siblings[index + 1]?.value];
 };
 
-
 const isFocusLost = () =>
   document.activeElement === null || document.activeElement === document.body;
 

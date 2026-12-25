@@ -4,12 +4,40 @@ import { settle } from "@culmen/conformance/overlay";
 import { chartLayout, describeCategory, loadChartLayout, type ChartRow } from "@culmen/core/chart";
 import { StrictMode, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { componentsDrawn } from "../story-support/drawn.ts";
 import { mount, mountWith } from "../story-support/mount.tsx";
 import { Chart } from "./chart.tsx";
 
 vi.mock("@culmen/core/chart", { spy: true });
+
+const requested = (file: string) =>
+  performance.getEntriesByType("resource").some(({ name }) => name.includes(file));
+
+test("a plain bar chart loads neither the zoom nor the menu that saves it", async () => {
+  const { dispose: remove, set } = mountWith(
+    false,
+    (zoomable) => (
+      <Chart
+        aria-label={chartFixture.label}
+        data={chartFixture.data}
+        x={chartFixture.x}
+        series={chartFixture.series}
+        zoomable={zoomable}
+      />
+    ),
+    document.body.appendChild(document.createElement("div")),
+  );
+  onTestFinished(remove);
+  await settle();
+  await settle();
+  expect(requested("/chart/chart.tsx")).toBe(true);
+  expect(requested("zoom-controls")).toBe(false);
+  expect(requested("chart-zoom")).toBe(false);
+  expect(requested("save-menu")).toBe(false);
+  set(true);
+  await expect.poll(() => requested("zoom-controls")).toBe(true);
+});
 
 describeChart(
   (

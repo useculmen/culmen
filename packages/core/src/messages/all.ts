@@ -19,6 +19,7 @@ export * from "./breadcrumb.ts";
 export * from "./carousel.ts";
 export * from "./change-review.ts";
 export * from "./chart.ts";
+export * from "./chart-zoom.ts";
 export * from "./checklist.ts";
 export * from "./checkpoint.ts";
 export * from "./coachmark.ts";

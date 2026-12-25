@@ -71,7 +71,8 @@ export const scatterLayout: ChartLayoutFor = (options) => {
     .domain(extent([...shown, ...targets.map(({ value }) => value)]))
     .nice(5)
     .range([plot.bottom - inset, plot.top + inset]);
-  const most = bubble ? extent(data.map((row) => numeric(row, bubble)))[1] : 0;
+  const { bubbleMax: most = bubble ? extent(data.map((row) => numeric(row, bubble)))[1] : 0 } =
+    options;
   const radiusOf = (row: number) => {
     if (!bubble) return pointRadius;
     const share = most > 0 ? Math.max(numeric(data[row]!, bubble), 0) / most : 0;

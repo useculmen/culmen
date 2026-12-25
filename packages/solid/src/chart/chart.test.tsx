@@ -9,6 +9,36 @@ import { Chart } from "./chart.tsx";
 
 vi.mock("@culmen/core/chart", { spy: true });
 
+const requested = (file: string) =>
+  performance.getEntriesByType("resource").some(({ name }) => name.includes(file));
+
+test("a plain bar chart loads neither the zoom nor the menu that saves it", async () => {
+  const [zoomable, setZoomable] = createSignal(false);
+  onTestFinished(
+    render(
+      () => (
+        <Chart
+          aria-label={chartFixture.label}
+          data={chartFixture.data}
+          x={chartFixture.x}
+          series={chartFixture.series}
+          zoomable={zoomable()}
+        />
+      ),
+      document.body,
+    ),
+  );
+  flush();
+  await settle();
+  await settle();
+  expect(requested("/chart/chart.tsx")).toBe(true);
+  expect(requested("zoom-controls")).toBe(false);
+  expect(requested("chart-zoom")).toBe(false);
+  expect(requested("save-menu")).toBe(false);
+  setZoomable(true);
+  await expect.poll(() => requested("zoom-controls")).toBe(true);
+});
+
 describeChart((props, container) => {
   const rest = omit(props, "series", "data", "x", "xLabel");
   const dispose = render(

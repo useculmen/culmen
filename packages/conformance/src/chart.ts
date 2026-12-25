@@ -3,7 +3,7 @@ import spec from "@culmen/core/specs/chart";
 import { propCases, type ChangeDetails, type SpecProps } from "@culmen/core";
 import { renderMarkup } from "./markup.ts";
 import { expectNoAxeViolations, settle, shape } from "./overlay.ts";
-import type { ChartRow, ChartSeries, ChartTarget } from "@culmen/core/chart";
+import type { ChartRange, ChartRow, ChartSeries, ChartTarget } from "@culmen/core/chart";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 
@@ -34,6 +34,10 @@ export interface ChartContract extends SpecProps<typeof spec> {
   "data-testid"?: string;
   series?: readonly ChartSeries[];
   targets?: readonly ChartTarget[];
+  zoomable?: boolean;
+  range?: ChartRange | null;
+  defaultRange?: ChartRange | null;
+  onRangeChange?: (range: ChartRange | null, details: ChangeDetails) => void;
   onPointPress?: (
     point: { index: number; row: ChartRow; series: string },
     details: ChangeDetails,
@@ -48,6 +52,49 @@ const all = (root: HTMLElement, name: string) => [
   ...root.querySelectorAll<SVGElement>(`.culmen-chart__${name}`),
 ];
 const topLevel = (root: Element) => [...root.children].map((child) => child.classList[0]);
+
+const shownDays = (root: HTMLElement) =>
+  part(root, "plot")!
+    .getAttribute("aria-label")!
+    .match(/Day (\d+) to Day (\d+)/)!
+    .slice(1)
+    .map(Number);
+
+const pressButton = async (root: HTMLElement, name: string) => {
+  await userEvent.click(root.querySelector(`button[aria-label="${name}"]`)!, {
+    force: true,
+  });
+  await settle();
+};
+
+const pointAt = (root: HTMLElement, fraction: number) => {
+  const { left, top, width, height } = part(root, "plot")!.getBoundingClientRect();
+  return { clientX: left + 48 + (width - 56) * fraction, clientY: top + height / 2 };
+};
+
+const turnWheel = async (root: HTMLElement, fraction: number, init: WheelEventInit) => {
+  const event = new WheelEvent("wheel", {
+    bubbles: true,
+    cancelable: true,
+    ...pointAt(root, fraction),
+    ...init,
+  });
+  part(root, "plot")!.dispatchEvent(event);
+  await settle();
+  return event;
+};
+
+const touch = (root: HTMLElement, type: string, fraction: number, init: PointerEventInit = {}) =>
+  part(root, "plot")!.dispatchEvent(
+    new PointerEvent(type, {
+      bubbles: true,
+      isPrimary: true,
+      pointerId: 1,
+      pointerType: "touch",
+      ...pointAt(root, fraction),
+      ...init,
+    }),
+  );
 
 export function describeChart(render: Render, { scripted = true } = {}) {
   const disposers: (() => void)[] = [];
@@ -446,6 +493,266 @@ export function describeChart(render: Render, { scripted = true } = {}) {
       await settle();
       expect(part(root, "tooltip")!.textContent).toContain("March");
       expect(part(root, "cursor")).not.toBeNull();
+    });
+  });
+
+  describe.runIf(scripted)("Chart zoom", () => {
+    const days = Array.from({ length: 12 }, (_, index) => ({
+      day: `Day ${index + 1}`,
+      sold: (index + 1) * 10,
+    }));
+    const daily = {
+      kind: "line",
+      data: days,
+      x: "day",
+      xLabel: "Day",
+      series: [{ key: "sold", label: "Sold" }],
+      zoomable: true,
+    } as const;
+    const middle = { from: "Day 4", to: "Day 9" };
+
+    const mountZoom = async (overrides: Partial<ChartContract> = {}) => {
+      const root = await mount({ ...daily, ...overrides });
+      await expect.poll(() => part(root, "part")).not.toBeNull();
+      await settle();
+      return root;
+    };
+
+    test("zooms with the buttons and gets back in one step", async () => {
+      const onRangeChange = vi.fn();
+      const root = await mountZoom({ onRangeChange });
+      expect(shownDays(root)).toEqual([1, 12]);
+      expect(part(root, "window")).toBeNull();
+      expect(part(root, "part")!.textContent).toBe("");
+      await pressButton(root, "Zoom in");
+      expect(shownDays(root)).toEqual([4, 9]);
+      expect(part(root, "part")!.textContent!.trim()).toBe("6 of 12 Day 4 to Day 9");
+      expect(part(root, "status")!.textContent).toBe("6 of 12, Day 4 to Day 9");
+      const [range, details] = onRangeChange.mock.lastCall!;
+      expect(range).toEqual(middle);
+      expect(details).toMatchObject({ reason: "zoom", source: "mouse" });
+      await expectNoAxeViolations();
+      await pressButton(root, "Later");
+      expect(shownDays(root)).toEqual([7, 12]);
+      expect(onRangeChange.mock.lastCall![1].reason).toBe("pan");
+      await pressButton(root, "Earlier");
+      expect(shownDays(root)).toEqual([4, 9]);
+      await pressButton(root, "Reset zoom");
+      expect(shownDays(root)).toEqual([1, 12]);
+      expect(onRangeChange.mock.lastCall![0]).toBeNull();
+      expect(document.activeElement).toBe(part(root, "plot"));
+      expect(part(root, "status")!.textContent).toBe("All 12 shown");
+    });
+
+    test("stops at two rows, at both ends and at the whole chart, and keeps the focus there", async () => {
+      const onRangeChange = vi.fn();
+      const root = await mountZoom({ onRangeChange });
+      for (let times = 0; times < 6; times += 1) await pressButton(root, "Zoom in");
+      const [from, to] = shownDays(root);
+      expect(to! - from!).toBe(1);
+      const zoomIn = root.querySelector<HTMLElement>('[aria-label="Zoom in"]')!;
+      expect(zoomIn.ariaDisabled).toBe("true");
+      expect(document.activeElement).toBe(zoomIn);
+      const calls = onRangeChange.mock.calls.length;
+      await pressButton(root, "Zoom in");
+      expect(onRangeChange).toHaveBeenCalledTimes(calls);
+      for (let times = 0; times < 12; times += 1) await pressButton(root, "Later");
+      expect(shownDays(root)).toEqual([11, 12]);
+      for (let times = 0; times < 4; times += 1) await pressButton(root, "Zoom out");
+      expect(shownDays(root)).toEqual([1, 12]);
+      expect(part(root, "window")).toBeNull();
+    });
+
+    test("keeps every row in the data table and fits the scale to the shown rows", async () => {
+      const root = await mountZoom({ defaultRange: { from: "Day 1", to: "Day 3" } });
+      expect(shownDays(root)).toEqual([1, 3]);
+      expect(root.querySelectorAll("tbody tr")).toHaveLength(12);
+      const top = [...root.querySelectorAll('[data-axis="y"] text')].at(-1)!;
+      expect(top.textContent).toBe("30");
+    });
+
+    test("leaves the plain wheel to the page and zooms around the pointer with Control or Command", async () => {
+      const root = await mountZoom();
+      expect((await turnWheel(root, 0.5, { deltaY: -100 })).defaultPrevented).toBe(false);
+      expect((await turnWheel(root, 0.5, { deltaX: 100 })).defaultPrevented).toBe(false);
+      expect(shownDays(root)).toEqual([1, 12]);
+      const zoomed = await turnWheel(root, 0.99, { deltaY: -100, ctrlKey: true });
+      expect(zoomed.defaultPrevented).toBe(true);
+      expect(shownDays(root)[1]).toBe(12);
+      expect(shownDays(root)[0]).toBeGreaterThan(1);
+      const [before] = shownDays(root);
+      expect((await turnWheel(root, 0.5, { deltaX: -120 })).defaultPrevented).toBe(true);
+      expect(shownDays(root)[0]).toBeLessThan(before!);
+      expect((await turnWheel(root, 0.5, { deltaY: 100 })).defaultPrevented).toBe(false);
+      for (let times = 0; times < 4; times += 1)
+        await turnWheel(root, 0.5, { deltaY: 100, metaKey: true });
+      expect(shownDays(root)).toEqual([1, 12]);
+    });
+
+    test("adds up the small steps of a trackpad", async () => {
+      const root = await mountZoom();
+      for (let times = 0; times < 20; times += 1)
+        await turnWheel(root, 0.5, { deltaY: -5, ctrlKey: true });
+      const [from, to] = shownDays(root);
+      expect(to! - from! + 1).toBe(6);
+    });
+
+    test("moves with a drag, and a press that barely moves still presses the point", async () => {
+      const onPointPress = vi.fn();
+      const root = await mountZoom({ defaultRange: middle, onPointPress });
+      const plot = part(root, "plot")!;
+      const { width, height } = plot.getBoundingClientRect();
+      const y = height / 2;
+      await userEvent.dragAndDrop(plot, plot, {
+        sourcePosition: { x: width / 2, y },
+        targetPosition: { x: width / 2 + 2 * (width / 6), y },
+      });
+      await settle();
+      expect(shownDays(root)).toEqual([2, 7]);
+      expect(onPointPress).not.toHaveBeenCalled();
+      await userEvent.dragAndDrop(plot, plot, {
+        sourcePosition: { x: width / 2, y },
+        targetPosition: { x: width / 2 + 2, y },
+      });
+      expect(shownDays(root)).toEqual([2, 7]);
+      expect(onPointPress).toHaveBeenCalledOnce();
+    });
+
+    test("ends a drag that was released outside the plot", async () => {
+      const root = await mountZoom({ defaultRange: middle });
+      const plot = part(root, "plot")!;
+      const { width, height } = plot.getBoundingClientRect();
+      const sourcePosition = { x: width / 6, y: height / 2 };
+      await userEvent.dragAndDrop(plot, part(root, "data-toggle")!, {
+        sourcePosition,
+        targetPosition: { x: sourcePosition.x, y: 5 },
+      });
+      await userEvent.hover(plot, { position: { x: width / 2, y: height / 2 } });
+      await settle();
+      expect(shownDays(root)).toEqual([4, 9]);
+    });
+
+    test("zooms with a pinch and moves with one finger, while the page keeps the other direction", async () => {
+      const root = await mountZoom();
+      const touchAction = () => getComputedStyle(part(root, "plot")!).touchAction;
+      expect(touchAction()).toBe("pan-x pan-y");
+      const second = { pointerId: 2, isPrimary: false };
+      touch(root, "pointerdown", 0.4);
+      touch(root, "pointerdown", 0.6, second);
+      touch(root, "pointermove", 0.3);
+      touch(root, "pointermove", 0.7, second);
+      await settle();
+      expect(shownDays(root)).toEqual([4, 9]);
+      expect(touchAction()).toBe("pan-y");
+      touch(root, "pointerup", 0.7, second);
+      touch(root, "pointermove", 0.3 + 1 / 3);
+      await settle();
+      expect(shownDays(root)).toEqual([2, 7]);
+      touch(root, "pointercancel", 0.3);
+      touch(root, "pointermove", 0.1);
+      await settle();
+      expect(shownDays(root)).toEqual([2, 7]);
+    });
+
+    test("zooms with the keys around the row a person reads", async () => {
+      const root = await mountZoom();
+      part(root, "plot")!.focus();
+      await userEvent.keyboard("{End}+");
+      await settle();
+      expect(shownDays(root)).toEqual([7, 12]);
+      expect(part(root, "tooltip")!.textContent).toContain("Day 12");
+      expect(part(root, "status")!.textContent).toBe("6 of 12, Day 7 to Day 12");
+      await userEvent.keyboard("-");
+      await settle();
+      expect(shownDays(root)).toEqual([1, 12]);
+      await userEvent.keyboard("++0");
+      await settle();
+      expect(shownDays(root)).toEqual([1, 12]);
+      expect(part(root, "tooltip")!.textContent).toContain("Day 12");
+    });
+
+    test("reads every row with the arrow keys while zoomed, and the window follows", async () => {
+      const root = await mountZoom({ defaultRange: { from: "Day 5", to: "Day 7" } });
+      part(root, "plot")!.focus();
+      const read: string[] = [];
+      const step = async (key: string) => {
+        await userEvent.keyboard(`{${key}}`);
+        await settle();
+        read.push(part(root, "status")!.textContent!.split(":")[0]!);
+        const [from, to] = shownDays(root);
+        expect(to! - from!).toBe(2);
+        expect(part(root, "tooltip")!.textContent).toContain(read.at(-1)!);
+      };
+      await step("Home");
+      for (let row = 1; row < 12; row += 1) await step("ArrowRight");
+      expect(read).toEqual(days.map(({ day }) => day));
+      read.length = 0;
+      for (let row = 1; row < 12; row += 1) await step("ArrowLeft");
+      expect(read).toEqual(
+        days
+          .slice(0, -1)
+          .map(({ day }) => day)
+          .toReversed(),
+      );
+      await step("End");
+      expect(read.at(-1)).toBe("Day 12");
+    });
+
+    test("presses the row under the pointer while zoomed", async () => {
+      const onPointPress = vi.fn();
+      const root = await mountZoom({ kind: "bar", defaultRange: middle, onPointPress });
+      await userEvent.click(all(root, "bar")[1]!);
+      expect(onPointPress.mock.lastCall![0]).toEqual({ index: 4, row: days[4], series: "sold" });
+    });
+
+    test("a range that the app holds does not drift", async () => {
+      const onRangeChange = vi.fn();
+      const root = await mountZoom({ range: middle, onRangeChange });
+      for (let times = 0; times < 5; times += 1)
+        await turnWheel(root, 0.5, { deltaY: -50, ctrlKey: true });
+      await pressButton(root, "Later");
+      await pressButton(root, "Later");
+      expect(shownDays(root)).toEqual([4, 9]);
+      const asked = onRangeChange.mock.calls.map(([range]) => range);
+      expect(asked.length).toBeGreaterThan(2);
+      expect(new Set(asked.slice(0, -2).map((range) => JSON.stringify(range))).size).toBe(1);
+      expect(asked.at(-1)).toEqual(asked.at(-2));
+    });
+
+    test("an app that cancels the change keeps its range", async () => {
+      const root = await mountZoom({ onRangeChange: (_, details) => details.cancel() });
+      await pressButton(root, "Zoom in");
+      expect(shownDays(root)).toEqual([1, 12]);
+    });
+
+    test("shows a range without controls, and says that it is a part", async () => {
+      const root = await mountZoom({ zoomable: false, range: middle });
+      expect(shownDays(root)).toEqual([4, 9]);
+      expect(part(root, "part")!.textContent).toContain("6 of 12");
+      expect(root.querySelector("button")).toBeNull();
+      expect((await turnWheel(root, 0.5, { deltaY: -100, ctrlKey: true })).defaultPrevented).toBe(
+        false,
+      );
+    });
+
+    test("zooms a scatter chart by its numbers", async () => {
+      const root = await mountZoom({
+        kind: "scatter",
+        data: days.map(({ sold }) => ({ day: 1000 - sold, sold })),
+        defaultRange: { from: 885, to: 925 },
+      });
+      await expect.poll(() => all(root, "bubble").length).toBe(4);
+      expect(part(root, "part")!.textContent).toContain("4 of 12");
+      expect(root.querySelectorAll("tbody tr")).toHaveLength(12);
+      await pressButton(root, "Reset zoom");
+      expect(all(root, "bubble")).toHaveLength(12);
+    });
+
+    test.each(["pie", "radar", "waterfall"] as const)("a %s chart has no zoom", async (kind) => {
+      const root = await mount({ kind, zoomable: true, range: middle });
+      await settle();
+      expect(part(root, "tools")).toBeNull();
+      expect(root.querySelectorAll("tbody tr")).toHaveLength(3);
     });
   });
 

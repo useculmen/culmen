@@ -16,6 +16,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./chart": "./src/chart.ts",
+    "./chart-zoom": "./src/chart-zoom.ts",
     "./emoji": "./src/emoji.ts",
     "./markdown": "./src/markdown.ts",
     "./data-table": "./src/data-table.ts",
@@ -39,6 +40,10 @@
       "./chart": {
         "types": "./dist/chart.d.ts",
         "default": "./dist/chart.js"
+      },
+      "./chart-zoom": {
+        "types": "./dist/chart-zoom.d.ts",
+        "default": "./dist/chart-zoom.js"
       },
       "./emoji": {
         "types": "./dist/emoji.d.ts",
