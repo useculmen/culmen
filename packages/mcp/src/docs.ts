@@ -304,6 +304,7 @@ export const llmsTxt = (
   catalog: readonly Entry[],
   skill = "skill/SKILL.md",
   framework: Framework = "solid",
+  components = "components/",
 ) =>
   [
     intro(framework, skill),
@@ -317,7 +318,7 @@ export const llmsTxt = (
             `## ${label}\n\n${entries
               .map(
                 (entry) =>
-                  `- [${entry.spec.name}](components/${entry.id}.md): ${entry.spec.summary}`,
+                  `- [${entry.spec.name}](${components}${entry.id}.md): ${entry.spec.summary}`,
               )
               .join("\n")}`,
           ];
