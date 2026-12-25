@@ -15,6 +15,7 @@ import { createMemoryRows } from "@culmen/core/engines/grid";
 import { createMemoryPivot, type PivotLayout } from "@culmen/core/engines/pivot";
 import { useState, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, onTestFinished, test } from "vitest";
+import { userEvent } from "vitest/browser";
 import { AccessList } from "./access-list/access-list.tsx";
 import { ActivityLog } from "./activity-log/activity-log.tsx";
 import { ChangeHistory } from "./change-history/change-history.tsx";
@@ -27,6 +28,7 @@ import { loadPanel as loadPeriodPanel } from "./period-picker/load-panel.ts";
 import { Form } from "./form/index.ts";
 import { DataImport } from "./data-import/data-import.tsx";
 import { List as JobTrayList } from "./job-tray/job-tray.tsx";
+import { RepeatField } from "./repeat-field/repeat-field.tsx";
 import { Listbox } from "./listbox/listbox.tsx";
 import { DataGrid } from "./data-grid/data-grid.tsx";
 import type { DataGridColumnProps } from "./data-grid/types.ts";
@@ -71,6 +73,7 @@ import "@culmen/css/message-feed.css";
 import "@culmen/css/message.css";
 import "@culmen/css/period-picker.css";
 import "@culmen/css/record-list.css";
+import "@culmen/css/repeat-field.css";
 import "@culmen/css/virtual-list.css";
 import "@culmen/css/whiteboard.css";
 import "@culmen/tokens/theme.css";
@@ -439,6 +442,14 @@ test("PeriodPicker draws nothing for a typed letter and two options for an arrow
     ),
   );
   expect(timesDrawn(drawn, "PeriodPicker", "PeriodOption")).toEqual([0, 2]);
+});
+
+test("RepeatField draws itself and each part once for a typed number", async () => {
+  await show("FREQ=WEEKLY", (value) => <RepeatField label="Repeats" defaultValue={value} />);
+  const input = host.querySelector<HTMLInputElement>(".culmen-number-field__input")!;
+  const drawn = await componentsDrawn(() => userEvent.fill(input, "2"));
+  expect(host.querySelector("output")!.textContent).toBe("Every 2 weeks");
+  expect(timesDrawn(drawn, "RepeatField", "Interval", "Weekdays", "End")).toEqual([1, 1, 1, 1]);
 });
 
 test("VirtualList draws the rows that scroll into view and the row that is now first", async () => {

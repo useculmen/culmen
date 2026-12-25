@@ -1,4 +1,4 @@
-import { Dynamic, isServer, type JSX } from "@solidjs/web";
+import { Dynamic, type JSX } from "@solidjs/web";
 import { createChange, schedulerMessages, type ChangeDetails } from "@culmen/core";
 import {
   changeEvents,
@@ -30,7 +30,6 @@ import {
   untrack,
   type Component,
 } from "solid-js";
-import { sharedConfig } from "solid-js/internal";
 import { Button } from "./button/button.tsx";
 import { IconButton } from "./icon-button/icon-button.tsx";
 import { useMessages } from "./locale/locale.tsx";
@@ -38,6 +37,7 @@ import type { SchedulerEditorProps } from "./scheduler/scheduler-editor.tsx";
 import { ToggleGroup } from "./toggle-group/toggle-group.tsx";
 import { Toggle } from "./toggle/toggle.tsx";
 import { createSpeaker } from "./speaker.ts";
+import { createTimeZone } from "./time-zone.ts";
 
 export interface ScheduleProps<T extends ScheduledEvent> {
   events?: readonly T[];
@@ -67,14 +67,9 @@ export const sameFields = <T extends object>(one: T | undefined, other: T | unde
 export const sameList = (one: readonly unknown[], other: readonly unknown[]) =>
   one.length === other.length && one.every((entry, index) => entry === other[index]);
 
-const localZone = () => new Intl.DateTimeFormat().resolvedOptions().timeZone;
-
 export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>) => {
   const { locale } = useMessages(schedulerMessages);
-  const [ownZone, setOwnZone] = createSignal(
-    sharedConfig.hydrating || isServer ? "UTC" : localZone(),
-  );
-  const timeZone = () => props.timeZone ?? ownZone();
+  const timeZone = createTimeZone(() => props.timeZone);
   const zone = () => ({ timeZone: timeZone() });
 
   const [clock, setClock] = createSignal<number | undefined>(undefined);
@@ -96,7 +91,6 @@ export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>
   );
   const events = () => props.events ?? ownEvents();
   onSettled(() => {
-    setOwnZone(localZone());
     if (props.now !== undefined) return;
     setClock(Date.now());
     const timer = setInterval(() => setClock(Date.now()), 60_000);

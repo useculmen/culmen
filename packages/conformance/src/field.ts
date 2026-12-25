@@ -77,7 +77,11 @@ export function describeField<P extends FieldContract>(
     disposers.push(render(props, host));
     const root = host.firstElementChild as HTMLElement;
     const named = root.querySelector<HTMLInputElement>("[aria-labelledby]")!;
-    return { root, named, control: grouped ? named.querySelector("input")! : named };
+    return {
+      root,
+      named,
+      control: grouped ? named.querySelector<HTMLInputElement>("input, select")! : named,
+    };
   };
 
   const cases = (base: FieldContract) =>
