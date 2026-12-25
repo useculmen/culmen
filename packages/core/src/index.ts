@@ -87,6 +87,7 @@ export * from "./blocks/index.ts";
 export * from "./last-days.ts";
 export * from "./wanted-actions.ts";
 export * from "./command-palette.ts";
+export * from "./browser-store.ts";
 export * from "./format.ts";
 export * from "./load-state.ts";
 export * from "./page-focus.ts";
