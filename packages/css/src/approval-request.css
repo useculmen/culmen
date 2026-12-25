@@ -34,9 +34,9 @@
         color-mix(in oklab, var(--culmen-color-danger-subtle) 72%, var(--culmen-color-bg-surface))
       );
       --culmen-approval-request-icon: var(--culmen-color-danger-border);
-      --culmen-approval-request-approve-bg: var(--culmen-color-danger-bg);
-      --culmen-approval-request-approve-border: var(--culmen-color-danger-bg);
-      --culmen-approval-request-approve-fg: var(--culmen-color-danger-fg);
+      --culmen-approval-request-approve-bg: var(--culmen-color-bg-surface);
+      --culmen-approval-request-approve-border: var(--culmen-color-danger-border);
+      --culmen-approval-request-approve-fg: var(--culmen-color-danger-text);
 
       grid-template-columns: auto minmax(0, 1fr);
 
@@ -220,10 +220,23 @@
       .culmen-approval-request[data-risk="low"] &:hover {
         background: var(--culmen-color-accent-bg-hover);
       }
+
+      .culmen-approval-request[data-risk="high"] &:hover {
+        background: var(--culmen-color-danger-subtle);
+      }
+    }
+
+    .culmen-approval-request[data-risk="high"][data-confirming] &:focus {
+      --culmen-approval-request-approve-bg: var(--culmen-color-danger-bg);
+      --culmen-approval-request-approve-border: var(--culmen-color-danger-bg);
+      --culmen-approval-request-approve-fg: var(--culmen-color-danger-fg);
+
+      background: var(--culmen-approval-request-approve-bg);
     }
 
     &:active,
-    .culmen-approval-request[data-risk] &:active {
+    .culmen-approval-request[data-risk] &:active,
+    .culmen-approval-request[data-risk][data-confirming] &:focus:active {
       background: color-mix(
         in oklab,
         var(--culmen-approval-request-approve-bg),

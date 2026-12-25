@@ -227,6 +227,20 @@ export function describeApprovalRequest(render: Render, { scripted = true } = {}
       expect(onApprove).toHaveBeenCalledOnce();
     });
 
+    test("fills a high-risk Allow only while it asks for the second press", async () => {
+      const { root, approve } = mount({ risk: "high" });
+      const probe = document.createElement("span");
+      probe.style.background = "var(--culmen-color-danger-bg)";
+      root.append(probe);
+      const filled = getComputedStyle(probe).backgroundColor;
+      expect(getComputedStyle(approve).backgroundColor).not.toBe(filled);
+      await userEvent.click(approve);
+      await expect.poll(() => getComputedStyle(approve).backgroundColor).toBe(filled);
+      approve.blur();
+      await userEvent.unhover(approve);
+      await expect.poll(() => getComputedStyle(approve).backgroundColor).not.toBe(filled);
+    });
+
     test("does not take a double click or a held Enter as the second press", async () => {
       const onApprove = vi.fn();
       const { approve } = mount({ risk: "high", onApprove });

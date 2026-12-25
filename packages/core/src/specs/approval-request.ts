@@ -16,6 +16,7 @@ export default defineSpec({
     "The person can also send the agent back to change its approach with onRevise. To let them say why, show a field such as PromptInput when it is called, and send what they write with the answer.",
     "When the app takes the request away after an answer, it moves the focus to what comes next, such as the prompt box, because the focus is lost with the button that had it.",
     "Scripted bindings ask for a second press before they allow a high-risk action or one whose target they cannot check, and set data-confirming while they wait for it. The wait ends when focus leaves the button or the request changes.",
+    "A high-risk Allow is an outlined danger button until the first press, and filled while it asks for the second.",
     "A high-risk request lists what the agent read from outside the app since the person's last prompt. The list says where the content came from and not whether the request is safe, because an agent reads something from outside before most of its requests.",
     "A request whose target changed or is gone cannot be allowed, once or always, and says why. The allow button stays in place and can still take focus. A target that cannot be checked here can be allowed, but not always.",
     "The icon part shows only on a high-risk request, so its color is never the only sign.",
