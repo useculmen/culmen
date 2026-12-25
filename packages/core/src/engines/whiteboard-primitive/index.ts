@@ -116,6 +116,8 @@ interface Drawing {
   places: Record<string, PlacedWhiteboardItem>;
   focused: string | null;
   near: WhiteboardArea;
+  ids: ReadonlySet<string>;
+  moving: MoveDraft | null;
 }
 
 export interface WhiteboardPrimitiveState {
@@ -283,7 +285,12 @@ const redraw = (state: DrawingState) => {
   const seen = seenArea(state);
   const isNear =
     drawing !== null && isAreaInside(seen, drawing.near) && drawing.near.width <= 4 * seen.width;
-  if (isNear && drawing.places === places && drawing.focused === focused) return undefined;
+  const isMovingInView =
+    moving === null ||
+    moving === drawing?.moving ||
+    (moving.keys === drawing?.moving?.keys && moving.keys.every((id) => drawing.ids.has(id)));
+  if (isNear && isMovingInView && drawing.places === places && drawing.focused === focused)
+    return undefined;
   const near = isNear ? drawing.near : areaWith(seen, 0.5);
   const moved = new Set(moving?.keys);
   const ids = reading
@@ -302,7 +309,7 @@ const redraw = (state: DrawingState) => {
   const kept = state.isHeld ? drawn.filter((id) => wanted.delete(id)) : [];
   const next = [...kept, ...wanted];
   return {
-    drawing: { places, focused, near },
+    drawing: { places, focused, near, ids: new Set(ids), moving },
     drawn: sameValue(next, drawn) ? drawn : next,
     stop: focused !== null && places[focused] ? focused : (next[0] ?? null),
   };

@@ -786,6 +786,112 @@ export function describeWhiteboard(
       press("pointerup", target, { x: from.x + 40, y: from.y });
     });
 
+    test("are drawn when a drag brings the objects they join into view", async () => {
+      const shape = { kind: "shape", form: "rectangle", y: 100, width: 100, height: 60 } as const;
+      const { middle, labels } = mount({
+        defaultView: { x: 0, y: 0, zoom: 1 },
+        defaultSelection: ["a", "b", "c"],
+        defaultBoard: {
+          version: 1,
+          objects: [
+            { ...shape, id: "a", order: "a0", x: -1000, text: "A" },
+            { ...shape, id: "b", order: "a1", x: -850, text: "B" },
+            { ...shape, id: "c", order: "a2", x: 100, text: "C" },
+            {
+              id: "line",
+              kind: "connector",
+              order: "a3",
+              from: { object: "a", x: 0, y: 0 },
+              to: { object: "b", x: 0, y: 0 },
+            },
+          ],
+        },
+      });
+      expect(labels()).toEqual(["Rectangle: C"]);
+      const from = middle("Rectangle: C");
+      const target = document.elementFromPoint(from.x, from.y)!;
+      const to = { x: from.x + 750, y: from.y };
+      press("pointerdown", target, from);
+      press("pointermove", target, { x: from.x + 300, y: from.y });
+      press("pointermove", target, to);
+      await expect.poll(labels).toContain("Connector from A to B");
+      press("pointerup", target, to);
+    });
+
+    test("are drawn when a drag brings one of two objects into view", async () => {
+      const shape = { kind: "shape", form: "rectangle", y: 100, height: 60 } as const;
+      const { middle, labels } = mount({
+        defaultView: { x: 100, y: 0, zoom: 1 },
+        defaultSelection: ["a", "c"],
+        defaultBoard: {
+          version: 1,
+          objects: [
+            { ...shape, id: "a", order: "a0", x: -900, width: 400, text: "A" },
+            { ...shape, id: "b", order: "a1", x: -1800, width: 100, text: "B" },
+            { ...shape, id: "c", order: "a2", x: 0, width: 100, text: "C" },
+            {
+              id: "line",
+              kind: "connector",
+              order: "a3",
+              from: { object: "a", x: 0, y: 0 },
+              to: { object: "b", x: 0, y: 0 },
+            },
+          ],
+        },
+      });
+      expect(labels()).toEqual(["Rectangle: A", "Rectangle: C"]);
+      const from = middle("Rectangle: C");
+      const target = document.elementFromPoint(from.x, from.y)!;
+      const to = { x: from.x + 700, y: from.y };
+      press("pointerdown", target, from);
+      press("pointermove", target, { x: from.x + 300, y: from.y });
+      press("pointermove", target, to);
+      await expect.poll(labels).toContain("Connector from A to B");
+      press("pointerup", target, to);
+    });
+
+    test("keep an end on its object when the selection is resized", async () => {
+      const onBoardChange = vi.fn<NonNullable<WhiteboardContract["onBoardChange"]>>();
+      const { root, button } = mountSignUp({
+        onBoardChange,
+        defaultSelection: ["home", "known-home"],
+      });
+      const start = () => endsOf(root, "known-home").slice(0, 2);
+      const before = start();
+      const { x, y, width, height } = button("Resize with the arrow keys").getBoundingClientRect();
+      const from = { x: x + width / 2, y: y + height / 2 };
+      const target = document.elementFromPoint(from.x, from.y)!;
+      const to = { x: from.x + 80, y: from.y + 40 };
+      press("pointerdown", target, from);
+      press("pointermove", target, { x: from.x + 40, y: from.y + 20 }, { altKey: true });
+      press("pointermove", target, to, { altKey: true });
+      await expect.poll(() => root.querySelector("[data-dragging]")).not.toBeNull();
+      expect(start()).toEqual(before);
+      press("pointerup", target, to, { altKey: true });
+      await expect.poll(() => onBoardChange.mock.calls.length).toBe(1);
+      expect(onBoardChange.mock.lastCall![1].change.objects.map(({ id }) => id)).toEqual(["home"]);
+    });
+
+    test("can be moved from the menu when what they join is not on the board", async () => {
+      const { button } = mount({
+        defaultSelection: ["line"],
+        defaultBoard: {
+          version: 1,
+          objects: [
+            {
+              id: "line",
+              kind: "connector",
+              order: "a0",
+              from: { object: "gone", x: 100, y: 100 },
+              to: { object: "lost", x: 300, y: 200 },
+            },
+          ],
+        },
+      });
+      await userEvent.click(button("Actions"));
+      await expect.poll(() => menuItem("Move")).toBeDefined();
+    });
+
     test("stay when what they join is removed", async () => {
       const { object, labels } = mountSignUp();
       object("Rectangle: Home").focus();
