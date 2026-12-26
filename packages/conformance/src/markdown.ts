@@ -50,6 +50,7 @@ export const markdownFixture = {
 export interface MarkdownContract extends SpecProps<typeof spec> {
   class?: string;
   title?: string;
+  headingIds?: string;
   children: string;
 }
 
@@ -210,6 +211,24 @@ export function describeMarkdown(render: Render, renderStream?: RenderStream) {
       expect(
         boxes.slice(1).map((box, index) => Math.round(box.top - boxes[index]!.bottom)),
       ).toEqual([12, 12, 12]);
+    });
+  });
+
+  describe.runIf(renderStream !== undefined)("Markdown heading ids", () => {
+    test("gives its headings ids only when asked", () => {
+      const children =
+        "# Report\n\nText.\n\n## Next steps\n\n> ## Next steps\n\n- ### What's `new`?";
+      const headings = (props: Partial<MarkdownContract>) =>
+        [...mount({ children, ...props }).querySelectorAll("h1, h2, h3")].map((heading) =>
+          heading.getAttribute("id"),
+        );
+      expect(headings({})).toEqual([null, null, null, null]);
+      expect(headings({ headingIds: "doc" })).toEqual([
+        "doc-report",
+        "doc-next-steps",
+        "doc-next-steps-2",
+        "doc-whats-new",
+      ]);
     });
   });
 

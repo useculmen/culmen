@@ -53,7 +53,7 @@ export type MarkdownInline =
 export type MarkdownAlign = "start" | "center" | "end" | null;
 
 export type MarkdownBlock =
-  | { type: "heading"; level: 1 | 2 | 3 | 4 | 5 | 6; children: MarkdownInline[] }
+  | { type: "heading"; level: 1 | 2 | 3 | 4 | 5 | 6; id?: string; children: MarkdownInline[] }
   | { type: "paragraph" | "text"; children: MarkdownInline[] }
   | { type: "code"; language: string | null; text: string }
   | { type: "diagram"; text: string; open?: true }
@@ -76,6 +76,7 @@ export type MarkdownBlock =
 export interface MarkdownOptions {
   math?: boolean;
   diagrams?: boolean;
+  headingIds?: string;
 }
 
 const safeHref = (href: string): string | null => {
@@ -380,8 +381,48 @@ export const lexMarkdown = (
   }
 };
 
-export const parseMarkdown = (source: string, options?: MarkdownOptions): MarkdownBlock[] =>
-  blocks(lexMarkdown(source, {}, options));
+const wordsOf = (nodes: readonly MarkdownInline[]): string =>
+  nodes
+    .map((node) => {
+      if (node.type === "citation") return "";
+      if (node.type === "break") return " ";
+      if (node.type === "mention") return node.label;
+      return "children" in node ? wordsOf(node.children) : node.text;
+    })
+    .join("");
+
+const slugOf = (words: string) =>
+  words
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-")
+    .replace(/^-|-$/g, "") || "section";
+
+const giveHeadingIds = (nodes: readonly MarkdownBlock[], prefix: string) => {
+  const taken = new Set<string>();
+  const counts = new Map<string, number>();
+  const visit = (inside: readonly MarkdownBlock[]) => {
+    for (const node of inside) {
+      if (node.type === "quote") visit(node.children);
+      if (node.type === "list") for (const { children } of node.items) visit(children);
+      if (node.type !== "heading") continue;
+      const slug = slugOf(wordsOf(node.children));
+      let count = counts.get(slug) ?? 1;
+      let id = count === 1 ? slug : `${slug}-${count}`;
+      while (taken.has(id)) id = `${slug}-${(count += 1)}`;
+      counts.set(slug, count);
+      taken.add(id);
+      node.id = `${prefix}-${id}`;
+    }
+  };
+  visit(nodes);
+};
+
+export const parseMarkdown = (source: string, options?: MarkdownOptions): MarkdownBlock[] => {
+  const nodes = blocks(lexMarkdown(source, {}, options));
+  if (options?.headingIds !== undefined) giveHeadingIds(nodes, options.headingIds);
+  return nodes;
+};
 
 const openFence = /^ {0,3}(`{3,}|~{3,})([^\n]*)\n?([\s\S]*)$/;
 
@@ -528,7 +569,9 @@ export const createMarkdownStream = (options: MarkdownOptions = {}) => {
   return (next: string, done = false): MarkdownSnapshot => {
     const { settled: fixed, pending } = update(next, done, finished && next !== source);
     finished = done;
-    shown = keepEqual(shown, [...fixed, ...pending]);
+    const nodes = [...fixed, ...pending];
+    if (options.headingIds !== undefined) giveHeadingIds(nodes, options.headingIds);
+    shown = keepEqual(shown, nodes);
     settled = shown.slice(0, fixed.length);
     return { settled, pending: shown.slice(fixed.length) };
   };

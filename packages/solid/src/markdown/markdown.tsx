@@ -47,6 +47,7 @@ export interface MarkdownProps
   code?: ((code: MarkdownCode) => JSX.Element) | undefined;
   math?: MathLoader | null | undefined;
   diagram?: DiagramLoader | null | undefined;
+  headingIds?: string | undefined;
 }
 
 const Drawing = createContext<{
@@ -163,7 +164,7 @@ type Of<K extends MarkdownBlock["type"]> = Extract<MarkdownBlock, { type: K }>;
 
 const blockViews: Record<MarkdownBlock["type"], View<never>> = {
   heading: ((props) => (
-    <Dynamic component={`h${props.node.level}`}>
+    <Dynamic component={`h${props.node.level}`} id={props.node.id}>
       <Inlines nodes={props.node.children} />
     </Dynamic>
   )) satisfies View<Of<"heading">>,
@@ -271,10 +272,19 @@ export function Markdown(props: MarkdownProps) {
     "code",
     "math",
     "diagram",
+    "headingIds",
   );
   const hasMath = createMemo(() => Boolean(merged.math));
   const hasDiagrams = createMemo(() => Boolean(merged.diagram));
-  const read = createMemo(() => createMarkdownStream({ math: hasMath(), diagrams: hasDiagrams() }));
+  const headingIds = createMemo(() => merged.headingIds);
+  const read = createMemo(() => {
+    const prefix = headingIds();
+    return createMarkdownStream({
+      math: hasMath(),
+      diagrams: hasDiagrams(),
+      ...(prefix === undefined ? {} : { headingIds: prefix }),
+    });
+  });
   const snapshot = createMemo(() => read()(merged.children, !merged.streaming));
   const mention = createMemo(() => merged.mention);
   const citation = createMemo(() => merged.citation);

@@ -197,7 +197,7 @@ const Block = memo(function Block({ node }: { node: MarkdownBlock }) {
   const content = <KeptInlines nodes={node.children} />;
   if (node.type === "heading") {
     const Heading = `h${node.level}` as const;
-    return <Heading>{content}</Heading>;
+    return <Heading id={node.id}>{content}</Heading>;
   }
   return node.type === "paragraph" ? <p>{content}</p> : content;
 });
@@ -221,6 +221,7 @@ export function Markdown({
   code,
   math,
   diagram,
+  headingIds,
   className,
   children,
   ...rest
@@ -228,8 +229,13 @@ export function Markdown({
   const hasMath = Boolean(math);
   const hasDiagrams = Boolean(diagram);
   const read = useMemo(
-    () => createMarkdownStream({ math: hasMath, diagrams: hasDiagrams }),
-    [hasMath, hasDiagrams],
+    () =>
+      createMarkdownStream({
+        math: hasMath,
+        diagrams: hasDiagrams,
+        ...(headingIds === undefined ? {} : { headingIds }),
+      }),
+    [hasMath, hasDiagrams, headingIds],
   );
   const { settled, pending } = useMemo(
     () => read(children, !streaming),

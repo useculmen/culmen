@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { createMarkdownStream, parseMarkdown, repairMarkdown } from "./markdown.ts";
+import {
+  createMarkdownStream,
+  parseMarkdown,
+  repairMarkdown,
+  type MarkdownBlock,
+} from "./markdown.ts";
 import { promptToText } from "./prompt.ts";
 
 const source =
@@ -197,5 +202,54 @@ describe("Markdown mentions", () => {
       if (end <= start.length) expect(shown).not.toMatch(/[[\]()]/);
       else expect(shown).toContain("Ask ");
     }
+  });
+});
+
+const headingIds = (nodes: readonly MarkdownBlock[]): (string | undefined)[] =>
+  nodes.flatMap((node) => {
+    if (node.type === "heading") return [node.id];
+    if (node.type === "quote") return headingIds(node.children);
+    if (node.type === "list") return node.items.flatMap(({ children }) => headingIds(children));
+    return [];
+  });
+
+describe("heading ids", () => {
+  it.each([
+    [
+      "the words in any script",
+      ["Übersicht & Ziele", "はじめに", "v2.0 (beta)"],
+      ["übersicht-ziele", "はじめに", "v2-0-beta"],
+    ],
+    ["one of each when headings repeat", ["A", "A", "A 2", "A"], ["a", "a-2", "a-2-2", "a-3"]],
+    [
+      "the text and no marks",
+      ["**Set** `up` [it](https://a.te) [1](cite:x)", "Ask [@Ada](mention:ada)"],
+      ["set-up-it", "ask-ada"],
+    ],
+    ["a word when there is no text", ["???", "", "!"], ["section", "section-2", "section-3"]],
+  ])("holds %s", (_, headings, ids) => {
+    const nodes = parseMarkdown(headings.map((text) => `## ${text}`).join("\n\n"), {
+      headingIds: "a",
+    });
+    expect(headingIds(nodes)).toEqual(ids.map((id) => `a-${id}`));
+  });
+
+  it("gives none unless asked", () => {
+    expect(parseMarkdown("# One")[0]).not.toHaveProperty("id");
+  });
+
+  it("keeps settled headings while text streams, with the ids of the whole text", () => {
+    const text = "# One\n\nText\n\n## Two\n\n> ## Two\n\n- ### Two\n\n## One\n\nEnd\n";
+    const write = createMarkdownStream({ headingIds: "a" });
+    let first: MarkdownBlock | undefined;
+    for (let end = 1; end < text.length; end += 1) {
+      const { settled } = write(text.slice(0, end));
+      first ??= settled[0];
+      if (first) expect(settled[0]).toBe(first);
+    }
+    const { settled } = write(text, true);
+    expect(settled[0]).toBe(first);
+    expect(headingIds(settled)).toEqual(["a-one", "a-two", "a-two-2", "a-two-3", "a-one-2"]);
+    expect(settled).toEqual(parseMarkdown(text, { headingIds: "a" }));
   });
 });
