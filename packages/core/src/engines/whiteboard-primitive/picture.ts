@@ -3,12 +3,15 @@ import {
   isPointInside,
   itemTextSize,
   whiteboardColors,
+  strokePath,
+  thicknessOf,
   type PlacedWhiteboardConnector,
   type PlacedWhiteboardItem,
   type WhiteboardArea,
   type WhiteboardColor,
   type WhiteboardForm,
   type WhiteboardPoint,
+  type WhiteboardStroke,
 } from "../whiteboard/index.ts";
 
 interface Ink {
@@ -188,9 +191,23 @@ const filled = (
   pen.stroke();
 };
 
-const paintConnector = (
+const linePaths = new WeakMap<PlacedLine, Path2D>();
+
+const linePathOf = (item: PlacedLine) => {
+  const known = linePaths.get(item);
+  if (known) return known;
+  const path = new Path2D(
+    item.kind === "stroke" ? strokePath(item, item) : connectorPath(item.points, item, item),
+  );
+  linePaths.set(item, path);
+  return path;
+};
+
+export type PlacedLine = PlacedWhiteboardConnector | WhiteboardStroke;
+
+const paintLine = (
   pen: CanvasRenderingContext2D,
-  item: PlacedWhiteboardConnector,
+  item: PlacedLine,
   color: string,
   width: number,
 ) => {
@@ -200,7 +217,7 @@ const paintConnector = (
   pen.lineWidth = width;
   pen.lineCap = "round";
   pen.lineJoin = "round";
-  pen.stroke(new Path2D(connectorPath(item.points, item, item)));
+  pen.stroke(linePathOf(item));
   pen.restore();
 };
 
@@ -219,6 +236,7 @@ const typeText = (
   item: PlacedWhiteboardItem,
   { font: family, known, nameOf, direction }: Inks,
 ): Typed | undefined => {
+  if (item.kind === "stroke") return;
   const { x, y, width, height, kind } = item;
   const text = item.text || (kind === "frame" ? nameOf(item) : "");
   if (!text) return;
@@ -311,18 +329,15 @@ export const isOnText = (
 
 export const isOnLine = (
   pen: CanvasRenderingContext2D,
-  item: PlacedWhiteboardConnector,
+  item: PlacedLine,
   { x, y }: WhiteboardPoint,
   away: number,
 ) => {
   pen.save();
   pen.resetTransform();
   pen.lineWidth = 2 * away;
-  const isOn = pen.isPointInStroke(
-    new Path2D(connectorPath(item.points, item, item)),
-    x - item.x,
-    y - item.y,
-  );
+  pen.lineCap = "round";
+  const isOn = pen.isPointInStroke(linePathOf(item), x - item.x, y - item.y);
   pen.restore();
   return isOn;
 };
@@ -335,7 +350,14 @@ export const paintItem = (
   isWriting: boolean,
 ) => {
   const { of, radius } = inks;
-  if (item.kind === "connector") paintConnector(pen, item, of[item.color ?? "plain"].line, 2);
+  if (item.kind === "connector") paintLine(pen, item, of[item.color ?? "plain"].line, 2);
+  else if (item.kind === "stroke")
+    paintLine(
+      pen,
+      item,
+      item.color ? of[item.color].line : inks.text,
+      thicknessOf[item.thickness ?? "medium"],
+    );
   else if (item.kind === "note") filled(pen, item, undefined, of[item.color ?? "plain"], radius, 0);
   else if (item.kind === "shape")
     filled(pen, item, item.form, of[item.color ?? "plain"], radius, 2);
@@ -353,7 +375,7 @@ export const paintChosen = (
 ) => {
   const { of } = inks;
   if (item.kind === "connector") {
-    paintConnector(pen, item, of.chosen.line, 2);
+    paintLine(pen, item, of.chosen.line, 2);
     if (!isWriting) paintText(pen, item, inks, zoom);
     return;
   }

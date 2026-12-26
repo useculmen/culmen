@@ -2,6 +2,7 @@ import "@culmen/css/whiteboard.css";
 import "@culmen/css/badge.css";
 import {
   crowdedBoard,
+  drawnBoard,
   launchBoard,
   signUpBoard,
   taskBoard,
@@ -61,5 +62,13 @@ export const ManyObjects: Story = {
     defaultBoard: crowdedBoard(64),
     defaultView: { x: 72, y: 24, zoom: 0.12 },
     kinds: [{ ...taskKind, icon: checkIcon, component: TaskCard }],
+  },
+};
+
+export const WithDrawings: Story = {
+  args: {
+    "aria-label": "Release retrospective",
+    defaultBoard: drawnBoard,
+    defaultTool: "pen",
   },
 };

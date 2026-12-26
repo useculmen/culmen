@@ -5,6 +5,7 @@ import {
   whiteboardColors,
   whiteboardForms,
   whiteboardLines,
+  whiteboardThicknesses,
   type WhiteboardArrows,
   type WhiteboardColor,
   type WhiteboardCustom,
@@ -12,6 +13,7 @@ import {
   type WhiteboardForm,
   type WhiteboardItem,
   type WhiteboardLine,
+  type WhiteboardThickness,
 } from "./contract.ts";
 import type { WhiteboardLayer } from "./order.ts";
 
@@ -23,6 +25,7 @@ export const whiteboardTools = [
   "ellipse",
   "diamond",
   "connector",
+  "pen",
   "frame",
 ] as const;
 
@@ -48,6 +51,7 @@ const toolNames = {
   ellipse: "whiteboard.toolEllipse",
   diamond: "whiteboard.toolDiamond",
   connector: "whiteboard.toolConnector",
+  pen: "whiteboard.toolPen",
   frame: "whiteboard.toolFrame",
 } as const satisfies Record<BuiltInTool, MessageName>;
 
@@ -72,7 +76,9 @@ export const toolNameOf = (tool: WhiteboardTool, t: Translate, kinds: Kinds) =>
 export const kindNameOf = (item: WhiteboardItem, t: Translate, kinds: Kinds = []) =>
   item.kind === "custom"
     ? (customKindOf(kinds, item)?.label ?? t("whiteboard.object"))
-    : t(toolNames[item.kind === "shape" ? item.form : item.kind]);
+    : item.kind === "stroke"
+      ? t("whiteboard.stroke")
+      : t(toolNames[item.kind === "shape" ? item.form : item.kind]);
 
 export const itemLabel = (
   item: WhiteboardItem,
@@ -98,6 +104,7 @@ export const itemLabel = (
   const more = item.kind === "custom" ? customKindOf(kinds, item)?.describe?.(item) : undefined;
   if (more)
     return t("whiteboard.named", { kind, text: [item.text, more].filter(Boolean).join(", ") });
+  if (item.kind === "stroke" && !item.text) return kind;
   return item.text
     ? t("whiteboard.named", { kind, text: item.text })
     : t("whiteboard.unnamed", { kind });
@@ -108,7 +115,7 @@ export const editNameOf = (
   kinds: Kinds,
 ): MessageName | undefined => {
   const [item, ...others] = items;
-  if (!item || others.length > 0) return undefined;
+  if (!item || item.kind === "stroke" || others.length > 0) return undefined;
   if (item.kind !== "custom") return "whiteboard.write";
   return customKindOf(kinds, item)?.onOpen ? "whiteboard.open" : undefined;
 };
@@ -117,6 +124,7 @@ export type WhiteboardMenuAction =
   | { type: "color"; color: WhiteboardColor }
   | { type: "form"; form: WhiteboardForm }
   | { type: "line"; line: WhiteboardLine }
+  | { type: "thickness"; thickness: WhiteboardThickness }
   | { type: "arrows"; arrows: WhiteboardArrows }
   | { type: "arrange"; layer: WhiteboardLayer }
   | { type: "duplicate" | "group" | "ungroup" }
@@ -151,6 +159,45 @@ const forms: WhiteboardSubmenu = {
   })),
 };
 
+const thicknesses: WhiteboardSubmenu = {
+  label: "whiteboard.thickness",
+  staysOpen: false,
+  items: whiteboardThicknesses.map((thickness) => ({
+    label: `whiteboard.${thickness}`,
+    action: { type: "thickness", thickness },
+  })),
+};
+
+export interface WhiteboardPen {
+  color?: WhiteboardColor;
+  thickness: WhiteboardThickness;
+}
+
+interface PenChoice {
+  value: string;
+  label: MessageName;
+  pen: { color: WhiteboardColor | undefined } | { thickness: WhiteboardThickness };
+}
+
+export const colorIn = (value: string) => whiteboardColors.find((color) => color === value);
+
+export const thicknessIn = (value: string) =>
+  whiteboardThicknesses.find((thickness) => thickness === value);
+
+export const whiteboardPenChoices: readonly PenChoice[] = [
+  { value: "plain", label: "whiteboard.plain", pen: { color: undefined } },
+  ...whiteboardColors.map((color) => ({
+    value: color,
+    label: `whiteboard.${color}` as const,
+    pen: { color },
+  })),
+  ...whiteboardThicknesses.map((thickness) => ({
+    value: thickness,
+    label: `whiteboard.${thickness}` as const,
+    pen: { thickness },
+  })),
+];
+
 const lines: WhiteboardSubmenu = {
   label: "whiteboard.line",
   staysOpen: false,
@@ -173,6 +220,7 @@ export const coloredKinds: ReadonlySet<WhiteboardItem["kind"]> = new Set([
   "note",
   "shape",
   "connector",
+  "stroke",
 ]);
 
 const isJoined = (item: WhiteboardItem, itemOf: (id: string) => unknown) =>
@@ -237,6 +285,7 @@ export const whiteboardMenu = (
 ): readonly WhiteboardSubmenu[] => [
   ...(items.some(({ kind }) => coloredKinds.has(kind)) ? [colors] : []),
   ...(items.some(({ kind }) => kind === "shape") ? [forms] : []),
+  ...(items.some(({ kind }) => kind === "stroke") ? [thicknesses] : []),
   ...(items.some(({ kind }) => kind === "connector") ? [lines, arrows] : []),
   arrange,
   ...(items.every((item) => isJoined(item, itemOf)) ? [] : [move]),

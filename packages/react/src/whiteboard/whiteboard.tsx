@@ -149,6 +149,13 @@ export function Whiteboard({
             as="path"
             className="culmen-whiteboard__new-line"
           />
+          <Part
+            of={handle}
+            slot="newStroke"
+            keyed={{}}
+            as="path"
+            className="culmen-whiteboard__new-stroke"
+          />
         </svg>
         <Part of={handle} slot="new" keyed={{}} as="div" className="culmen-whiteboard__new" />
         <Part of={handle} slot="lasso" keyed={{}} as="div" className="culmen-whiteboard__lasso" />

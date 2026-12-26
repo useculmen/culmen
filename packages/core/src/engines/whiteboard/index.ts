@@ -8,5 +8,6 @@ export * from "./menu.ts";
 export type { WhiteboardLayer } from "./order.ts";
 export * from "./place.ts";
 export * from "./read.ts";
+export * from "./stroke.ts";
 export * from "./undo.ts";
 export { sameValue } from "../../same-value.ts";

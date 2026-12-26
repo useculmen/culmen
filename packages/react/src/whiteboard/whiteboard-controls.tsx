@@ -2,8 +2,11 @@
 
 import { whiteboardMessages } from "@culmen/core";
 import {
+  colorIn,
   customToolOf,
+  thicknessIn,
   toolNameOf,
+  whiteboardPenChoices,
   whiteboardTools,
   type WhiteboardContent,
   type WhiteboardItem,
@@ -13,6 +16,7 @@ import { whiteboardHandles } from "@culmen/core/engines/whiteboard-primitive";
 import {
   circleIcon,
   cropIcon,
+  editIcon,
   maximizeIcon,
   moreHorizontalIcon,
   navigationIcon,
@@ -41,6 +45,7 @@ const toolIcons = {
   ellipse: circleIcon,
   diamond: squareIcon,
   connector: arrowUpRightIcon,
+  pen: editIcon,
   frame: cropIcon,
 };
 
@@ -73,6 +78,30 @@ const Tools = memo(function ToolParts({ canvas, kinds }: ToolsProps) {
               aria-label={toolNameOf(tool, t, kinds)}
             />
           }
+        />
+      ))}
+    </div>
+  );
+});
+
+const Pen = memo(function PenParts({ canvas }: { canvas: WhiteboardHandle }) {
+  const { t } = useMessages(whiteboardMessages);
+  const tool = useBoardState(canvas, "tool");
+  if (tool !== "pen") return null;
+  return (
+    <div className="culmen-whiteboard__pen" role="group" aria-label={t("whiteboard.toolPen")}>
+      {whiteboardPenChoices.map(({ value, label }) => (
+        <Part
+          key={value}
+          of={canvas}
+          slot="pen"
+          keyed={{ value }}
+          as="button"
+          type="button"
+          className="culmen-whiteboard__pen-choice"
+          aria-label={t(label)}
+          data-color={colorIn(value)}
+          data-thickness={thicknessIn(value)}
         />
       ))}
     </div>
@@ -224,7 +253,12 @@ const Selection = memo(function SelectionParts({
 });
 
 export function WhiteboardTools(props: ToolsProps) {
-  return <Tools {...props} />;
+  return (
+    <>
+      <Tools {...props} />
+      <Pen canvas={props.canvas} />
+    </>
+  );
 }
 
 export function WhiteboardControls(props: { canvas: WhiteboardHandle; readOnly: boolean }) {
