@@ -1,8 +1,9 @@
 import { defineAction } from "@culmen/core/engines/bridge";
 import { offerGrid } from "@culmen/core/engines/grid";
+import { changeRecordView, recordFilters, recordView } from "@culmen/core/engines/records";
 import { columns } from "../desk/columns.tsx";
 import type { Desk } from "../desk/context.ts";
-import { groupings, savedViews, viewNamed } from "../desk/views.ts";
+import { groupings, savedViews, searchKeys } from "../desk/views.ts";
 
 export const offerDesk = ({ orders, view, go, assistant }: Desk) =>
   assistant.operator.offer({
@@ -12,7 +13,7 @@ export const offerDesk = ({ orders, view, go, assistant }: Desk) =>
         inputs: {
           view: {
             type: "option",
-            options: savedViews.map((saved) => saved.view),
+            options: savedViews.map(({ id }) => id),
             required: true,
             holds: "The saved view",
           },
@@ -21,8 +22,7 @@ export const offerDesk = ({ orders, view, go, assistant }: Desk) =>
       },
       async (inputs, { change }) => {
         go({ page: "orders" });
-        const { filters, sorts, groupBy } = viewNamed(inputs.view);
-        await change(view.state, { view: inputs.view, filters, sorts, groupBy });
+        await change(view, recordView(savedViews, inputs.view));
       },
     ),
     groupBy: defineAction(
@@ -31,7 +31,7 @@ export const offerDesk = ({ orders, view, go, assistant }: Desk) =>
         inputs: {
           key: {
             type: "option",
-            options: groupings.map(({ value }) => value),
+            options: ["", ...groupings],
             required: true,
             holds: "The key of the column",
           },
@@ -40,7 +40,7 @@ export const offerDesk = ({ orders, view, go, assistant }: Desk) =>
       },
       async ({ key }, { change }) => {
         go({ page: "orders" });
-        await change(view.state, { ...view.state.read(), groupBy: key || null });
+        await change(view, changeRecordView(view.read(), { groupBy: key || null }));
       },
     ),
     emailCustomers: defineAction(
@@ -54,5 +54,12 @@ export const offerDesk = ({ orders, view, go, assistant }: Desk) =>
       },
       ({ orders: ids, message }) => ({ sent: ids.length, request: orders.email(ids, message) }),
     ),
-    ...offerGrid({ source: orders.source, columns, staged: orders.staged, view: view.state }),
+    ...offerGrid({
+      source: orders.source,
+      columns,
+      staged: orders.staged,
+      view,
+      filtersOf: (shown) => recordFilters(shown, searchKeys),
+      changeView: changeRecordView,
+    }),
   });
