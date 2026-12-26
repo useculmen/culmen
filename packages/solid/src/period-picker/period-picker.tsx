@@ -18,6 +18,7 @@ import {
   type PeriodWords,
   type SpecProps,
 } from "@culmen/core";
+import { setRefusal } from "@culmen/core/controls";
 import type spec from "@culmen/core/specs/period-picker";
 import { changeFrom, createResetEffect } from "../change.ts";
 import type { DatePreset } from "../date-picker/date-popup.tsx";
@@ -144,7 +145,7 @@ export function PeriodPicker(props: PeriodPickerProps) {
     },
     { defer: true },
   );
-  createEffect(problem, (message = "") => input.setCustomValidity(message));
+  createEffect(problem, (message = "") => setRefusal(input, message));
   createEffect(isOpen, (open) => {
     if (open) load();
   });

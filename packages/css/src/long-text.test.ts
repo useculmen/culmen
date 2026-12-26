@@ -50,6 +50,7 @@ const freeText = {
     ".culmen-field-list__label, .culmen-field-list__description, .culmen-field-list__name, .culmen-field-list__add .culmen-button__label, .culmen-field-list__error",
   "file-upload": ".culmen-file-upload__prompt, .culmen-file-upload__name",
   "file-viewer": ".culmen-file-viewer__message",
+  form: ".culmen-field__label, .culmen-field__description, .culmen-checkbox__label, .culmen-form__status",
   "flow-canvas": ".culmen-flow-canvas__node:first-of-type .culmen-flow-canvas__handle",
   handoff: ".culmen-handoff__title, .culmen-handoff__from, .culmen-handoff__detail",
   gantt: ".culmen-gantt__name",

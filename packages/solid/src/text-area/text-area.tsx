@@ -1,6 +1,7 @@
 import { createEffect, createSignal, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { textAreaMessages, type ChangeDetails, type SpecProps } from "@culmen/core";
+import { setRefusal } from "@culmen/core/controls";
 import type spec from "@culmen/core/specs/text-area";
 import { Field } from "../field/field.tsx";
 import { callHandler, createResetEffect, createTextChange, textChangeKeys } from "../change.ts";
@@ -87,8 +88,8 @@ export function TextArea(props: TextAreaProps) {
   );
   createEffect(left, (count) => {
     if (count === undefined) return;
-    area.setCustomValidity(count < 0 ? countOf(count) : "");
-    return () => area.setCustomValidity("");
+    setRefusal(area, count < 0 ? countOf(count) : "");
+    return () => setRefusal(area, "");
   });
   createEffect(
     () => {

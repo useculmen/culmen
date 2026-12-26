@@ -33,6 +33,8 @@ const changesAfterMount: Record<string, string> = {
     "says that rows are loading after mount, because a live region announces only changes",
   ".culmen-file-viewer": "loads the part that draws its kind of file after mount",
   ".culmen-document-editor": "loads its editor after mount",
+  ".culmen-form__submit":
+    "turns on once the script of the form runs, because without an action it sends nothing",
   ".culmen-gantt__ticks, .culmen-gantt__chart":
     "shows the periods that fit the measured width of its container",
   ".culmen-navigation-menu": "moves the open panel into its viewport",
@@ -70,6 +72,7 @@ const clientOnly: Record<string, readonly string[]> = {
     "data-agent-confirm",
     "data-agent-hidden",
   ],
+  "a form leaves its checks to the browser until its script runs": ["novalidate"],
   "a prompt takes a row of its own once its measured text wraps": ["data-multiline"],
   "a live region leaves its speech to the shared announcer": ["aria-live"],
   "a resize handle reports the size of its panel once the panels have mounted": [

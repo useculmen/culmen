@@ -24,6 +24,7 @@ const testedOtherwiseInReact: Record<string, readonly string[]> = {
   ],
   dialog: ["an undefined closeOnOutsidePress keeps a changed field safe"],
   "document-editor": ["shows a change that the app adds in place"],
+  form: ["follows values that the app holds in a store"],
   "icon-button": ["its tooltip loads without a warning"],
   icon: ["scales an imported icon to its size"],
   "live-view": ["follows a screen that the app changes in place"],

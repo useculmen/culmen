@@ -15,7 +15,7 @@ import {
   readTypedPeriod,
   type ChangeDetails,
 } from "@culmen/core";
-import { changeFrom } from "@culmen/core/controls";
+import { changeFrom, setRefusal } from "@culmen/core/controls";
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { buttonLook } from "../button/look.ts";
@@ -111,7 +111,7 @@ export function PeriodPicker({
     shown.current = text;
     input.current!.value = text;
   }, [text]);
-  useEffect(() => input.current!.setCustomValidity(problem ?? ""), [problem]);
+  useEffect(() => setRefusal(input.current!, problem ?? ""), [problem]);
 
   const changeOpen = (next: boolean, details: ChangeDetails) => {
     onOpenChange?.(next, details);
