@@ -44,10 +44,11 @@ export default defineSpec({
   ],
   keyboard: {},
   a11y: { role: "figure", wcag: ["1.1.1", "1.3.1", "1.4.1", "1.4.11"] },
-  searchWords: ["stacked bar", "usage breakdown"],
+  searchWords: ["stacked bar", "usage breakdown", "test results"],
   useWhen: [
     "Showing how two to six amounts share one total, in less space than a chart",
     "Showing what fills a limit, such as storage or a budget: set max to the limit and remainderLabel to a name for what is left, such as Free, so the list gives it too",
+    "Showing the totals of a test run, such as passed, failed and skipped, above its TerminalOutput",
   ],
   doNotUseWhen: [
     "Warning that a limit was passed: parts that add up to more than max fill the whole bar, so say it in an Alert",
