@@ -1,6 +1,12 @@
 import { For, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { sourcesMessages, sourceLink, type Source, type SpecProps } from "@culmen/core";
+import {
+  sourceLink,
+  sourceMatch,
+  sourcesMessages,
+  type Source,
+  type SpecProps,
+} from "@culmen/core";
 import type spec from "@culmen/core/specs/sources";
 import { createDisclosure, disclosureKeys, type DisclosureProps } from "../disclosure.ts";
 import { useMessages } from "../locale/locale.tsx";
@@ -20,7 +26,7 @@ export interface SourcesProps
 }
 
 export function Sources(props: SourcesProps) {
-  const { t } = useMessages(sourcesMessages);
+  const { t, locale } = useMessages(sourcesMessages);
   const merged = merge({} as const, props);
   const rest = omit(merged, "sources", "summary", "class", ...disclosureKeys);
   const disclosure = createDisclosure(merged, true);
@@ -43,6 +49,13 @@ export function Sources(props: SourcesProps) {
                 <a class="culmen-sources__link" href={link().href ?? undefined} rel="noreferrer">
                   <span class="culmen-sources__title">{source().title}</span>
                   <span class="culmen-sources__host">{link().host}</span>
+                  <Show when={sourceMatch(source().score, locale())}>
+                    {(percent) => (
+                      <span class="culmen-sources__score">
+                        {t("sources.match", { percent: percent() })}
+                      </span>
+                    )}
+                  </Show>
                 </a>
                 <Show when={source().quote}>
                   {(quote) => <q class="culmen-sources__quote">{quote()}</q>}

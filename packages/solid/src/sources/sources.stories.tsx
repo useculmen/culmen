@@ -48,6 +48,15 @@ export const UnsafeUrlIsNotLinked: Story = {
   },
 };
 
+export const Scores: Story = {
+  args: {
+    sources: sources("sources-scores").map((source, index) => ({
+      ...source,
+      score: [0.94, 0.82, 0.61][index]!,
+    })),
+  },
+};
+
 export const UnderTheAnswer: Story = {
   render: () => (
     <Stack gap="4" style={{ "inline-size": chatWidth }}>
