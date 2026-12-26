@@ -1,3 +1,4 @@
+import { chartPicture, landscapePicture } from "./pictures.ts";
 import type {
   WhiteboardContent,
   WhiteboardCustom,
@@ -287,6 +288,58 @@ export const taskKind = {
   start: { text: "New task", data: { owner: "Nobody", status: "To do" } satisfies TaskData },
   describe: ({ data }: WhiteboardCustom<TaskData>) => (data ? `${data.status}, ${data.owner}` : ""),
 };
+
+export const photoBoard: WhiteboardContent<WhiteboardItem> = {
+  version: 1,
+  objects: [
+    {
+      id: "trail",
+      kind: "image",
+      order: "a0",
+      x: 0,
+      y: 0,
+      width: 320,
+      height: 240,
+      src: landscapePicture,
+      text: "Two hills under a low sun",
+    },
+    {
+      id: "signups",
+      kind: "image",
+      order: "a1",
+      x: 352,
+      y: 0,
+      width: 240,
+      height: 180,
+      src: chartPicture,
+      text: "Sign-ups in four weeks, highest in the last",
+    },
+    {
+      id: "lost",
+      kind: "image",
+      order: "a2",
+      x: 624,
+      y: 0,
+      width: 192,
+      height: 144,
+      src: "blocked:floor-plan.png",
+      text: "Floor plan of the new office",
+    },
+    {
+      id: "pick",
+      kind: "note",
+      order: "a3",
+      x: 624,
+      y: 176,
+      width: 192,
+      height: 128,
+      text: "Which one goes on the cover?",
+      color: "yellow",
+    },
+  ],
+};
+
+export const resolvePhoto = (src: string) => (src.startsWith("blocked:") ? null : src);
 
 export const taskBoard: WhiteboardContent<WhiteboardItem> = {
   version: 1,

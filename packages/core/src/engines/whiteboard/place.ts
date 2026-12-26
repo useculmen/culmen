@@ -57,17 +57,19 @@ export const areaWith = ({ x, y, width, height }: WhiteboardArea, margin: number
 });
 
 export const scaledArea = (
-  { x, y, width, height }: WhiteboardArea,
+  { kind, x, y, width, height }: WhiteboardArea & { kind?: PlacedWhiteboardItem["kind"] },
   from: WhiteboardArea,
   to: WhiteboardArea,
 ): WhiteboardArea => {
   const across = to.width / (from.width || 1);
   const down = to.height / (from.height || 1);
+  const wide = Math.max(1, Math.round(width * across));
+  const inProportion = Math.round((100 * wide * height) / width) / 100;
   return {
     x: Math.round(to.x + (x - from.x) * across),
     y: Math.round(to.y + (y - from.y) * down),
-    width: Math.max(1, Math.round(width * across)),
-    height: Math.max(1, Math.round(height * down)),
+    width: wide,
+    height: kind === "image" ? inProportion : Math.max(1, Math.round(height * down)),
   };
 };
 

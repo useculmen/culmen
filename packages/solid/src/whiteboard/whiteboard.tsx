@@ -19,12 +19,14 @@ import {
   type WhiteboardEnd,
   type WhiteboardForm,
   type WhiteboardFrame,
+  type WhiteboardImage,
   type WhiteboardItem,
   type WhiteboardLine,
   type WhiteboardMenuAction,
   type WhiteboardNote,
   type WhiteboardPoint,
   type WhiteboardShape,
+  type WhiteboardStroke,
   type WhiteboardText,
   type WhiteboardTool,
 } from "@culmen/core/engines/whiteboard";
@@ -42,6 +44,7 @@ import {
   circleIcon,
   cropIcon,
   editIcon,
+  imageIcon,
   maximizeIcon,
   moreHorizontalIcon,
   navigationIcon,
@@ -70,6 +73,7 @@ import {
   untrack,
   type Component,
 } from "solid-js";
+import { Button } from "../button/button.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import type { WhiteboardMenuProps } from "./whiteboard-menu.tsx";
@@ -84,10 +88,12 @@ export type {
   WhiteboardEnd,
   WhiteboardForm,
   WhiteboardFrame,
+  WhiteboardImage,
   WhiteboardItem,
   WhiteboardLine,
   WhiteboardNote,
   WhiteboardShape,
+  WhiteboardStroke,
   WhiteboardText,
   WhiteboardTool,
   WhiteboardView,
@@ -123,6 +129,8 @@ export interface WhiteboardProps
   tool?: WhiteboardTool;
   defaultTool?: WhiteboardTool;
   onToolChange?: (tool: WhiteboardTool, details: ChangeDetails) => void;
+  resolveImage?: (src: string) => string | null;
+  uploadImage?: (file: File) => Promise<string>;
 }
 
 const toolIcons = {
@@ -160,6 +168,8 @@ export function Whiteboard(props: WhiteboardProps) {
     "tool",
     "defaultTool",
     "onToolChange",
+    "resolveImage",
+    "uploadImage",
     "class",
   );
   const hintId = createUniqueId();
@@ -214,6 +224,8 @@ export function Whiteboard(props: WhiteboardProps) {
         tool: props.tool,
         defaultTool: untrack(() => props.defaultTool),
         onToolChange: (tool, details) => props.onToolChange?.(tool, attributeChange(details)),
+        resolveImage: props.resolveImage,
+        uploadImage: props.uploadImage,
         onMenu: ({ clientX: x, clientY: y }) => openMenu({ x, y }),
         label: (item, itemOf) => itemLabel(item, t, merged.kinds, itemOf),
         name: (item) => kindNameOf(item, t),
@@ -230,8 +242,8 @@ export function Whiteboard(props: WhiteboardProps) {
   );
   const { api, instance, slot: useSlot } = canvas;
   const pick = () => {
-    const { drawn, isPicture, editing, draft, selection, tool } = instance.get();
-    return { drawn, isPicture, editing, draft, selection, isPen: tool === "pen" };
+    const { drawn, isPicture, editing, draft, selection, tool, coming } = instance.get();
+    return { drawn, isPicture, editing, draft, selection, isPen: tool === "pen", coming };
   };
   const [shown, setShown] = createSignal<ReturnType<typeof pick>>(untrack(pick), {
     ownedWrite: true,
@@ -240,6 +252,8 @@ export function Whiteboard(props: WhiteboardProps) {
   onCleanup(instance.subscribe(() => setShown(pick())));
   const drawn = createMemo(() => shown().drawn);
   const editing = createMemo(() => shown().editing);
+  const uploading = createMemo(() => shown().coming.filter(({ status }) => status !== "failed"));
+  const failed = createMemo(() => shown().coming.length - uploading().length);
   const selected = createMemo(
     () => shown().selection.flatMap((id) => places()[id] ?? []),
     itself as never,
@@ -258,6 +272,13 @@ export function Whiteboard(props: WhiteboardProps) {
     );
   };
 
+  const Photo = (photoProps: { id: string; src: string }) => {
+    const image = useSlot("image", () => ({ value: photoProps.id }), {
+      class: "culmen-whiteboard__image",
+    });
+    return <img {...image} src={photoProps.src} alt="" draggable="false" />;
+  };
+
   const Item = (itemProps: { id: string }) => {
     const item = createMemo(() => places()[itemProps.id], itself);
     const joined = createMemo(() => {
@@ -268,6 +289,10 @@ export function Whiteboard(props: WhiteboardProps) {
     }, itself);
     const object = useSlot("object", joined, { class: "culmen-whiteboard__object" });
     const text = () => item()?.text;
+    const address = createMemo(() => {
+      const now = item();
+      return now?.kind === "image" ? props.resolveImage?.(now.src) : undefined;
+    });
     const label = createMemo(() => {
       const now = item();
       const mates = readWhiteboard(board()).groups.get(now?.group ?? "");
@@ -301,7 +326,12 @@ export function Whiteboard(props: WhiteboardProps) {
                   when={drawing()}
                   fallback={
                     <Show when={now().kind !== "stroke"}>
-                      <span class="culmen-whiteboard__text">{text()}</span>
+                      <Show when={address()}>
+                        {(src) => <Photo id={itemProps.id} src={src()} />}
+                      </Show>
+                      <span class="culmen-whiteboard__text">
+                        {text() || (now().kind === "image" ? kindNameOf(now(), t) : undefined)}
+                      </span>
                     </Show>
                   }
                 >
@@ -343,7 +373,11 @@ export function Whiteboard(props: WhiteboardProps) {
           <textarea
             {...field}
             rows={1}
-            aria-label={t("whiteboard.edit", { kind: kindNameOf(editorProps.item, t) })}
+            aria-label={
+              editorProps.item.kind === "image"
+                ? t("whiteboard.description")
+                : t("whiteboard.edit", { kind: kindNameOf(editorProps.item, t) })
+            }
             value={untrack(() => editorProps.item.text ?? "")}
           />
         </div>
@@ -426,6 +460,53 @@ export function Whiteboard(props: WhiteboardProps) {
     );
   };
 
+  const AddImage = () => {
+    const add = useSlot("addImage");
+    return (
+      <IconButton
+        {...add}
+        class="culmen-whiteboard__tool"
+        size="sm"
+        icon={imageIcon}
+        aria-label={t("whiteboard.image")}
+      />
+    );
+  };
+
+  const Coming = () => (
+    <For each={uploading()} keyed={(image) => image.id}>
+      {(image) => (
+        <img
+          class="culmen-whiteboard__coming"
+          src={image().preview}
+          alt=""
+          draggable="false"
+          style={{
+            transform: `translate(${image().x}px,${image().y}px)`,
+            width: `${image().width}px`,
+            height: `${image().height}px`,
+          }}
+        />
+      )}
+    </For>
+  );
+
+  const Failed = () => {
+    const retry = useSlot("retryImages");
+    const dismiss = useSlot("dismissImages");
+    return (
+      <div class="culmen-whiteboard__notice">
+        <span>{t("whiteboard.notUploaded", { count: failed() })}</span>
+        <Button {...retry} size="sm" variant="ghost">
+          {t("whiteboard.retry")}
+        </Button>
+        <Button {...dismiss} size="sm" variant="ghost">
+          {t("whiteboard.dismiss")}
+        </Button>
+      </div>
+    );
+  };
+
   const group = useSlot("root", () => ({}), rest);
   const surface = useSlot("surface", () => ({}), { class: "culmen-whiteboard__surface" });
   const pane = useSlot("pane", () => ({}), { class: "culmen-whiteboard__pane" });
@@ -453,6 +534,9 @@ export function Whiteboard(props: WhiteboardProps) {
       <Show when={!merged.readOnly}>
         <div class="culmen-whiteboard__tools" role="group" aria-label={t("whiteboard.tools")}>
           <For each={whiteboardTools}>{(tool) => <Tool tool={tool} icon={toolIcons[tool]} />}</For>
+          <Show when={props.uploadImage}>
+            <AddImage />
+          </Show>
           <For each={merged.kinds} keyed={(kind) => kind.id}>
             {(kind) => (
               <Show when={kind().icon}>
@@ -467,6 +551,9 @@ export function Whiteboard(props: WhiteboardProps) {
               {(choice) => <PenChoice value={choice.value} label={t(choice.label)} />}
             </For>
           </div>
+        </Show>
+        <Show when={failed() > 0}>
+          <Failed />
         </Show>
       </Show>
       <div {...surface}>
@@ -484,6 +571,7 @@ export function Whiteboard(props: WhiteboardProps) {
             >
               <For each={drawn()}>{(id) => <Item id={id} />}</For>
             </div>
+            <Coming />
             <Show when={editing()} keyed>
               {(id) => <Show when={places()[id]}>{(item) => <Editor item={item()} />}</Show>}
             </Show>

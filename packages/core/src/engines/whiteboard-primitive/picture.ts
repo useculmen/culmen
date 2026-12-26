@@ -24,6 +24,7 @@ type InkName = WhiteboardColor | "plain" | "frame" | "surface" | "chosen" | "boa
 export interface PictureWords {
   known: Map<string, unknown>;
   nameOf: (item: PlacedWhiteboardItem) => string;
+  imageOf: (src: string) => HTMLImageElement | undefined;
 }
 
 interface Inks extends PictureWords {
@@ -234,11 +235,11 @@ interface Typed {
 const typeText = (
   pen: CanvasRenderingContext2D,
   item: PlacedWhiteboardItem,
-  { font: family, known, nameOf, direction }: Inks,
+  { font: family, known, nameOf, imageOf, direction }: Inks,
 ): Typed | undefined => {
-  if (item.kind === "stroke") return;
+  if (item.kind === "stroke" || (item.kind === "image" && imageOf(item.src))) return;
   const { x, y, width, height, kind } = item;
-  const text = item.text || (kind === "frame" ? nameOf(item) : "");
+  const text = item.text || (kind === "frame" || kind === "image" ? nameOf(item) : "");
   if (!text) return;
   const size = itemTextSize(item);
   const step = size * lineHeight;
@@ -342,6 +343,33 @@ export const isOnLine = (
   return isOn;
 };
 
+const paintImage = (
+  pen: CanvasRenderingContext2D,
+  item: PlacedWhiteboardItem,
+  image: HTMLImageElement,
+  radius: number,
+) => {
+  const { x, y, width, height } = item;
+  const { naturalWidth, naturalHeight } = image;
+  const scale = Math.max(width / naturalWidth, height / naturalHeight);
+  const [across, down] = [width / scale, height / scale];
+  pen.save();
+  outline(pen, item, undefined, radius);
+  pen.clip();
+  pen.drawImage(
+    image,
+    (naturalWidth - across) / 2,
+    (naturalHeight - down) / 2,
+    across,
+    down,
+    x,
+    y,
+    width,
+    height,
+  );
+  pen.restore();
+};
+
 export const paintItem = (
   pen: CanvasRenderingContext2D,
   item: PlacedWhiteboardItem,
@@ -362,7 +390,11 @@ export const paintItem = (
   else if (item.kind === "shape")
     filled(pen, item, item.form, of[item.color ?? "plain"], radius, 2);
   else if (item.kind === "frame") filled(pen, item, undefined, of.frame, radius, 2);
-  else if (item.kind === "custom") filled(pen, item, undefined, of.surface, radius, 1);
+  else if (item.kind === "image") {
+    const image = inks.imageOf(item.src);
+    if (image) paintImage(pen, item, image, radius);
+    else filled(pen, item, undefined, of.surface, radius, 1);
+  } else if (item.kind === "custom") filled(pen, item, undefined, of.surface, radius, 1);
   if (!isWriting) paintText(pen, item, inks, zoom);
 };
 

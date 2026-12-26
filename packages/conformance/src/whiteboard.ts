@@ -3,6 +3,7 @@ import { changedBy, type ComponentSpec } from "@culmen/core";
 import type {
   WhiteboardContent,
   WhiteboardCustomKind,
+  WhiteboardImage,
   WhiteboardItem,
   WhiteboardStroke,
   WhiteboardTool,
@@ -19,6 +20,8 @@ import {
   crowdedBoard,
   drawnBoard,
   launchBoard,
+  photoBoard,
+  resolvePhoto,
   signUpBoard,
   taskBoard,
   taskKind,
@@ -34,6 +37,8 @@ export interface WhiteboardContract {
   defaultSelection?: readonly string[];
   defaultView?: WhiteboardView;
   defaultTool?: WhiteboardTool;
+  resolveImage?: (src: string) => string | null;
+  uploadImage?: (file: File) => Promise<string>;
   onBoardChange?: (
     board: WhiteboardContent<WhiteboardItem>,
     details: WhiteboardChangeDetails,
@@ -44,7 +49,13 @@ export type RenderGiven = (
   board: WhiteboardContent<WhiteboardItem>,
   container: HTMLElement,
   props?: WhiteboardContract,
-) => { set: (board: WhiteboardContent<WhiteboardItem>) => void; dispose: () => void };
+) => {
+  set: (
+    board: WhiteboardContent<WhiteboardItem>,
+    resolveImage?: (src: string) => string | null,
+  ) => void;
+  dispose: () => void;
+};
 
 export type Render = (props: WhiteboardContract, container: HTMLElement) => () => void;
 
@@ -141,6 +152,30 @@ const positionIn = (target: Element, { x, y }: Spot): Spot => {
 
 const strokesIn = (board: WhiteboardContent<WhiteboardItem>) =>
   board.objects.filter((object): object is WhiteboardStroke => object.kind === "stroke");
+
+const redPixel = (name: string, width = 60, height = 30) =>
+  new File(
+    [
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><path fill="red" d="M0 0h${width}v${height}H0z"/></svg>`,
+    ],
+    name,
+    { type: "image/svg+xml" },
+  );
+
+const filled = (...files: File[]) => {
+  const data = new DataTransfer();
+  for (const file of files) data.items.add(file);
+  return data;
+};
+
+const dropFiles = (at: Spot, ...files: File[]) => {
+  const target = document.elementFromPoint(at.x, at.y)!;
+  const given = { bubbles: true, cancelable: true, dataTransfer: filled(...files) };
+  const over = new DragEvent("dragover", { ...given, clientX: at.x, clientY: at.y });
+  target.dispatchEvent(over);
+  target.dispatchEvent(new DragEvent("drop", { ...given, clientX: at.x, clientY: at.y }));
+  return over.defaultPrevented;
+};
 
 const without = (id: string): WhiteboardContent<WhiteboardItem> => ({
   ...launchBoard,
@@ -256,6 +291,29 @@ export function describeWhiteboard(
     const draft = () =>
       mounted.root.querySelector(".culmen-whiteboard__new-stroke")!.getAttribute("d");
     return { ...mounted, onBoardChange, strokes, draft };
+  };
+
+  const mountPhotos = (more: WhiteboardContract = {}, draw?: (host: HTMLElement) => () => void) => {
+    const onBoardChange = watch();
+    const uploadImage = vi.fn((file: File) => Promise.resolve(URL.createObjectURL(file)));
+    const mounted = mount(
+      {
+        onBoardChange,
+        uploadImage,
+        defaultBoard: photoBoard,
+        defaultView: { x: 0, y: 0, zoom: 1 },
+        resolveImage: resolvePhoto,
+        ...more,
+      },
+      draw,
+    );
+    const images = () =>
+      (onBoardChange.mock.lastCall?.[0] ?? photoBoard).objects.filter(
+        (object): object is WhiteboardImage => object.kind === "image",
+      );
+    const shownImage = (id: string) =>
+      mounted.root.querySelector<HTMLImageElement>(`[data-object="${id}"] img`);
+    return { ...mounted, onBoardChange, uploadImage, images, drop: dropFiles, shownImage };
   };
 
   const mountSignUp = (props: WhiteboardContract = {}) =>
@@ -1910,6 +1968,301 @@ export function describeWhiteboard(
       await expect.poll(selected).toEqual(["line"]);
       await click(at(280, 320));
       await expect.poll(selected).toEqual([]);
+    });
+  });
+
+  describe.runIf(scripted)("Whiteboard images", () => {
+    test.each(["light", "dark"])("passes axe in %s mode", async (mode) => {
+      document.body.dataset.mode = mode;
+      const { labels } = mountPhotos();
+      expect(labels()).toContain("Image: Two hills under a low sun");
+      expect(await violated()).toEqual([]);
+    });
+
+    test("loads only what resolveImage allows, and shows the description otherwise", async () => {
+      const { object, shownImage } = mountPhotos({
+        resolveImage: (src) => (src === photoBoard.objects[1]!.id ? src : resolvePhoto(src)),
+        defaultBoard: {
+          version: 1,
+          objects: photoBoard.objects.map((item) =>
+            item.id === "signups" ? { ...item, src: "data:image/png;base64,broken" } : item,
+          ) as WhiteboardItem[],
+        },
+      });
+      const isTextShown = (label: string) =>
+        object(label).querySelector<HTMLElement>(".culmen-whiteboard__text")!.checkVisibility();
+      await expect.poll(() => shownImage("trail")?.naturalWidth).toBe(480);
+      expect(isTextShown("Image: Two hills under a low sun")).toBe(false);
+      expect(shownImage("lost")).toBeNull();
+      expect(isTextShown("Image: Floor plan of the new office")).toBe(true);
+      await expect.poll(() => shownImage("signups")!.hidden).toBe(true);
+      expect(isTextShown("Image: Sign-ups in four weeks, highest in the last")).toBe(true);
+    });
+
+    test("loads nothing without resolveImage, and takes no image without uploadImage", () => {
+      const { root, button, drop, at } = mountPhotos({
+        resolveImage: undefined as never,
+        uploadImage: undefined as never,
+      });
+      expect(root.querySelector("img")).toBeNull();
+      expect(button("Image")).toBeNull();
+      expect(drop(at(400, 400), redPixel("a.svg"))).toBe(false);
+    });
+
+    test("a dropped image shows faintly, then joins the board where it was dropped", async () => {
+      const { promise, resolve: finish } = Promise.withResolvers<string>();
+      const uploadImage = vi.fn(() => promise);
+      const { root, at, drop, images, onBoardChange, button } = mountPhotos({ uploadImage });
+      expect(drop(at(400, 400), redPixel("a.svg"), new File(["x"], "x.txt"))).toBe(true);
+      const coming = () => root.querySelector(".culmen-whiteboard__coming");
+      await expect.poll(coming).toBeTruthy();
+      await expect.poll(() => uploadImage.mock.calls.length).toBe(1);
+      expect(onBoardChange).not.toHaveBeenCalled();
+      finish("photo.png");
+      await expect.poll(() => images().length).toBe(4);
+      const { x, y } = root.querySelector(".culmen-whiteboard__surface")!.getBoundingClientRect();
+      const middle = at(400, 400);
+      expect(images().at(-1)).toMatchObject({
+        src: "photo.png",
+        x: Math.round(middle.x - x - 30),
+        y: Math.round(middle.y - y - 15),
+        width: 60,
+        height: 30,
+      });
+      expect(coming()).toBeNull();
+      await expect.poll(heard).toContain("Added Image, no description.");
+      await userEvent.click(button("Undo"));
+      await expect.poll(() => images().length).toBe(3);
+    });
+
+    test("pasted images lie beside each other, and copied text still wins", async () => {
+      const { object, images, onBoardChange } = mountPhotos();
+      object("Image: Two hills under a low sun").focus();
+      send("paste", filled(redPixel("a.svg"), redPixel("b.svg", 1000, 500)));
+      await expect.poll(() => images().length).toBe(5);
+      const [small, large] = images()
+        .slice(-2)
+        .toSorted((a, b) => a.width - b.width) as [WhiteboardImage, WhiteboardImage];
+      expect(large).toMatchObject({ width: 480, height: 240 });
+      expect(large.x).toBe(small.x + small.width + 24);
+      const both = filled(redPixel("c.svg"));
+      both.setData("text/plain", "Words");
+      send("paste", both);
+      await expect
+        .poll(() => onBoardChange.mock.lastCall![0].objects.some(({ text }) => text === "Words"))
+        .toBe(true);
+      expect(images()).toHaveLength(5);
+    });
+
+    test("I and the tool choose files", async () => {
+      const chosen = vi.spyOn(HTMLInputElement.prototype, "click").mockImplementation(function (
+        this: HTMLInputElement,
+      ) {
+        this.files = filled(redPixel("a.svg")).files;
+        this.dispatchEvent(new Event("change"));
+      });
+      onTestFinished(() => chosen.mockRestore());
+      const { button, images, object } = mountPhotos();
+      await userEvent.click(button("Image"));
+      await expect.poll(() => images().length).toBe(4);
+      object("Image: Two hills under a low sun").focus();
+      await userEvent.keyboard("i");
+      await expect.poll(() => images().length).toBe(5);
+      const [first, second] = images()
+        .slice(3)
+        .map(({ x, y }) => `${x} ${y}`);
+      expect(second).not.toBe(first);
+    });
+
+    test("an upload that fails is said, tried again or dismissed", async () => {
+      const uploadImage = vi.fn(() => Promise.reject<string>(new Error("offline")));
+      const { root, at, drop, images, onBoardChange } = mountPhotos({ uploadImage });
+      const notice = () => root.querySelector(".culmen-whiteboard__notice");
+      const answer = (label: string) =>
+        userEvent.click(
+          [...notice()!.querySelectorAll("button")].find((each) => each.textContent === label)!,
+        );
+      drop(at(400, 400), redPixel("a.svg"), redPixel("b.svg"));
+      await expect.poll(() => notice()?.textContent).toContain("2 images were not uploaded.");
+      await expect.poll(heard).toContain("2 images were not uploaded.");
+      expect(await violated()).toEqual([]);
+      expect(root.querySelector(".culmen-whiteboard__coming")).toBeNull();
+      uploadImage.mockImplementationOnce(() => Promise.resolve("photo.png"));
+      await answer("Try again");
+      await expect.poll(() => images().length).toBe(4);
+      await expect.poll(() => notice()?.textContent).toContain("1 image was not uploaded.");
+      expect(onBoardChange).toHaveBeenCalledTimes(1);
+      await answer("Dismiss");
+      await expect.poll(notice).toBeNull();
+      expect(root.contains(document.activeElement)).toBe(true);
+    });
+
+    test("a failure is said also when another upload finishes after it", async () => {
+      const slow = Promise.withResolvers<string>();
+      const uploadImage = vi
+        .fn(() => slow.promise)
+        .mockImplementationOnce(() => Promise.reject<string>(new Error("offline")));
+      const { at, drop, images } = mountPhotos({ uploadImage });
+      drop(at(400, 400), redPixel("a.svg"), redPixel("b.svg"));
+      await expect.poll(() => uploadImage.mock.calls.length).toBe(2);
+      slow.resolve("photo.png");
+      await expect.poll(() => images().length).toBe(4);
+      await expect.poll(heard).toContain("1 image was not uploaded.");
+    });
+
+    test("an app that refuses an image is not asked to store it again", async () => {
+      const onBoardChange = vi.fn<NonNullable<WhiteboardContract["onBoardChange"]>>((_, details) =>
+        details.cancel(),
+      );
+      const { root, at, drop, uploadImage, labels } = mountPhotos({ onBoardChange });
+      drop(at(400, 400), redPixel("a.svg"));
+      await expect.poll(() => onBoardChange.mock.calls.length).toBe(1);
+      await expect.poll(() => root.querySelector(".culmen-whiteboard__coming")).toBeNull();
+      expect(root.querySelector(".culmen-whiteboard__notice")).toBeNull();
+      expect(labels()).toHaveLength(4);
+      expect(uploadImage).toHaveBeenCalledTimes(1);
+    });
+
+    test("takes a file dropped on the tools, and one pasted with its name", async () => {
+      const { root, drop, images, object } = mountPhotos();
+      const tools = root.querySelector(".culmen-whiteboard__tools")!.getBoundingClientRect();
+      expect(drop({ x: tools.x + 4, y: tools.y + 4 }, redPixel("a.svg"))).toBe(true);
+      await expect.poll(() => images().length).toBe(4);
+      object("Image: Two hills under a low sun").focus();
+      const named = filled(redPixel("b.svg"));
+      named.setData("text/plain", "b.svg");
+      send("paste", named);
+      await expect.poll(() => images().length).toBe(5);
+    });
+
+    test.runIf(renderGiven)("a new resolveImage shows and hides what is there", async () => {
+      let given: ReturnType<RenderGiven>;
+      const { shownImage } = mountPhotos({}, (host) => {
+        given = renderGiven!(photoBoard, host, { resolveImage: () => null });
+        return given.dispose;
+      });
+      expect(shownImage("trail")).toBeNull();
+      given!.set(photoBoard, (src) => src);
+      await expect.poll(() => shownImage("trail")).toBeTruthy();
+      given!.set(photoBoard, () => null);
+      await expect.poll(() => shownImage("trail")).toBeNull();
+    });
+
+    test.runIf(renderGiven)("a new resolveImage changes the painted picture", async () => {
+      const [trail] = photoBoard.objects as [WhiteboardItem];
+      const { defaultBoard, defaultView } = packed({ ...trail, x: 60, y: 200 } as WhiteboardItem);
+      let given: ReturnType<RenderGiven>;
+      const { root, at } = mount({}, (host) => {
+        given = renderGiven!(defaultBoard!, host, {
+          defaultView: defaultView!,
+          resolveImage: () => null,
+        });
+        return given.dispose;
+      });
+      const color = () => {
+        const picture = root.querySelector("canvas");
+        return picture && colorAt(picture, at(80, 215)).slice(0, 3);
+      };
+      await expect.poll(color).toBeTruthy();
+      expect(color()).not.toEqual([159, 211, 245]);
+      given!.set(defaultBoard!, (src) => src);
+      await expect.poll(color).toEqual([159, 211, 245]);
+    });
+
+    test.runIf(renderGiven)("asks once for the address of a painted image", async () => {
+      const [trail] = photoBoard.objects as [WhiteboardItem];
+      const { defaultBoard, defaultView } = packed({ ...trail, x: 60, y: 200 } as WhiteboardItem);
+      const first = vi.fn((src: string) => `${src}#${first.mock.calls.length}`);
+      let given: ReturnType<RenderGiven>;
+      const { root, at } = mount({}, (host) => {
+        given = renderGiven!(defaultBoard!, host, {
+          defaultView: defaultView!,
+          resolveImage: first,
+        });
+        return given.dispose;
+      });
+      const color = () => {
+        const picture = root.querySelector("canvas");
+        return picture && colorAt(picture, at(80, 215)).slice(0, 3);
+      };
+      await expect.poll(color).toEqual([159, 211, 245]);
+      const { length } = first.mock.calls;
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(first).toHaveBeenCalledTimes(length);
+      const second = vi.fn(() => "data:image/png;base64,broken");
+      given!.set(defaultBoard!, second);
+      await expect.poll(() => second.mock.calls.length).toBeGreaterThan(0);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(color()).toEqual([159, 211, 245]);
+    });
+
+    test("an image dropped in a frame goes into it", async () => {
+      const { at, drop, onBoardChange } = mountPhotos({ defaultBoard: launchBoard });
+      drop(at(400, 240), redPixel("a.svg"));
+      await expect
+        .poll(() => onBoardChange.mock.lastCall?.[0].objects.at(-1))
+        .toMatchObject({ kind: "image", parent: "ideas" });
+    });
+
+    test("an upload that ends after the board is gone changes nothing", async () => {
+      const { promise, resolve: finish } = Promise.withResolvers<string>();
+      const uploadImage = vi.fn(() => promise);
+      const { at, drop, onBoardChange } = mountPhotos({ uploadImage });
+      drop(at(400, 400), redPixel("a.svg"));
+      await expect.poll(() => uploadImage.mock.calls.length).toBe(1);
+      for (const dispose of disposers.splice(0)) dispose();
+      finish("photo.png");
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(onBoardChange).not.toHaveBeenCalled();
+    });
+
+    test("several images keep their proportions, also after many small steps", async () => {
+      const { root, images } = mountPhotos({ defaultSelection: ["trail", "signups"] });
+      root.querySelector<HTMLElement>('[data-side="se"]')!.focus();
+      const ratios = () =>
+        images()
+          .slice(0, 2)
+          .map(({ width, height }) => width / height);
+      for (let step = 0; step < 12; step += 1) await userEvent.keyboard("{ArrowLeft}");
+      await expect.poll(() => images()[0]!.width).toBeLessThan(320);
+      for (const ratio of ratios()) expect(ratio).toBeCloseTo(4 / 3, 2);
+    });
+
+    test("an image does not line up with others while it is resized", async () => {
+      const { root, images } = mountPhotos({ defaultSelection: ["signups"] });
+      const { x, y } = root.querySelector('[data-side="se"]')!.getBoundingClientRect();
+      drag({ x: x + 4, y: y + 4 }, { x: x + 40, y: y + 31 });
+      await expect.poll(() => images()[1]!.width).toBe(276);
+      expect(images()[1]!.height).toBe(207);
+    });
+
+    test("Enter writes the description, and the menu keeps the proportions", async () => {
+      const { object, images, box, button } = mountPhotos();
+      object("Image: Two hills under a low sun").focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(focused).toBe("Image description");
+      await userEvent.keyboard("Hills{Enter}");
+      await expect.poll(focused).toBe("Image: Hills");
+      expect(images()[0]).toMatchObject({ text: "Hills", width: 320, height: 240 });
+      await userEvent.click(button("Actions"));
+      await choose("Size");
+      await choose("Wider");
+      await expect.poll(() => images()[0]!.width).toBe(360);
+      expect(images()[0]!.height).toBe(270);
+      expect(box("Image: Hills").slice(2)).toEqual([360, 270]);
+    });
+
+    test("a picture of many objects paints an image, or its description", async () => {
+      const [trail] = photoBoard.objects as [WhiteboardItem];
+      const { root, at } = mount({
+        ...packed({ ...trail, x: 60, y: 200 } as WhiteboardItem),
+        resolveImage: resolvePhoto,
+      });
+      const picture = () => root.querySelector("canvas");
+      await expect.poll(picture).toBeTruthy();
+      await expect
+        .poll(() => colorAt(picture()!, at(80, 215)).slice(0, 3))
+        .toEqual([159, 211, 245]);
     });
   });
 }

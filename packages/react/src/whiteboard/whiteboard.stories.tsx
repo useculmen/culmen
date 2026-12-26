@@ -4,6 +4,8 @@ import {
   crowdedBoard,
   drawnBoard,
   launchBoard,
+  photoBoard,
+  resolvePhoto,
   signUpBoard,
   taskBoard,
   taskKind,
@@ -70,5 +72,14 @@ export const WithDrawings: Story = {
     "aria-label": "Release retrospective",
     defaultBoard: drawnBoard,
     defaultTool: "pen",
+  },
+};
+
+export const WithImages: Story = {
+  args: {
+    "aria-label": "Cover ideas",
+    defaultBoard: photoBoard,
+    resolveImage: resolvePhoto,
+    uploadImage: (file) => Promise.resolve(URL.createObjectURL(file)),
   },
 };
