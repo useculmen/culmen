@@ -183,7 +183,7 @@ export function ChartFrame(props: FrameProps) {
       <div
         ref={props.plot.ref}
         class="culmen-chart__plot"
-        role={pressable() ? "application" : "img"}
+        role="application"
         tabindex="0"
         aria-label={props.summary}
         data-active={active() === null ? undefined : ""}
