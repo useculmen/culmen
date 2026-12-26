@@ -70,20 +70,34 @@ export function useScreenReader() {
     await server?.close();
   });
 
+  const focus = async (target: string, ...words: string[]) => {
+    const element = page.locator("#storybook-root").locator(target).first();
+    const act = () => nvda.capture(() => element.focus());
+    return expectWords("focus", await listen("Focus", async () => void (await act())), words);
+  };
+
   return {
+    focus,
+    resize: async (width: number) => {
+      await page.setViewportSize({ width, height: 720 });
+      await wait(1000);
+    },
     open: async (story: string, target: string, ...words: string[]) => {
       shown = story;
       const address = new URL("iframe.html", server.resolvedUrls!.local[0]);
       address.search = `viewMode=story&id=${story}`;
+      await page.setViewportSize({ width: 1280, height: 720 });
       await page.goto(address.href);
-      const element = page.locator("#storybook-root").locator(target).first();
-      await element.waitFor();
+      await page.locator("#storybook-root").locator(target).first().waitFor();
       await bringToFront(page);
-      const focus = () => nvda.capture(() => element.focus());
-      return expectWords("focus", await listen("Focus", async () => void (await focus())), words);
+      return focus(target, ...words);
     },
     press: async (key: string, ...words: string[]) =>
       expectWords(key, await listen(key, () => nvda.press(key)), words),
+    type: async (text: string) =>
+      void (await listen(text, async () => {
+        await nvda.capture(() => page.keyboard.type(text, { delay: 50 }));
+      })),
     enterFocusMode: async () =>
       void (await listen("NVDA+Space", () =>
         nvda.perform(nvda.keyboardCommands.toggleBetweenBrowseAndFocusMode),

@@ -176,7 +176,7 @@ function Plot({
       <div
         ref={plot}
         className="culmen-chart__plot"
-        role={onPress ? "application" : "img"}
+        role="application"
         tabIndex={0}
         aria-label={summary}
         data-active={active === null ? undefined : ""}

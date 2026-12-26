@@ -1,7 +1,7 @@
 import { test } from "vitest";
 import { useScreenReader } from "./reader.ts";
 
-const { open, press } = useScreenReader();
+const { open, press, enterFocusMode } = useScreenReader();
 
 test("ReorderList says where an item lands, and when it cannot go further", async () => {
   await open(
@@ -12,6 +12,7 @@ test("ReorderList says where an item lands, and when it cannot go further", asyn
     "button",
     "Alt with the up or down arrow moves the item",
   );
+  await enterFocusMode();
   await press("Alt+ArrowDown", "Check the terms is now 2 of 4");
   await press("Alt+ArrowUp", "Check the terms is now 1 of 4");
   await press("Alt+ArrowUp", "Check the terms can't go further that way");
