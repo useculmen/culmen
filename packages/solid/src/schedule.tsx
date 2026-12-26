@@ -127,7 +127,7 @@ export const createSchedule = <T extends ScheduledEvent, V extends SchedulerView
       if (result.answer === "moved") setOwnEvents(result.events);
       return result.answer;
     },
-    landed: () => last && landedEvent(byId().get(last.event), last),
+    landed: () => last && landedEvent(events(), last, zone()),
     setDate: (next: string, details: ChangeDetails) => {
       props.onDateChange?.(next, details);
       if (!details.canceled) setOwnDate(next);

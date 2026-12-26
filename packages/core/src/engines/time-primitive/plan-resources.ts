@@ -6,7 +6,8 @@ import {
   timeAtMinute,
   type SchedulePart,
 } from "../time/schedule-view.ts";
-import { moveEvent, type ScheduledEvent, type ScheduleResource } from "../time/schedule.ts";
+import { moveEvent } from "../time/move-event.ts";
+import type { ScheduledEvent, ScheduleResource } from "../time/schedule.ts";
 import {
   arrangeResources,
   type ResourceArrangement,

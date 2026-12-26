@@ -8,7 +8,8 @@ import {
   type SchedulePart,
   type ScheduleView,
 } from "../time/schedule-view.ts";
-import { moveEvent, type ScheduledEvent } from "../time/schedule.ts";
+import { moveEvent } from "../time/move-event.ts";
+import type { ScheduledEvent } from "../time/schedule.ts";
 import { arrangeSchedule, moreId, type ScheduleArrangement } from "./arrange.ts";
 import type { DrawnSpan } from "./index.ts";
 import {

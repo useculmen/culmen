@@ -56,6 +56,7 @@ export const dateOf = (time: number, { timeZone }: Pick<TimeCalendar, "timeZone"
 const timeAtWall = (wall: number, timeZone?: string) => {
   const before = wall - offsetAt(wall - day, timeZone);
   const after = wall - offsetAt(wall + day, timeZone);
+  if (before === after) return before;
   const real = [before, after].filter((time) => wallAt(time, timeZone) === wall);
   return real.length > 0 ? Math.min(...real) : before;
 };

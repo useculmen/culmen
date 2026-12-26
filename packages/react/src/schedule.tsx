@@ -49,12 +49,8 @@ const createLanding = <T extends ScheduledEvent>() => {
     note: (move: EventMove | undefined) => {
       last = move;
     },
-    find: (events: readonly T[]) =>
-      last &&
-      landedEvent(
-        events.find(({ id }) => id === last!.event),
-        last,
-      ),
+    find: (events: readonly T[], zone: { timeZone: string }) =>
+      last && landedEvent(events, last, zone),
   };
 };
 
@@ -129,7 +125,7 @@ export function useSchedule<T extends ScheduledEvent, V extends SchedulerView>({
       if (result.answer === "moved") setOwnEvents(result.events);
       return result.answer;
     },
-    landed: () => landing.find(events),
+    landed: () => landing.find(events, { timeZone }),
     Editor,
     opened,
     close: (event: string) => setOpened((last) => (last?.event === event ? null : last)),

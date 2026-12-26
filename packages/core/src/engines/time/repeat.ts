@@ -17,7 +17,7 @@ import {
   startOfMonth,
 } from "./month-days.ts";
 
-type Zone = Pick<TimeCalendar, "timeZone">;
+export type Zone = Pick<TimeCalendar, "timeZone">;
 
 export type RepeatEnd =
   | { count?: never; until?: never }
@@ -50,13 +50,6 @@ export type RepeatRule = RepeatEnd & { every: number } & (
 export interface RepeatStart {
   start?: string | undefined;
   timeZone?: string | undefined;
-}
-
-export interface RepeatingEvent {
-  start: string;
-  repeat?: string;
-  except?: readonly string[];
-  timeZone?: string;
 }
 
 const codes = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"] as const;
@@ -175,13 +168,13 @@ export const readRepeat = (text: string): RepeatRule | undefined => {
   return rest && ({ ...rest, every, ...end } as RepeatRule);
 };
 
-interface FirstStart {
+export interface FirstStart {
   day: number;
   clock: string;
   zone: Zone;
 }
 
-const firstStart = (start: string, zone: Zone, clockZone: Zone): FirstStart | undefined => {
+export const firstStart = (start: string, zone: Zone, clockZone: Zone): FirstStart | undefined => {
   const time = readTime(start, zone);
   if (time === undefined) return undefined;
   const keepsClock = isDate(start) || (isLocal(start) && zone.timeZone === clockZone.timeZone);
@@ -194,10 +187,10 @@ const firstOf = ({ start, timeZone }: RepeatStart) =>
 
 export const firstDayOf = (from: RepeatStart): number | undefined => firstOf(from)?.day;
 
-const timeOn = (day: number, { clock, zone }: FirstStart) =>
+export const timeOn = (day: number, { clock, zone }: FirstStart) =>
   readTime(`${dateOfDay(day)}${clock}`, zone)!;
 
-const lastDayUntil = (until: string, zone: Zone, first?: FirstStart): number => {
+export const lastDayUntil = (until: string, zone: Zone, first?: FirstStart): number => {
   if (isDate(until)) return dayOf(until)!;
   if (first?.clock === "") return dayOf(until.slice(0, 10))!;
   const limit = readTime(until)!;
@@ -254,7 +247,7 @@ interface Pattern {
   days: (period: number) => number[];
 }
 
-const dayInMonth = (index: number, { monthDay, nth, weekday }: MonthPlace): number[] => {
+export const dayInMonth = (index: number, { monthDay, nth, weekday }: MonthPlace): number[] => {
   const first = startOfMonth(index);
   const last = startOfMonth(index + 1) - 1;
   if (nth === -1) return [last - modulo(weekdayOf(last) - weekday, 7)];
@@ -293,12 +286,15 @@ const patternOf = (rule: RepeatRule, start: number): Pattern => {
   };
 };
 
-function* daysFrom(rule: RepeatRule, start: number, from: number): Generator<number> {
+export function* daysFrom(rule: RepeatRule, start: number, from: number): Generator<number> {
   if (start >= from) yield start;
   const { periodOf, startOf, days } = patternOf(rule, start);
   const last = rule.until === undefined ? lastRepeatDay : dayOf(rule.until.slice(0, 10))!;
   let left = (rule.count ?? Infinity) - 1;
-  let period = rule.count === undefined ? Math.max(periodOf(from), 0) : 0;
+  const evenly = rule.unit === "day" || rule.unit === "week";
+  let period = rule.count === undefined || evenly ? Math.max(periodOf(from), 0) : 0;
+  if (rule.count !== undefined && period > 0)
+    left -= days(0).filter((day) => day > start).length + (period - 1) * days(0).length;
   for (; startOf(period) <= last; period += 1)
     for (const day of days(period)) {
       if (day <= start) continue;
@@ -319,35 +315,6 @@ export const repeatDays = (
     found.push(day);
   }
   return found;
-};
-
-export const nextStarts = (
-  event: RepeatingEvent,
-  after: string,
-  count: number,
-  zone: Zone = {},
-): string[] => {
-  const clockZone = {
-    timeZone: event.timeZone ?? (isLocal(event.start) ? zone.timeZone : undefined),
-  };
-  const first = firstStart(event.start, zone, clockZone);
-  const since = readTime(after, zone);
-  if (!first || since === undefined) return [];
-  const excepted = new Set(event.except?.map((start) => readTime(start, zone)));
-  const rule = event.repeat === undefined ? undefined : readRepeat(event.repeat);
-  const ending =
-    rule?.until === undefined
-      ? rule
-      : { ...rule, until: dateOfDay(lastDayUntil(rule.until, clockZone, first)) };
-  const from = dayOf(writeTime(since, "", clockZone).slice(0, 10))! - 1;
-  const starts: string[] = [];
-  for (const day of ending ? daysFrom(ending, first.day, from) : [first.day]) {
-    if (starts.length >= count) break;
-    const time = day === first.day ? readTime(event.start, zone)! : timeOn(day, first);
-    if (time <= since || excepted.has(time)) continue;
-    starts.push(day === first.day ? event.start : writeTime(time, event.start, zone));
-  }
-  return starts;
 };
 
 export const describeRepeat = (
