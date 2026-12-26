@@ -44,6 +44,8 @@ const freeText = {
   "document-editor": ".culmen-document-editor__field p",
   empty: ".culmen-empty__title, .culmen-empty__description",
   "error-summary": ".culmen-error-summary__link, .culmen-error-summary__item",
+  "field-list":
+    ".culmen-field-list__label, .culmen-field-list__description, .culmen-field-list__name, .culmen-field-list__add .culmen-button__label, .culmen-field-list__error",
   "file-upload": ".culmen-file-upload__prompt, .culmen-file-upload__name",
   "file-viewer": ".culmen-file-viewer__message",
   "flow-canvas": ".culmen-flow-canvas__node:first-of-type .culmen-flow-canvas__handle",

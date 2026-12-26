@@ -256,6 +256,8 @@ import type queryBuilderSpec from "@culmen/core/specs/query-builder";
 import type { QueryBuilderProps } from "./query-builder/query-builder.tsx";
 import type whiteboardSpec from "@culmen/core/specs/whiteboard";
 import type { WhiteboardProps } from "./whiteboard/whiteboard.tsx";
+import type fieldListSpec from "@culmen/core/specs/field-list";
+import type { FieldListProps } from "./field-list/field-list.tsx";
 
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, JSX.Element>;
 
@@ -280,6 +282,10 @@ export type SpecDataMatchesProps = AllMatch<{
   PasswordField: Matches<typeof passwordField, PasswordFieldProps>;
   CheckboxGroup: Matches<typeof checkboxGroup, CheckboxGroupProps>;
   RadioGroup: Matches<typeof radioGroup, RadioGroupProps>;
+  FieldList: Matches<
+    typeof fieldListSpec,
+    Omit<FieldListProps, "rowLabel" | "onAdd" | "onRemove" | "onMove" | "children">
+  >;
   Rating: Matches<typeof rating, RatingProps>;
   TagsInput: Matches<typeof tagsInput, TagsInputProps>;
   ColorPicker: Matches<typeof colorPicker, ColorPickerProps>;

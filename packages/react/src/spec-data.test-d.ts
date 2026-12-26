@@ -265,6 +265,8 @@ import type { StackProps } from "./stack/types.ts";
 import type { SuggestionsProps } from "./suggestions/types.ts";
 import type { TextProps } from "./text/types.ts";
 import type { TypingIndicatorProps } from "./typing-indicator/types.ts";
+import type fieldListSpec from "@culmen/core/specs/field-list";
+import type { FieldListProps } from "./field-list/types.ts";
 
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, ReactNode>;
 
@@ -299,6 +301,10 @@ export type SpecDataMatchesProps = AllMatch<{
   NativeSelect: Matches<typeof nativeSelect, NativeSelectProps>;
   NumberField: Matches<typeof numberField, NumberFieldProps>;
   RadioGroup: Matches<typeof radioGroup, RadioGroupProps>;
+  FieldList: Matches<
+    typeof fieldListSpec,
+    Omit<FieldListProps, "rowLabel" | "onAdd" | "onRemove" | "onMove" | "children">
+  >;
   InputGroup: Matches<typeof inputGroup, InputGroupProps>;
   OtpField: Matches<typeof otpField, OtpFieldProps>;
   PasswordField: Matches<
