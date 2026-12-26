@@ -1,11 +1,14 @@
 import { attributeChange, whiteboardMessages, type ChangeDetails } from "@culmen/core";
 import {
+  colorIn,
   customKindOf,
   customToolOf,
   itemLabel,
   kindNameOf,
   sameValue,
+  thicknessIn,
   toolNameOf,
+  whiteboardPenChoices,
   whiteboardTools,
   type WhiteboardArrows,
   type WhiteboardColor,
@@ -38,6 +41,7 @@ import type { SpecProps } from "@culmen/core";
 import {
   circleIcon,
   cropIcon,
+  editIcon,
   maximizeIcon,
   moreHorizontalIcon,
   navigationIcon,
@@ -129,6 +133,7 @@ const toolIcons = {
   ellipse: circleIcon,
   diamond: squareIcon,
   connector: arrowUpRightIcon,
+  pen: editIcon,
   frame: cropIcon,
 };
 
@@ -225,8 +230,8 @@ export function Whiteboard(props: WhiteboardProps) {
   );
   const { api, instance, slot: useSlot } = canvas;
   const pick = () => {
-    const { drawn, isPicture, editing, draft, selection } = instance.get();
-    return { drawn, isPicture, editing, draft, selection };
+    const { drawn, isPicture, editing, draft, selection, tool } = instance.get();
+    return { drawn, isPicture, editing, draft, selection, isPen: tool === "pen" };
   };
   const [shown, setShown] = createSignal<ReturnType<typeof pick>>(untrack(pick), {
     ownedWrite: true,
@@ -286,7 +291,7 @@ export function Whiteboard(props: WhiteboardProps) {
             data-form={(now() as WhiteboardShape).form}
             data-color={(now() as WhiteboardNote).color}
           >
-            <Show when={now().kind === "connector"}>
+            <Show when={now().kind === "connector" || now().kind === "stroke"}>
               <Line joined={joined()} />
             </Show>
             <Show
@@ -294,7 +299,11 @@ export function Whiteboard(props: WhiteboardProps) {
               fallback={
                 <Show
                   when={drawing()}
-                  fallback={<span class="culmen-whiteboard__text">{text()}</span>}
+                  fallback={
+                    <Show when={now().kind !== "stroke"}>
+                      <span class="culmen-whiteboard__text">{text()}</span>
+                    </Show>
+                  }
                 >
                   {(component) => (
                     <>
@@ -402,12 +411,28 @@ export function Whiteboard(props: WhiteboardProps) {
     );
   };
 
+  const PenChoice = (choiceProps: { value: string; label: string }) => {
+    const choice = useSlot("pen", () => ({ value: choiceProps.value }), {
+      class: "culmen-whiteboard__pen-choice",
+    });
+    return (
+      <button
+        {...choice}
+        type="button"
+        aria-label={choiceProps.label}
+        data-color={colorIn(choiceProps.value)}
+        data-thickness={thicknessIn(choiceProps.value)}
+      />
+    );
+  };
+
   const group = useSlot("root", () => ({}), rest);
   const surface = useSlot("surface", () => ({}), { class: "culmen-whiteboard__surface" });
   const pane = useSlot("pane", () => ({}), { class: "culmen-whiteboard__pane" });
   const world = useSlot("world", () => ({}), { class: "culmen-whiteboard__world" });
   const objects = useSlot("objects", () => ({}), { class: "culmen-whiteboard__objects" });
   const guides = useSlot("guides", () => ({}), { class: "culmen-whiteboard__guide" });
+  const newStroke = useSlot("newStroke", () => ({}), { class: "culmen-whiteboard__new-stroke" });
   const newLine = useSlot("newLine", () => ({}), { class: "culmen-whiteboard__new-line" });
   const lasso = useSlot("lasso", () => ({}), { class: "culmen-whiteboard__lasso" });
   const drawing = useSlot("new", () => ({}), { class: "culmen-whiteboard__new" });
@@ -436,6 +461,13 @@ export function Whiteboard(props: WhiteboardProps) {
             )}
           </For>
         </div>
+        <Show when={shown().isPen}>
+          <div class="culmen-whiteboard__pen" role="group" aria-label={t("whiteboard.toolPen")}>
+            <For each={whiteboardPenChoices}>
+              {(choice) => <PenChoice value={choice.value} label={t(choice.label)} />}
+            </For>
+          </div>
+        </Show>
       </Show>
       <div {...surface}>
         <div {...pane}>
@@ -460,6 +492,7 @@ export function Whiteboard(props: WhiteboardProps) {
         <svg class="culmen-whiteboard__guides" aria-hidden="true">
           <path {...guides} />
           <path {...newLine} />
+          <path {...newStroke} />
         </svg>
         <div {...drawing} />
         <div {...lasso} />

@@ -90,6 +90,65 @@ export const launchBoard: WhiteboardContent<WhiteboardItem> = {
   ],
 };
 
+export const drawnBoard: WhiteboardContent<WhiteboardItem> = {
+  version: 1,
+  objects: [
+    ...launchBoard.objects,
+    {
+      id: "ring",
+      kind: "stroke",
+      order: "b0",
+      x: 471,
+      y: 35,
+      width: 208,
+      height: 132,
+      points: [
+        42.2, 14.7, 73.7, 4.0, 106.5, 0.0, 136.4, 3.1, 161.6, 13.0, 182.1, 28.3, 197.9, 47.2, 207.6,
+        67.5, 208.3, 87.1, 197.8, 104.4, 175.9, 118.0, 145.9, 127.2, 112.9, 131.6, 81.8, 131.0,
+        55.0, 125.5, 33.1, 115.2, 15.8, 100.6, 3.9, 82.6, 0.0, 62.6, 6.8, 42.5, 25.4, 24.2, 53.3,
+        10.1, 85.9, 1.7,
+      ],
+      color: "pink",
+      thickness: "thick",
+      text: "A ring around Plan",
+    },
+    {
+      id: "wave",
+      kind: "stroke",
+      order: "b1",
+      x: 24,
+      y: 236,
+      width: 182,
+      height: 8,
+      points: [
+        0, 4.0, 13, 7.6, 26, 7.2, 39, 3.4, 52, 0.2, 65, 1.2, 78, 5.2, 91, 8.0, 104, 6.3, 117, 2.2,
+        130, 0.0, 143, 2.2, 156, 6.4, 169, 7.9, 182, 5.2,
+      ],
+      color: "blue",
+    },
+    {
+      id: "arrow",
+      kind: "stroke",
+      order: "b2",
+      x: 556,
+      y: 150,
+      width: 134,
+      height: 112,
+      points: [134, 0, 116, 46, 84, 82, 44, 102, 0, 112],
+    },
+    {
+      id: "head",
+      kind: "stroke",
+      order: "b3",
+      x: 554,
+      y: 248,
+      width: 20,
+      height: 30,
+      points: [18, 0, 0, 14, 20, 30],
+    },
+  ],
+};
+
 export const signUpBoard: WhiteboardContent<WhiteboardItem> = {
   version: 1,
   objects: [

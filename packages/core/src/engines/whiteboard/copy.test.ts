@@ -76,3 +76,9 @@ test("what comes from the clipboard is checked", () => {
   expect(readWhiteboardItems("{")).toEqual([]);
   expect(readWhiteboardItems('{"version":2,"objects":[]}')).toEqual([]);
 });
+
+test("a drawing needs whole points inside its box", () => {
+  expect(read(note("s", { kind: "stroke", points: [0, 0, 40, 20] }))).toHaveLength(1);
+  for (const points of [undefined, [], [1], [0, 0, "4", 2], [-500, 0, 0, 0], [0, 0, 1e9, 0]])
+    expect(read(note("s", { kind: "stroke", points })) ?? []).toHaveLength(0);
+});

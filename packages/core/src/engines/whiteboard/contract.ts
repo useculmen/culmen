@@ -52,6 +52,10 @@ export const whiteboardArrows = ["end", "both", "none"] as const;
 
 export type WhiteboardArrows = (typeof whiteboardArrows)[number];
 
+export const whiteboardThicknesses = ["thin", "medium", "thick"] as const;
+
+export type WhiteboardThickness = (typeof whiteboardThicknesses)[number];
+
 interface WhiteboardDrawing extends Omit<WhiteboardBox, "kind" | "rotation"> {
   text?: string;
 }
@@ -73,6 +77,13 @@ export interface WhiteboardShape extends WhiteboardDrawing {
 
 export interface WhiteboardFrame extends WhiteboardDrawing {
   kind: "frame";
+}
+
+export interface WhiteboardStroke extends WhiteboardDrawing {
+  kind: "stroke";
+  points: readonly number[];
+  color?: WhiteboardColor;
+  thickness?: WhiteboardThickness;
 }
 
 export interface WhiteboardCustom<Data = unknown> extends WhiteboardDrawing {
@@ -111,6 +122,7 @@ export type WhiteboardBoxItem =
   | WhiteboardText
   | WhiteboardShape
   | WhiteboardFrame
+  | WhiteboardStroke
   | WhiteboardCustom;
 
 export type WhiteboardItem = WhiteboardBoxItem | WhiteboardConnector;

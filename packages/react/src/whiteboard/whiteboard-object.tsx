@@ -69,7 +69,7 @@ const Item = memo(function ObjectPart({
       data-form={"form" in item ? item.form : undefined}
       data-color={"color" in item ? item.color : undefined}
     >
-      {kind === "connector" && (
+      {(kind === "connector" || kind === "stroke") && (
         <svg className="culmen-whiteboard__drawing" aria-hidden="true">
           <Part
             of={canvas}
@@ -99,7 +99,7 @@ const Item = memo(function ObjectPart({
           </div>
         </>
       ) : (
-        <span className="culmen-whiteboard__text">{text}</span>
+        kind !== "stroke" && <span className="culmen-whiteboard__text">{text}</span>
       )}
     </Part>
   );

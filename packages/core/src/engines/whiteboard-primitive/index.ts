@@ -48,7 +48,12 @@ import {
   newWhiteboardItems,
   noteHeightFor,
   readWhiteboardItems,
+  smoothPath,
+  strokePath,
+  strokeThrough,
+  thicknessOf,
   whiteboardGroups,
+  whiteboardPenChoices,
   whiteboardReadingOrder,
   whiteboardStack,
   withDescendants,
@@ -72,6 +77,7 @@ import {
   type WhiteboardItem,
   type WhiteboardLayer,
   type WhiteboardMenuAction,
+  type WhiteboardPen,
   type WhiteboardPoint,
   type WhiteboardSize,
   type WhiteboardTool,
@@ -110,7 +116,7 @@ export type WhiteboardAnnouncement =
     }
   | { type: "opened"; label: string }
   | { type: "placing"; tool: WhiteboardAddTool }
-  | { type: "undone" | "redone" }
+  | { type: "undone" | "redone" | "penReady" }
   | { type: "zoom"; zoom: number };
 
 export interface WhiteboardChangeDetails extends ChangeDetails {
@@ -170,6 +176,8 @@ export interface WhiteboardPrimitiveState {
   ends: Partial<Record<Side, WhiteboardPoint>>;
   joining: WhiteboardEnd | null;
   pulling: MoveDraft | null;
+  pen: WhiteboardPen;
+  stroke: readonly WhiteboardPoint[] | null;
   undoable: boolean;
   redoable: boolean;
   zoom: number;
@@ -198,7 +206,7 @@ const nudge = 8;
 const largeNudge = 5 * nudge;
 const smallestSize = { width: 16, height: 16 };
 
-type BoxTool = Exclude<WhiteboardAddTool, "connector">;
+type BoxTool = Exclude<WhiteboardAddTool, "connector" | "pen">;
 
 type Template = WhiteboardSize & {
   kind: WhiteboardItem["kind"];
@@ -224,6 +232,7 @@ const toolKeys: Record<string, WhiteboardTool> = {
   o: "ellipse",
   d: "diamond",
   c: "connector",
+  p: "pen",
   f: "frame",
 };
 
@@ -256,7 +265,9 @@ const isBox = (
 ): item is Exclude<PlacedWhiteboardItem, PlacedWhiteboardConnector> =>
   item !== undefined && item.kind !== "connector";
 
-const takesConnector = (item: PlacedWhiteboardItem) => isBox(item) && item.kind !== "frame";
+const isSolid = (item: PlacedWhiteboardItem) => isBox(item) && item.kind !== "stroke";
+
+const takesConnector = (item: PlacedWhiteboardItem) => isSolid(item) && item.kind !== "frame";
 
 const endOn = (item: PlacedWhiteboardItem): WhiteboardEnd => {
   const { x, y } = middleOf(item);
@@ -288,10 +299,19 @@ const withMiddles = <O extends PlacedWhiteboardItem>(items: readonly O[]) =>
     return mates.map((item) => ({ item, middle }));
   });
 
+const areaAroundStroke = ({ x, y, width, height }: WhiteboardArea) => ({
+  x: x - 8,
+  y: y - 8,
+  width: width + 16,
+  height: height + 16,
+});
+
 const roomOf = (item: PlacedWhiteboardItem) =>
   item.kind === "connector" || item.kind === "frame"
     ? { x: item.x - 100, y: item.y - 40, width: item.width + 200, height: item.height + 80 }
-    : item;
+    : item.kind === "stroke"
+      ? areaAroundStroke(item)
+      : item;
 
 const otherSide = (side: Side) => (side === "from" ? "to" : "from");
 
@@ -440,6 +460,8 @@ const unread = {
   ends: nothing,
   joining: nothing,
   pulling: nothing,
+  pen: nothing,
+  stroke: nothing,
   undoable: nothing,
   redoable: nothing,
   zoom: nothing,
@@ -524,7 +546,7 @@ export const whiteboardPrimitive = definePrimitive({
     message: "value",
   },
   controlled: ["board", "selection", "view", "tool"],
-  live: ["view", "moving", "resizing", "lasso", "pulling", "drawing"],
+  live: ["view", "moving", "resizing", "lasso", "pulling", "stroke", "drawing"],
   state: (options: WhiteboardPrimitiveOptions): WhiteboardPrimitiveState => {
     const view = options.view ?? options.defaultView ?? firstView(options.board);
     const state = {
@@ -548,6 +570,8 @@ export const whiteboardPrimitive = definePrimitive({
       ends: {},
       joining: null,
       pulling: null,
+      pen: { thickness: "medium" as const },
+      stroke: null,
       undoable: false,
       redoable: false,
       zoom: view.zoom,
@@ -731,7 +755,7 @@ export const whiteboardPrimitive = definePrimitive({
           const moved = new Set(keys);
           const seen = seenArea(store.get());
           const items = read().stack.filter(
-            (item) => isBox(item) && !moved.has(item.id) && areasTouch(item, seen),
+            (item) => isSolid(item) && !moved.has(item.id) && areasTouch(item, seen),
           );
           known = { keys, board, view, items };
         }
@@ -966,7 +990,7 @@ export const whiteboardPrimitive = definePrimitive({
         customKindOf(options().kinds ?? [], item)?.onOpen?.(item, rewrite);
         return false;
       }
-      if (!item || !canEdit()) return false;
+      if (!item || item.kind === "stroke" || !canEdit()) return false;
       textBefore = item.text ?? "";
       store.set({ focused: id, editing: id, draft: textBefore });
       reveal(item);
@@ -1389,7 +1413,7 @@ export const whiteboardPrimitive = definePrimitive({
         (id) => draftArea(state, id),
       );
 
-    const addInView = (tool: WhiteboardAddTool, event?: Event) => {
+    const addInView = (tool: Exclude<WhiteboardAddTool, "pen">, event?: Event) => {
       if (tool === "connector") return connectInView(event);
       const { width, height } = templateOf(tool) ?? smallestSize;
       const seen = seenArea(store.get());
@@ -1440,9 +1464,17 @@ export const whiteboardPrimitive = definePrimitive({
           if (reason === "drag") focusSelected();
           return done;
         }
-        return tool === "select" || tool === "connector" ? false : add(tool, drawn, event);
+        return tool === "select" || tool === "connector" || tool === "pen"
+          ? false
+          : add(tool, drawn, event);
       },
-      min: () => smallestSize,
+      min: () => {
+        const { width, height } = selectedArea(store.get()) ?? smallestSize;
+        return {
+          width: Math.min(width, smallestSize.width),
+          height: Math.min(height, smallestSize.height),
+        };
+      },
       scale: () => store.get().view.zoom,
       disabled: () => !canEdit(),
       snap: (box, { key, handle, event }) => {
@@ -1581,8 +1613,16 @@ export const whiteboardPrimitive = definePrimitive({
 
     const paintedAt = (point: WhiteboardPoint) => {
       const away = reach() + 2;
+      const around = {
+        x: point.x - away,
+        y: point.y - away,
+        width: 2 * away,
+        height: 2 * away,
+      };
       return read().stack.findLast((item) => {
-        if (!areasTouch(roomOf(item), { ...point, width: 0, height: 0 })) return false;
+        if (!areasTouch(roomOf(item), around)) return false;
+        if (item.kind === "stroke")
+          return picture !== undefined && isOnLine(picture.pen, item, point, away);
         if (item.kind === "connector")
           return (
             (picture !== undefined && isOnLine(picture.pen, item, point, away)) ||
@@ -1599,8 +1639,9 @@ export const whiteboardPrimitive = definePrimitive({
         direct ||
         context
           .element("surface")
-          ?.ownerDocument.elementFromPoint(clientX, clientY)
-          ?.closest<HTMLElement>("[data-object]");
+          ?.ownerDocument.elementsFromPoint(clientX, clientY)
+          .map((each) => each.closest<HTMLElement>("[data-object]"))
+          .find((each) => each !== null);
       const id = el ? el.dataset["object"] : undefined;
       return id !== undefined && context.element("object", id) === el ? id : undefined;
     };
@@ -1618,8 +1659,83 @@ export const whiteboardPrimitive = definePrimitive({
       return isTitle || store.get().selection.includes(id);
     };
 
+    const clearSelection = (event: Event) => {
+      store.set({ opened: null });
+      if (store.get().selection.length > 0)
+        change("selection", [], { reason: "clear-press" as never, event });
+    };
+
+    const focusPen = () => context.element("tool", "pen")?.focus({ preventScroll: true });
+
+    let running: { last: PointerEvent; stop: () => void } | undefined;
+    context.onDestroy(() => running?.stop());
+    const startStroke = (event: PointerEvent, el: HTMLElement) => {
+      if (running) {
+        const { last, stop } = running;
+        if (last.pointerType !== "touch" || event.pointerType !== "touch") return;
+        stop();
+        store.set({ stroke: null });
+        viewport.pointerdown(last);
+        viewport.pointerdown(event);
+        return;
+      }
+      if (!canEdit()) {
+        viewport.pointerdown(event);
+        return;
+      }
+      if (event.button !== 0 || !event.isPrimary) return;
+      const page = el.ownerDocument;
+      if (!context.element("root")?.contains(page.activeElement)) focusPen();
+      const points: WhiteboardPoint[] = [viewport.toCanvas(event.clientX, event.clientY)];
+      const take = (moved: PointerEvent) => {
+        if (!running || moved.pointerId !== event.pointerId) return;
+        running.last = moved;
+        const between = moved.getCoalescedEvents?.() ?? [];
+        for (const { clientX, clientY } of between.length > 0 ? between : [moved])
+          points.push(viewport.toCanvas(clientX, clientY));
+      };
+      page.addEventListener("pointermove", take, true);
+      store.set({ stroke: [...points] });
+      const drop = bindDrag(el, event, {
+        cancelOnEscape: true,
+        onMove: () => store.set({ stroke: [...points] }),
+        onEnd: (end, isCanceled) => {
+          stop();
+          store.set({ stroke: null });
+          if (isCanceled) return;
+          const { pen, view } = store.get();
+          const drawn = strokeThrough(points, 0.5 / view.zoom);
+          const parent = frameAt(read().stack, middleOf(drawn))?.id;
+          const id = newIds();
+          const item = {
+            id,
+            kind: "stroke" as const,
+            ...drawn,
+            ...pen,
+            ...(parent !== undefined && { parent }),
+          };
+          if (edit({ type: "add", objects: [item] }, "draw", end))
+            say({ type: "added", count: 1, label: labelOf(id) });
+        },
+      });
+      const stop = () => {
+        drop();
+        page.removeEventListener("pointermove", take, true);
+        running = undefined;
+      };
+      running = { last: event, stop };
+    };
+
     const chooseTool = (tool: WhiteboardTool, event: Event) => {
       if (tool !== "select" && !canEdit()) return;
+      if (context.element("root")?.querySelector("[data-pen]:focus")) focusPen();
+      if (tool === "pen") {
+        const next = store.get().tool === "pen" ? "select" : "pen";
+        if (!change("tool", next, { reason: "press" as never, event }) || next === "select") return;
+        clearSelection(event);
+        say({ type: "penReady" });
+        return;
+      }
       const isKey = event.type === "keydown" || (event as MouseEvent).detail === 0;
       if (tool !== "select" && (isKey || store.get().tool === tool)) {
         addInView(tool, event);
@@ -1800,6 +1916,10 @@ export const whiteboardPrimitive = definePrimitive({
         lasso(event, el);
       },
       startPlacing: (event: PointerEvent, el: HTMLElement) => {
+        if (store.get().tool === "pen") {
+          startStroke(event, el);
+          return;
+        }
         if (event.button !== 0 || !event.isPrimary) return;
         const at = viewport.toCanvas(event.clientX, event.clientY);
         if (store.get().tool === "connector") {
@@ -1812,7 +1932,7 @@ export const whiteboardPrimitive = definePrimitive({
       openMenu: (event: MouseEvent) => options().onMenu?.(event),
       placeAt: (event: MouseEvent) => {
         const { tool } = store.get();
-        if (tool === "select") return;
+        if (tool === "select" || tool === "pen") return;
         const { x, y } = viewport.toCanvas(event.clientX, event.clientY);
         if (tool === "connector") {
           store.set({ joining: null });
@@ -1841,7 +1961,7 @@ export const whiteboardPrimitive = definePrimitive({
         const takes = (kind: WhiteboardItem["kind"]) =>
           type === "color"
             ? coloredKinds.has(kind)
-            : kind === (type === "form" ? "shape" : "connector");
+            : kind === ({ form: "shape", thickness: "stroke" }[type as string] ?? "connector");
         return changeSelected(
           (ids) =>
             ({
@@ -1904,10 +2024,12 @@ export const whiteboardPrimitive = definePrimitive({
         else if (store.get().selection.length > 0)
           change("selection", [], { reason: "clear-press" as never, event });
       },
-      clearSelection: (event: Event) => {
-        store.set({ opened: null });
-        if (store.get().selection.length > 0)
-          change("selection", [], { reason: "clear-press" as never, event });
+      clearSelection,
+      choosePen: (value: string) => {
+        const { thickness, color } = store.get().pen;
+        const chosen = whiteboardPenChoices.find((choice) => choice.value === value)?.pen;
+        const { color: next, ...pen } = { thickness, color, ...chosen };
+        store.set({ pen: { ...pen, ...(next && { color: next }) } });
       },
       undo: (event?: Event) => travel("undo", event),
       redo: (event?: Event) => travel("redo", event),
@@ -1969,10 +2091,24 @@ export const whiteboardPrimitive = definePrimitive({
       },
       linePath: (state: WhiteboardPrimitiveState, id: string) => {
         const item = state.places[id];
+        if (item?.kind === "stroke") return strokePath(item, draftArea(state, id)!);
         if (item?.kind !== "connector") return undefined;
         const placed = draftConnector(state, item);
         return connectorPath(placed.points, item, placed);
       },
+      lineStyle: (state: WhiteboardPrimitiveState, id: string) => {
+        const item = state.places[id];
+        return item?.kind === "stroke"
+          ? `--culmen-whiteboard-thickness:${thicknessOf[item.thickness ?? "medium"]}px`
+          : undefined;
+      },
+      newStrokePath: ({ stroke, view }: WhiteboardPrimitiveState) =>
+        smoothPath(
+          (stroke ?? []).map(({ x, y }) => ({
+            x: view.x + x * view.zoom,
+            y: view.y + y * view.zoom,
+          })),
+        ),
       newLinePath: (state: WhiteboardPrimitiveState) => {
         const { joining, pulling, view } = state;
         if (!joining || !pulling) return "";
@@ -2068,7 +2204,9 @@ export const whiteboardPrimitive = definePrimitive({
           else api.viewport.pointerdown(event);
         },
         mousedown: (event, { api, store }) => {
-          if (!store.get().isPicture || isControl(event.target)) return;
+          if (isControl(event.target)) return;
+          if (store.get().tool === "pen") event.preventDefault();
+          if (!store.get().isPicture) return;
           const id = api.hit(event);
           if (id === undefined || store.get().tool !== "select") return;
           event.preventDefault();
@@ -2278,11 +2416,13 @@ export const whiteboardPrimitive = definePrimitive({
     line: slot<Joined>({
       props: joined,
       selects: selects(ofConnector),
+      attrs: (state, { api, key }) => ({ style: api.lineStyle(state, key) }),
       live: live((state, { api, key }) => ({ d: api.linePath(state, key) })),
     }),
     reach: slot<Joined>({
       props: joined,
       selects: selects(ofConnector),
+      attrs: (state, { api, key }) => ({ style: api.lineStyle(state, key) }),
       live: live((state, { api, key }) => ({ d: api.linePath(state, key) })),
     }),
     end: slot<Keyed>({
@@ -2302,6 +2442,23 @@ export const whiteboardPrimitive = definePrimitive({
     newLine: slot({
       selects: selects(omitted("view", "joining", "pulling")),
       live: live((state, { api }) => ({ d: api.newLinePath(state) })),
+    }),
+    newStroke: slot({
+      selects: selects(omitted("view", "pen", "stroke")),
+      attrs: ({ pen }) => ({ "data-color": pen.color }),
+      live: live((state, { api }) => ({
+        d: api.newStrokePath(state),
+        style: `stroke-width:${thicknessOf[state.pen.thickness] * state.view.zoom}px`,
+      })),
+    }),
+    pen: slot<Keyed>({
+      props: keyed,
+      selects: selects(omitted("pen")),
+      attrs: ({ pen }, { key }) => ({
+        "data-pen": "",
+        "aria-pressed": String(key === (pen.color ?? "plain") || key === pen.thickness),
+      }),
+      on: { click: (_event, { api, key }) => api.choosePen(key) },
     }),
     new: slot({
       selects: selects(omitted("view", "resizing")),

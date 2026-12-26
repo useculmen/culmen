@@ -4,6 +4,8 @@ import type {
   WhiteboardContent,
   WhiteboardCustomKind,
   WhiteboardItem,
+  WhiteboardStroke,
+  WhiteboardTool,
 } from "@culmen/core/engines/whiteboard";
 import type {
   WhiteboardChangeDetails,
@@ -15,6 +17,7 @@ import { afterEach, beforeAll, describe, expect, onTestFinished, test, vi } from
 import { page, userEvent } from "vitest/browser";
 import {
   crowdedBoard,
+  drawnBoard,
   launchBoard,
   signUpBoard,
   taskBoard,
@@ -30,6 +33,7 @@ export interface WhiteboardContract {
   defaultBoard?: WhiteboardContent<WhiteboardItem>;
   defaultSelection?: readonly string[];
   defaultView?: WhiteboardView;
+  defaultTool?: WhiteboardTool;
   onBoardChange?: (
     board: WhiteboardContent<WhiteboardItem>,
     details: WhiteboardChangeDetails,
@@ -130,6 +134,14 @@ const drag = (from: Spot, to: Spot, more?: PointerEventInit) => {
   press("pointerup", target, to, more);
 };
 
+const positionIn = (target: Element, { x, y }: Spot): Spot => {
+  const box = target.getBoundingClientRect();
+  return { x: x - box.x, y: y - box.y };
+};
+
+const strokesIn = (board: WhiteboardContent<WhiteboardItem>) =>
+  board.objects.filter((object): object is WhiteboardStroke => object.kind === "stroke");
+
 const without = (id: string): WhiteboardContent<WhiteboardItem> => ({
   ...launchBoard,
   objects: launchBoard.objects.filter((object) => object.id !== id),
@@ -229,6 +241,21 @@ export function describeWhiteboard(
       return given.dispose;
     });
     return { ...mounted, set: set! };
+  };
+
+  const mountPen = (more: WhiteboardContract = {}) => {
+    const onBoardChange = watch();
+    const mounted = mount({
+      onBoardChange,
+      defaultTool: "pen",
+      defaultView: { x: 0, y: 0, zoom: 1 },
+      ...more,
+    });
+    const strokes = () =>
+      strokesIn(onBoardChange.mock.lastCall?.[0] ?? { version: 1, objects: [] });
+    const draft = () =>
+      mounted.root.querySelector(".culmen-whiteboard__new-stroke")!.getAttribute("d");
+    return { ...mounted, onBoardChange, strokes, draft };
   };
 
   const mountSignUp = (props: WhiteboardContract = {}) =>
@@ -1630,6 +1657,259 @@ export function describeWhiteboard(
       await expect.poll(() => picture().length).toBe(0);
       expect(root.querySelector("[data-picture]")).toBeNull();
       expect(objects().length).toBeGreaterThan(5);
+    });
+  });
+
+  describe.runIf(scripted)("Whiteboard pen", () => {
+    test.each(["light", "dark"])("passes axe with drawings in %s mode", async (mode) => {
+      document.body.dataset.mode = mode;
+      const { labels } = mountPen({ defaultBoard: drawnBoard });
+      expect(labels()).toContain("Drawing: A ring around Plan");
+      expect(count(labels(), "Drawing")).toBe(3);
+      expect(await violated()).toEqual([]);
+    });
+
+    test("P starts it, each drag draws, and Escape stops", async () => {
+      const { root, at, strokes, button, objects } = mountPen({ defaultTool: "select" });
+      const surface = root.querySelector<HTMLElement>(".culmen-whiteboard__surface")!;
+      objects()[0]!.focus();
+      await userEvent.keyboard("p");
+      await expect.poll(heard).toContain("Pen. Draw on the board.");
+      expect(button("Teal")).toBeTruthy();
+      await userEvent.click(button("Teal"));
+      await userEvent.click(button("Thick"));
+      expect(button("Teal").ariaPressed).toBe("true");
+      expect(button("Default color").ariaPressed).toBe("false");
+      drag(at(120, 400), at(220, 440));
+      await expect.poll(() => strokes().length).toBe(1);
+      expect(strokes()[0]).toMatchObject({
+        width: 100,
+        height: 40,
+        color: "teal",
+        thickness: "thick",
+      });
+      drag(at(300, 400), at(340, 400));
+      await expect.poll(() => strokes().length).toBe(2);
+      await expect.poll(heard).toContain("Added Drawing");
+      expect(surface.dataset["tool"]).toBe("pen");
+      button("Teal").focus();
+      await userEvent.keyboard("{Escape}");
+      expect(surface.dataset["tool"]).toBe("select");
+      expect(button("Teal")).toBeNull();
+      await userEvent.keyboard("p");
+      expect(surface.dataset["tool"]).toBe("pen");
+    });
+
+    test("draws over an object, in the frame under it, and undo takes it back", async () => {
+      const { at, box, middle, strokes, button, selected } = mountPen();
+      const before = box("Rectangle: Plan");
+      drag(at(120, 100), at(200, 120));
+      await expect.poll(() => strokes().length).toBe(1);
+      expect(strokes()[0]!.parent).toBeTruthy();
+      drag(middle("Rectangle: Plan"), at(700, 300));
+      await expect.poll(() => strokes().length).toBe(2);
+      expect(strokes()[1]!.parent).toBeUndefined();
+      expect(box("Rectangle: Plan")).toEqual(before);
+      expect(selected()).toEqual([]);
+      await userEvent.click(button("Undo"));
+      await expect.poll(() => strokes().length).toBe(1);
+    });
+
+    test("a press makes a dot, and Escape drops a line that is not done", async () => {
+      const { root, at, strokes, draft, onBoardChange } = mountPen();
+      const [from, to] = [at(120, 400), at(200, 420)];
+      press("pointerdown", root.querySelector(".culmen-whiteboard__surface")!, from);
+      press("pointermove", document.body, to);
+      await expect.poll(draft).toContain("L");
+      await userEvent.keyboard("{Escape}");
+      press("pointerup", document.body, to);
+      await expect.poll(draft).toBe("");
+      expect(onBoardChange).not.toHaveBeenCalled();
+      drag(from, from);
+      await expect.poll(() => strokes().length).toBe(1);
+      expect(strokes()[0]!.points).toEqual([0, 0]);
+    });
+
+    test("keeps every bend that one frame brings, and Control and Z work after it", async () => {
+      const { root, at, strokes, onBoardChange } = mountPen();
+      const surface = root.querySelector(".culmen-whiteboard__surface")!;
+      expect(root.contains(document.activeElement)).toBe(false);
+      press("pointerdown", surface, at(120, 400));
+      for (const [x, y] of [
+        [140, 440],
+        [160, 400],
+        [180, 440],
+      ] as const)
+        press("pointermove", surface, at(x, y));
+      const between = [at(200, 400), at(220, 440)].map(
+        ({ x, y }) => new PointerEvent("pointermove", { clientX: x, clientY: y }),
+      );
+      press("pointermove", surface, at(220, 440), { coalescedEvents: between });
+      press("pointerup", surface, at(220, 440));
+      await expect
+        .poll(() => strokes()[0]?.points)
+        .toEqual([0, 0, 20, 40, 40, 0, 60, 40, 80, 0, 100, 40]);
+      await userEvent.keyboard("{Control>}z{/Control}");
+      await expect.poll(() => onBoardChange.mock.calls.length).toBe(2);
+      expect(strokes()).toEqual([]);
+    });
+
+    test("leaves a finger to the board, which only moves when it is read only", async () => {
+      const { root, at, box, draft, onBoardChange } = mountPen({ readOnly: true });
+      const pane = root.querySelector(".culmen-whiteboard__pane")!;
+      expect(getComputedStyle(pane).touchAction).toBe("none");
+      const [x, y] = box("Rectangle: Plan") as [number, number];
+      drag(at(300, 400), at(330, 420));
+      await expect.poll(() => box("Rectangle: Plan").slice(0, 2)).toEqual([x + 30, y + 20]);
+      expect(draft()).toBe("");
+      expect(onBoardChange).not.toHaveBeenCalled();
+    });
+
+    test("shows the focus around the thickest line", () => {
+      const { object, root } = mountPen({ defaultBoard: drawnBoard, defaultTool: "select" });
+      object("Drawing: A ring around Plan").focus();
+      const widthOf = (part: string) =>
+        parseFloat(
+          getComputedStyle(root.querySelector(`[data-object="ring"] .culmen-whiteboard__${part}`)!)
+            .strokeWidth,
+        );
+      expect(widthOf("reach")).toBeGreaterThanOrEqual(widthOf("line") + 4);
+    });
+
+    test("a second finger moves and zooms the board, and draws nothing", async () => {
+      const { root, at, box, draft, onBoardChange } = mountPen();
+      const surface = root.querySelector(".culmen-whiteboard__surface")!;
+      const [, , width] = box("Rectangle: Plan") as [number, number, number];
+      const first = { pointerType: "touch" };
+      const second = { pointerType: "touch", pointerId: 4322, isPrimary: false };
+      press("pointerdown", surface, at(300, 400), first);
+      press("pointermove", surface, at(310, 400), first);
+      await expect.poll(draft).toContain("L");
+      press("pointerdown", surface, at(410, 400), second);
+      await expect.poll(draft).toBe("");
+      press("pointermove", surface, at(260, 440), first);
+      press("pointermove", surface, at(460, 440), second);
+      press("pointerup", surface, at(260, 440), first);
+      press("pointerup", surface, at(460, 440), second);
+      await expect.poll(() => box("Rectangle: Plan")[2]).toBe(2 * width);
+      expect(onBoardChange).not.toHaveBeenCalled();
+    });
+
+    test("draws only with the main button and the first pointer, and keeps the focus", () => {
+      const { root, at, draft } = mountPen();
+      const surface = root.querySelector(".culmen-whiteboard__surface")!;
+      press("pointerdown", surface, at(300, 400), { button: 2, buttons: 2 });
+      press("pointerdown", surface, at(300, 400), { pointerType: "touch", isPrimary: false });
+      expect(draft()).toBe("");
+      const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+      surface.dispatchEvent(down);
+      expect(down.defaultPrevented).toBe(true);
+    });
+
+    test("a board that goes away in the middle of a line lets go of the pointer", async () => {
+      const listeners = new Set<unknown>();
+      const added = vi.spyOn(document, "addEventListener");
+      const removed = vi.spyOn(document, "removeEventListener");
+      onTestFinished(() => {
+        added.mockRestore();
+        removed.mockRestore();
+      });
+      const { root, at } = mountPen();
+      press("pointerdown", root.querySelector(".culmen-whiteboard__surface")!, at(300, 400));
+      for (const dispose of disposers.splice(0)) dispose();
+      for (const [type, listener] of added.mock.calls)
+        if (type === "pointermove") listeners.add(listener);
+      expect(listeners.size).toBeGreaterThan(0);
+      const left = () => {
+        for (const [type, listener] of removed.mock.calls)
+          if (type === "pointermove") listeners.delete(listener);
+        return listeners.size;
+      };
+      await expect.poll(left).toBe(0);
+    });
+
+    test("a drawing is pressed on its line, and resized without becoming thicker", async () => {
+      const { root, object, middle, selected, button, onBoardChange, strokes } = mountPen({
+        defaultBoard: drawnBoard,
+        defaultTool: "select",
+      });
+      const ring = () => object("Drawing: A ring around Plan");
+      await userEvent.click(root, {
+        position: positionIn(root, middle("Drawing: A ring around Plan")),
+      });
+      expect(selected()).toEqual(["plan"]);
+      const { x, y, height } = ring().getBoundingClientRect();
+      await userEvent.click(root, { position: positionIn(root, { x, y: y + height / 2 }) });
+      await expect.poll(selected).toEqual(["ring"]);
+      expect(button("Teal")).toBeNull();
+      ring().focus();
+      await userEvent.keyboard("{Enter}");
+      expect(root.querySelector("textarea")).toBeNull();
+      const line = lineOf(root, "ring");
+      const [path, width] = [line.getAttribute("d"), getComputedStyle(line).strokeWidth];
+      await userEvent.click(button("Actions"));
+      await choose("Size");
+      await choose("Wider");
+      await expect.poll(() => onBoardChange.mock.calls.length).toBe(1);
+      expect(strokes()[0]!.points).toEqual(strokesIn(drawnBoard)[0]!.points);
+      expect(line.getAttribute("d")).not.toBe(path);
+      expect(getComputedStyle(line).strokeWidth).toBe(width);
+    });
+
+    test("the menu changes the color and the thickness, and a copy keeps them", async () => {
+      const { object, onBoardChange, strokes, root, button } = mountPen({
+        defaultBoard: drawnBoard,
+        defaultTool: "select",
+      });
+      object("Drawing: A ring around Plan").focus();
+      await userEvent.keyboard(" ");
+      await userEvent.click(button("Actions"));
+      await choose("Thickness");
+      await choose("Thin");
+      await expect.poll(() => strokes()[0]?.thickness).toBe("thin");
+      expect(getComputedStyle(lineOf(root, "ring")).strokeWidth).toBe("2px");
+      await expect.poll(focused).toBe("Drawing: A ring around Plan");
+      const copied = send("copy");
+      send("paste", copied);
+      await expect.poll(() => strokes().length).toBe(5);
+      const [ring] = strokes();
+      expect(strokes().at(-1)).toMatchObject({
+        points: ring!.points,
+        color: "pink",
+        thickness: "thin",
+      });
+      expect(onBoardChange).toHaveBeenCalledTimes(2);
+    });
+
+    test("a picture of many objects shows a drawing and takes a press on it", async () => {
+      const dot = { x: 100, y: 440, width: 1, height: 1, points: [0, 0] };
+      const thick = { kind: "stroke", order: "a1", thickness: "thick" } as const;
+      const { root, at, selected } = mount(
+        packed(
+          { ...thick, ...dot, id: "dot" },
+          {
+            id: "line",
+            ...thick,
+            x: 100,
+            y: 300,
+            width: 200,
+            height: 100,
+            points: [0, 0, 200, 100],
+          },
+        ),
+      );
+      const picture = () => [...root.querySelectorAll("canvas")];
+      await expect.poll(() => picture().length).toBe(2);
+      await expect.poll(() => colorAt(picture()[0]!, at(200, 350))[3]).toBe(255);
+      expect(colorAt(picture()[0]!, at(280, 320))[3]).toBe(0);
+      expect(colorAt(picture()[0]!, at(101, 441))[3]).toBe(255);
+      const surface = root.querySelector<HTMLElement>(".culmen-whiteboard__surface")!;
+      const click = (spot: Spot) =>
+        userEvent.click(surface, { position: positionIn(surface, spot) });
+      await click(at(200, 350));
+      await expect.poll(selected).toEqual(["line"]);
+      await click(at(280, 320));
+      await expect.poll(selected).toEqual([]);
     });
   });
 }

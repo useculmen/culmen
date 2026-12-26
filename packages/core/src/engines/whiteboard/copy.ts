@@ -4,6 +4,7 @@ import {
   whiteboardColors,
   whiteboardForms,
   whiteboardLines,
+  whiteboardThicknesses,
   type WhiteboardContent,
   type WhiteboardEnd,
   type WhiteboardItem,
@@ -79,6 +80,11 @@ const farthest = 10_000_000;
 const isNumber = (value: unknown) => typeof value === "number" && Math.abs(value) <= farthest;
 const isSize = (value: unknown) => isNumber(value) && (value as number) > 0;
 const isOneOf = (values: readonly string[]) => (value: unknown) => values.includes(value as string);
+const isPoints = (value: unknown) =>
+  Array.isArray(value) &&
+  value.length > 1 &&
+  value.length % 2 === 0 &&
+  value.every((each) => isNumber(each) && each >= 0);
 const isEnd = (value: unknown) =>
   isFields(value) &&
   isNumber(value["x"]) &&
@@ -97,6 +103,13 @@ const kinds: ReadonlyMap<unknown, { needs: Checks; takes: Checks }> = new Map([
   ["text", { needs: box, takes: extras }],
   ["shape", { needs: { ...box, form: isOneOf(whiteboardForms) }, takes: { ...extras, color } }],
   ["frame", { needs: box, takes: extras }],
+  [
+    "stroke",
+    {
+      needs: { ...box, points: isPoints },
+      takes: { ...extras, color, thickness: isOneOf(whiteboardThicknesses) },
+    },
+  ],
   ["custom", { needs: { ...box, type: isText }, takes: { ...extras, data: () => true } }],
   [
     "connector",
