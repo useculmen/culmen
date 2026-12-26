@@ -3,13 +3,16 @@ import "@culmen/css/card.css";
 import "@culmen/css/checkbox.css";
 import "@culmen/css/field.css";
 import "@culmen/css/password-field.css";
+import "@culmen/css/sign-in.css";
 import "@culmen/css/text-field.css";
+import { sampleSignIn } from "@culmen/conformance/samples/sign-in";
 import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "../button/button.tsx";
 import { Card } from "../card/index.ts";
 import { Checkbox } from "../checkbox/checkbox.tsx";
 import { PasswordField } from "../password-field/password-field.tsx";
+import { SignIn } from "../sign-in/sign-in.tsx";
 import { TextField } from "../text-field/text-field.tsx";
 
 const stack = { display: "grid", gap: "1rem" };
@@ -29,18 +32,6 @@ const page = (children: ReactNode) => (
   >
     {children}
   </div>
-);
-
-const LoginForm = () => (
-  <form style={stack} onSubmit={(event) => event.preventDefault()}>
-    <TextField label="Email" type="email" name="email" autoComplete="email" required />
-    <PasswordField label="Password" name="password" required />
-    <Checkbox name="remember">Keep me signed in</Checkbox>
-    <Button type="submit">Sign in</Button>
-    <Button type="button" variant="outline" startIcon="fingerprint">
-      Sign in with a passkey
-    </Button>
-  </form>
 );
 
 const SignupForm = () => (
@@ -78,16 +69,19 @@ export const SignInCard: Story = {
   render: () =>
     page(
       <Card.Root style={{ inlineSize: "min(24rem, 100%)" }}>
-        <Card.Header>
-          <Card.Title>Sign in to Acme</Card.Title>
-          <Card.Description>Use your work email.</Card.Description>
-        </Card.Header>
-        <Card.Content>
-          <LoginForm />
-        </Card.Content>
-        <Card.Footer>
-          New here? <a href="#">Create an account</a>
-        </Card.Footer>
+        <SignIn
+          {...sampleSignIn}
+          title="Sign in to Acme"
+          description="Use your work email."
+          headingLevel={1}
+          remember
+          forgotHref="#"
+          footer={
+            <>
+              New here? <a href="#">Create an account</a>
+            </>
+          }
+        />
       </Card.Root>,
     ),
 };
