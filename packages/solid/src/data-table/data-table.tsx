@@ -411,7 +411,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     props.onAllRowsSelectedChange?.(all, details);
     if (details.canceled) return false;
     setOwnAllRows(all);
-    const count = all ? state().total : selectedIds().length;
+    const count = untrack(() => (all ? state().total : selectedIds().length));
     setStatus(t("dataTable.selectedCount", { count }));
     return true;
   };
