@@ -198,7 +198,7 @@ function Plot({
           <div
             className="culmen-chart__tooltip"
             data-side={current.x > width / 2 ? "start" : "end"}
-            style={{ insetInlineStart: current.x, insetBlockStart: current.y }}
+            style={{ left: current.x, insetBlockStart: current.y }}
           >
             <div className="culmen-chart__tooltip-label">{current.label}</div>
             {current.values.map(({ slot, label, text, tone }, index) => (

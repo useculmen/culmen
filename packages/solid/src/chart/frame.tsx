@@ -212,7 +212,7 @@ export function ChartFrame(props: FrameProps) {
               class="culmen-chart__tooltip"
               data-side={category().x > props.width / 2 ? "start" : "end"}
               style={{
-                "inset-inline-start": `${category().x}px`,
+                left: `${category().x}px`,
                 "inset-block-start": `${category().y}px`,
               }}
             >
