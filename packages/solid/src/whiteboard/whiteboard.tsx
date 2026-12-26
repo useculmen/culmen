@@ -211,6 +211,7 @@ export function Whiteboard(props: WhiteboardProps) {
         onToolChange: (tool, details) => props.onToolChange?.(tool, attributeChange(details)),
         onMenu: ({ clientX: x, clientY: y }) => openMenu({ x, y }),
         label: (item, itemOf) => itemLabel(item, t, merged.kinds, itemOf),
+        name: (item) => kindNameOf(item, t),
         message: (said) => {
           if (said.type === "placing")
             return t("whiteboard.placing", { tool: toolNameOf(said.tool, t, merged.kinds) });
@@ -224,8 +225,8 @@ export function Whiteboard(props: WhiteboardProps) {
   );
   const { api, instance, slot: useSlot } = canvas;
   const pick = () => {
-    const { drawn, editing, draft, selection } = instance.get();
-    return { drawn, editing, draft, selection };
+    const { drawn, isPicture, editing, draft, selection } = instance.get();
+    return { drawn, isPicture, editing, draft, selection };
   };
   const [shown, setShown] = createSignal<ReturnType<typeof pick>>(untrack(pick), {
     ownedWrite: true,
@@ -373,6 +374,19 @@ export function Whiteboard(props: WhiteboardProps) {
     );
   };
 
+  const Picture = () => {
+    const picture = useSlot("picture", () => ({}), { class: "culmen-whiteboard__picture" });
+    const lifted = useSlot("lifted", () => ({}), { class: "culmen-whiteboard__picture" });
+    const inks = useSlot("inks", () => ({}), { class: "culmen-whiteboard__inks" });
+    return (
+      <>
+        <canvas {...picture} aria-hidden="true" />
+        <canvas {...lifted} aria-hidden="true" />
+        <span {...inks} aria-hidden="true" />
+      </>
+    );
+  };
+
   const Tool = (toolProps: { tool: WhiteboardTool; icon: IconSource }) => {
     const tool = useSlot("tool", () => ({ value: toolProps.tool }));
     return (
@@ -425,6 +439,9 @@ export function Whiteboard(props: WhiteboardProps) {
       <div {...surface}>
         <div {...pane}>
           <div {...world}>
+            <Show when={shown().isPicture}>
+              <Picture />
+            </Show>
             <div
               {...objects}
               role="listbox"

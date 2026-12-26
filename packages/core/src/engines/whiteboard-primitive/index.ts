@@ -1,12 +1,13 @@
 import {
   announce,
+  bindDrag,
   createChange,
-  createLasso,
   createMove,
   createResize,
   createSelection,
   createViewport,
   definePrimitive,
+  dragThreshold,
   live,
   selects,
   type ChangeDetails,
@@ -71,6 +72,17 @@ import {
   type WhiteboardTool,
 } from "../whiteboard/index.ts";
 
+import {
+  isOnLine,
+  isOnText,
+  paintChosen,
+  paintItem,
+  readInks,
+  sheetScale,
+  startSheet,
+  type PictureWords,
+} from "./picture.ts";
+
 export type WhiteboardView = Viewport;
 
 type Board = WhiteboardContent<WhiteboardItem>;
@@ -107,6 +119,7 @@ export interface WhiteboardPrimitiveOptions {
   onToolChange?: (tool: WhiteboardTool, details: ChangeDetails) => void;
   onMenu?: (event: MouseEvent) => void;
   label: (item: WhiteboardItem, itemOf: (id: string) => WhiteboardItem | undefined) => string;
+  name: (item: WhiteboardItem) => string;
   message: (announcement: WhiteboardAnnouncement) => string;
 }
 
@@ -129,6 +142,7 @@ export interface WhiteboardPrimitiveState {
   tool: WhiteboardTool;
   size: WhiteboardSize;
   drawn: string[];
+  isPicture: boolean;
   drawing: Drawing | null;
   stop: string | null;
   focused: string | null;
@@ -234,6 +248,14 @@ const endOn = (item: PlacedWhiteboardItem): WhiteboardEnd => {
   return { object: item.id, x: Math.round(x), y: Math.round(y) };
 };
 
+const isSame = (before: readonly unknown[], now: readonly unknown[]) =>
+  before.length === now.length && now.every((value, index) => value === before[index]);
+
+const roomOf = (item: PlacedWhiteboardItem) =>
+  item.kind === "connector" || item.kind === "frame"
+    ? { x: item.x - 100, y: item.y - 40, width: item.width + 200, height: item.height + 80 }
+    : item;
+
 const otherSide = (side: Side) => (side === "from" ? "to" : "from");
 
 const readBoard = (board: Board) => {
@@ -276,8 +298,21 @@ const seenArea = ({ view, size }: Pick<WhiteboardPrimitiveState, "view" | "size"
 
 type DrawingState = Pick<
   WhiteboardPrimitiveState,
-  "board" | "view" | "size" | "focused" | "isHeld" | "moving" | "drawn" | "drawing"
+  "board" | "view" | "size" | "focused" | "isHeld" | "moving" | "drawn" | "drawing" | "isPicture"
 >;
+
+const mostElements = 400;
+const fewestPainted = 300;
+
+const isCrowded = (
+  items: readonly PlacedWhiteboardItem[],
+  near: WhiteboardArea,
+  isPicture: boolean,
+) => {
+  const most = isPicture ? fewestPainted : mostElements;
+  let count = 0;
+  return items.length > most && items.some((item) => areasTouch(item, near) && ++count > most);
+};
 
 const redraw = (state: DrawingState) => {
   const { drawing, focused, moving, drawn } = state;
@@ -286,12 +321,33 @@ const redraw = (state: DrawingState) => {
   const isNear =
     drawing !== null && isAreaInside(seen, drawing.near) && drawing.near.width <= 4 * seen.width;
   const isMovingInView =
+    state.isPicture ||
     moving === null ||
     moving === drawing?.moving ||
     (moving.keys === drawing?.moving?.keys && moving.keys.every((id) => drawing.ids.has(id)));
   if (isNear && isMovingInView && drawing.places === places && drawing.focused === focused)
     return undefined;
-  const near = isNear ? drawing.near : areaWith(seen, 0.5);
+  const around = areaWith(seen, 0.5);
+  const isPicture = isCrowded(reading, around, state.isPicture);
+  if (isPicture) {
+    const first = reading.find((item) => areasTouch(item, seen))?.id ?? reading[0]!.id;
+    const stop = focused !== null && places[focused] ? focused : first;
+    const last = state.isHeld && drawn.includes(drawing?.focused ?? "") ? drawing?.focused : null;
+    const next = [...new Set([last, stop])].filter((id) => id != null && places[id] !== undefined);
+    return {
+      drawing: {
+        places,
+        focused,
+        near: isNear && state.isPicture ? drawing.near : areaWith(seen, 0.25),
+        ids: new Set<string>(),
+        moving,
+      },
+      drawn: sameValue(next, drawn) ? drawn : (next as string[]),
+      isPicture,
+      stop,
+    };
+  }
+  const near = isNear && !state.isPicture ? drawing.near : around;
   const moved = new Set(moving?.keys);
   const ids = reading
     .filter((item) => {
@@ -311,6 +367,7 @@ const redraw = (state: DrawingState) => {
   return {
     drawing: { places, focused, near, ids: new Set(ids), moving },
     drawn: sameValue(next, drawn) ? drawn : next,
+    isPicture,
     stop: focused !== null && places[focused] ? focused : (next[0] ?? null),
   };
 };
@@ -331,6 +388,7 @@ const unread = {
   tool: nothing,
   size: nothing,
   drawn: nothing,
+  isPicture: nothing,
   drawing: nothing,
   stop: nothing,
   focused: nothing,
@@ -420,6 +478,7 @@ export const whiteboardPrimitive = definePrimitive({
     onToolChange: "callback",
     onMenu: "callback",
     label: "value",
+    name: "value",
     message: "value",
   },
   controlled: ["board", "selection", "view", "tool"],
@@ -433,6 +492,7 @@ export const whiteboardPrimitive = definePrimitive({
       tool: options.tool ?? options.defaultTool ?? ("select" as const),
       size: { width: 0, height: 0 },
       drawn: [],
+      isPicture: false,
       drawing: null,
       stop: null,
       focused: null,
@@ -708,30 +768,32 @@ export const whiteboardPrimitive = definePrimitive({
       el.focus({ preventScroll: true });
       if (opens) queueMicrotask(() => startEditing(id));
     };
-    const goTo = (id: string, opens = false) => {
-      const item = itemOf(id);
-      if (!item) return;
+    const focusHere = (id: string, opens = false) => {
       store.set({ focused: id });
-      reveal(item);
       const el = context.element("object", id);
       const from = context.element("surface")?.ownerDocument.activeElement ?? null;
       wanted = el ? undefined : { id, opens, from };
       if (el) focusOn(el, id, opens);
     };
+    const goTo = (id: string, opens = false) => {
+      const item = itemOf(id);
+      if (!item) return;
+      reveal(item);
+      focusHere(id, opens);
+    };
 
     const focusSelected = () => {
-      const first = store.get().selection.find((id) => itemOf(id));
-      if (first !== undefined) context.element("object", first)?.focus({ preventScroll: true });
+      const { selection: selected, isPicture } = store.get();
+      const first = selected.find((id) => itemOf(id));
+      if (first !== undefined && (isPicture || context.element("object", first))) focusHere(first);
     };
 
     const focusAfterMenu = () => {
       const { selection: selected, focused } = store.get();
-      const id = [...selected, focused ?? ""].find((entry) => itemOf(entry));
-      return (
-        (id === undefined ? undefined : context.element("object", id)) ??
-        context.element("tool", "select") ??
-        null
-      );
+      const el = [...selected, focused ?? ""]
+        .map((id) => context.element("object", id))
+        .find((entry) => entry !== undefined);
+      return el ?? context.element("tool", "select") ?? null;
     };
 
     const nearestTo = ({ x, y }: WhiteboardPoint, gone: ReadonlySet<string> = new Set()) =>
@@ -1185,22 +1247,55 @@ export const whiteboardPrimitive = definePrimitive({
           : options().message({ type: "resized", count: store.get().selection.length, label }),
     });
 
+    let stopLasso: (() => void) | undefined;
+    context.onDestroy(() => stopLasso?.());
     let lassoStart: WhiteboardPoint = { x: 0, y: 0 };
-    const lasso = createLasso<WhiteboardPrimitiveState>(context, {
-      slot: "object",
-      draft: "lasso",
-      selected: () => store.get().selection,
-      selectable: (id) => {
-        const item = itemOf(id);
-        return item !== undefined && (item.kind !== "frame" || !frameAt([item], lassoStart));
-      },
-      set: (keys, details) => {
-        const done = change("selection", keys, details as never);
-        if (done) focusSelected();
-        return done;
-      },
-      message: (count) => options().message({ type: "selected", count, label: "" }),
-    });
+    const lasso = (event: PointerEvent, el: HTMLElement) => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      const { x: startX, y: startY } = lassoStart;
+      const base = store.get().selection;
+      const { isPicture, drawn } = store.get();
+      const shown = new Set(isPicture ? [] : drawn);
+      const items = read().stack.filter(
+        (item) =>
+          (isPicture || shown.has(item.id)) &&
+          (item.kind !== "frame" || !frameAt([item], lassoStart)),
+      );
+      stopLasso = bindDrag(el, event, {
+        threshold: dragThreshold,
+        cancelOnEscape: true,
+        onMove: ({ x, y }) => {
+          const at = viewport.toCanvas(x, y);
+          const area = {
+            x: Math.min(startX, at.x),
+            y: Math.min(startY, at.y),
+            width: Math.abs(at.x - startX),
+            height: Math.abs(at.y - startY),
+          };
+          const { view } = store.get();
+          const { left, top, right, bottom } = sidesOf(area);
+          const touched = items.filter((item) => areasTouch(item, area)).map(({ id }) => id);
+          store.set({
+            lasso: {
+              left: view.x + left * view.zoom,
+              top: view.y + top * view.zoom,
+              right: view.x + right * view.zoom,
+              bottom: view.y + bottom * view.zoom,
+              keys: [...new Set([...base, ...touched])],
+            },
+          });
+        },
+        onEnd: (end, isCanceled) => {
+          const draft = store.get().lasso;
+          store.set({ lasso: null });
+          if (!draft || isCanceled) return;
+          const { keys } = draft;
+          if (!change("selection", keys, { reason: "lasso" as never, event: end })) return;
+          focusSelected();
+          say({ type: "selected", count: keys.length, label: "" });
+        },
+      });
+    };
 
     const remove = (wantedIds: readonly string[], event?: Event) => {
       const ids = wantedIds.filter((id) => itemOf(id));
@@ -1251,7 +1346,25 @@ export const whiteboardPrimitive = definePrimitive({
       );
     };
 
+    let picture: { pen: CanvasRenderingContext2D; inks: ReturnType<typeof readInks> } | undefined;
+    const isOnWords = (item: PlacedWhiteboardItem, point: WhiteboardPoint) =>
+      picture !== undefined && isOnText(picture.pen, item, point, picture.inks);
+
+    const paintedAt = (point: WhiteboardPoint) => {
+      const away = reach() + 2;
+      return read().stack.findLast((item) => {
+        if (!areasTouch(roomOf(item), { ...point, width: 0, height: 0 })) return false;
+        if (item.kind === "connector")
+          return (
+            (picture !== undefined && isOnLine(picture.pen, item, point, away)) ||
+            isOnWords(item, point)
+          );
+        return isPointInside(point, item) || (item.kind === "frame" && isOnWords(item, point));
+      })?.id;
+    };
+
     const hit = ({ target, clientX, clientY }: MouseEvent) => {
+      if (store.get().isPicture) return paintedAt(viewport.toCanvas(clientX, clientY));
       const direct = target instanceof Element && target.closest<HTMLElement>("[data-object]");
       const el =
         direct ||
@@ -1265,9 +1378,13 @@ export const whiteboardPrimitive = definePrimitive({
 
     const isGrabbed = (event: PointerEvent, id: string) => {
       if (!canEdit()) return false;
-      const isTitle =
-        event.target instanceof Element && event.target.closest("[data-title]") !== null;
       const item = itemOf(id);
+      const isTitle =
+        event.target instanceof Element &&
+        (event.target.closest("[data-title]") !== null ||
+          (store.get().isPicture &&
+            item !== undefined &&
+            isOnWords(item, viewport.toCanvas(event.clientX, event.clientY))));
       if (item?.kind !== "frame") return isLoose(item);
       return isTitle || store.get().selection.includes(id);
     };
@@ -1294,19 +1411,151 @@ export const whiteboardPrimitive = definePrimitive({
     const arrange = (layer: WhiteboardLayer, event?: Event) =>
       changeSelected((ids) => ({ type: "arrange", ids, layer }), "arrange", event);
 
+    const grab = (event: PointerEvent, id: string, el: HTMLElement) => {
+      const isAdding = event.shiftKey || event.ctrlKey || event.metaKey;
+      if (!isAdding && !store.get().selection.includes(id))
+        selection.choose(id, { reason: "item-press" as never, event });
+      move.pointerdown(event, id, el);
+    };
+
+    const liftedIds = (() => {
+      let known: { by: readonly unknown[]; ids: ReadonlySet<string> } | undefined;
+      return (state: WhiteboardPrimitiveState): ReadonlySet<string> => {
+        const { moving, resizing, pulling, places } = state;
+        const isResized = resizing?.key === "selection";
+        const pulled = pulling && !state.joining ? chosenConnector(state)?.id : undefined;
+        const by = [moving?.keys, isResized && state.selection, pulled, places];
+        if (known && by.every((value, index) => value === known!.by[index])) return known.ids;
+        const ids = new Set<string>(moving?.keys);
+        if (isResized) for (const id of rootsOf(state.selection)) ids.add(id);
+        if (pulled !== undefined) ids.add(pulled);
+        if (ids.size > 0)
+          for (const { id, ...item } of Object.values(places))
+            if (item.kind === "connector")
+              if (ids.has(item.from.object ?? "") || ids.has(item.to.object ?? "")) ids.add(id);
+        known = { by, ids };
+        return ids;
+      };
+    })();
+
+    const draftItem = (state: WhiteboardPrimitiveState, id: string) => {
+      const item = state.places[id];
+      if (item?.kind === "connector") return { ...item, ...draftConnector(state, item) };
+      return item && { ...item, ...draftArea(state, id) };
+    };
+
+    const bindPicture = (inks: HTMLElement) => {
+      const page = inks.ownerDocument;
+      const words: PictureWords = { known: new Map(), nameOf: (item) => options().name(item) };
+      let sheet: { area: WhiteboardArea; scale: number; inks: ReturnType<typeof readInks> };
+      let painted: readonly unknown[] = [];
+      let lifted: readonly unknown[] = [];
+      let settling: ReturnType<typeof setTimeout> | undefined;
+      let isWaiting = false;
+      let isGone = false;
+      const paint = (isSettled = false) => {
+        const state = store.get();
+        const { drawing, places, view, editing } = state;
+        const canvas = context.element("picture") as unknown as HTMLCanvasElement | undefined;
+        if (isGone || !drawing || !canvas) return;
+        const area = drawing.near;
+        const { stack } = readWhiteboard(state.board);
+        const scale = sheetScale(area, view.zoom, page.defaultView?.devicePixelRatio ?? 1);
+        const ids = liftedIds(state);
+        const now = [places, area, ids, editing];
+        const isSharp = sheet?.scale === scale;
+        if (!isSame(painted, now) || (isSettled && !isSharp)) {
+          clearTimeout(settling);
+          settling = undefined;
+          painted = now;
+          lifted = [];
+          sheet = { area, scale, inks: readInks(inks, words) };
+          const pen = startSheet(canvas, area, scale, sheet.inks.direction);
+          picture = { pen, inks: sheet.inks };
+          for (const item of stack)
+            if (!ids.has(item.id) && areasTouch(roomOf(item), area))
+              paintItem(pen, item, sheet.inks, view.zoom, item.id === editing);
+        } else if (!isSharp) {
+          clearTimeout(settling);
+          settling = setTimeout(() => paint(true), 120);
+        }
+        const top = context.element("lifted") as unknown as HTMLCanvasElement | undefined;
+        const chosen = state.lasso?.keys ?? state.selection;
+        const moved = [
+          ids,
+          chosen,
+          places,
+          sheet.area,
+          sheet.scale,
+          state.zoom,
+          state.moving,
+          state.resizing,
+          state.pulling,
+        ];
+        if (!top || isSame(lifted, moved)) return;
+        lifted = moved;
+        const pen = startSheet(top, sheet.area, sheet.scale, sheet.inks.direction);
+        for (const { id } of ids.size > 0 ? stack : [])
+          if (ids.has(id)) paintItem(pen, draftItem(state, id)!, sheet.inks, view.zoom, false);
+        for (const id of chosen) {
+          const item = draftItem(state, id);
+          if (item) paintChosen(pen, item, sheet.inks, view.zoom, id === editing);
+        }
+      };
+      const paintSoon = () => {
+        if (isWaiting) return;
+        isWaiting = true;
+        queueMicrotask(() => {
+          isWaiting = false;
+          paint();
+        });
+      };
+      const paintAgain = () => {
+        painted = [];
+        paintSoon();
+      };
+      const typeAgain = () => {
+        words.known.clear();
+        paintAgain();
+      };
+      let density: MediaQueryList | undefined;
+      const watchDensity = () => {
+        density?.removeEventListener("change", watchDensity);
+        const view = page.defaultView!;
+        density = view.matchMedia(`(resolution: ${view.devicePixelRatio}dppx)`);
+        density.addEventListener("change", watchDensity);
+        paintAgain();
+      };
+      const stop = store.subscribe(paintSoon);
+      inks.addEventListener("transitionend", paintAgain);
+      page.fonts.addEventListener("loadingdone", typeAgain);
+      watchDensity();
+      return () => {
+        isGone = true;
+        clearTimeout(settling);
+        picture = undefined;
+        inks.removeEventListener("transitionend", paintAgain);
+        page.fonts.removeEventListener("loadingdone", typeAgain);
+        density?.removeEventListener("change", watchDensity);
+        stop();
+      };
+    };
+
     return {
       viewport,
       selection,
       move,
       resize,
-      lasso,
       canEdit,
+      grab,
+      bindPicture,
       hit,
       isGrabbed,
       add,
       addInView,
       remove,
       goTo,
+      focusHere,
       focusNear,
       focusSelected,
       focusAfterMenu,
@@ -1320,7 +1569,7 @@ export const whiteboardPrimitive = definePrimitive({
       itemOf,
       startLasso: (event: PointerEvent, el: HTMLElement) => {
         lassoStart = viewport.toCanvas(event.clientX, event.clientY);
-        lasso.pointerdown(event, el);
+        lasso(event, el);
       },
       startPlacing: (event: PointerEvent, el: HTMLElement) => {
         if (event.button !== 0 || !event.isPrimary) return;
@@ -1486,6 +1735,10 @@ export const whiteboardPrimitive = definePrimitive({
         const { zoom } = state.view;
         return `transform:translate(${(x - connector.x) * zoom}px,${(y - connector.y) * zoom}px)`;
       },
+      lassoStyle: ({ lasso: draft }: WhiteboardPrimitiveState) =>
+        draft
+          ? `left:${draft.left}px;top:${draft.top}px;width:${draft.right - draft.left}px;height:${draft.bottom - draft.top}px`
+          : "display:none",
       newStyle: (state: WhiteboardPrimitiveState) => {
         const area = resize.box(state, "new");
         if (!area) return "display:none";
@@ -1533,8 +1786,11 @@ export const whiteboardPrimitive = definePrimitive({
       },
     }),
     surface: slot({
-      selects: selects(omitted("view", "tool")),
-      attrs: (state) => ({ "data-tool": state.tool }),
+      selects: selects(omitted("view", "tool", "isPicture")),
+      attrs: (state) => ({
+        "data-tool": state.tool,
+        "data-picture": state.isPicture ? "" : undefined,
+      }),
       live: live((state) => {
         const { x, y, zoom } = state.view;
         let step = 24 * zoom;
@@ -1551,9 +1807,19 @@ export const whiteboardPrimitive = definePrimitive({
             return;
           }
           const id = api.hit(event);
-          if (id !== undefined && api.isGrabbed(event, id)) return;
+          if (id !== undefined && api.isGrabbed(event, id)) {
+            if (store.get().isPicture && event.button === 0) api.grab(event, id, el!);
+            return;
+          }
           if (event.shiftKey) api.startLasso(event, el!);
           else api.viewport.pointerdown(event);
+        },
+        mousedown: (event, { api, store }) => {
+          if (!store.get().isPicture || isControl(event.target)) return;
+          const id = api.hit(event);
+          if (id === undefined || store.get().tool !== "select") return;
+          event.preventDefault();
+          api.focusHere(id);
         },
         click: (event, { api, store }) => {
           if (isControl(event.target)) return;
@@ -1600,6 +1866,12 @@ export const whiteboardPrimitive = definePrimitive({
       },
     }),
     pane: slot({ bind: (el, { api }) => api.viewport.bindFindable(el) }),
+    picture: slot({ selects: selects(unread) }),
+    lifted: slot({ selects: selects(unread) }),
+    inks: slot({
+      selects: selects(unread),
+      bind: (el, { api }) => api.bindPicture(el),
+    }),
     world: slot({ live: live((state, { api }) => ({ style: api.viewport.style(state) })) }),
     objects: slot({
       selects: selects(unread),
@@ -1647,7 +1919,7 @@ export const whiteboardPrimitive = definePrimitive({
       }),
       live: live((state, { api, key }) => ({
         "data-dragging": api.move.dragging(state, key) ? "" : undefined,
-        "data-touched": api.lasso.touches(state, key) ? "" : undefined,
+        "data-touched": state.lasso?.keys.includes(key) ? "" : undefined,
         style: api.draftStyle(state, key),
       })),
       on: {
@@ -1657,10 +1929,7 @@ export const whiteboardPrimitive = definePrimitive({
         pointerdown: (event, { el, api, key, store }) => {
           if (event.button !== 0 || store.get().tool !== "select" || !api.isGrabbed(event, key))
             return;
-          const isAdding = event.shiftKey || event.ctrlKey || event.metaKey;
-          if (!isAdding && !store.get().selection.includes(key))
-            api.selection.choose(key, { reason: "item-press" as never, event });
-          api.move.pointerdown(event, key, el!);
+          api.grab(event, key, el!);
         },
         keydown: (event, { api, key }) => {
           const isCommand = event.ctrlKey || event.metaKey;
@@ -1789,7 +2058,7 @@ export const whiteboardPrimitive = definePrimitive({
     }),
     lasso: slot({
       attrs: () => ({ "aria-hidden": "true" }),
-      live: live((state, { api }) => ({ style: api.lasso.style(state) })),
+      live: live((state, { api }) => ({ style: api.lassoStyle(state) })),
     }),
     guides: slot({
       selects: selects(omitted("view", "moving", "resizing")),

@@ -72,36 +72,14 @@
   }
 
   .culmen-whiteboard__object,
-  .culmen-whiteboard__editor {
+  .culmen-whiteboard__editor,
+  .culmen-whiteboard__ink {
     --culmen-whiteboard-hue: var(--culmen-color-fg-muted);
     --culmen-whiteboard-fill: color-mix(
       in oklab,
       var(--culmen-whiteboard-hue) 34%,
       var(--culmen-color-bg-surface)
     );
-
-    box-sizing: border-box;
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    display: grid;
-    place-items: center;
-    padding: 0.75rem;
-    line-height: 1.4;
-    text-align: center;
-    pointer-events: auto;
-
-    &[data-kind="text"] {
-      place-items: start stretch;
-      padding: 0;
-      text-align: start;
-    }
-
-    &[data-kind="frame"] {
-      place-items: start;
-      padding: 0;
-      text-align: start;
-    }
 
     &[data-color="yellow"] {
       --culmen-whiteboard-hue: var(--culmen-color-chart-4);
@@ -125,6 +103,32 @@
 
     &[data-color="green"] {
       --culmen-whiteboard-hue: var(--culmen-color-chart-6);
+    }
+  }
+
+  .culmen-whiteboard__object,
+  .culmen-whiteboard__editor {
+    box-sizing: border-box;
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    padding: 0.75rem;
+    line-height: 1.4;
+    text-align: center;
+    pointer-events: auto;
+
+    &[data-kind="text"] {
+      place-items: start stretch;
+      padding: 0;
+      text-align: start;
+    }
+
+    &[data-kind="frame"] {
+      place-items: start;
+      padding: 0;
+      text-align: start;
     }
 
     &[data-kind="note"] {
@@ -203,6 +207,68 @@
     }
   }
 
+  .culmen-whiteboard__picture {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+  }
+
+  .culmen-whiteboard__inks {
+    position: absolute;
+    border-radius: var(--culmen-radius-control);
+    transition: color 1ms;
+  }
+
+  .culmen-whiteboard__ink {
+    background-color: var(--culmen-whiteboard-fill);
+    color: var(--culmen-whiteboard-hue);
+    transition:
+      color 1ms,
+      background-color 1ms;
+
+    [dir="rtl"] & {
+      direction: rtl;
+    }
+
+    &[data-ink="frame"] {
+      background-color: color-mix(in oklab, var(--culmen-color-bg-surface) 60%, transparent);
+      color: var(--culmen-color-border-control);
+    }
+
+    &[data-ink="surface"] {
+      background-color: var(--culmen-color-bg-surface);
+      color: var(--culmen-color-border-control);
+    }
+
+    &[data-ink="chosen"] {
+      color: var(--culmen-color-accent-text);
+    }
+
+    &[data-ink="board"] {
+      background-color: var(--culmen-whiteboard-bg);
+      color: var(--culmen-color-fg-muted);
+    }
+  }
+
+  [data-picture] .culmen-whiteboard__object {
+    pointer-events: none;
+
+    &:not(:focus-visible) {
+      outline: none;
+    }
+
+    > *,
+    &::before,
+    &::after {
+      visibility: hidden;
+    }
+
+    &[data-kind] {
+      border-color: transparent;
+      background: none;
+    }
+  }
+
   .culmen-whiteboard__object[data-kind="connector"] {
     padding: 0;
     outline: none;
@@ -251,9 +317,14 @@
     stroke-width: calc(1rem / var(--canvas-zoom, 1));
     pointer-events: stroke;
 
+    [data-picture] & {
+      pointer-events: none;
+    }
+
     :focus-visible > .culmen-whiteboard__drawing > & {
       stroke: var(--culmen-color-focus-ring);
       stroke-width: calc(0.5rem / var(--canvas-zoom, 1));
+      visibility: visible;
       opacity: 0.5;
     }
   }

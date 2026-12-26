@@ -13,7 +13,13 @@ import spec from "@culmen/core/specs/whiteboard";
 import axe from "axe-core";
 import { afterEach, beforeAll, describe, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { launchBoard, signUpBoard, taskBoard, taskKind } from "./samples/whiteboard.ts";
+import {
+  crowdedBoard,
+  launchBoard,
+  signUpBoard,
+  taskBoard,
+  taskKind,
+} from "./samples/whiteboard.ts";
 import { renderMarkup, structure, type Structure } from "./markup.ts";
 
 export interface WhiteboardContract {
@@ -92,7 +98,7 @@ const press = (type: string, target: Element, { x, y }: Spot, more: PointerEvent
     new PointerEvent(type, {
       clientX: x,
       clientY: y,
-      pointerId: 1,
+      pointerId: 4321,
       pointerType: "mouse",
       isPrimary: true,
       buttons: type === "pointerup" ? 0 : 1,
@@ -119,6 +125,32 @@ const without = (id: string): WhiteboardContent<WhiteboardItem> => ({
   ...launchBoard,
   objects: launchBoard.objects.filter((object) => object.id !== id),
 });
+
+const packed = (...objects: WhiteboardItem[]): WhiteboardContract => ({
+  defaultBoard: {
+    version: 1,
+    objects: [
+      ...objects,
+      ...Array.from({ length: 420 }, (_, index) => ({
+        id: `small ${index}`,
+        kind: "note" as const,
+        order: "a0",
+        x: 560 + (index % 14) * 8,
+        y: 40 + Math.floor(index / 14) * 8,
+        width: 6,
+        height: 6,
+      })),
+    ],
+  },
+  defaultView: { x: 0, y: 0, zoom: 1 },
+});
+
+const colorAt = (canvas: HTMLCanvasElement, { x, y }: Spot) => {
+  const box = canvas.getBoundingClientRect();
+  const across = ((x - box.x) * canvas.width) / box.width;
+  const down = ((y - box.y) * canvas.height) / box.height;
+  return [...canvas.getContext("2d")!.getImageData(across, down, 1, 1).data];
+};
 
 const lineOf = (root: Element, id: string) =>
   root.querySelector<SVGPathElement>(`[data-object="${id}"] .culmen-whiteboard__line`)!;
@@ -1064,6 +1096,300 @@ export function describeWhiteboard(
       await userEvent.keyboard("{End}");
       await expect.poll(focused).toBe("Note: 59");
       expect(objects().length).toBeLessThan(30);
+    });
+  });
+
+  describe.runIf(scripted)("Whiteboard with a crowd in view", () => {
+    const zoom = 0.2;
+    const mountCrowd = (props: WhiteboardContract = {}) => {
+      const mounted = mount({
+        defaultBoard: crowdedBoard(64),
+        defaultView: { x: 80, y: 20, zoom },
+        ...props,
+      });
+      const { root, at } = mounted;
+      const picture = () => root.querySelectorAll<HTMLCanvasElement>("canvas");
+      const on = (x: number, y: number) => {
+        const place = at(80 + x * zoom, 20 + y * zoom);
+        return { x: place.x + 1, y: place.y + 1 };
+      };
+      const click = (spot: Spot, more: { button?: "right"; clickCount?: number } = {}) => {
+        const { x, y } = root.querySelector(".culmen-whiteboard__surface")!.getBoundingClientRect();
+        return userEvent.click(root.querySelector(".culmen-whiteboard__surface")!, {
+          position: { x: spot.x - x, y: spot.y - y },
+          ...more,
+        });
+      };
+      return { ...mounted, picture, on, click };
+    };
+    const plan = [560, 72] as const;
+
+    test.each(["light", "dark"])("passes axe in %s mode", async (mode) => {
+      document.body.dataset.mode = mode;
+      const { picture } = mountCrowd({ defaultSelection: ["plan 0"] });
+      await expect.poll(() => picture().length).toBe(2);
+      expect(await violated()).toEqual([]);
+    });
+
+    test("paints the objects, and the arrow keys still reach each of them", async () => {
+      const { picture, on, objects } = mountCrowd();
+      await expect.poll(() => picture().length).toBe(2);
+      await expect.poll(() => colorAt(picture()[0]!, on(...plan))[3]).toBe(255);
+      expect(colorAt(picture()[0]!, on(470, 400))[3]).toBe(0);
+      expect(objects()).toHaveLength(1);
+      objects()[0]!.focus();
+      await userEvent.keyboard("{End}");
+      await expect.poll(focused).toBe("Object: Which text should it say?");
+      await userEvent.keyboard("{Home}");
+      await expect.poll(focused).toBe("Frame: What went well");
+      await userEvent.keyboard("{ArrowRight}");
+      await expect.poll(focused).not.toBe("Frame: What went well");
+      expect(document.activeElement!.getAttribute("aria-setsize")).toBe(
+        String(crowdedBoard(64).objects.length),
+      );
+    });
+
+    test("a press selects what is painted there, and Enter writes in it", async () => {
+      const { on, click, selected, labels } = mountCrowd();
+      await click(on(...plan));
+      await expect.poll(selected).toEqual(["plan 0"]);
+      await expect.poll(focused).toBe("Rectangle: Plan");
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(focused).toBe("Rectangle text");
+      await userEvent.keyboard("New plan{Escape}");
+      await expect.poll(focused).toBe("Rectangle: New plan");
+      expect(labels()).toContain("Rectangle: New plan");
+    });
+
+    test("a drag moves an object, which leaves the picture meanwhile", async () => {
+      const onBoardChange = vi.fn<NonNullable<WhiteboardContract["onBoardChange"]>>();
+      const { root, on, picture } = mountCrowd({ onBoardChange });
+      const surface = root.querySelector(".culmen-whiteboard__surface")!;
+      const from = on(...plan);
+      await expect.poll(() => colorAt(picture()[0]!, from)[3]).toBe(255);
+      const to = { x: from.x + 4, y: from.y + 60 };
+      press("pointerdown", surface, from);
+      surface.dispatchEvent(
+        new MouseEvent("mousedown", {
+          clientX: from.x,
+          clientY: from.y,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      press("pointermove", surface, { x: from.x, y: from.y + 30 }, { altKey: true });
+      press("pointermove", surface, to, { altKey: true });
+      await expect.poll(() => colorAt(picture()[1]!, to)[3]).toBe(255);
+      expect(colorAt(picture()[0]!, from)[3]).toBe(0);
+      press("pointerup", surface, to, { altKey: true });
+      await expect.poll(() => onBoardChange.mock.calls.length).toBe(1);
+      expect(onBoardChange.mock.lastCall![1].change.objects.map(({ id }) => id)).toEqual([
+        "plan 0",
+      ]);
+      await expect.poll(() => colorAt(picture()[0]!, to)[3]).toBe(255);
+      await expect.poll(focused).toBe("Rectangle: Plan");
+    });
+
+    test("a drag with Shift selects what it touches, and Delete removes it", async () => {
+      const onBoardChange = vi.fn<NonNullable<WhiteboardContract["onBoardChange"]>>();
+      const { on } = mountCrowd({ onBoardChange });
+      const removed = () =>
+        onBoardChange.mock.lastCall?.[1].change.objects
+          .filter(({ type }) => type === "removed")
+          .map(({ id }) => id);
+      drag(on(480, 60), on(880, 290), { shiftKey: true });
+      await expect.poll(focused).toBe("Rectangle: Plan");
+      await userEvent.keyboard("{Delete}");
+      await expect.poll(removed).toEqual(["plan 0", "ready 0", "ship 0"]);
+    });
+
+    test("a right click opens the menu, and a change of theme is painted", async () => {
+      const { on, click, picture, selected } = mountCrowd();
+      document.body.dataset.mode = "light";
+      await click(on(...plan), { button: "right" });
+      await expect.poll(() => menuItem("Edit text")).toBeDefined();
+      expect(selected()).toEqual(["plan 0"]);
+      const color = () => colorAt(picture()[0]!, on(...plan)).join(" ");
+      const before = color();
+      document.body.dataset.mode = "dark";
+      await expect.poll(color).not.toBe(before);
+    });
+
+    test("a press takes a curve, a label and a title where they are painted", async () => {
+      const onBoardChange = vi.fn<NonNullable<WhiteboardContract["onBoardChange"]>>();
+      const line = { kind: "connector", order: "a1", arrows: "none" } as const;
+      const { root, at, click, picture, selected } = mountCrowd({
+        ...packed(
+          {
+            id: "frame",
+            kind: "frame",
+            order: "a1",
+            x: 100,
+            y: 60,
+            width: 300,
+            height: 80,
+            text: "Fr",
+          },
+          {
+            ...line,
+            id: "curve",
+            line: "curved",
+            from: { x: 100, y: 180 },
+            to: { x: 500, y: 280 },
+          },
+          {
+            ...line,
+            id: "named",
+            from: { x: 100, y: 330 },
+            to: { x: 400, y: 330 },
+            text: "In a day",
+          },
+        ),
+        onBoardChange,
+      });
+      await expect.poll(() => picture().length).toBe(2);
+      const surface = root.querySelector(".culmen-whiteboard__surface")!;
+      press("pointerdown", surface, at(300, 48));
+      press("pointermove", surface, at(300, 70));
+      press("pointerup", surface, at(300, 70));
+      expect(onBoardChange).not.toHaveBeenCalled();
+      const up = 22;
+      await click(at(219, 196 + up));
+      await expect.poll(selected).toEqual(["curve"]);
+      await click(at(300, 180 + up));
+      await expect.poll(selected).toEqual([]);
+      await click(at(240, 330 + up - 8));
+      await expect.poll(selected).toEqual(["named"]);
+      await click(at(106, 48 + up));
+      await expect.poll(selected).toEqual(["frame"]);
+    });
+
+    test("a frame moves by its painted title, with its connectors", async () => {
+      const onBoardChange = vi.fn<NonNullable<WhiteboardContract["onBoardChange"]>>();
+      const { root, at, picture } = mountCrowd({
+        ...packed(
+          {
+            id: "frame",
+            kind: "frame",
+            order: "a1",
+            x: 100,
+            y: 60,
+            width: 200,
+            height: 80,
+            text: "Fr",
+          },
+          {
+            id: "box",
+            kind: "note",
+            order: "a1",
+            parent: "frame",
+            x: 120,
+            y: 80,
+            width: 60,
+            height: 40,
+          },
+          { id: "far", kind: "note", order: "a1", x: 120, y: 320, width: 60, height: 40 },
+          {
+            id: "line",
+            kind: "connector",
+            order: "a2",
+            line: "straight",
+            from: { object: "box", x: 150, y: 100 },
+            to: { object: "far", x: 150, y: 340 },
+          },
+        ),
+        onBoardChange,
+      });
+      const on = (index: number, x: number, y: number) =>
+        colorAt(picture()[index]!, { x: at(x, y).x + 1, y: at(x, y).y + 1 })[3];
+      await expect.poll(() => picture().length).toBe(2);
+      await expect.poll(() => on(0, 150, 220)).toBeGreaterThan(0);
+      const surface = root.querySelector(".culmen-whiteboard__surface")!;
+      press("pointerdown", surface, at(108, 50));
+      press("pointermove", surface, at(108, 60), { altKey: true });
+      press("pointermove", surface, at(108, 90), { altKey: true });
+      await expect.poll(() => on(1, 150, 240)).toBeGreaterThan(0);
+      expect(on(0, 150, 220)).toBe(0);
+      press("pointerup", surface, at(108, 90), { altKey: true });
+      await expect.poll(() => onBoardChange.mock.calls.length).toBe(1);
+      expect(onBoardChange.mock.lastCall![1].change.objects.map(({ id }) => id)).toContain("frame");
+      await expect.poll(() => on(0, 150, 240)).toBeGreaterThan(0);
+    });
+
+    test("a drag with Shift adds to what is selected", async () => {
+      const onBoardChange = vi.fn<NonNullable<WhiteboardContract["onBoardChange"]>>();
+      const { on } = mountCrowd({ defaultSelection: ["beta 0"], onBoardChange });
+      drag(on(480, 60), on(880, 290), { shiftKey: true });
+      await expect.poll(focused).toContain("The beta group");
+      await userEvent.keyboard("{Delete}");
+      await expect
+        .poll(() => onBoardChange.mock.lastCall?.[1].change.objects.map(({ id }) => id))
+        .toEqual(["beta 0", "plan 0", "ready 0", "ship 0"]);
+    });
+
+    test("paints a frame without a title, and long text in few steps", async () => {
+      const measured = vi.spyOn(CanvasRenderingContext2D.prototype, "measureText");
+      const { at, picture } = mountCrowd(
+        packed(
+          { id: "frame", kind: "frame", order: "a1", x: 100, y: 60, width: 300, height: 80 },
+          {
+            id: "long",
+            kind: "note",
+            order: "a1",
+            x: 100,
+            y: 160,
+            width: 200,
+            height: 200,
+            text: "\u4f1a".repeat(4000),
+          },
+        ),
+      );
+      await expect.poll(() => picture().length).toBe(2);
+      const titleInk = () => {
+        const [canvas] = picture();
+        const box = canvas!.getBoundingClientRect();
+        const scale = canvas!.width / box.width;
+        const { x, y } = at(102, 40);
+        return canvas!
+          .getContext("2d")!
+          .getImageData((x - box.x) * scale, (y - box.y) * scale, 40 * scale, 14 * scale)
+          .data.some((value) => value > 0);
+      };
+      await expect.poll(titleInk).toBe(true);
+      expect(measured.mock.calls.length).toBeLessThan(1500);
+      measured.mockRestore();
+    });
+
+    test("a connector shows that it has focus", async () => {
+      const { root, picture } = mountCrowd({ defaultSelection: ["form-home 1"] });
+      await expect.poll(() => picture().length).toBe(2);
+      const line = () => root.querySelector<HTMLElement>("[data-kind='connector']");
+      root.querySelector<HTMLElement>("[data-object]")!.focus();
+      for (let step = 0; step < 40 && !line(); step += 1) await userEvent.keyboard("{ArrowRight}");
+      await expect.poll(() => line() === document.activeElement).toBe(true);
+      expect(getComputedStyle(line()!.querySelector(".culmen-whiteboard__reach")!).visibility).toBe(
+        "visible",
+      );
+    });
+
+    test("a changed color is painted", async () => {
+      const { on, picture } = mountCrowd();
+      await expect.poll(() => picture().length).toBe(2);
+      const color = () => colorAt(picture()[0]!, on(...plan)).join(" ");
+      await expect.poll(color).not.toBe("0 0 0 0");
+      const before = color();
+      document.body.style.setProperty("--culmen-color-chart-1", "rgb(200 0 0)");
+      await expect.poll(color).not.toBe(before);
+      document.body.style.removeProperty("--culmen-color-chart-1");
+    });
+
+    test("zooming in goes back to page elements", async () => {
+      const { root, picture, button, objects } = mountCrowd();
+      await expect.poll(() => picture().length).toBe(2);
+      for (let step = 0; step < 8; step += 1) await userEvent.click(button("Zoom in"));
+      await expect.poll(() => picture().length).toBe(0);
+      expect(root.querySelector("[data-picture]")).toBeNull();
+      expect(objects().length).toBeGreaterThan(5);
     });
   });
 }

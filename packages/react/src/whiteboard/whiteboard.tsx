@@ -3,6 +3,7 @@
 import { attributeChange, whiteboardMessages } from "@culmen/core";
 import {
   itemLabel,
+  kindNameOf,
   toolNameOf,
   type WhiteboardContent,
   type WhiteboardItem,
@@ -91,6 +92,7 @@ export function Whiteboard({
     onToolChange: (next, details) => onToolChange?.(next, attributeChange(details)),
     onMenu: ({ clientX: x, clientY: y }) => openMenu({ x, y }, "popup"),
     label: (item, itemOf) => itemLabel(item, t, kinds, itemOf),
+    name: (item) => kindNameOf(item, t),
     message: (said) => {
       if (said.type === "placing")
         return t("whiteboard.placing", { tool: toolNameOf(said.tool, t, kinds) });

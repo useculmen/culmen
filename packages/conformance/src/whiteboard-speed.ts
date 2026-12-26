@@ -3,12 +3,11 @@ import { expect, test } from "vitest";
 import { commands, page } from "vitest/browser";
 
 const across = 40;
-const down = 25;
 const steps = 30;
 
-const manyNotes: WhiteboardContent<WhiteboardItem> = {
+const notes = (count: number): WhiteboardContent<WhiteboardItem> => ({
   version: 1,
-  objects: Array.from({ length: across * down }, (_, index) => ({
+  objects: Array.from({ length: count }, (_, index) => ({
     id: `note-${index}`,
     kind: "note",
     order: `a${String(index).padStart(4, "0")}V`,
@@ -19,7 +18,7 @@ const manyNotes: WhiteboardContent<WhiteboardItem> = {
     text: `Note ${index} with a few words`,
     color: "yellow",
   })),
-};
+});
 
 export interface WhiteboardSpeedProps {
   defaultBoard: WhiteboardContent<WhiteboardItem>;
@@ -53,7 +52,7 @@ export function describeWhiteboardSpeed(
     const host = document.body.appendChild(document.createElement("div"));
     host.style.blockSize = "50rem";
     const dispose = render(
-      { defaultBoard: manyNotes, defaultView: { x: 0, y: 0, zoom: 0.6 } },
+      { defaultBoard: notes(1000), defaultView: { x: 0, y: 0, zoom: 0.6 } },
       host,
     );
     const mounted = () => host.querySelectorAll("[data-object]");
@@ -109,4 +108,68 @@ export function describeWhiteboardSpeed(
     expect(pan).toBeLessThan(100);
     expect(drag).toBeLessThan(100);
   });
+
+  test.for([1000, 5000])(
+    "a board with %i notes in view stays quick",
+    async (count, { annotate }) => {
+      await page.viewport(1280, 800);
+      document.body.classList.add("culmen");
+      const host = document.body.appendChild(document.createElement("div"));
+      host.style.blockSize = "50rem";
+      const zoom = 0.03 * (count === 1000 ? 4 : 1);
+      const dispose = render(
+        { defaultBoard: notes(count), defaultView: { x: 100, y: 10, zoom } },
+        host,
+      );
+      await expect.poll(() => host.querySelector("[data-picture]")).not.toBeNull();
+      const surface = host.querySelector<HTMLElement>(".culmen-whiteboard__surface")!;
+      const frame = surface.getBoundingClientRect();
+      const at = { x: frame.x + 100 + 1000 * zoom + 2, y: frame.y + 10 + 1000 * zoom + 2 };
+      const pointer = (type: string, by: number) =>
+        surface.dispatchEvent(
+          new PointerEvent(type, {
+            clientX: at.x + by,
+            clientY: at.y + by,
+            pointerId: 1,
+            pointerType: "mouse",
+            isPrimary: true,
+            button: 0,
+            buttons: 1,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      await commands.throttleCPU(4);
+      const pan = await measure(() =>
+        surface.dispatchEvent(
+          new WheelEvent("wheel", { deltaY: 1, bubbles: true, cancelable: true }),
+        ),
+      );
+      pointer("pointerdown", 0);
+      const drag = await measure((step) => pointer("pointermove", 10 + 3 * step));
+      expect(host.querySelector(".culmen-whiteboard__selection[data-dragging]")).not.toBeNull();
+      pointer("pointerup", 100);
+      const drop = await measure(() => undefined);
+      const nudge = await measure(() =>
+        host.querySelector("[data-object]")!.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "ArrowRight",
+            altKey: true,
+            bubbles: true,
+            cancelable: true,
+          }),
+        ),
+      );
+      await commands.throttleCPU(1);
+      const drawn = host.querySelectorAll("[data-object]").length;
+      dispose();
+      host.remove();
+      await annotate(
+        `${count} notes in view, CPU slowed 4 times: pan ${pan.toFixed(1)} ms, drag ${drag.toFixed(1)} ms, move by key ${nudge.toFixed(1)} ms, idle ${drop.toFixed(1)} ms`,
+      );
+      expect(drawn).toBeLessThan(3);
+      expect(pan).toBeLessThan(100);
+      expect(drag).toBeLessThan(100);
+    },
+  );
 }
