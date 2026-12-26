@@ -138,6 +138,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["month picker", "quarter picker", "year picker", "month field"],
   useWhen: [
     "The person names a whole month, quarter or year, such as the month of a report or the year of a tax return",
   ],

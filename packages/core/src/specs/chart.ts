@@ -210,7 +210,16 @@ export default defineSpec({
     role: "img",
     wcag: ["1.1.1", "1.3.1", "1.4.1", "1.4.11", "2.1.1", "2.4.7", "2.5.1", "2.5.7", "4.1.3"],
   },
-  searchWords: ["graph", "bar chart", "line chart", "pie chart", "plot"],
+  searchWords: [
+    "graph",
+    "bar chart",
+    "line chart",
+    "pie chart",
+    "scatter plot",
+    "bubble chart",
+    "waterfall chart",
+    "plot",
+  ],
   useWhen: [
     "Showing how one to six measures change across ordered categories, such as months",
     "Comparing amounts across a few categories",
