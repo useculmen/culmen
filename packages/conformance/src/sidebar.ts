@@ -3,7 +3,7 @@ import spec from "@culmen/core/specs/sidebar";
 import { propCases, type ChangeDetails, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { renderMarkup, structure, type Structure } from "./markup.ts";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { commands, page, server, userEvent } from "vitest/browser";
 
 export const sidebarFixture = {
@@ -371,6 +371,20 @@ export function describeSidebarSections(render: RenderSections) {
       expect(texts(labels())).toEqual(["Research", "Pinned"]);
       expect(handle.getAttribute("aria-expanded")).toBe("false");
       expect(reasons).toEqual(["move-key"]);
+    });
+
+    test("keep focus on a handle that moves up where the page cannot move nodes", async () => {
+      const { moveBefore } = Element.prototype as { moveBefore?: unknown };
+      Object.assign(Element.prototype, { moveBefore: undefined });
+      onTestFinished(() => {
+        Object.assign(Element.prototype, { moveBefore });
+      });
+      const { named, labels } = mount();
+      const handle = named("Move Research");
+      handle.focus();
+      await userEvent.keyboard("{Alt>}{ArrowUp}{/Alt}");
+      await expect.poll(() => texts(labels())).toEqual(["Research", "Pinned"]);
+      await expect.poll(() => document.activeElement).toBe(handle);
     });
 
     test("move by dragging the handle, which does not open its menu", async () => {

@@ -1,5 +1,6 @@
 import "@culmen/tokens/theme.css";
 import { changedBy, type ComponentSpec } from "@culmen/core";
+import { createOperator } from "@culmen/core/engines/bridge";
 import type { ListChangeDetails } from "@culmen/core/engines/reorder";
 import spec from "@culmen/core/specs/reorder-list";
 import axe from "axe-core";
@@ -320,6 +321,21 @@ export function describeReorderList(render: Render, { scripted = true } = {}) {
       "drag 2",
     ]);
   });
+
+  test.runIf(scripted)(
+    "ReorderList refuses a move from an agent when it is read only",
+    async () => {
+      const onItemsChange = watch();
+      const { order } = mount({ readOnly: true, onItemsChange });
+      const operator = createOperator();
+      disposers.push(() => operator.destroy());
+      const agent = operator.agent({ id: "planner" });
+      const { ref } = agent.snapshot().find(({ actions }) => actions.includes("move"))!;
+      await agent.act({ steps: [{ ref, action: "move", args: [{ item: "lisbon", index: 2 }] }] });
+      expect(onItemsChange).not.toHaveBeenCalled();
+      expect(order()).toBe("lisbon porto braga");
+    },
+  );
 
   test.runIf(scripted)("ReorderList draws no handle and no hint when it is read only", () => {
     const { root, order } = mount({ readOnly: true });
