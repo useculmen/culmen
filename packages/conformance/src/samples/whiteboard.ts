@@ -272,3 +272,23 @@ export const taskBoard: WhiteboardContent<WhiteboardItem> = {
     },
   ],
 };
+
+const copied = (item: WhiteboardItem, copy: number): WhiteboardItem => {
+  const [x, y] = [(copy % 8) * 960, Math.floor(copy / 8) * 480];
+  const id = `${item.id} ${copy}`;
+  const parent = item.parent === undefined ? {} : { parent: `${item.parent} ${copy}` };
+  if (item.kind !== "connector") return { ...item, ...parent, id, x: item.x + x, y: item.y + y };
+  const [from, to] = [item.from, item.to].map((end) => ({
+    x: end.x + x,
+    y: end.y + y,
+    ...(end.object !== undefined && { object: `${end.object} ${copy}` }),
+  }));
+  return { ...item, ...parent, id, from: from!, to: to! };
+};
+
+export const crowdedBoard = (copies: number): WhiteboardContent<WhiteboardItem> => ({
+  version: 1,
+  objects: Array.from({ length: copies }, (_, copy) =>
+    [launchBoard, signUpBoard, taskBoard][copy % 3]!.objects.map((item) => copied(item, copy)),
+  ).flat(),
+});
