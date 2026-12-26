@@ -20,6 +20,7 @@ import { Conversation } from "./conversation/conversation.tsx";
 import { FileChanges } from "./file-changes/file-changes.tsx";
 import { PeriodPicker } from "./period-picker/period-picker.tsx";
 import { loadPanel as loadPeriodPanel } from "./period-picker/load-panel.ts";
+import { Form } from "./form/index.ts";
 import { Listbox } from "./listbox/listbox.tsx";
 import { DataGrid } from "./data-grid/data-grid.tsx";
 import type { DataGridColumnProps } from "./data-grid/types.ts";
@@ -49,6 +50,7 @@ import { TagsInput } from "./tags-input/tags-input.tsx";
 import { Timeline } from "./timeline/timeline.tsx";
 import { TerminalOutput } from "./terminal-output/terminal-output.tsx";
 import { Root as Tree } from "./tree/tree.tsx";
+import { TreeSelect } from "./tree-select/tree-select.tsx";
 import { ToolCallGroup } from "./tool-call-group/tool-call-group.tsx";
 import type { TreeItemData } from "./tree/types.ts";
 import { VirtualList } from "./virtual-list/virtual-list.tsx";
@@ -560,6 +562,34 @@ test("RequestForm draws only the field whose problem goes away", async () => {
     field.dispatchEvent(new InputEvent("input", { bubbles: true })),
   );
   expect(timesDrawn(drawn, "FormControl")).toEqual([1]);
+});
+
+const texts = ten.map(
+  (index) => ({ name: `${index}`, label: `Field ${index}`, type: "text" }) as const,
+);
+
+test("Form draws only the field that a person types in", async () => {
+  await show(null, () => <Form fields={texts} onSave={() => {}} />);
+  const field = host.querySelector("input")!;
+  await componentsDrawn(type(field, "a"));
+  const drawn = await componentsDrawn(type(field, "b"));
+  expect(field.value).toBe("ab");
+  expect(drawn).toEqual(["FormField", "TextControl"]);
+});
+
+test("Form draws no field for equal fields in new objects", async () => {
+  const set = await show(texts, (fields) => <Form fields={fields} onSave={() => {}} />);
+  const drawn = await set(texts.map((field) => ({ ...field })));
+  expect(timesDrawn(drawn, "WholeForm", "FormField")).toEqual([1, 0]);
+});
+
+test("TreeSelect draws no item for equal items and a new callback", async () => {
+  const set = await show(treeItems("Plan"), (items) => (
+    <TreeSelect label="Folder" items={items} defaultOpen onValueChange={() => {}} />
+  ));
+  expect(document.querySelectorAll("[role=treeitem]")).toHaveLength(10);
+  const drawn = await set(treeItems("Plan"));
+  expect(timesDrawn(drawn, "TreeSelect", "TreeItem", "Item")).toEqual([1, 0, 0]);
 });
 
 test("a Whiteboard draws only the object that moved", async () => {

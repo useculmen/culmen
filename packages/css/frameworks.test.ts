@@ -24,6 +24,7 @@ const testedOtherwiseInReact: Record<string, readonly string[]> = {
   ],
   dialog: ["an undefined closeOnOutsidePress keeps a changed field safe"],
   "document-editor": ["shows a change that the app adds in place"],
+  form: ["follows values that the app holds in a store"],
   "icon-button": ["its tooltip loads without a warning"],
   icon: ["scales an imported icon to its size"],
   "live-view": ["follows a screen that the app changes in place"],
@@ -55,6 +56,7 @@ const testedOtherwiseInReact: Record<string, readonly string[]> = {
     "reports a user toggle through onOpenChange and still runs onToggle",
     "a controlled open returns to the prop after a toggle until the prop changes",
   ],
+  "tree-select": ["stays open after a choice when its props come from one reactive object"],
   "voice-session": ["closes the sound once when the person stops while it starts"],
 };
 

@@ -61,6 +61,8 @@ import type rangeSlider from "@culmen/core/specs/range-slider";
 import type slider from "@culmen/core/specs/slider";
 import type periodPicker from "@culmen/core/specs/period-picker";
 import type timeField from "@culmen/core/specs/time-field";
+import type dateTimeField from "@culmen/core/specs/date-time-field";
+import type treeSelect from "@culmen/core/specs/tree-select";
 import type datePicker from "@culmen/core/specs/date-picker";
 import type dateRangePicker from "@culmen/core/specs/date-range-picker";
 import type combobox from "@culmen/core/specs/combobox";
@@ -193,6 +195,8 @@ import type { RangeSliderProps } from "./range-slider/types.ts";
 import type { SliderProps } from "./slider/types.ts";
 import type { PeriodPickerProps } from "./period-picker/types.ts";
 import type { TimeFieldProps } from "./time-field/types.ts";
+import type { DateTimeFieldProps } from "./date-time-field/types.ts";
+import type { TreeSelectProps } from "./tree-select/types.ts";
 import type { DatePickerProps } from "./date-picker/types.ts";
 import type { DateRangePickerProps } from "./date-range-picker/types.ts";
 import type { ComboboxProps } from "./combobox/types.ts";
@@ -265,6 +269,8 @@ import type { StackProps } from "./stack/types.ts";
 import type { SuggestionsProps } from "./suggestions/types.ts";
 import type { TextProps } from "./text/types.ts";
 import type { TypingIndicatorProps } from "./typing-indicator/types.ts";
+import type fieldListSpec from "@culmen/core/specs/field-list";
+import type { FieldListProps } from "./field-list/types.ts";
 
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, ReactNode>;
 
@@ -299,6 +305,10 @@ export type SpecDataMatchesProps = AllMatch<{
   NativeSelect: Matches<typeof nativeSelect, NativeSelectProps>;
   NumberField: Matches<typeof numberField, NumberFieldProps>;
   RadioGroup: Matches<typeof radioGroup, RadioGroupProps>;
+  FieldList: Matches<
+    typeof fieldListSpec,
+    Omit<FieldListProps, "rowLabel" | "onAdd" | "onRemove" | "onMove" | "children">
+  >;
   InputGroup: Matches<typeof inputGroup, InputGroupProps>;
   OtpField: Matches<typeof otpField, OtpFieldProps>;
   PasswordField: Matches<
@@ -313,6 +323,7 @@ export type SpecDataMatchesProps = AllMatch<{
   TagsInput: Matches<typeof tagsInputSpec, TagsInputProps>;
   PeriodPicker: Matches<typeof periodPicker, PeriodPickerProps>;
   TimeField: Matches<typeof timeField, TimeFieldProps>;
+  DateTimeField: Matches<typeof dateTimeField, DateTimeFieldProps>;
   DatePicker: Matches<typeof datePicker, DatePickerProps>;
   DateRangePicker: Matches<typeof dateRangePicker, DateRangePickerProps>;
   Combobox: Matches<typeof combobox, ComboboxProps<boolean>>;
@@ -437,6 +448,8 @@ export type SpecStateMatchesProps = AllMatch<{
   Coachmark: Controls<typeof coachmarkSpec, CoachmarkProps>;
   Tour: Controls<typeof tourSpec, TourProps>;
   Tree: Controls<typeof treeSpec, TreeRootProps>;
+  TreeSelect: Controls<typeof treeSelect, TreeSelectProps<boolean>>;
+  DateTimeField: Controls<typeof dateTimeField, DateTimeFieldProps>;
   Sources: Controls<typeof sourcesSpec, SourcesProps>;
   Switch: Controls<typeof switchSpec, SwitchProps>;
   TextArea: Controls<typeof textArea, TextAreaProps>;

@@ -109,6 +109,6 @@ export default defineSpec({
   doNotUseWhen: [
     "Asking one question with a few likely answers: use Question",
     "Asking permission to run one action: use ApprovalRequest",
-    "A form that belongs to the app and not to an agent: use Field controls in a form",
+    "A form that belongs to the app and not to an agent: use Form",
   ],
 });

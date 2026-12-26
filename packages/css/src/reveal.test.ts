@@ -47,6 +47,7 @@ const revealed: Record<string, readonly [string, string, Revealed?]> = {
     ".culmen-data-table__resize",
     { ...tableTools, focus: ".culmen-data-table__column-options" },
   ],
+  "field-list": [".culmen-field-list__row", ".culmen-field-list__menu"],
   "flow-canvas": [".culmen-flow-canvas__node", ".culmen-flow-canvas__menu"],
   "inline-edit": [".culmen-inline-edit__value", ".culmen-inline-edit__icon"],
   "memory-panel": [".culmen-memory-panel__item", ".culmen-memory-panel__forget"],

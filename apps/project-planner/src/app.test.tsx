@@ -79,9 +79,10 @@ test("a move before the task it waits for is refused with the reason", async () 
 test("a new task joins the plan, waits for another and is there after a reload", async () => {
   open("?view=list");
   await press("Add task");
-  await page.getByLabelText("Name").fill("Tell the press");
+  await page.getByLabelText("Name").fill("  Tell the press ");
   await drawer("New task").getByRole("button", { name: "Add task" }).click();
   await press("Tell the press");
+  await expect.poll(() => localStorage.getItem("project-planner")).toContain(`"Tell the press"`);
   await page.getByRole("combobox", { name: "Waits for" }).click();
   await page.getByRole("option", { name: "Launch" }).click();
   await expect

@@ -32,13 +32,19 @@ export interface FormField {
   max?: number;
   pattern?: string;
   value?: FormValue;
+  problems?: Partial<Record<FormProblemName, string>>;
 }
 
-type FormMessage = keyof typeof requestFormMessages;
+type FormMessage = Extract<keyof typeof requestFormMessages, `requestForm.problem.${string}`>;
+
+export type FormProblemName = FormMessage extends `requestForm.problem.${infer Name}`
+  ? Name
+  : never;
 
 export interface FormProblem {
-  message: Extract<FormMessage, `requestForm.problem.${string}`>;
+  message: FormMessage;
   limit?: number;
+  text?: string;
 }
 
 const isDay = (value: string) => {
@@ -77,10 +83,7 @@ const safeRange = ({ min = -Infinity, max = Infinity }: FormField) => ({
 const isOffered = ({ options = [] }: FormField, value: unknown) =>
   options.some((option) => option.value === value);
 
-export const formProblem = (
-  field: FormField,
-  value: FormValue | undefined,
-): FormProblem | undefined => {
+const problemIn = (field: FormField, value: FormValue | undefined): FormProblem | undefined => {
   const { type, required } = field;
   if (type === "choices") {
     if (value === undefined)
@@ -131,6 +134,17 @@ export const formProblem = (
     : { message: "requestForm.problem.pattern" };
 };
 
+export const formProblem = (
+  field: FormField,
+  value: FormValue | undefined,
+): FormProblem | undefined => {
+  const problem = problemIn(field, value);
+  if (!problem || !field.problems) return problem;
+  const name = problem.message.slice("requestForm.problem.".length) as FormProblemName;
+  const text = (value === undefined ? field.problems.missing : undefined) ?? field.problems[name];
+  return text === undefined ? problem : { ...problem, text };
+};
+
 export const formProblems = (
   fields: readonly FormField[],
   values: FormValues,
@@ -148,9 +162,9 @@ export const isFormAnswer = (fields: readonly FormField[], values: FormValues): 
   formProblems(fields, values).size === 0;
 
 export const describeFormProblem = (
-  { message, limit = 0 }: FormProblem,
+  { message, limit = 0, text }: FormProblem,
   t: TranslateGroup<typeof requestFormMessages>,
-): string => t(message as "requestForm.problem.tooFew", { count: limit });
+): string => text ?? t(message as "requestForm.problem.tooFew", { count: limit });
 
 const localTime = (value: string) => {
   const date = new Date(value);

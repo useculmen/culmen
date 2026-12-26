@@ -1,0 +1,145 @@
+@import "./alert.css";
+@import "./button.css";
+@import "./checkbox-group.css";
+@import "./checkbox.css";
+@import "./description-list.css";
+@import "./error-summary.css";
+@import "./field-list.css";
+@import "./heading.css";
+@import "./native-select.css";
+@import "./radio-group.css";
+@import "./stepper.css";
+@import "./switch.css";
+@import "./text-area.css";
+@import "./text-field.css";
+
+@layer culmen.components {
+  .culmen-form {
+    --culmen-form-gap: var(--culmen-space-5);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--culmen-form-gap);
+    min-inline-size: 0;
+    margin: 0;
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-form__header,
+  .culmen-form__problems,
+  .culmen-form__answers {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-space-2);
+  }
+
+  .culmen-form__steps,
+  .culmen-form__fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--culmen-form-gap);
+  }
+
+  .culmen-form__description,
+  .culmen-form__help,
+  .culmen-form__error {
+    margin: 0;
+  }
+
+  .culmen-form__description,
+  .culmen-form__help {
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-form__help,
+  .culmen-form__error {
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-form__error {
+    color: var(--culmen-color-danger-text);
+  }
+
+  .culmen-form__step-title:focus-visible {
+    border-radius: calc(var(--culmen-radius-control) / 2);
+    outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+    outline-offset: var(--culmen-focus-ring-offset);
+  }
+
+  .culmen-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--culmen-space-1-5);
+    min-inline-size: 0;
+  }
+
+  .culmen-form__range {
+    display: flex;
+    flex-direction: column;
+    gap: var(--culmen-space-1-5);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .culmen-form__label {
+    margin-block-end: var(--culmen-space-1-5);
+    padding: 0;
+    font-weight: var(--culmen-font-weight-medium);
+
+    .culmen-form__range:disabled > & {
+      color: var(--culmen-color-fg-muted);
+    }
+  }
+
+  .culmen-form__days {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+    gap: var(--culmen-space-3);
+  }
+
+  .culmen-form__theirs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    padding: var(--culmen-space-2) var(--culmen-space-3);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-color-warning-subtle);
+    font-size: var(--culmen-font-size-200);
+
+    > :first-child {
+      margin-inline-end: auto;
+    }
+  }
+
+  .culmen-form__answers-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--culmen-space-3);
+  }
+
+  .culmen-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-space-2) var(--culmen-space-3);
+  }
+
+  .culmen-form__status {
+    min-block-size: 1lh;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+
+    &[data-status="failed"] {
+      color: var(--culmen-color-danger-text);
+    }
+  }
+}

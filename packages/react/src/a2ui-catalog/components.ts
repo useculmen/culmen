@@ -120,6 +120,13 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../period-picker/index.ts"),
       ]),
   },
+  DateTimeField: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/date-time-field"),
+        import("../date-time-field/index.ts"),
+      ]),
+  },
   TimeField: {
     load: () =>
       Promise.all([import("@culmen/core/specs/time-field"), import("../time-field/index.ts")]),

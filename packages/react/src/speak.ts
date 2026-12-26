@@ -3,6 +3,7 @@ import {
   announceChanges,
   announceContents,
   readableText,
+  type RegionOptions,
   type SpeechOptions,
 } from "@culmen/core";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef } from "react";
@@ -12,7 +13,7 @@ export const speakQuietly = (element: HTMLElement | null) =>
 
 export function useSpeaker<E extends HTMLElement>(
   options: (element: E) => SpeechOptions,
-  text: (element: E) => string = readableText,
+  text: (element: E) => string | undefined = readableText,
 ) {
   const region = useRef<E>(null);
   const shown = useRef<string | null>(null);
@@ -24,7 +25,7 @@ export function useSpeaker<E extends HTMLElement>(
     const read = () => textOf(element);
     const stop = announceChanges(element, choose, read);
     if (shown.current !== null && shown.current !== element.textContent)
-      announce(read(), { topic: element, from: element, ...choose() });
+      announce(read() ?? "", { topic: element, from: element, ...choose() });
     return () => {
       shown.current = element.textContent;
       stop();
@@ -33,14 +34,18 @@ export function useSpeaker<E extends HTMLElement>(
   return region;
 }
 
-export function useNotice<E extends HTMLElement>(text: (element: E) => string = readableText) {
+export function useNotice<E extends HTMLElement>(
+  text: (element: E) => string = readableText,
+  options: () => RegionOptions = () => ({ level: "quiet" }),
+) {
   const region = useRef<E>(null);
   const textOf = useEffectEvent(text);
+  const optionsOf = useEffectEvent(options);
   useEffect(() => {
     const element = region.current!;
     return announceContents(
       element,
-      () => ({ level: "quiet" }),
+      () => optionsOf(),
       () => textOf(element),
     );
   }, []);

@@ -49,6 +49,7 @@ import type datePicker from "@culmen/core/specs/date-picker";
 import type dateRangePicker from "@culmen/core/specs/date-range-picker";
 import type periodPicker from "@culmen/core/specs/period-picker";
 import type timeField from "@culmen/core/specs/time-field";
+import type dateTimeField from "@culmen/core/specs/date-time-field";
 import type fileUpload from "@culmen/core/specs/file-upload";
 import type calendar from "@culmen/core/specs/calendar";
 import type commandPalette from "@culmen/core/specs/command-palette";
@@ -146,6 +147,7 @@ import type { DatePickerProps } from "./date-picker/date-picker.tsx";
 import type { DateRangePickerProps } from "./date-range-picker/date-range-picker.tsx";
 import type { PeriodPickerProps } from "./period-picker/period-picker.tsx";
 import type { TimeFieldProps } from "./time-field/time-field.tsx";
+import type { DateTimeFieldProps } from "./date-time-field/date-time-field.tsx";
 import type { CalendarProps } from "./calendar/calendar.tsx";
 import type { CommandPaletteProps } from "./command-palette/command-palette.tsx";
 import type { TourProps } from "./tour/tour.tsx";
@@ -256,6 +258,8 @@ import type queryBuilderSpec from "@culmen/core/specs/query-builder";
 import type { QueryBuilderProps } from "./query-builder/query-builder.tsx";
 import type whiteboardSpec from "@culmen/core/specs/whiteboard";
 import type { WhiteboardProps } from "./whiteboard/whiteboard.tsx";
+import type fieldListSpec from "@culmen/core/specs/field-list";
+import type { FieldListProps } from "./field-list/field-list.tsx";
 
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, JSX.Element>;
 
@@ -280,6 +284,10 @@ export type SpecDataMatchesProps = AllMatch<{
   PasswordField: Matches<typeof passwordField, PasswordFieldProps>;
   CheckboxGroup: Matches<typeof checkboxGroup, CheckboxGroupProps>;
   RadioGroup: Matches<typeof radioGroup, RadioGroupProps>;
+  FieldList: Matches<
+    typeof fieldListSpec,
+    Omit<FieldListProps, "rowLabel" | "onAdd" | "onRemove" | "onMove" | "children">
+  >;
   Rating: Matches<typeof rating, RatingProps>;
   TagsInput: Matches<typeof tagsInput, TagsInputProps>;
   ColorPicker: Matches<typeof colorPicker, ColorPickerProps>;
@@ -293,6 +301,7 @@ export type SpecDataMatchesProps = AllMatch<{
   DateRangePicker: Matches<typeof dateRangePicker, DateRangePickerProps>;
   PeriodPicker: Matches<typeof periodPicker, PeriodPickerProps>;
   TimeField: Matches<typeof timeField, TimeFieldProps>;
+  DateTimeField: Matches<typeof dateTimeField, DateTimeFieldProps>;
   FileUpload: Matches<typeof fileUpload, FileUploadProps>;
   Calendar: Matches<typeof calendar, CalendarProps>;
   CommandPalette: Matches<typeof commandPalette, CommandPaletteProps>;

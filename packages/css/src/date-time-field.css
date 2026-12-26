@@ -1,0 +1,59 @@
+@import "./date-picker.css";
+@import "./icon-button.css";
+@import "./time-field.css";
+@import "./visually-hidden.css";
+
+@layer culmen.components {
+  .culmen-date-time-field {
+    --culmen-date-time-field-gap: var(--culmen-space-2);
+
+    display: grid;
+    gap: var(--culmen-date-time-field-gap);
+    min-inline-size: 0;
+  }
+
+  .culmen-date-time-field__controls {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--culmen-date-time-field-gap);
+
+    & > .culmen-field {
+      flex: none;
+
+      &:first-child {
+        flex: 1 1 9rem;
+        min-inline-size: 0;
+      }
+
+      & > .culmen-field__label.culmen-field__label {
+        display: contents;
+
+        &::after {
+          content: none;
+        }
+      }
+    }
+  }
+
+  .culmen-date-time-field__value {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .culmen-date-time-field__note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-date-time-field-gap);
+    margin: 0;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+  }
+}

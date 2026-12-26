@@ -1,6 +1,7 @@
 "use client";
 
 import { textAreaMessages } from "@culmen/core";
+import { setRefusal } from "@culmen/core/controls";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { classes } from "../classes.ts";
 import { Field } from "../field/field.tsx";
@@ -76,8 +77,8 @@ export function TextArea({
   useEffect(() => {
     const control = area.current!;
     if (!isLimited) return;
-    control.setCustomValidity(problem);
-    return () => control.setCustomValidity("");
+    setRefusal(control, problem);
+    return () => setRefusal(control, "");
   }, [isLimited, problem]);
   useEffect(() => {
     const timer = setTimeout(() => setAnnounced(news), announceDelay);
