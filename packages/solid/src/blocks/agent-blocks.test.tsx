@@ -7,6 +7,7 @@ import preview from "../../.storybook/preview.ts";
 import * as workspace from "./data-workspace.stories.tsx";
 import * as documents from "./document.stories.tsx";
 import * as form from "./form.stories.tsx";
+import * as whiteboard from "./whiteboard.stories.tsx";
 
 setProjectAnnotations(preview);
 
@@ -19,6 +20,7 @@ const composed = {
   ...composeStories(workspace),
   ...composeStories(documents),
   ...composeStories(form),
+  ...composeStories(whiteboard),
 } as unknown as Record<string, () => JSX.Element>;
 
 const tools = new Map<string, Tool>();
@@ -128,4 +130,28 @@ test("an agent suggests a change to a document, and only the person puts it in",
   await page.getByRole("button", { name: "Keep: Change 1 of 1" }).click();
   await expect.poll(async () => (await read()).text).toContain(change.after);
   expect(await read()).toMatchObject({ waiting: [] });
+});
+
+test("an agent works on a board, and the person keeps one change and undoes the rest", async () => {
+  await show("BoardForAgents");
+  expect(tools.size).toBeLessThanOrEqual(25);
+  const texts = async () => {
+    const { objects } = (await call("readBoard", { limit: 50 })).result as {
+      objects: { text?: string }[];
+    };
+    return objects.map(({ text }) => text);
+  };
+  const before = await texts();
+  await page.getByRole("button", { name: "Suggest next steps" }).click();
+  await expect.element(page.getByText("6 changes to review")).toBeVisible();
+  expect(await texts()).toContain("Import real files in the tests");
+  await expect
+    .element(page.getByRole("option", { name: "Text: Release 2.0, selected by Planner" }))
+    .toBeInTheDocument();
+  expect((await call("press", { control: "Keep all" })).ok).toBe(false);
+  await page.getByRole("button", { name: "Keep: Text of Text: Release 2.0" }).click();
+  await page.getByRole("button", { name: "Undo all" }).click();
+  await expect
+    .poll(texts)
+    .toEqual(before.map((text) => (text === "Next release" ? "Release 2.0" : text)));
 });

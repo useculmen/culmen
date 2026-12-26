@@ -25,3 +25,4 @@ export { default as "run-replay" } from "./run-replay.ts";
 export { default as "workflow-builder" } from "./workflow-builder.ts";
 export { default as document } from "./document.ts";
 export { default as "support-chat" } from "./support-chat.ts";
+export { default as "whiteboard" } from "./whiteboard.ts";
