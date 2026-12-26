@@ -50,6 +50,8 @@ export function Whiteboard({
   tool,
   defaultTool,
   onToolChange,
+  resolveImage,
+  uploadImage,
   className,
   ref,
   ...rest
@@ -90,6 +92,8 @@ export function Whiteboard({
     tool,
     defaultTool,
     onToolChange: (next, details) => onToolChange?.(next, attributeChange(details)),
+    resolveImage,
+    uploadImage,
     onMenu: ({ clientX: x, clientY: y }) => openMenu({ x, y }, "popup"),
     label: (item, itemOf) => itemLabel(item, t, kinds, itemOf),
     name: (item) => kindNameOf(item, t),
@@ -127,11 +131,19 @@ export function Whiteboard({
       <span className="culmen-whiteboard__hint" id={hintId}>
         {t(readOnly ? "whiteboard.readOnlyHint" : "whiteboard.hint")}
       </span>
-      {!readOnly && <WhiteboardTools canvas={canvas} kinds={kinds} />}
+      {!readOnly && (
+        <WhiteboardTools canvas={canvas} kinds={kinds} takesImages={uploadImage !== undefined} />
+      )}
       <Part of={handle} slot="surface" keyed={{}} as="div" className="culmen-whiteboard__surface">
         <Part of={handle} slot="pane" keyed={{}} as="div" className="culmen-whiteboard__pane">
           <Part of={handle} slot="world" keyed={{}} as="div" className="culmen-whiteboard__world">
-            <WhiteboardObjects canvas={canvas} board={board} kinds={kinds} hintId={hintId} />
+            <WhiteboardObjects
+              canvas={canvas}
+              board={board}
+              kinds={kinds}
+              resolveImage={resolveImage}
+              hintId={hintId}
+            />
           </Part>
         </Part>
         <svg className="culmen-whiteboard__guides" aria-hidden="true">

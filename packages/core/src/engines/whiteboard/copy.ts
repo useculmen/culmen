@@ -110,6 +110,7 @@ const kinds: ReadonlyMap<unknown, { needs: Checks; takes: Checks }> = new Map([
       takes: { ...extras, color, thickness: isOneOf(whiteboardThicknesses) },
     },
   ],
+  ["image", { needs: { ...box, src: isText }, takes: extras }],
   ["custom", { needs: { ...box, type: isText }, takes: { ...extras, data: () => true } }],
   [
     "connector",

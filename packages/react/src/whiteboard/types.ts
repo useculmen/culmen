@@ -9,10 +9,12 @@ import type {
   WhiteboardEnd,
   WhiteboardForm,
   WhiteboardFrame,
+  WhiteboardImage,
   WhiteboardItem,
   WhiteboardLine,
   WhiteboardNote,
   WhiteboardShape,
+  WhiteboardStroke,
   WhiteboardText,
   WhiteboardTool,
 } from "@culmen/core/engines/whiteboard";
@@ -34,10 +36,12 @@ export type {
   WhiteboardEnd,
   WhiteboardForm,
   WhiteboardFrame,
+  WhiteboardImage,
   WhiteboardItem,
   WhiteboardLine,
   WhiteboardNote,
   WhiteboardShape,
+  WhiteboardStroke,
   WhiteboardText,
   WhiteboardTool,
   WhiteboardView,
@@ -67,4 +71,6 @@ export interface WhiteboardProps
   tool?: WhiteboardTool | undefined;
   defaultTool?: WhiteboardTool | undefined;
   onToolChange?: ((tool: WhiteboardTool, details: ChangeDetails) => void) | undefined;
+  resolveImage?: ((src: string) => string | null) | undefined;
+  uploadImage?: ((file: File) => Promise<string>) | undefined;
 }

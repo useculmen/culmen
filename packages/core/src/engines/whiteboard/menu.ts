@@ -76,8 +76,8 @@ export const toolNameOf = (tool: WhiteboardTool, t: Translate, kinds: Kinds) =>
 export const kindNameOf = (item: WhiteboardItem, t: Translate, kinds: Kinds = []) =>
   item.kind === "custom"
     ? (customKindOf(kinds, item)?.label ?? t("whiteboard.object"))
-    : item.kind === "stroke"
-      ? t("whiteboard.stroke")
+    : item.kind === "stroke" || item.kind === "image"
+      ? t(`whiteboard.${item.kind}`)
       : t(toolNames[item.kind === "shape" ? item.form : item.kind]);
 
 export const itemLabel = (
@@ -107,7 +107,7 @@ export const itemLabel = (
   if (item.kind === "stroke" && !item.text) return kind;
   return item.text
     ? t("whiteboard.named", { kind, text: item.text })
-    : t("whiteboard.unnamed", { kind });
+    : t(item.kind === "image" ? "whiteboard.undescribed" : "whiteboard.unnamed", { kind });
 };
 
 export const editNameOf = (
@@ -116,6 +116,7 @@ export const editNameOf = (
 ): MessageName | undefined => {
   const [item, ...others] = items;
   if (!item || item.kind === "stroke" || others.length > 0) return undefined;
+  if (item.kind === "image") return "whiteboard.describe";
   if (item.kind !== "custom") return "whiteboard.write";
   return customKindOf(kinds, item)?.onOpen ? "whiteboard.open" : undefined;
 };

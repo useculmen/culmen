@@ -52,6 +52,11 @@
     &[data-panning] {
       cursor: grabbing;
     }
+
+    [data-dropping] > & {
+      outline: 2px solid var(--culmen-color-accent-text);
+      outline-offset: -2px;
+    }
   }
 
   .culmen-whiteboard__pane {
@@ -203,9 +208,9 @@
       cursor: inherit;
     }
 
-    &[data-editing]:not([data-kind="frame"], [data-kind="connector"]),
+    &[data-editing]:not([data-kind="frame"], [data-kind="connector"], [data-kind="image"]),
     &[data-editing] > .culmen-whiteboard__title,
-    &[data-editing][data-kind="connector"] > .culmen-whiteboard__text {
+    &[data-editing]:is([data-kind="connector"], [data-kind="image"]) > .culmen-whiteboard__text {
       opacity: 0;
     }
   }
@@ -727,6 +732,86 @@
         opacity: 0;
       }
     }
+  }
+
+  .culmen-whiteboard__object[data-kind="image"] {
+    padding: 0;
+    border-radius: var(--culmen-radius-control);
+
+    &:not(:has(> .culmen-whiteboard__image:not([hidden]))) {
+      border: 1px solid var(--culmen-color-border-default);
+      background: var(--culmen-color-bg-surface);
+    }
+  }
+
+  .culmen-whiteboard__editor[data-kind="image"] {
+    place-items: end stretch;
+    padding: var(--culmen-space-2);
+
+    > .culmen-whiteboard__writing {
+      padding: var(--culmen-space-1);
+      border-radius: var(--culmen-radius-control);
+      background: var(--culmen-color-bg-surface);
+    }
+  }
+
+  .culmen-whiteboard__image {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+    pointer-events: none;
+    user-select: none;
+
+    &:not([hidden]) + .culmen-whiteboard__text {
+      display: none;
+    }
+  }
+
+  .culmen-whiteboard__coming {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 2147483647;
+    border-radius: var(--culmen-radius-control);
+    object-fit: cover;
+    opacity: 0.5;
+    pointer-events: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: culmen-whiteboard-coming 1.6s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes culmen-whiteboard-coming {
+    from {
+      opacity: 0.3;
+    }
+
+    to {
+      opacity: 0.6;
+    }
+  }
+
+  .culmen-whiteboard__notice {
+    position: absolute;
+    inset-block-end: 3.75rem;
+    inset-inline: var(--culmen-space-3);
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-space-1);
+    inline-size: fit-content;
+    margin-inline: auto;
+    padding-block: var(--culmen-space-1);
+    padding-inline: var(--culmen-space-3) var(--culmen-space-1);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-color-bg-surface);
+    color: var(--culmen-color-fg-default);
   }
 
   .culmen-whiteboard__empty {

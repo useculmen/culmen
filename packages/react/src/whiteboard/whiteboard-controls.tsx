@@ -17,6 +17,7 @@ import {
   circleIcon,
   cropIcon,
   editIcon,
+  imageIcon,
   maximizeIcon,
   moreHorizontalIcon,
   navigationIcon,
@@ -31,6 +32,7 @@ import {
   type IconSource,
 } from "@culmen/icons";
 import { memo, type MouseEvent } from "react";
+import { Button } from "../button/button.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { Part } from "../part.tsx";
@@ -52,34 +54,52 @@ const toolIcons = {
 interface ToolsProps {
   canvas: WhiteboardHandle;
   kinds: readonly WhiteboardKind[];
+  takesImages: boolean;
 }
 
-const Tools = memo(function ToolParts({ canvas, kinds }: ToolsProps) {
+const Tools = memo(function ToolParts({ canvas, kinds, takesImages }: ToolsProps) {
   const { t } = useMessages(whiteboardMessages);
-  const tools: { tool: WhiteboardTool; icon: IconSource }[] = [
-    ...whiteboardTools.map((tool) => ({ tool, icon: toolIcons[tool] })),
-    ...kinds.flatMap((kind) => (kind.icon ? { tool: customToolOf(kind), icon: kind.icon } : [])),
-  ];
+  const ownTools = kinds.flatMap((kind) =>
+    kind.icon ? { tool: customToolOf(kind), icon: kind.icon } : [],
+  );
+  const toolPart = ({ tool, icon }: { tool: WhiteboardTool; icon: IconSource }) => (
+    <Part
+      key={tool}
+      of={canvas}
+      slot="tool"
+      keyed={{ value: tool }}
+      as="button"
+      render={
+        <IconButton
+          className="culmen-whiteboard__tool"
+          data-tool={tool}
+          size="sm"
+          icon={icon}
+          aria-label={toolNameOf(tool, t, kinds)}
+        />
+      }
+    />
+  );
   return (
     <div className="culmen-whiteboard__tools" role="group" aria-label={t("whiteboard.tools")}>
-      {tools.map(({ tool, icon }) => (
+      {whiteboardTools.map((tool) => toolPart({ tool, icon: toolIcons[tool] }))}
+      {takesImages && (
         <Part
-          key={tool}
           of={canvas}
-          slot="tool"
-          keyed={{ value: tool }}
+          slot="addImage"
+          keyed={{}}
           as="button"
           render={
             <IconButton
               className="culmen-whiteboard__tool"
-              data-tool={tool}
               size="sm"
-              icon={icon}
-              aria-label={toolNameOf(tool, t, kinds)}
+              icon={imageIcon}
+              aria-label={t("whiteboard.image")}
             />
           }
         />
-      ))}
+      )}
+      {ownTools.map(toolPart)}
     </div>
   );
 });
@@ -104,6 +124,40 @@ const Pen = memo(function PenParts({ canvas }: { canvas: WhiteboardHandle }) {
           data-thickness={thicknessIn(value)}
         />
       ))}
+    </div>
+  );
+});
+
+const Failed = memo(function FailedParts({ canvas }: { canvas: WhiteboardHandle }) {
+  const { t } = useMessages(whiteboardMessages);
+  const coming = useBoardState(canvas, "coming");
+  const failed = coming.filter(({ status }) => status === "failed");
+  if (failed.length === 0) return null;
+  return (
+    <div className="culmen-whiteboard__notice">
+      <span>{t("whiteboard.notUploaded", { count: failed.length })}</span>
+      <Part
+        of={canvas}
+        slot="retryImages"
+        keyed={{}}
+        as="button"
+        render={
+          <Button size="sm" variant="ghost">
+            {t("whiteboard.retry")}
+          </Button>
+        }
+      />
+      <Part
+        of={canvas}
+        slot="dismissImages"
+        keyed={{}}
+        as="button"
+        render={
+          <Button size="sm" variant="ghost">
+            {t("whiteboard.dismiss")}
+          </Button>
+        }
+      />
     </div>
   );
 });
@@ -257,6 +311,7 @@ export function WhiteboardTools(props: ToolsProps) {
     <>
       <Tools {...props} />
       <Pen canvas={props.canvas} />
+      <Failed canvas={props.canvas} />
     </>
   );
 }

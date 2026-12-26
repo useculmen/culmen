@@ -34,6 +34,7 @@ interface ItemProps {
   canvas: WhiteboardHandle;
   item: WhiteboardItem;
   component: WhiteboardKind["component"] | undefined;
+  address: string | null | undefined;
   label: string;
   position: number;
   count: number;
@@ -43,6 +44,7 @@ const Item = memo(function ObjectPart({
   canvas,
   item,
   component: Drawing,
+  address,
   label,
   position,
   count,
@@ -99,7 +101,25 @@ const Item = memo(function ObjectPart({
           </div>
         </>
       ) : (
-        kind !== "stroke" && <span className="culmen-whiteboard__text">{text}</span>
+        kind !== "stroke" && (
+          <>
+            {address && (
+              <Part
+                of={canvas}
+                slot="image"
+                keyed={{ value: id }}
+                as="img"
+                className="culmen-whiteboard__image"
+                src={address}
+                alt=""
+                draggable={false}
+              />
+            )}
+            <span className="culmen-whiteboard__text">
+              {text || (kind === "image" ? kindNameOf(item, t) : undefined)}
+            </span>
+          </>
+        )
       )}
     </Part>
   );
@@ -111,12 +131,18 @@ interface BoardProps {
   kinds: readonly WhiteboardKind[];
 }
 
+interface ObjectsProps extends BoardProps {
+  resolveImage: ((src: string) => string | null) | undefined;
+  hintId: string;
+}
+
 const ObjectList = memo(function ObjectParts({
   canvas,
   board,
   kinds,
+  resolveImage,
   hintId,
-}: BoardProps & { hintId: string }) {
+}: ObjectsProps) {
   const { t } = useMessages(whiteboardMessages);
   const drawn = useBoardState(canvas, "drawn");
   const { places, reading, groups } = readWhiteboard(board);
@@ -142,6 +168,7 @@ const ObjectList = memo(function ObjectParts({
               canvas={canvas}
               item={item}
               component={item.kind === "custom" ? customKindOf(kinds, item)?.component : undefined}
+              address={item.kind === "image" ? resolveImage?.(item.src) : undefined}
               label={itemLabel(
                 item,
                 t,
@@ -184,7 +211,11 @@ function Editor({ canvas, item }: { canvas: WhiteboardHandle; item: WhiteboardIt
           as="textarea"
           className="culmen-whiteboard__field"
           rows={1}
-          aria-label={t("whiteboard.edit", { kind: kindNameOf(item, t) })}
+          aria-label={
+            item.kind === "image"
+              ? t("whiteboard.description")
+              : t("whiteboard.edit", { kind: kindNameOf(item, t) })
+          }
           defaultValue={item.text ?? ""}
         />
       </div>
@@ -218,11 +249,32 @@ const Picture = memo(function PictureParts({ canvas }: { canvas: WhiteboardHandl
   );
 });
 
-export function WhiteboardObjects(props: BoardProps & { hintId: string }) {
+const Coming = memo(function ComingParts({ canvas }: { canvas: WhiteboardHandle }) {
+  const coming = useBoardState(canvas, "coming");
+  return (
+    <>
+      {coming
+        .filter(({ status }) => status !== "failed")
+        .map(({ id, preview, x, y, width, height }) => (
+          <img
+            key={id}
+            className="culmen-whiteboard__coming"
+            src={preview}
+            alt=""
+            draggable={false}
+            style={{ transform: `translate(${x}px,${y}px)`, width, height }}
+          />
+        ))}
+    </>
+  );
+});
+
+export function WhiteboardObjects(props: ObjectsProps) {
   return (
     <>
       <Picture canvas={props.canvas} />
       <ObjectList {...props} />
+      <Coming canvas={props.canvas} />
       <OpenEditor canvas={props.canvas} board={props.board} />
     </>
   );

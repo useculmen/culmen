@@ -93,6 +93,14 @@ import {
   startSheet,
   type PictureWords,
 } from "./picture.ts";
+import {
+  chooseFiles,
+  holdsFiles,
+  imagesIn,
+  inRows,
+  sizeOfImage,
+  type ComingImage,
+} from "./images.ts";
 
 export type WhiteboardView = Viewport;
 
@@ -115,6 +123,7 @@ export type WhiteboardAnnouncement =
       label: string;
     }
   | { type: "opened"; label: string }
+  | { type: "uploading" | "notUploaded"; count: number }
   | { type: "placing"; tool: WhiteboardAddTool }
   | { type: "undone" | "redone" | "penReady" }
   | { type: "zoom"; zoom: number };
@@ -138,6 +147,8 @@ export interface WhiteboardPrimitiveOptions {
   defaultTool?: WhiteboardTool | undefined;
   onToolChange?: (tool: WhiteboardTool, details: ChangeDetails) => void;
   onMenu?: (event: MouseEvent) => void;
+  resolveImage?: ((src: string) => string | null) | undefined;
+  uploadImage?: ((file: File) => Promise<string>) | undefined;
   label: (item: WhiteboardItem, itemOf: (id: string) => WhiteboardItem | undefined) => string;
   name: (item: WhiteboardItem) => string;
   message: (announcement: WhiteboardAnnouncement) => string;
@@ -178,6 +189,7 @@ export interface WhiteboardPrimitiveState {
   pulling: MoveDraft | null;
   pen: WhiteboardPen;
   stroke: readonly WhiteboardPoint[] | null;
+  coming: readonly ComingImage[];
   undoable: boolean;
   redoable: boolean;
   zoom: number;
@@ -462,6 +474,7 @@ const unread = {
   pulling: nothing,
   pen: nothing,
   stroke: nothing,
+  coming: nothing,
   undoable: nothing,
   redoable: nothing,
   zoom: nothing,
@@ -541,6 +554,8 @@ export const whiteboardPrimitive = definePrimitive({
     defaultTool: "value",
     onToolChange: "callback",
     onMenu: "callback",
+    resolveImage: "value",
+    uploadImage: "value",
     label: "value",
     name: "value",
     message: "value",
@@ -572,6 +587,7 @@ export const whiteboardPrimitive = definePrimitive({
       pulling: null,
       pen: { thickness: "medium" as const },
       stroke: null,
+      coming: [],
       undoable: false,
       redoable: false,
       zoom: view.zoom,
@@ -1012,7 +1028,8 @@ export const whiteboardPrimitive = definePrimitive({
         return;
       }
       if (draft === textBefore || text === item.text) return;
-      const height = item.kind === "frame" ? item.height : Math.max(item.height, needed);
+      const isFixed = item.kind === "frame" || item.kind === "image";
+      const height = isFixed ? item.height : Math.max(item.height, needed);
       const fields = isBox(item) ? { text, width: item.width, height } : { text };
       edit({ type: "change", ids: [item.id], fields } as Edit, "edit-text", event);
     };
@@ -1145,11 +1162,18 @@ export const whiteboardPrimitive = definePrimitive({
       const { clipboardData } = event;
       if (!canEdit() || !clipboardData) return;
       const items = readWhiteboardItems(clipboardData.getData(clipboardType));
-      const text = clipboardData.getData("text/plain").trim().replaceAll("\r\n", "\n");
-      if (items.length === 0 && text === "") return;
+      const copied = clipboardData.getData("text/plain").trim().replaceAll("\r\n", "\n");
+      const names = [...clipboardData.files].map(({ name }) => name).join("\n");
+      const text = copied === names ? "" : copied;
+      const images = canAddImages() && text === "" ? imagesIn(clipboardData.files) : [];
+      if (items.length === 0 && text === "" && images.length === 0) return;
       event.preventDefault();
       if (items.length > 0) {
         insert(items, "paste", event);
+        return;
+      }
+      if (images.length > 0) {
+        void addImages(images);
         return;
       }
       const seen = middleOf(seenArea(store.get()));
@@ -1165,6 +1189,91 @@ export const whiteboardPrimitive = definePrimitive({
         event,
       );
     };
+
+    let isGone = false;
+    context.onDestroy(() => {
+      isGone = true;
+      for (const { preview } of store.get().coming) URL.revokeObjectURL(preview);
+    });
+    const setComing = (ids: readonly string[], status: ComingImage["status"] | "done") => {
+      const { coming } = store.get();
+      const own = new Set(ids);
+      if (status === "done")
+        for (const { id, preview } of coming) if (own.has(id)) URL.revokeObjectURL(preview);
+      store.set({
+        coming:
+          status === "done"
+            ? coming.filter(({ id }) => !own.has(id))
+            : coming.map((image) => (own.has(image.id) ? { ...image, status } : image)),
+      });
+    };
+    const uploadComing = async ({ id, file, x, y, width, height }: ComingImage) => {
+      const upload = options().uploadImage;
+      const src = await Promise.resolve()
+        .then(() => upload!(file))
+        .catch(() => undefined);
+      if (isGone) return;
+      if (src === undefined) setComing([id], "failed");
+      else {
+        const area = { x, y, width, height };
+        const parent = frameAt(read().stack, middleOf(area))?.id;
+        const made = newIds();
+        const image = {
+          ...area,
+          id: made,
+          kind: "image" as const,
+          src,
+          ...(parent !== undefined && { parent }),
+        };
+        const isAdded = edit({ type: "add", objects: [image] }, "add-image");
+        setComing([id], "done");
+        if (isAdded) say({ type: "added", count: 1, label: labelOf(made) });
+      }
+      const { coming } = store.get();
+      if (coming.length > 0 && coming.every(({ status }) => status === "failed"))
+        say({ type: "notUploaded", count: coming.length });
+    };
+    const uploadAll = (images: readonly ComingImage[]) => {
+      if (images.length === 0) return;
+      say({ type: "uploading", count: images.length });
+      for (const image of images) void uploadComing(image);
+    };
+    const canAddImages = () => canEdit() && options().uploadImage !== undefined;
+    const addImages = async (files: readonly File[], at?: WhiteboardPoint) => {
+      const images = imagesIn(files);
+      if (images.length === 0 || !canAddImages()) return;
+      const middle = at ?? middleOf(seenArea(store.get()));
+      const previews = images.map((file) => URL.createObjectURL(file));
+      const sizes = await Promise.all(previews.map(sizeOfImage));
+      if (isGone) {
+        for (const preview of previews) URL.revokeObjectURL(preview);
+        return;
+      }
+      const taken = new Set(
+        [...read().stack, ...store.get().coming].map(({ x, y }) => `${x} ${y}`),
+      );
+      let areas = inRows(sizes, middle);
+      while (areas.some(({ x, y }) => taken.has(`${x} ${y}`)))
+        areas = areas.map((area) => shifted(area, { x: copyOffset, y: copyOffset }));
+      const added = areas.map((area, index) => ({
+        ...area,
+        id: previews[index]!,
+        file: images[index]!,
+        preview: previews[index]!,
+        status: "uploading" as const,
+      }));
+      store.set({ coming: [...store.get().coming, ...added] });
+      uploadAll(added);
+    };
+    const chooseImages = () => {
+      const page = context.element("root")?.ownerDocument;
+      if (page && canAddImages()) chooseFiles(page, (files) => void addImages(files));
+    };
+    const failedImages = () => store.get().coming.filter(({ status }) => status === "failed");
+    const leaveNotice = () =>
+      (context.element("addImage") ?? context.element("tool", "select"))?.focus({
+        preventScroll: true,
+      });
 
     const watchClipboard = (el: HTMLElement) => {
       const page = el.ownerDocument;
@@ -1451,6 +1560,13 @@ export const whiteboardPrimitive = definePrimitive({
       );
     };
 
+    const imageRatio = () => {
+      const state = store.get();
+      const area = selectedArea(state);
+      const hasImage = state.selection.some((id) => itemOf(id)?.kind === "image");
+      return hasImage && area ? area.width / area.height : undefined;
+    };
+
     const resize = createResize<WhiteboardPrimitiveState>(context, {
       boxes: (state): Record<string, WhiteboardArea> => {
         const area = selectedArea(state);
@@ -1476,9 +1592,10 @@ export const whiteboardPrimitive = definePrimitive({
         };
       },
       scale: () => store.get().view.zoom,
+      aspect: (key) => (key === "new" ? undefined : imageRatio()),
       disabled: () => !canEdit(),
       snap: (box, { key, handle, event }) => {
-        if (event.altKey || event.shiftKey) return box;
+        if (event.altKey || event.shiftKey || (key !== "new" && imageRatio())) return box;
         const { x, y, guides } = snapToItems(
           box,
           others(key === "new" ? [] : store.get().selection),
@@ -1788,20 +1905,51 @@ export const whiteboardPrimitive = definePrimitive({
       return item && { ...item, ...draftArea(state, id) };
     };
 
+    const addressOf = (src: string) => options().resolveImage?.(src) || null;
+
+    let checkAddresses: (() => void) | undefined;
+    context.onOptions(() => queueMicrotask(() => checkAddresses?.()));
+
     const bindPicture = (inks: HTMLElement) => {
       const page = inks.ownerDocument;
-      const words: PictureWords = { known: new Map(), nameOf: (item) => options().name(item) };
+      const images = new Map<string, HTMLImageElement>();
+      const addresses = new Map<string, string | null>();
+      let loading: ReturnType<typeof setTimeout> | undefined;
+      const paintLoaded = () => {
+        loading ??= setTimeout(() => {
+          loading = undefined;
+          paintAgain();
+        }, 50);
+      };
+      const imageOf = (src: string) => {
+        const address = addressOf(src);
+        addresses.set(src, address);
+        if (address === null) return undefined;
+        let image = images.get(address);
+        if (!image) {
+          image = new Image();
+          image.addEventListener("load", paintLoaded);
+          image.src = address;
+          images.set(address, image);
+        }
+        return image.complete && image.naturalWidth > 0 ? image : undefined;
+      };
+      const words: PictureWords = {
+        known: new Map(),
+        nameOf: (item) => options().name(item),
+        imageOf,
+      };
       let sheet: { area: WhiteboardArea; scale: number; inks: ReturnType<typeof readInks> };
       let painted: readonly unknown[] = [];
       let lifted: readonly unknown[] = [];
       let settling: ReturnType<typeof setTimeout> | undefined;
       let isWaiting = false;
-      let isGone = false;
+      let isUnbound = false;
       const paint = (isSettled = false) => {
         const state = store.get();
         const { drawing, places, view, editing } = state;
         const canvas = context.element("picture") as unknown as HTMLCanvasElement | undefined;
-        if (isGone || !drawing || !canvas) return;
+        if (isUnbound || !drawing || !canvas) return;
         const area = drawing.near;
         const { stack } = readWhiteboard(state.board);
         const scale = sheetScale(area, view.zoom, page.defaultView?.devicePixelRatio ?? 1);
@@ -1870,13 +2018,18 @@ export const whiteboardPrimitive = definePrimitive({
         density.addEventListener("change", watchDensity);
         paintAgain();
       };
+      checkAddresses = () => {
+        if ([...addresses].some(([src, address]) => addressOf(src) !== address)) paintAgain();
+      };
       const stop = store.subscribe(paintSoon);
       inks.addEventListener("transitionend", paintAgain);
       page.fonts.addEventListener("loadingdone", typeAgain);
       watchDensity();
       return () => {
-        isGone = true;
+        isUnbound = true;
+        checkAddresses = undefined;
         clearTimeout(settling);
+        clearTimeout(loading);
         picture = undefined;
         inks.removeEventListener("transitionend", paintAgain);
         page.fonts.removeEventListener("loadingdone", typeAgain);
@@ -2017,6 +2170,25 @@ export const whiteboardPrimitive = definePrimitive({
       group,
       ungroup,
       watchClipboard,
+      addImages,
+      canAddImages,
+      chooseImages,
+      retryImages: () => {
+        const failed = failedImages();
+        leaveNotice();
+        setComing(
+          failed.map(({ id }) => id),
+          "uploading",
+        );
+        uploadAll(failed);
+      },
+      dismissImages: () => {
+        leaveNotice();
+        setComing(
+          failedImages().map(({ id }) => id),
+          "done",
+        );
+      },
       goBack: (key: string, event: Event) => {
         const { opened } = store.get();
         store.set({ opened: null });
@@ -2060,7 +2232,8 @@ export const whiteboardPrimitive = definePrimitive({
         const item = state.editing === null ? undefined : state.places[state.editing];
         if (!item) return undefined;
         const middle = middleOf(item);
-        const { width, height } = isBox(item) ? item : connectorTextSize;
+        const { width: across, height } = isBox(item) ? item : connectorTextSize;
+        const width = item.kind === "image" ? Math.max(across, connectorTextSize.width) : across;
         const x = middle.x - width / 2;
         const y = middle.y - height / 2;
         return `transform:translate(${x}px,${y}px);width:${width}px;min-height:${height}px;z-index:${state.board.objects.length + 1};--write-size:${itemTextSize({ ...item, text: state.draft })}px`;
@@ -2149,6 +2322,24 @@ export const whiteboardPrimitive = definePrimitive({
     root: slot({
       selects: selects(unread),
       on: {
+        dragover: (event, { el, api }) => {
+          if (!holdsFiles(event) || !api.canAddImages()) return;
+          event.preventDefault();
+          event.dataTransfer!.dropEffect = "copy";
+          el!.toggleAttribute("data-dropping", true);
+        },
+        dragleave: (event, { el }) => {
+          const { relatedTarget } = event;
+          if (!(relatedTarget instanceof Node && el!.contains(relatedTarget)))
+            el!.toggleAttribute("data-dropping", false);
+        },
+        drop: (event, { el, api }) => {
+          el!.toggleAttribute("data-dropping", false);
+          if (!holdsFiles(event) || !api.canAddImages()) return;
+          event.preventDefault();
+          const at = api.viewport.toCanvas(event.clientX, event.clientY);
+          void api.addImages([...event.dataTransfer!.files], at);
+        },
         keydown: (event, { api, store }) => {
           if (isTyping(event.target) || isInMenu(event.target)) return;
           const key = event.key.toLowerCase();
@@ -2165,7 +2356,13 @@ export const whiteboardPrimitive = definePrimitive({
             return;
           }
           const tool = toolKeys[key];
-          if (tool && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+          const isPlain = !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
+          if (key === "i" && isPlain && api.canAddImages()) {
+            event.preventDefault();
+            if (!event.repeat) api.chooseImages();
+            return;
+          }
+          if (tool && isPlain) {
             event.preventDefault();
             if (!event.repeat) api.chooseTool(tool, event);
             return;
@@ -2368,7 +2565,8 @@ export const whiteboardPrimitive = definePrimitive({
         keydown: (event, { api, store }) => {
           if (event.isComposing) return;
           const { editing } = store.get();
-          const isTitle = editing !== null && api.itemOf(editing)?.kind === "frame";
+          const kind = editing === null ? undefined : api.itemOf(editing)?.kind;
+          const isTitle = kind === "frame" || kind === "image";
           const isDone =
             event.key === "Escape" ||
             (event.key === "Enter" && (isTitle || event.ctrlKey || event.metaKey));
@@ -2438,6 +2636,34 @@ export const whiteboardPrimitive = definePrimitive({
           if (api.pullKey(event, key as Side)) event.stopPropagation();
         },
       },
+    }),
+    image: slot<Keyed>({
+      props: keyed,
+      selects: selects(unread),
+      on: {
+        error: ({ target }) => {
+          (target as HTMLElement).hidden = true;
+        },
+        load: ({ target }) => {
+          (target as HTMLElement).hidden = false;
+        },
+      },
+      bind: (el) => {
+        const { complete, naturalWidth } = el as HTMLImageElement;
+        if (complete && naturalWidth === 0) el.hidden = true;
+      },
+    }),
+    addImage: slot({
+      selects: selects(unread),
+      on: { click: (_event, { api }) => api.chooseImages() },
+    }),
+    retryImages: slot({
+      selects: selects(unread),
+      on: { click: (_event, { api }) => api.retryImages() },
+    }),
+    dismissImages: slot({
+      selects: selects(unread),
+      on: { click: (_event, { api }) => api.dismissImages() },
     }),
     newLine: slot({
       selects: selects(omitted("view", "joining", "pulling")),

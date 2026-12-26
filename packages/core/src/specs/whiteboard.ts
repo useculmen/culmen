@@ -148,6 +148,8 @@ export default defineSpec({
     "A connector joins two objects, or ends anywhere on the board. It starts and ends at the edge of an object and follows it when it moves. When the object is removed, the end stays where it was.",
     "The connector tool draws from one object to another. Without a drag it joins the two selected objects, or the one with focus to the next. The ends of a selected connector move by dragging or with the arrow keys.",
     "The pen draws until another tool is chosen, in one of the colors of the board and three thicknesses. A drawing is an object with a color, so people select, move, resize and remove it like the others. Give it a text to tell a screen reader what it shows, because without one it hears only that there is a drawing.",
+    "Given uploadImage, people choose images with a tool, paste them or drop them on the board. Each shows faintly until its address is there, and joins the board only then. When that fails, the board says so and offers to try again.",
+    "An image loads only from the address that resolveImage returns, because a pasted object can hold any address. Without one, or when it does not load, its description shows instead. Enter writes the description, which a screen reader hears. An image keeps its proportions when it is resized.",
     "kinds adds the app's own objects, such as a task card. A kind has a name, a size, a component that draws the object and an icon for its tool. The object keeps what the app needs in data. Define the component outside the one that renders the board, because a component made again on each render draws its objects anew.",
     "What the component of a kind draws is a picture, so nothing in it takes a press or the focus. A screen reader hears the kind, the text of the object and what describe returns, so describe says what it shows besides the text.",
     "Enter or a double click calls onOpen of the kind, and so does adding one. The app then shows its own dialog, and passes what the person entered to the change function it was given, which undo takes back.",
@@ -183,6 +185,9 @@ export default defineSpec({
     drawing: { element: "svg" },
     reach: { element: "path" },
     line: { element: "path" },
+    image: { element: "img" },
+    coming: { element: "img" },
+    notice: { element: "div" },
     text: { element: "span" },
     custom: { element: "div" },
     name: { element: "span" },
@@ -215,7 +220,7 @@ export default defineSpec({
     board: {
       type: "WhiteboardContent<WhiteboardItem>",
       holds:
-        "The objects of the board: notes, text, shapes, frames, connectors and those of the app's own kinds",
+        "The objects of the board: notes, text, shapes, frames, connectors, drawings, images and those of the app's own kinds",
     },
     selection: { type: "readonly string[]", holds: "The ids of the selected objects" },
     view: {
@@ -225,6 +230,10 @@ export default defineSpec({
     tool: { type: "WhiteboardTool", holds: "The tool that the next press on the board uses" },
   },
   other: {
+    resolveImage:
+      "Returns the address to load an image from, or null to show only its description; without it no image loads",
+    uploadImage:
+      "Stores an image file that a person chooses, pastes or drops and returns its address; without it people cannot add images",
     kinds:
       "The app's own kinds of objects. Each has a name, a size, a component that draws the object, and an icon for its tool",
   },
@@ -241,6 +250,7 @@ export default defineSpec({
     "data-color",
     "data-thickness",
     "data-pen",
+    "data-dropping",
     "data-title",
     "data-tool",
     "data-picture",
@@ -270,6 +280,7 @@ export default defineSpec({
     "Delete or Backspace": "remove the selected objects",
     "N, T, R, O, D and F": "add a note, text, a rectangle, an ellipse, a diamond or a frame",
     P: "draw with the pen, or stop drawing",
+    I: "choose images to add, when the board takes them",
     C: "join the two selected objects, or the one with focus to the next",
     V: "go back to selecting",
     "Shift + F10": "open the menu of the selected objects",

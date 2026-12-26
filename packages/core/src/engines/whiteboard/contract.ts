@@ -86,6 +86,11 @@ export interface WhiteboardStroke extends WhiteboardDrawing {
   thickness?: WhiteboardThickness;
 }
 
+export interface WhiteboardImage extends WhiteboardDrawing {
+  kind: "image";
+  src: string;
+}
+
 export interface WhiteboardCustom<Data = unknown> extends WhiteboardDrawing {
   kind: "custom";
   type: string;
@@ -123,6 +128,7 @@ export type WhiteboardBoxItem =
   | WhiteboardShape
   | WhiteboardFrame
   | WhiteboardStroke
+  | WhiteboardImage
   | WhiteboardCustom;
 
 export type WhiteboardItem = WhiteboardBoxItem | WhiteboardConnector;
