@@ -20,6 +20,7 @@ import {
   taskBoard,
   taskKind,
 } from "./samples/whiteboard.ts";
+import { clipboardEvent } from "./clipboard.ts";
 import { renderMarkup, structure, type Structure } from "./markup.ts";
 
 export interface WhiteboardContract {
@@ -54,6 +55,14 @@ const contract = (node: Structure): Structure => ({
     .filter(({ tag, attributes }) => tag !== "div" || attributes["class"])
     .map(contract),
 });
+
+const send = (type: "copy" | "cut" | "paste", clipboardData = new DataTransfer()) => {
+  document.activeElement!.dispatchEvent(clipboardEvent(type, clipboardData));
+  return clipboardData;
+};
+
+const count = (labels: string[] | (string | null)[], label: string) =>
+  labels.filter((entry) => entry === label).length;
 
 const watch = () => vi.fn<NonNullable<WhiteboardContract["onBoardChange"]>>();
 
@@ -1096,6 +1105,237 @@ export function describeWhiteboard(
       await userEvent.keyboard("{End}");
       await expect.poll(focused).toBe("Note: 59");
       expect(objects().length).toBeLessThan(30);
+    });
+  });
+
+  describe.runIf(scripted)("Whiteboard copies", () => {
+    const plan = "Rectangle: Plan";
+    test("copies and pastes with the keys, beside the first, and undo takes it back", async () => {
+      const onBoardChange = watch();
+      const { object, labels, selected, box } = mount({ onBoardChange });
+      const [x, y] = box(plan);
+      object(plan).focus();
+      const data = send("copy");
+      expect(data.getData("text/plain")).toBe("Plan");
+      await expect.poll(heard).toContain("Copied Rectangle: Plan");
+      send("paste", data);
+      await expect.poll(() => count(labels(), plan)).toBe(2);
+      expect(onBoardChange.mock.lastCall![0].objects.at(-1)).toMatchObject({
+        text: "Plan",
+        x: 520,
+        y: 80,
+      });
+      expect(onBoardChange.mock.lastCall![1].reason).toBe("paste");
+      expect(selected()).toHaveLength(1);
+      expect(selected()).not.toEqual(["plan"]);
+      await expect.poll(focused).toBe(plan);
+      send("paste", data);
+      await expect.poll(() => count(labels(), plan)).toBe(3);
+      expect(onBoardChange.mock.lastCall![0].objects.at(-1)).toMatchObject({ x: 544, y: 104 });
+      await userEvent.keyboard("{Control>}zz{/Control}");
+      await expect.poll(() => count(labels(), plan)).toBe(1);
+      expect(box(plan).slice(0, 2)).toEqual([x, y]);
+    });
+
+    test("cuts a frame with what is in it, and pastes both where they were", async () => {
+      const onBoardChange = watch();
+      const { object, labels } = mount({ onBoardChange });
+      object("Frame: What went well").focus();
+      const data = send("cut");
+      await expect.poll(() => labels().length).toBe(4);
+      document.querySelector<HTMLElement>("[data-object]")!.focus();
+      send("paste", data);
+      await expect.poll(() => labels().length).toBe(7);
+      const { objects } = onBoardChange.mock.lastCall![0];
+      const frame = objects.find(({ kind }) => kind === "frame")!;
+      expect(frame).toMatchObject({ x: 0, y: 0 });
+      expect(objects.filter(({ parent }) => parent === frame.id)).toHaveLength(2);
+    });
+
+    test("pastes text from elsewhere as a note, and leaves a text field alone", async () => {
+      const { object, labels } = mount();
+      const data = new DataTransfer();
+      data.setData("text/plain", " Call Ana ");
+      object(plan).focus();
+      send("paste", data);
+      await expect.poll(focused).toBe("Note: Call Ana");
+      const before = labels().length;
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(focused).toBe("Note text");
+      send("paste", data);
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(() => labels().length).toBe(before);
+    });
+
+    test("pastes after a press on the empty board, and not after one elsewhere", async () => {
+      const { root, at, labels } = mount();
+      const data = new DataTransfer();
+      data.setData("text/plain", "Call Ana");
+      const { x, y } = at(500, 450);
+      const surface = root.querySelector(".culmen-whiteboard__surface")!;
+      press("pointerdown", surface, { x, y });
+      press("pointerup", surface, { x, y });
+      send("paste", data);
+      await expect.poll(labels).toContain("Note: Call Ana");
+      (document.activeElement as HTMLElement).blur();
+      press("pointerdown", document.body, { x: 0, y: 0 });
+      send("paste", data);
+      expect(count(labels(), "Note: Call Ana")).toBe(1);
+    });
+
+    test("cuts everything and pastes it again, and copies after an undo", async () => {
+      const { object, labels } = mount();
+      object(plan).focus();
+      await userEvent.keyboard("{Control>}dz{/Control}");
+      await expect.poll(() => count(labels(), plan)).toBe(1);
+      expect(send("copy").getData("text/plain")).toBe("Plan");
+      await userEvent.keyboard("{Control>}a{/Control}");
+      const data = send("cut");
+      await expect.poll(() => labels().length).toBe(0);
+      send("paste", data);
+      await expect.poll(() => labels().length).toBe(launchBoard.objects.length);
+    });
+
+    test("a board that is read only gives a copy and takes none", async () => {
+      const { object, labels } = mount({ readOnly: true });
+      object(plan).focus();
+      const data = send("cut");
+      expect(data.getData("text/plain")).toBe("Plan");
+      send("paste", data);
+      await userEvent.keyboard("{Control>}d{/Control}");
+      expect(labels()).toHaveLength(launchBoard.objects.length);
+    });
+
+    test("duplicates from the keyboard and from the menu", async () => {
+      const { object, button, labels } = mount();
+      object(plan).focus();
+      await userEvent.keyboard("{Control>}d{/Control}");
+      await expect.poll(() => count(labels(), plan)).toBe(2);
+      await userEvent.click(button("Actions"));
+      await choose("Duplicate");
+      await expect.poll(() => count(labels(), plan)).toBe(3);
+      await expect.poll(focused).toBe(plan);
+    });
+  });
+
+  describe.runIf(scripted)("Whiteboard groups", () => {
+    const grouped: WhiteboardContent<WhiteboardItem> = {
+      version: 1,
+      objects: launchBoard.objects.map((item) =>
+        ["plan", "ready", "ship"].includes(item.id) ? { ...item, group: "g" } : item,
+      ),
+    };
+    const members = ["plan", "ready", "ship"];
+    const plan = "Rectangle: Plan, in a group of 3";
+
+    test("a press selects the whole group, and a second double press reaches the text", async () => {
+      const { object, selected } = mount({ defaultBoard: grouped });
+      await userEvent.click(object(plan));
+      await expect.poll(selected).toEqual(members);
+      await expect.poll(heard).toContain("3 objects selected");
+      await userEvent.dblClick(object(plan));
+      await expect.poll(selected).toEqual(["plan"]);
+      await expect.poll(heard).toContain("selected alone");
+      await userEvent.dblClick(object(plan));
+      await expect.poll(focused).toBe("Rectangle text");
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(focused).toBe(plan);
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(selected).toEqual(members);
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(selected).toEqual([]);
+    });
+
+    test("Space, Enter and Alt with an arrow key work on the group", async () => {
+      const onBoardChange = watch();
+      const { object, selected } = mount({ defaultBoard: grouped, onBoardChange });
+      const changed = () =>
+        onBoardChange.mock.lastCall?.[1].change.objects.map(({ id }) => id).toSorted();
+      object(plan).focus();
+      await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+      await expect.poll(changed).toEqual(members);
+      await userEvent.keyboard(" ");
+      await expect.poll(selected).toEqual(members);
+      await userEvent.keyboard(" ");
+      await expect.poll(selected).toEqual([]);
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(selected).toEqual(["plan"]);
+      await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+      await expect.poll(changed).toEqual(["plan"]);
+      await userEvent.keyboard("{Escape}{Delete}");
+      await expect.poll(changed).toEqual(members);
+    });
+
+    test("groups and ungroups from the keyboard and the menu", async () => {
+      const { object, labels, button } = mount({ defaultSelection: ["plan", "ready"] });
+      object("Rectangle: Plan").focus();
+      await userEvent.keyboard("{Control>}g{/Control}");
+      await expect.poll(labels).toContain("Diamond: Ready?, in a group of 2");
+      await expect.poll(heard).toContain("Grouped 2 objects");
+      await userEvent.click(button("Actions"));
+      await expect.poll(() => menuItem("Ungroup")).toBeDefined();
+      expect(menuItem("Group")).toBeUndefined();
+      await choose("Ungroup");
+      await expect.poll(labels).toContain("Diamond: Ready?");
+    });
+
+    test("a copy of a group is a group of its own", async () => {
+      const onBoardChange = watch();
+      const { object, selected } = mount({ defaultBoard: grouped, onBoardChange });
+      object(plan).focus();
+      await userEvent.keyboard("{Control>}d{/Control}");
+      await expect.poll(() => selected().length).toBe(3);
+      const groups = Map.groupBy(
+        onBoardChange.mock.lastCall![0].objects,
+        ({ group }) => group ?? "",
+      );
+      expect([...groups.values()].map(({ length }) => length).toSorted()).toEqual([3, 3, 4]);
+    });
+
+    test("a group closes when something else is selected, and part of one can be grouped", async () => {
+      const { object, selected, button } = mount({ defaultBoard: grouped });
+      await userEvent.dblClick(object(plan));
+      await expect.poll(selected).toEqual(["plan"]);
+      await userEvent.click(object("Diamond: Ready?, in a group of 3"), { modifiers: ["Shift"] });
+      await expect.poll(() => selected().length).toBe(2);
+      await userEvent.click(button("Actions"));
+      await expect.poll(() => menuItem("Group")).toBeDefined();
+      await userEvent.keyboard("{Escape}n");
+      await expect.poll(focused).toBe("Note text");
+      await userEvent.keyboard("New{Escape}");
+      await expect.poll(focused).toBe("Note: New");
+      await userEvent.click(object(plan));
+      await expect.poll(selected).toEqual(members);
+    });
+
+    test("an object that does not touch the frame stays out of it", async () => {
+      const onBoardChange = watch();
+      const { object } = mount({
+        defaultBoard: {
+          ...launchBoard,
+          objects: launchBoard.objects.map((item) =>
+            ["beta", "docs", "plan"].includes(item.id) ? { ...item, group: "g" } : item,
+          ),
+        },
+        onBoardChange,
+      });
+      object(plan).focus();
+      await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+      await expect.poll(() => onBoardChange.mock.calls.length).toBe(1);
+      const parents = onBoardChange.mock
+        .lastCall![0].objects.filter(({ group }) => group === "g")
+        .map(({ parent }) => parent);
+      expect(parents).toEqual(["ideas", "ideas", undefined]);
+    });
+
+    test("a drag of one member moves all of them, into a frame together", async () => {
+      const onBoardChange = watch();
+      const { middle } = mount({ defaultBoard: grouped, onBoardChange });
+      const from = middle(plan);
+      drag(from, { x: from.x - 440, y: from.y }, { altKey: true });
+      await expect.poll(() => onBoardChange.mock.calls.length).toBe(1);
+      const moved = onBoardChange.mock.lastCall![0].objects.filter(({ group }) => group === "g");
+      expect(moved.map(({ parent }) => parent)).toEqual(["ideas", "ideas", "ideas"]);
     });
   });
 

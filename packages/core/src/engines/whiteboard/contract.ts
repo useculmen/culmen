@@ -12,6 +12,7 @@ interface WhiteboardEntry {
   kind: string;
   order: string;
   parent?: string;
+  group?: string;
 }
 
 export interface WhiteboardBox extends WhiteboardEntry, WhiteboardPoint {

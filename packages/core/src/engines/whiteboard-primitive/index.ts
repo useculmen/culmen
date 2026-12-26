@@ -44,6 +44,11 @@ import {
   scaledArea,
   snapToItems,
   whiteboardChildren,
+  copyWhiteboardItems,
+  newWhiteboardItems,
+  noteHeightFor,
+  readWhiteboardItems,
+  whiteboardGroups,
   whiteboardReadingOrder,
   whiteboardStack,
   withDescendants,
@@ -90,11 +95,20 @@ type Edit = WhiteboardEdit<WhiteboardItem>;
 
 export type WhiteboardAnnouncement =
   | {
-      type: "moved" | "resized" | "removed" | "selected" | "changed";
+      type:
+        | "moved"
+        | "resized"
+        | "removed"
+        | "selected"
+        | "changed"
+        | "added"
+        | "copied"
+        | "grouped"
+        | "ungrouped";
       count: number;
       label: string;
     }
-  | { type: "added"; label: string }
+  | { type: "opened"; label: string }
   | { type: "placing"; tool: WhiteboardAddTool }
   | { type: "undone" | "redone" }
   | { type: "zoom"; zoom: number };
@@ -147,6 +161,7 @@ export interface WhiteboardPrimitiveState {
   stop: string | null;
   focused: string | null;
   isHeld: boolean;
+  opened: string | null;
   editing: string | null;
   draft: string;
   moving: MoveDraft | null;
@@ -251,6 +266,28 @@ const endOn = (item: PlacedWhiteboardItem): WhiteboardEnd => {
 const isSame = (before: readonly unknown[], now: readonly unknown[]) =>
   before.length === now.length && now.every((value, index) => value === before[index]);
 
+const shifted = <P extends WhiteboardPoint>(place: P, by: WhiteboardPoint): P => ({
+  ...place,
+  x: place.x + by.x,
+  y: place.y + by.y,
+});
+
+const frameFor = (
+  stack: readonly PlacedWhiteboardItem[],
+  area: WhiteboardArea,
+  middle: WhiteboardPoint,
+  except?: ReadonlySet<string>,
+) => {
+  const frame = frameAt(stack, middle, except);
+  return frame && areasTouch(area, frame) ? frame : frameAt(stack, middleOf(area), except);
+};
+
+const withMiddles = <O extends PlacedWhiteboardItem>(items: readonly O[]) =>
+  [...Map.groupBy(items, ({ id, group }) => group ?? id).values()].flatMap((mates) => {
+    const middle = middleOf(areaAround(mates)!);
+    return mates.map((item) => ({ item, middle }));
+  });
+
 const roomOf = (item: PlacedWhiteboardItem) =>
   item.kind === "connector" || item.kind === "frame"
     ? { x: item.x - 100, y: item.y - 40, width: item.width + 200, height: item.height + 80 }
@@ -265,6 +302,7 @@ const readBoard = (board: Board) => {
   return {
     children,
     stack,
+    groups: whiteboardGroups(stack),
     reading: whiteboardReadingOrder(children),
     places: Object.fromEntries(placed.objects.map((item) => [item.id, item])),
     layers: Object.fromEntries(stack.map(({ id }, index) => [id, index + 1])),
@@ -393,6 +431,7 @@ const unread = {
   stop: nothing,
   focused: nothing,
   isHeld: nothing,
+  opened: nothing,
   editing: nothing,
   draft: nothing,
   moving: nothing,
@@ -450,6 +489,9 @@ const ofConnector = {
   pulling: ownPulling,
 };
 
+const clipboardType = "application/x-culmen-whiteboard";
+const copyOffset = 24;
+
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || target.matches("input, textarea, select"));
@@ -497,6 +539,7 @@ export const whiteboardPrimitive = definePrimitive({
       stop: null,
       focused: null,
       isHeld: false,
+      opened: null,
       editing: null,
       draft: "",
       moving: null,
@@ -630,9 +673,40 @@ export const whiteboardPrimitive = definePrimitive({
       });
     };
 
+    const matesOf = (id: string): readonly string[] => {
+      const group = itemOf(id)?.group;
+      if (group === undefined || group === store.get().opened) return [id];
+      return read().groups.get(group) ?? [id];
+    };
+
+    const pick = (id: string, event: Event, adds = false) => {
+      const { opened, selection: selected } = store.get();
+      if (opened !== null && itemOf(id)?.group !== opened) store.set({ opened: null });
+      const why = { reason: "item-press" as never, event };
+      const mates = matesOf(id);
+      if (mates.length === 1) {
+        if (adds) selection.toggle(id, why);
+        else selection.choose(id, why);
+        return;
+      }
+      const others = selected.filter((each) => !mates.includes(each));
+      const isWhole = selected.length - others.length === mates.length;
+      if (!adds && isWhole && others.length === 0) return;
+      const next = adds ? [...others, ...(isWhole ? [] : mates)] : [...mates];
+      if (change("selection", next, why))
+        say({ type: "selected", count: next.length, label: labelOf(id) });
+    };
+
+    const pickAlone = (id: string, event: Event) => {
+      const isClosed = matesOf(id).length > 1;
+      if (isClosed) store.set({ opened: itemOf(id)!.group! });
+      selection.choose(id, { reason: "item-press" as never, event });
+      return isClosed;
+    };
+
     const selectedOr = (key: string) => {
       const { selection: selected } = store.get();
-      return selected.includes(key) ? selected.filter((id) => itemOf(id)) : [key];
+      return selected.includes(key) ? selected.filter((id) => itemOf(id)) : [...matesOf(key)];
     };
 
     const wholeOf = (ids: readonly string[]) =>
@@ -668,13 +742,17 @@ export const whiteboardPrimitive = definePrimitive({
 
     const putsOf = (
       { stack, places }: ReturnType<typeof read>,
-      items: readonly { item: PlacedWhiteboardItem; middle: WhiteboardPoint }[],
+      items: readonly {
+        item: PlacedWhiteboardItem;
+        area: WhiteboardArea;
+        middle: WhiteboardPoint;
+      }[],
       moved?: ReadonlySet<string>,
     ): Edit[] => {
-      const going = items.flatMap(({ item, middle }) => {
+      const going = items.flatMap(({ item, area, middle }) => {
         const parent = item.parent === undefined ? undefined : places[item.parent];
         if (parent && parent.kind !== "frame") return [];
-        const frame = frameAt(stack, middle, moved)?.id;
+        const frame = frameFor(stack, area, middle, moved)?.id;
         return frame === parent?.id ? [] : [{ id: item.id, frame }];
       });
       return [...Map.groupBy(going, ({ frame }) => frame)].map(([parent, group]) => ({
@@ -685,11 +763,11 @@ export const whiteboardPrimitive = definePrimitive({
     };
 
     const intoFrames = (ids: readonly string[], by: WhiteboardPoint) => {
-      const items = ids.map((id) => {
-        const item = itemOf(id)!;
-        const { x, y } = middleOf(item);
-        return { item, middle: { x: x + by.x, y: y + by.y } };
-      });
+      const items = withMiddles(ids.map((id) => itemOf(id)!)).map(({ item, middle }) => ({
+        item,
+        area: shifted(item, by),
+        middle: shifted(middle, by),
+      }));
       return putsOf(read(), items, new Set(wholeOf(ids).map(({ id }) => id)));
     };
 
@@ -703,7 +781,7 @@ export const whiteboardPrimitive = definePrimitive({
       const items = next.stack
         .filter((item) => item.kind === "connector")
         .filter(isTouched)
-        .map((item) => ({ item, middle: middleOf(item) }));
+        .map((item) => ({ item, area: item, middle: middleOf(item) }));
       return [...edits, ...putsOf(next, items)];
     };
 
@@ -840,10 +918,18 @@ export const whiteboardPrimitive = definePrimitive({
         el.removeEventListener("focusout", leave);
       };
     };
+    let lastSelected: readonly string[] = store.get().selection;
     const follow = () => {
       const { editing } = store.get();
       if (editing !== null && !itemOf(editing)) store.set({ editing: null, draft: "" });
       if (near && !itemOf(near.id)) recoverSoon();
+      const { opened, selection: selected } = store.get();
+      const isLeft =
+        selected !== lastSelected &&
+        selected.length > 0 &&
+        !selected.some((id) => itemOf(id)?.group === opened);
+      lastSelected = selected;
+      if (opened !== null && (isLeft || !read().groups.has(opened))) store.set({ opened: null });
       const ends = endsNow();
       if (!sameValue(ends, store.get().ends)) store.set({ ends });
       placeAtFirst();
@@ -911,7 +997,7 @@ export const whiteboardPrimitive = definePrimitive({
     const finishAdding = (id: string, event?: Event) => {
       change("tool", "select", { reason: "add" as never, event });
       selection.choose(id, { reason: "add" as never, ...(event && { event }) });
-      say({ type: "added", label: labelOf(id) });
+      say({ type: "added", count: 1, label: labelOf(id) });
     };
     const add = (
       tool: BoxTool,
@@ -953,6 +1039,148 @@ export const whiteboardPrimitive = definePrimitive({
       else if (isCustomTool(tool)) goTo(id, true);
       else startEditing(id);
       return true;
+    };
+
+    const insert = (items: readonly WhiteboardItem[], reason: string, event?: Event) => {
+      if (items.length === 0) return false;
+      const { stack } = read();
+      const seen = seenArea(store.get());
+      const placed = placeWhiteboardItems({ version: 1, objects: items });
+      const area = areaAround(placed)!;
+      const [from, to] = [middleOf(area), middleOf(seen)];
+      const by = areasTouch(area, seen)
+        ? { x: 0, y: 0 }
+        : { x: Math.round(to.x - from.x), y: Math.round(to.y - from.y) };
+      const taken = new Set(stack.map(({ x, y }) => `${x} ${y}`));
+      while (placed.some(({ x, y }) => taken.has(`${x + by.x} ${y + by.y}`))) {
+        by.x += copyOffset;
+        by.y += copyOffset;
+      }
+      const made = newWhiteboardItems(items, by, newIds);
+      const roots = made.filter(({ parent }) => parent === undefined);
+      const parents = new Map(
+        withMiddles(placed.filter((item) => isBox(item) && item.parent === undefined)).map(
+          ({ item, middle }) => [
+            made[items.findIndex(({ id }) => id === item.id)]!.id,
+            item.kind === "frame"
+              ? undefined
+              : frameFor(stack, shifted(item, by), shifted(middle, by))?.id,
+          ],
+        ),
+      );
+      const objects = made.map((item) => {
+        const parent = item.parent ?? parents.get(item.id);
+        return parent === undefined ? item : { ...item, parent };
+      });
+      const own = new Set(made.map(({ id }) => id));
+      const edits = withConnectors([{ type: "add", objects }], ({ id }) => own.has(id));
+      if (!edit(edits, reason, event)) return false;
+      const ids = roots.map(({ id }) => id);
+      store.set({ opened: null });
+      change("selection", ids, { reason: reason as never, event });
+      reveal(areaAround(ids.map((id) => itemOf(id)!))!);
+      focusHere(ids[0]!);
+      say({ type: "added", count: ids.length, label: labelOf(ids[0]!) });
+      return true;
+    };
+
+    const duplicate = (ids: readonly string[], event?: Event) =>
+      insert(copyWhiteboardItems(boardNow(), ids), "duplicate", event);
+
+    const regroup = (ids: readonly string[], group: string | undefined, event?: Event) => {
+      const type = group === undefined ? "ungroup" : "group";
+      if (!edit({ type: "change", ids, fields: { group } }, type, event)) return false;
+      store.set({ opened: null });
+      say({ type: `${type}ed`, count: ids.length, label: "" });
+      return true;
+    };
+    const group = (event?: Event) => {
+      const ids = store.get().selection.filter((id) => itemOf(id));
+      return ids.length > 1 && regroup(ids, newIds(), event);
+    };
+    const ungroup = (event?: Event) => {
+      const { groups } = read();
+      const chosen = new Set(store.get().selection.map((id) => itemOf(id)?.group ?? ""));
+      const ids = [...chosen].flatMap((id) => groups.get(id) ?? []);
+      return ids.length > 0 && regroup(ids, undefined, event);
+    };
+
+    const copy = (ids: readonly string[], event: ClipboardEvent) => {
+      const objects = copyWhiteboardItems(boardNow(), ids);
+      if (objects.length === 0 || !event.clipboardData) return false;
+      event.preventDefault();
+      event.clipboardData.setData(clipboardType, JSON.stringify({ version: 1, objects }));
+      event.clipboardData.setData(
+        "text/plain",
+        objects.flatMap(({ text }) => text || []).join("\n"),
+      );
+      return true;
+    };
+
+    const paste = (event: ClipboardEvent) => {
+      const { clipboardData } = event;
+      if (!canEdit() || !clipboardData) return;
+      const items = readWhiteboardItems(clipboardData.getData(clipboardType));
+      const text = clipboardData.getData("text/plain").trim().replaceAll("\r\n", "\n");
+      if (items.length === 0 && text === "") return;
+      event.preventDefault();
+      if (items.length > 0) {
+        insert(items, "paste", event);
+        return;
+      }
+      const seen = middleOf(seenArea(store.get()));
+      const { width, height } = templates.note;
+      const size = { width, height: noteHeightFor(text, templates.note) };
+      const place = {
+        x: Math.round(seen.x - width / 2),
+        y: Math.round(seen.y - height / 2),
+      };
+      insert(
+        [{ ...templates.note, ...size, ...place, id: "", order: "", text } as WhiteboardItem],
+        "paste",
+        event,
+      );
+    };
+
+    const watchClipboard = (el: HTMLElement) => {
+      const page = el.ownerDocument;
+      const chosen = () => {
+        const own = page.activeElement?.closest<HTMLElement>("[data-object]")?.dataset["object"];
+        return own === undefined
+          ? store.get().selection.filter((id) => itemOf(id))
+          : selectedOr(own);
+      };
+      let isLastPressed = false;
+      const press = ({ target }: PointerEvent) => {
+        isLastPressed = el.contains(target as Node);
+      };
+      const isHere = () => {
+        const { activeElement, body } = page;
+        if (activeElement === body) return isLastPressed;
+        const board = context.element("root") ?? el;
+        return (
+          board.contains(activeElement) && !isTyping(activeElement) && !isInMenu(activeElement)
+        );
+      };
+      const act = (event: ClipboardEvent) => {
+        if (event.defaultPrevented || !isHere()) return;
+        if (event.type === "paste") {
+          paste(event);
+          return;
+        }
+        const ids = chosen();
+        const [first] = ids;
+        if (first === undefined || !copy(ids, event)) return;
+        if (event.type === "cut" && canEdit()) remove(ids, event);
+        else say({ type: "copied", count: ids.length, label: labelOf(first) });
+      };
+      const types = ["copy", "cut", "paste"] as const;
+      for (const type of types) page.addEventListener(type, act);
+      page.addEventListener("pointerdown", press, true);
+      return () => {
+        page.removeEventListener("pointerdown", press, true);
+        for (const type of types) page.removeEventListener(type, act);
+      };
     };
 
     const endAt = ({ x, y }: WhiteboardPoint, except?: string): WhiteboardEnd => {
@@ -1078,9 +1306,7 @@ export const whiteboardPrimitive = definePrimitive({
       disabled: () => !canEdit(),
       message: () => {
         const label = labelOf(store.get().selection[0] ?? "");
-        return options().message(
-          isJoining ? { type: "added", label } : { type: "changed", count: 1, label },
-        );
+        return options().message({ type: isJoining ? "added" : "changed", count: 1, label });
       },
     });
 
@@ -1243,7 +1469,7 @@ export const whiteboardPrimitive = definePrimitive({
       label: () => labelOf(store.get().selection[0] ?? ""),
       message: ({ key, label }) =>
         key === "new"
-          ? options().message({ type: "added", label })
+          ? options().message({ type: "added", count: 1, label })
           : options().message({ type: "resized", count: store.get().selection.length, label }),
     });
 
@@ -1253,6 +1479,7 @@ export const whiteboardPrimitive = definePrimitive({
     const lasso = (event: PointerEvent, el: HTMLElement) => {
       if (event.button !== 0 || !event.isPrimary) return;
       const { x: startX, y: startY } = lassoStart;
+      store.set({ opened: null });
       const base = store.get().selection;
       const { isPicture, drawn } = store.get();
       const shown = new Set(isPicture ? [] : drawn);
@@ -1274,7 +1501,9 @@ export const whiteboardPrimitive = definePrimitive({
           };
           const { view } = store.get();
           const { left, top, right, bottom } = sidesOf(area);
-          const touched = items.filter((item) => areasTouch(item, area)).map(({ id }) => id);
+          const touched = items
+            .filter((item) => areasTouch(item, area))
+            .flatMap(({ id }) => matesOf(id));
           store.set({
             lasso: {
               left: view.x + left * view.zoom,
@@ -1413,8 +1642,7 @@ export const whiteboardPrimitive = definePrimitive({
 
     const grab = (event: PointerEvent, id: string, el: HTMLElement) => {
       const isAdding = event.shiftKey || event.ctrlKey || event.metaKey;
-      if (!isAdding && !store.get().selection.includes(id))
-        selection.choose(id, { reason: "item-press" as never, event });
+      if (!isAdding && !store.get().selection.includes(id)) pick(id, event);
       move.pointerdown(event, id, el);
     };
 
@@ -1606,6 +1834,9 @@ export const whiteboardPrimitive = definePrimitive({
                 ...(event && { event }),
               });
         if (action.type === "arrange") return arrange(action.layer, event);
+        if (action.type === "duplicate") return duplicate(selected, event);
+        if (action.type === "group") return group(event);
+        if (action.type === "ungroup") return ungroup(event);
         const { type, ...fields } = action;
         const takes = (kind: WhiteboardItem["kind"]) =>
           type === "color"
@@ -1652,7 +1883,29 @@ export const whiteboardPrimitive = definePrimitive({
         const item = end === "first" ? reading[0] : reading.at(-1);
         if (item) goTo(item.id);
       },
+      pick,
+      open: (id: string, event: Event) => {
+        if (!pickAlone(id, event)) return startEditing(id);
+        say({ type: "opened", label: labelOf(id) });
+        return true;
+      },
+      editAlone: (id: string, event: Event) => {
+        pickAlone(id, event);
+        return startEditing(id);
+      },
+      duplicate,
+      group,
+      ungroup,
+      watchClipboard,
+      goBack: (key: string, event: Event) => {
+        const { opened } = store.get();
+        store.set({ opened: null });
+        if (opened !== null && itemOf(key)?.group === opened) pick(key, event);
+        else if (store.get().selection.length > 0)
+          change("selection", [], { reason: "clear-press" as never, event });
+      },
       clearSelection: (event: Event) => {
+        store.set({ opened: null });
         if (store.get().selection.length > 0)
           change("selection", [], { reason: "clear-press" as never, event });
       },
@@ -1832,28 +2085,25 @@ export const whiteboardPrimitive = definePrimitive({
             if (!event.shiftKey) api.clearSelection(event);
             return;
           }
-          const why = { reason: "item-press" as never, event };
-          if (event.shiftKey || event.ctrlKey || event.metaKey) api.selection.toggle(id, why);
-          else api.selection.choose(id, why);
+          api.pick(id, event, event.shiftKey || event.ctrlKey || event.metaKey);
           api.goTo(id);
         },
         dblclick: (event, { api, store }) => {
           if (isControl(event.target) || store.get().tool !== "select") return;
           const id = api.hit(event);
-          if (id !== undefined) api.startEditing(id);
+          if (id !== undefined) api.open(id, event);
         },
         contextmenu: (event, { api, store }) => {
           if (isControl(event.target)) return;
           const id = api.hit(event);
           if (id === undefined || !api.canEdit()) return;
           event.preventDefault();
-          if (!store.get().selection.includes(id))
-            api.selection.choose(id, { reason: "item-press" as never, event });
+          if (!store.get().selection.includes(id)) api.pick(id, event);
           api.openMenu(event);
         },
       },
       bind: (el, { api }) => {
-        const stops = [api.viewport.bindPan(el), api.watchFocus(el)];
+        const stops = [api.viewport.bindPan(el), api.watchFocus(el), api.watchClipboard(el)];
         const stop = () => stops.forEach((each) => each());
         api.measure(el);
         if (typeof ResizeObserver === "undefined") return stop;
@@ -1931,11 +2181,10 @@ export const whiteboardPrimitive = definePrimitive({
             return;
           api.grab(event, key, el!);
         },
-        keydown: (event, { api, key }) => {
+        keydown: (event, { api, key, store }) => {
           const isCommand = event.ctrlKey || event.metaKey;
           const direction = directions[event.key];
           const layer = layerKeys[event.key];
-          const why = { reason: "item-press" as never, event };
           const run = () => {
             if (direction && event.altKey && !isCommand) api.nudge(event, key);
             else if (direction && !isCommand) api.goTowards(key, direction[0]);
@@ -1943,16 +2192,19 @@ export const whiteboardPrimitive = definePrimitive({
               api.goToEnd(event.key === "Home" ? "first" : "last");
             else if (event.key === "Delete" || event.key === "Backspace") {
               if (!event.repeat) api.remove(api.selectedOr(key), event);
-            } else if (event.key === " ") api.selection.toggle(key, why);
-            else if (event.key === "Enter" || event.key === "F2") {
-              api.selection.choose(key, why);
-              api.startEditing(key);
-            } else if (event.key === "Escape") api.clearSelection(event);
-            else if (event.key.toLowerCase() === "a" && isCommand)
+            } else if (event.key === " ") api.pick(key, event, true);
+            else if (event.key === "Enter") api.open(key, event);
+            else if (event.key === "F2") api.editAlone(key, event);
+            else if (event.key === "Escape") api.goBack(key, event);
+            else if (event.key.toLowerCase() === "d" && isCommand && !event.shiftKey)
+              api.duplicate(api.selectedOr(key), event);
+            else if (event.key.toLowerCase() === "g" && isCommand) {
+              if (event.shiftKey) api.ungroup(event);
+              else api.group(event);
+            } else if (event.key.toLowerCase() === "a" && isCommand)
               api.selection.toggleAll({ reason: "select-all" as never, event });
             else if (layer && !isCommand) {
-              if (!api.selectedOr(key).includes(key) || api.selectedOr(key).length === 1)
-                api.selection.choose(key, why);
+              if (!store.get().selection.includes(key)) api.pick(key, event);
               api.arrange(layer, event);
             } else return false;
             return true;

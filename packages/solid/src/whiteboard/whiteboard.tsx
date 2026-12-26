@@ -265,7 +265,8 @@ export function Whiteboard(props: WhiteboardProps) {
     const text = () => item()?.text;
     const label = createMemo(() => {
       const now = item();
-      return now && itemLabel(now, t, merged.kinds, (id) => places()[id]);
+      const mates = readWhiteboard(board()).groups.get(now?.group ?? "");
+      return now && itemLabel(now, t, merged.kinds, (id) => places()[id], mates);
     });
     const drawing = createMemo(() => {
       const now = item();
@@ -531,6 +532,7 @@ export function Whiteboard(props: WhiteboardProps) {
                 place={now()}
                 items={selected()}
                 kinds={merged.kinds}
+                groups={readWhiteboard(board()).groups}
                 itemOf={(id: string) => places()[id]}
                 onAct={(action: WhiteboardMenuAction, event: Event) => api.act(action, event)}
                 onEdit={() => {

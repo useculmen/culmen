@@ -216,6 +216,18 @@ const inset = 12;
 const letterWidth = 0.56;
 const lineHeight = 1.4;
 
+const linesIn = (text = "") => text.split("\n");
+const lettersIn = (across: number, size: number) =>
+  Math.max(Math.floor(across / (size * letterWidth)), 1);
+const rowsOf = (lines: readonly string[], letters: number) =>
+  lines.reduce((all, line) => all + Math.max(Math.ceil((line.length * 1.1) / letters), 1), 0);
+
+export const noteHeightFor = (text: string, { width, height }: WhiteboardSize) => {
+  const size = textSizes.note.at(-1)!;
+  const rows = rowsOf(linesIn(text), lettersIn(width - 2 * inset, size));
+  return Math.max(height, Math.ceil(rows * size * lineHeight) + 2 * inset);
+};
+
 export const itemTextSize = (
   item: PlacedWhiteboardItem,
   { width, height }: WhiteboardSize = item,
@@ -225,18 +237,15 @@ export const itemTextSize = (
   const share = item.kind === "shape" ? textRoom[item.form] : 1;
   const across = Math.max(width * share - 2 * inset, 1);
   const down = Math.max(height * share - 2 * inset, 1);
-  const lines = (item.text ?? "").split("\n");
+  const lines = linesIn(item.text);
   const longest = Math.max(
     ...lines.flatMap((line) => line.split(/\s/)).map(({ length }) => length),
   );
   const sizes = textSizes[item.kind];
   return (
     sizes.find((size) => {
-      const letters = Math.max(Math.floor(across / (size * letterWidth)), 1);
-      const count = lines.reduce(
-        (all, line) => all + Math.max(Math.ceil((line.length * 1.1) / letters), 1),
-        0,
-      );
+      const letters = lettersIn(across, size);
+      const count = rowsOf(lines, letters);
       return longest <= letters && count * size * lineHeight <= down;
     }) ?? sizes.at(-1)!
   );
