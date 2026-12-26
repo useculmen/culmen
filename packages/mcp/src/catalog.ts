@@ -56,8 +56,8 @@ export const loadCatalog = async (given?: Partial<Record<Framework, Api>>): Prom
 };
 
 export const find = (catalog: readonly Entry[], name: string) => {
-  const key = name
-    .replace(/\..*$/, "")
+  const [component = ""] = name.split(".", 1);
+  const key = component
     .trim()
     .toLowerCase()
     .replaceAll(/[\s_]+/g, "-");
