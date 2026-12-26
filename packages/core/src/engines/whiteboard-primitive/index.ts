@@ -17,6 +17,7 @@ import {
   type ResizeHandle,
   type Viewport,
 } from "@ui-sdk/core";
+import { mergeText } from "../../merge-text.ts";
 import { createNewIds } from "../../new-ids.ts";
 import { createPendingEdits } from "../../pending-edits.ts";
 import { freePlace, readableStart } from "../canvas/place.ts";
@@ -1034,12 +1035,18 @@ export const whiteboardPrimitive = definePrimitive({
     const finishEditing = (event?: Event) => {
       const { editing, draft } = store.get();
       const item = editing === null ? undefined : itemOf(editing);
+      const written = mergeText(textBefore, draft, item?.text ?? "");
       const editor = context.element("editor");
+      const measure = editor?.querySelector(".culmen-whiteboard__measure")?.firstChild;
+      if (item && measure && written !== draft) {
+        measure.nodeValue = `${written}\u200b`;
+        editor!.style.setProperty("--write-size", `${itemTextSize({ ...item, text: written })}px`);
+      }
       editor?.style.setProperty("font-size", "var(--write-size)");
       const needed = editor?.offsetHeight ?? 0;
       store.set({ editing: null, draft: "" });
       if (!item) return;
-      const text = draft.trim() === "" ? undefined : draft;
+      const text = written.trim() === "" ? undefined : written;
       if (item.kind === "text" && text === undefined) {
         const isNew = newText === item.id && history.forgetNew(item.id);
         edit({ type: "remove", ids: [item.id] }, "edit-text", event, undefined, !isNew);
