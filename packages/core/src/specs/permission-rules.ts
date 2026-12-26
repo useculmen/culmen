@@ -80,6 +80,6 @@ export default defineSpec({
   ],
   doNotUseWhen: [
     "Asking about one action now: use ApprovalRequest",
-    "Rights of people, such as roles in a team: use DataTable",
+    "Rights of people, such as roles in a team: use AccessList",
   ],
 });

@@ -1,0 +1,201 @@
+@import "./alert-dialog.css";
+@import "./avatar.css";
+@import "./badge.css";
+@import "./code-block.css";
+@import "./copy-button.css";
+@import "./load-state.css";
+@import "./native-select.css";
+@import "./tags-input.css";
+@import "./time.css";
+
+@layer culmen.components {
+  .culmen-access-list {
+    --culmen-access-list-gap: var(--culmen-space-6);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-access-list-gap);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-access-list__invite,
+  .culmen-access-list__sharing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--culmen-space-2);
+  }
+
+  .culmen-access-list__emails {
+    flex: 1 1 16rem;
+    min-inline-size: 0;
+  }
+
+  .culmen-access-list__general {
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  .culmen-access-list__note,
+  .culmen-access-list__problem,
+  .culmen-access-list__empty {
+    margin: 0;
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-access-list__invite > .culmen-access-list__note,
+  .culmen-access-list__sharing > .culmen-access-list__note,
+  .culmen-access-list__sharing > .culmen-access-list__problem,
+  .culmen-access-list__problems {
+    flex-basis: 100%;
+  }
+
+  .culmen-access-list__note,
+  .culmen-access-list__empty {
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-access-list__problem {
+    color: var(--culmen-color-danger-text);
+  }
+
+  .culmen-access-list__problems,
+  .culmen-access-list__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .culmen-access-list__section {
+    container-type: inline-size;
+  }
+
+  .culmen-access-list__section + .culmen-access-list__section {
+    margin-block-start: var(--culmen-access-list-gap);
+  }
+
+  .culmen-access-list__heading {
+    margin: 0;
+    padding-block-end: var(--culmen-space-2);
+    font-size: var(--culmen-font-size-300);
+    font-weight: var(--culmen-font-weight-semibold);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-access-list__item {
+    --culmen-access-list-end: var(--culmen-size-control-sm);
+
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto var(--culmen-access-list-end);
+    grid-template-areas:
+      "avatar name role remove"
+      "avatar detail role remove"
+      ". problem problem problem";
+    align-items: center;
+    column-gap: var(--culmen-space-3);
+    padding-block: var(--culmen-space-2);
+    border-block-start: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+
+    &[data-kind="invitation"] {
+      grid-template-columns: auto minmax(0, 1fr) auto auto var(--culmen-access-list-end);
+      grid-template-areas:
+        "avatar name resend role remove"
+        "avatar detail resend role remove"
+        ". problem problem problem problem";
+    }
+
+    &[aria-busy="true"] {
+      cursor: progress;
+    }
+
+    & > .culmen-access-list__avatar {
+      grid-area: avatar;
+    }
+
+    & > .culmen-access-list__name {
+      grid-area: name;
+    }
+
+    & > .culmen-access-list__detail {
+      grid-area: detail;
+    }
+
+    & > .culmen-access-list__role,
+    & > .culmen-access-list__fixed {
+      grid-area: role;
+    }
+
+    & > .culmen-access-list__resend {
+      grid-area: resend;
+    }
+
+    & > .culmen-access-list__problem {
+      grid-area: problem;
+    }
+
+    &:not(:has(> .culmen-access-list__detail)) > .culmen-access-list__name {
+      grid-row: 1 / span 2;
+    }
+
+    @container (inline-size < 26rem) {
+      &,
+      &[data-kind="invitation"] {
+        grid-template-columns: auto auto minmax(0, 1fr) var(--culmen-access-list-end);
+        grid-template-areas:
+          "avatar name name remove"
+          "avatar detail detail remove"
+          ". role resend ."
+          ". problem problem problem";
+      }
+
+      & > .culmen-access-list__role {
+        margin-block-start: var(--culmen-space-1);
+      }
+
+      & > .culmen-access-list__resend {
+        justify-self: start;
+      }
+    }
+  }
+
+  .culmen-access-list__list:not(:has(> li > .culmen-access-list__remove))
+    > .culmen-access-list__item {
+    --culmen-access-list-end: 0;
+
+    & > :is(.culmen-access-list__role, .culmen-access-list__fixed) {
+      margin-inline-end: calc(-1 * var(--culmen-space-3));
+    }
+  }
+
+  .culmen-access-list__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--culmen-space-2);
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-access-list__detail {
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-access-list__fixed {
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-access-list__remove {
+    grid-area: remove;
+
+    @media (hover: hover) and (not (any-pointer: coarse)) {
+      .culmen-access-list__item:not(:hover, :focus-within) > & {
+        opacity: 0;
+      }
+    }
+  }
+}

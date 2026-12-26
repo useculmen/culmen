@@ -1,0 +1,205 @@
+import { accessActions } from "../engines/access/actions.ts";
+import { accessKinds, invitationStatuses } from "../engines/access/entries.ts";
+import { defineSpec } from "../spec.ts";
+
+const close =
+  '<svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#close"></use></svg>';
+
+export default defineSpec({
+  name: "AccessList",
+  category: "forms",
+  status: "beta",
+  since: "0.7",
+  summary:
+    "Lists who can open something and with which role, invites people by email, and lets a person change a role or take access away.",
+  behavior: [
+    "The list follows `entries` only. Each callback tells the app, which changes the entries before its promise resolves. A part whose callback is left out is text, so a list without callbacks is read-only.",
+    "`onRoleChange`, `onRemove`, `onResend` and `onGeneralChange` can return `{ error }`, or a promise of it. The new role shows while the promise runs. After an error, a throw or a rejection the old one returns with the reason in its row.",
+    "One change of a row runs at a time. Of the changes made meanwhile, only the newest is sent.",
+    "List `roles` from the one that may do the most to the one that may do the least. An invitation starts with `defaultRole`, or else with the last one, and never offers `ownerRole`.",
+    "The role of the only owner cannot be changed, and the only owner cannot be removed. The same holds for an entry with `setBy`. `roles` on an entry lists the ones this person may give it, and `canRemove: false` hides its remove button.",
+    "A person who lowers their own role or removes themselves is asked first.",
+    "The field takes a pasted list, separated by commas, semicolons, spaces or lines, also as `Name <name@example.com>`. Nothing is sent while an address is wrong, has access or is invited already, or while there are more than `maxInvites`, which is 20 unless set.",
+    "`onInvite` can return `{ problems }` for the addresses that were not invited. They stay in the field, each with its reason.",
+    "With `domains`, the field names the addresses outside them before the invitation goes out. A subdomain counts as outside unless it is listed.",
+    "The list shows what the server says and protects nothing. Check every change on the server.",
+    "The remove button shows on hover and on keyboard focus, and always where nothing hovers. After a removal, focus moves to the next control in that list.",
+    "With `operator`, an agent can read the list and fill in an invitation. Only a person sends it, changes a role or removes someone. Two lists with one operator need different `actionNoun`s.",
+    "The invitation is a form of its own, so do not put the list inside another form.",
+  ],
+  parts: {
+    root: { element: "div" },
+    invite: { element: "form" },
+    emails: { element: "div" },
+    inviteRole: { element: "div" },
+    send: { element: "button" },
+    problems: { element: "ul" },
+    problem: { element: "li" },
+    note: { element: "p" },
+    sharing: { element: "div" },
+    general: { element: "div" },
+    link: { element: "button" },
+    section: { element: "div" },
+    heading: { element: "h3" },
+    list: { element: "ul" },
+    item: { element: "li" },
+    avatar: { element: "span" },
+    name: { element: "span" },
+    you: { element: "span" },
+    outside: { element: "span" },
+    detail: { element: "span" },
+    role: { element: "div" },
+    fixed: { element: "span" },
+    resend: { element: "button" },
+    remove: { element: "button" },
+    empty: { element: "p" },
+  },
+  props: {},
+  needsApp: true,
+  data: {
+    label: { type: "string", required: true, holds: "What the access is to" },
+    entries: {
+      type: "list",
+      required: true,
+      of: {
+        id: { type: "string", required: true, holds: "What tells the entry apart" },
+        kind: {
+          type: "option",
+          options: accessKinds,
+          required: true,
+          holds: "A person, a group of people or an invitation that is not accepted yet",
+        },
+        name: {
+          type: "string",
+          required: true,
+          holds: "The name, or the address of an invitation",
+        },
+        email: { type: "string", holds: "The email address" },
+        src: { type: "url", loads: "image", holds: "The picture" },
+        role: { type: "string", required: true, holds: "The value of the role" },
+        status: {
+          type: "option",
+          options: invitationStatuses,
+          holds: "Whether the invitation still works",
+        },
+        sentAt: { type: "string", holds: "When the invitation was sent, in ISO 8601" },
+        expiresAt: { type: "string", holds: "When the invitation stops working, in ISO 8601" },
+        setBy: { type: "string", holds: "Who gave access that cannot be changed here" },
+        isYou: { type: "boolean", holds: "Whether this is the person who looks at the list" },
+        isOutside: { type: "boolean", holds: "Whether they are outside the organization" },
+        roles: {
+          type: "list",
+          of: "string",
+          holds: "The roles this entry can get, when not all of them",
+        },
+        canRemove: { type: "boolean", holds: "Whether the entry can be removed" },
+      },
+      holds: "Who has access or is invited",
+    },
+    roles: {
+      type: "list",
+      required: true,
+      of: {
+        value: { type: "string", required: true, holds: "What tells the role apart" },
+        label: { type: "string", required: true, holds: "The name of the role" },
+        detail: { type: "string", holds: "What it lets a person do" },
+      },
+      holds: "The roles, from the one that may do the most to the one that may do the least",
+    },
+    ownerRole: { type: "string", holds: "The role that at least one person has to keep" },
+    defaultRole: { type: "string", holds: "The role an invitation starts with" },
+    defaultEmails: {
+      type: "list",
+      of: "string",
+      holds: "The addresses the invitation starts with",
+    },
+    domains: { type: "list", of: "string", holds: "The email domains of the organization" },
+    maxInvites: { type: "number", holds: "How many people one invitation can go to" },
+    link: { type: "string", holds: "The address that Copy link copies" },
+  },
+  actions: accessActions,
+  other: {
+    status: "Where the load of the entries stands: running, failed or done, which is the default",
+    onRetry: "Adds a retry button to a failed load and runs when it is pressed",
+    onInvite:
+      "Adds the invitation and runs when it is sent, with the addresses and the role; can return an error or the problem of each address, or a promise of either",
+    onRoleChange:
+      "Lets the person change a role, and runs with the entry's id and the role picked; the app updates entries, or returns an error",
+    onRemove:
+      "Adds the remove buttons and runs with the entry's id; the app updates entries, or returns an error",
+    onResend:
+      "Adds Resend to each invitation and runs with its id when it is pressed; can return an error",
+    general: "What everyone else may do: the value now and the options to pick from",
+    onGeneralChange:
+      "Lets the person change the general access, and runs with the value picked; the app updates general, or returns an error",
+    operator: "Lets an agent read the list and draft an invitation, which only a person sends",
+    actionNoun:
+      "What the agent's tools call this list, such as Project; needed when two lists share an operator",
+    headingLevel: "The heading level of the two lists; default 3",
+  },
+  spoken: {
+    "Invitations are sent": { says: "accessList.sent", priority: "next", level: "brief" },
+    "Some invitations are not sent": {
+      says: "accessList.notSent",
+      priority: "now",
+      level: "brief",
+    },
+    "An added address cannot be invited": {
+      says: { holds: "What is wrong with it" },
+      priority: "next",
+      level: "brief",
+    },
+    "Send finds a problem while focus is in the field": {
+      says: { holds: "The first problem" },
+      priority: "now",
+      level: "brief",
+    },
+    "Someone is removed": { says: "accessList.removed", priority: "next", level: "brief" },
+    "An invitation is sent again": { says: "accessList.resent", priority: "next", level: "brief" },
+    "A change is refused": {
+      says: { holds: "The reason the app gave, or that it was not saved" },
+      priority: "now",
+      level: "brief",
+    },
+  },
+  markup: {
+    html: `<div role="group" aria-label="People on Atlas" class="culmen-access-list"><form class="culmen-access-list__invite" novalidate><div class="culmen-field culmen-access-list__emails"><label class="culmen-field__label" id="part-4-label" for="part-4-control">Invite by email</label><div class="culmen-combobox culmen-tags-input" data-multiple data-size="md"><input autocomplete="off" inputmode="email" autocapitalize="none" spellcheck="false" id="part-4-control" aria-labelledby="part-4-label" class="culmen-combobox__input" type="text"><span class="culmen-tags-input__status" role="status"></span></div></div><div class="culmen-field culmen-access-list__invite-role"><label class="culmen-field__label" id="part-5-label" for="part-5-control">Role</label><div class="culmen-native-select" data-size="md"><select id="part-5-control" aria-labelledby="part-5-label" aria-invalid="false" class="culmen-native-select__input"><option value="editor">Editor</option><option value="viewer">Viewer</option></select></div></div><button type="submit" class="culmen-button culmen-access-list__send" data-variant="solid" data-size="md"><span class="culmen-button__label">Send invitation</span></button></form><div class="culmen-load-state" role="region" aria-label="People with access" tabindex="-1" data-view="content"><div class="culmen-load-state__content"><div class="culmen-access-list__section"><h3 class="culmen-access-list__heading" id="part-6">People with access</h3><ul class="culmen-access-list__list" role="list" aria-labelledby="part-6"><li class="culmen-access-list__item" data-kind="person"><span aria-hidden="true" role="img" aria-label="Ada Okafor" class="culmen-avatar culmen-access-list__avatar" data-size="md"><span class="culmen-avatar__fallback">AO</span></span><span class="culmen-access-list__name">Ada Okafor<span class="culmen-badge culmen-access-list__you" data-variant="neutral">You</span></span><span class="culmen-access-list__detail" id="part-7">ada@acme.io · The only owner</span><span class="culmen-access-list__fixed">Owner</span></li><li class="culmen-access-list__item" data-kind="person"><span aria-hidden="true" role="img" aria-label="Lena Fischer" class="culmen-avatar culmen-access-list__avatar" data-size="md"><span class="culmen-avatar__fallback">LF</span></span><span class="culmen-access-list__name">Lena Fischer</span><span class="culmen-access-list__detail" id="part-10">lena@acme.io</span><div class="culmen-native-select culmen-access-list__role" data-size="sm"><select class="culmen-native-select__input" aria-label="Role of Lena Fischer" aria-describedby="part-10"><option value="owner">Owner</option><option value="editor">Editor</option><option value="viewer">Viewer</option></select></div><button aria-label="Remove Lena Fischer" aria-describedby="part-10" type="button" class="culmen-button culmen-icon-button culmen-access-list__remove" data-variant="ghost" data-size="sm"><span class="culmen-button__label">${close}</span></button></li></ul></div><div class="culmen-access-list__section"><h3 class="culmen-access-list__heading" id="part-13">Invitations</h3><ul class="culmen-access-list__list" role="list" aria-labelledby="part-13"><li class="culmen-access-list__item" data-kind="invitation"><span aria-hidden="true" role="img" aria-label="omar@acme.io" class="culmen-avatar culmen-access-list__avatar" data-size="md"><span class="culmen-avatar__fallback">O</span></span><span class="culmen-access-list__name">omar@acme.io</span><span class="culmen-access-list__detail" id="part-14">Invited</span><div class="culmen-native-select culmen-access-list__role" data-size="sm"><select class="culmen-native-select__input" aria-label="Role of omar@acme.io" aria-describedby="part-14"><option value="editor">Editor</option><option value="viewer">Viewer</option></select></div><button aria-label="Resend the invitation to omar@acme.io" type="button" class="culmen-button culmen-access-list__resend" data-variant="ghost" data-size="sm"><span class="culmen-button__label">Resend</span></button><button aria-label="Remove omar@acme.io" aria-describedby="part-14" type="button" class="culmen-button culmen-icon-button culmen-access-list__remove" data-variant="ghost" data-size="sm"><span class="culmen-button__label">${close}</span></button></li></ul></div></div></div></div>`,
+    slots: {},
+    attributes: {},
+  },
+  dataAttributes: ["data-kind"],
+  cssVars: ["--culmen-access-list-gap"],
+  keyboard: {
+    Tab: "move from the field to the role, Send, the general access, Copy link and then each row",
+    Enter: "add the typed addresses, or send the invitation from an empty field",
+    Backspace: "remove the last address from an empty field",
+  },
+  a11y: {
+    role: "group",
+    wcag: [
+      "1.3.1",
+      "1.4.1",
+      "1.4.10",
+      "2.1.1",
+      "2.4.3",
+      "2.4.7",
+      "2.5.8",
+      "3.3.1",
+      "3.3.2",
+      "3.3.3",
+      "3.3.4",
+      "4.1.2",
+      "4.1.3",
+    ],
+  },
+  searchWords: ["share dialog", "sharing", "members", "invite people", "permissions", "roles"],
+  useWhen: [
+    "Sharing one item, such as a document, in a Dialog or a Popover",
+    "Showing and changing the members of a team, with invitations that wait",
+  ],
+  doNotUseWhen: [
+    "What an agent may do: use PermissionRules",
+    "More than about 200 entries, or a list to search and sort: use DataTable",
+    "Picking people for a field, such as an assignee: use Combobox",
+  ],
+});
