@@ -108,6 +108,7 @@ const freeText = {
   "text-field": ".culmen-field__label, .culmen-field__description, .culmen-field__error",
   timeline: ".culmen-timeline__title, .culmen-timeline__detail",
   "tool-call": ".culmen-tool-call__tool",
+  "table-of-contents": ".culmen-table-of-contents__link",
   "tool-call-group": ".culmen-tool-call-group__label",
   tree: ".culmen-tree__text",
   "tree-select": ".culmen-field__label, .culmen-select__value",

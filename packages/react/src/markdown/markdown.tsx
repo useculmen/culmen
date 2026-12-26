@@ -20,6 +20,8 @@ import type { MarkdownProps } from "./types.ts";
 
 type Of<K extends MarkdownBlock["type"]> = Extract<MarkdownBlock, { type: K }>;
 
+const InHeading = createContext(false);
+
 const Drawing = createContext<
   Pick<MarkdownProps, "mention" | "citation" | "code"> & {
     highlight: NonNullable<MarkdownProps["highlight"]> | null;
@@ -68,11 +70,13 @@ const Reference = memo(function Reference({
   label: string;
 }) {
   const { mention, citation } = use(Drawing);
+  const isInHeading = use(InHeading);
   if (type === "mention")
     return (
       mention?.({ type, id, label }) ?? <span className="culmen-markdown__mention">{label}</span>
     );
-  return citation?.({ type, id, label }) ?? `[${label}]`;
+  const drawn = citation?.({ type, id, label }) ?? `[${label}]`;
+  return isInHeading ? <span data-citation="">{drawn}</span> : drawn;
 });
 
 const drawInline = (node: MarkdownInline): ReactNode => {
@@ -197,7 +201,11 @@ const Block = memo(function Block({ node }: { node: MarkdownBlock }) {
   const content = <KeptInlines nodes={node.children} />;
   if (node.type === "heading") {
     const Heading = `h${node.level}` as const;
-    return <Heading id={node.id}>{content}</Heading>;
+    return (
+      <Heading id={node.id}>
+        <InHeading value={true}>{content}</InHeading>
+      </Heading>
+    );
   }
   return node.type === "paragraph" ? <p>{content}</p> : content;
 });

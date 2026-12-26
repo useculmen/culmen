@@ -44,6 +44,7 @@ const changesAfterMount: Record<string, string> = {
     "are off until the page can keep a password out of the address, and offer the passkeys of the browser",
   ".culmen-undo-deadline":
     "says the time left once the clock and the time zone of the browser are known",
+  ".culmen-table-of-contents": "marks the section at the measured place of the page",
   ".culmen-toast-region": "holds the toasts that a story adds after mount",
   ".culmen-virtual-list": "shows the rows that fit its measured height",
 };

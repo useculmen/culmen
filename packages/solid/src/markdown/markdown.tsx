@@ -50,6 +50,8 @@ export interface MarkdownProps
   headingIds?: string | undefined;
 }
 
+const InHeading = createContext(false);
+
 const Drawing = createContext<{
   highlight: () => CodeHighlighter | null;
   mention: () => MarkdownProps["mention"];
@@ -133,7 +135,11 @@ const inlineViews: Record<MarkdownInline["type"], View<never>> = {
       const citation: MarkdownCitation = { type: "citation", id: id(), label: label() };
       return untrack(() => draw?.(citation)) ?? `[${citation.label}]`;
     });
-    return <>{drawn()}</>;
+    return (
+      <Show when={useContext(InHeading)} fallback={<>{drawn()}</>}>
+        <span data-citation>{drawn()}</span>
+      </Show>
+    );
   }) satisfies View<MarkdownCitation>,
   math: ((props) => (
     <Formula node={props.node} math={useContext(Drawing).math} />
@@ -165,7 +171,9 @@ type Of<K extends MarkdownBlock["type"]> = Extract<MarkdownBlock, { type: K }>;
 const blockViews: Record<MarkdownBlock["type"], View<never>> = {
   heading: ((props) => (
     <Dynamic component={`h${props.node.level}`} id={props.node.id}>
-      <Inlines nodes={props.node.children} />
+      <InHeading value={true}>
+        <Inlines nodes={props.node.children} />
+      </InHeading>
     </Dynamic>
   )) satisfies View<Of<"heading">>,
   paragraph: ((props) => (

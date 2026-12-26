@@ -96,3 +96,4 @@ export * from "./browser-store.ts";
 export * from "./format.ts";
 export * from "./load-state.ts";
 export * from "./page-focus.ts";
+export * from "./table-of-contents.ts";

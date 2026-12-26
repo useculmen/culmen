@@ -1,6 +1,6 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/markdown";
-import { propCases, type SpecProps } from "@culmen/core";
+import { headingItems, propCases, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
@@ -229,6 +229,15 @@ export function describeMarkdown(render: Render, renderStream?: RenderStream) {
         "doc-next-steps-2",
         "doc-whats-new",
       ]);
+    });
+
+    test("leaves the citations of a heading out of its item", () => {
+      const root = mount({
+        children: "## Next steps [1](cite:guide)\n\n## Plan **now [2](cite:guide)**",
+        headingIds: "doc",
+      });
+      expect(headingItems(root).map(({ label }) => label)).toEqual(["Next steps", "Plan now"]);
+      expect(root.querySelector("h2")!.textContent).toBe("Next steps [1]");
     });
   });
 
