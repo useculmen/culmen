@@ -45,6 +45,7 @@ import {
   type Model,
   type PromptOption,
   type PromptChoices,
+  type PromptEffort,
   type PromptValue,
   type QueuedPrompt,
   type SpecProps,
@@ -57,7 +58,7 @@ import {
   improvementMessages,
   isPromptBlank,
   loadPromptEmoji,
-  offeredModel,
+  offeredChoice,
   otherPromptWay,
   promptLimits,
   promptListNames,
@@ -161,10 +162,14 @@ export interface PromptEditorProps
   models?: readonly Model[];
   model?: string;
   onModelChange?: (model: string, details: ChangeDetails) => void;
+  efforts?: readonly PromptEffort[];
+  effort?: string;
+  onEffortChange?: (effort: string, details: ChangeDetails) => void;
   submitLabel?: string;
   stopLabel?: string;
   attachLabel?: string;
   modelLabel?: string;
+  effortLabel?: string;
   removeFileLabel?: (name: string) => string;
   complete?: InlineCompletionProvider;
   completionDelay?: number;
@@ -185,6 +190,7 @@ export function PromptEditor(props: PromptEditorProps) {
       defaultValue: [],
       attachments: [],
       models: [],
+      efforts: [],
       queue: [],
       sendOptions: [],
       tools: [],
@@ -237,10 +243,14 @@ export function PromptEditor(props: PromptEditorProps) {
     "models",
     "model",
     "onModelChange",
+    "efforts",
+    "effort",
+    "onEffortChange",
     "submitLabel",
     "stopLabel",
     "attachLabel",
     "modelLabel",
+    "effortLabel",
     "removeFileLabel",
     "complete",
     "completionDelay",
@@ -281,7 +291,7 @@ export function PromptEditor(props: PromptEditorProps) {
     options: () => merged,
     value,
     form: () => form,
-    chosen: () => ({ tools: activeTools(), model: chosenModel() }),
+    chosen: () => ({ tools: activeTools(), model: chosenModel(), effort: chosenEffort() }),
     t,
     keep: setDraft,
     onSpoken: setSpoken,
@@ -360,7 +370,9 @@ export function PromptEditor(props: PromptEditorProps) {
   const [ownTools, setOwnTools] = createSignal<readonly string[]>();
   const activeTools = () => merged.activeTools ?? ownTools() ?? merged.defaultActiveTools ?? [];
   const [ownModel, setOwnModel] = createSignal<string>();
-  const chosenModel = () => offeredModel(merged.models, merged.model ?? ownModel());
+  const chosenModel = () => offeredChoice(merged.models, merged.model ?? ownModel());
+  const [ownEffort, setOwnEffort] = createSignal<string>();
+  const chosenEffort = () => offeredChoice(merged.efforts, merged.effort ?? ownEffort());
   const toggleTool = (id: string, on: boolean, event?: Event) => {
     const others = activeTools().filter((each) => each !== id);
     const ids = on ? [...others, id] : others;
@@ -653,6 +665,20 @@ export function PromptEditor(props: PromptEditorProps) {
                   if (model === null) return details.cancel();
                   merged.onModelChange?.(model, details);
                   if (!details.canceled) setOwnModel(model);
+                }}
+              />
+            </Show>
+            <Show when={merged.efforts.length > 0}>
+              <ModelPicker
+                class="culmen-prompt-editor__effort"
+                aria-label={merged.effortLabel ?? t("promptEditor.effort")}
+                disabled={merged.disabled}
+                models={merged.efforts}
+                value={chosenEffort()}
+                onValueChange={(effort, details) => {
+                  if (effort === null) return details.cancel();
+                  merged.onEffortChange?.(effort, details);
+                  if (!details.canceled) setOwnEffort(effort);
                 }}
               />
             </Show>

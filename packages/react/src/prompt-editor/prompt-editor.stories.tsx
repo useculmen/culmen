@@ -39,6 +39,12 @@ const models = [
   { value: "deep", label: "Deep" },
 ];
 
+const efforts = [
+  { value: "low", label: "Low", description: "Quick answers to simple questions" },
+  { value: "medium", label: "Medium", description: "Enough for most work" },
+  { value: "high", label: "High", description: "Slower, for hard problems" },
+];
+
 const draft: PromptValue = [
   { type: "command", value: "fix", label: "fix" },
   " the retry in ",
@@ -92,6 +98,10 @@ export const MentionsAndCommands: Story = {
 
 export const Stacked: Story = {
   args: { layout: "stacked", onAttach: fn(), models, model: "fast" },
+};
+
+export const Effort: Story = {
+  args: { onAttach: fn(), models, model: "deep", efforts, effort: "medium" },
 };
 
 export const Emoji: Story = {

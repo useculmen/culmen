@@ -9,7 +9,7 @@ import {
 import {
   canSendPrompt,
   isPromptBlank,
-  offeredModel,
+  offeredChoice,
   otherPromptWay,
   promptLimits,
   promptWay,
@@ -127,10 +127,14 @@ export function PromptEditor({
   models = none,
   model,
   onModelChange,
+  efforts = none,
+  effort,
+  onEffortChange,
   submitLabel,
   stopLabel,
   attachLabel,
   modelLabel,
+  effortLabel,
   removeFileLabel,
   complete,
   completionDelay,
@@ -166,6 +170,8 @@ export function PromptEditor({
     tools,
     models,
     model,
+    efforts,
+    effort,
     activeTools: givenTools,
     defaultActiveTools,
     onValueChange,
@@ -182,6 +188,7 @@ export function PromptEditor({
     onRemoveAttachment,
     onActiveToolsChange,
     onModelChange,
+    onEffortChange,
     t,
   };
   const [initial] = useState(defaultValue);
@@ -193,6 +200,7 @@ export function PromptEditor({
   const isMultiline = useEditorState(editor, (state) => state.isWrapped || state.isCramped);
   const ownTools = useEditorState(editor, (state) => state.tools);
   const ownModel = useEditorState(editor, (state) => state.model);
+  const ownEffort = useEditorState(editor, (state) => state.effort);
   const [isBarOpen, setBarOpen] = useState(formatting === "open");
   const [bar, setBar] = useState<{ FormattingBar: ComponentType<FormattingBarProps> }>();
   const barId = useId();
@@ -356,8 +364,18 @@ export function PromptEditor({
                 aria-label={modelLabel ?? t("promptInput.model")}
                 disabled={disabled}
                 models={models}
-                value={offeredModel(models, model ?? ownModel)}
+                value={offeredChoice(models, model ?? ownModel)}
                 onValueChange={editor.chooseModel}
+              />
+            )}
+            {efforts.length > 0 && (
+              <SteadyModelPicker
+                className="culmen-prompt-editor__effort"
+                aria-label={effortLabel ?? t("promptEditor.effort")}
+                disabled={disabled}
+                models={efforts}
+                value={offeredChoice(efforts, effort ?? ownEffort)}
+                onValueChange={editor.chooseEffort}
               />
             )}
             {end}

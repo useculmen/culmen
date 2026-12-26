@@ -4,6 +4,7 @@ import {
   type AttachmentRejection,
   type ChangeDetails,
   type Model,
+  type PromptEffort,
   type promptEditorMessages,
   type PromptValue,
   type TranslateGroup,
@@ -13,7 +14,7 @@ import {
   createPromptSession,
   isPromptBlank,
   loadPromptEmoji,
-  offeredModel,
+  offeredChoice,
   startsWrapped,
   watchPromptRow,
   type ImprovementStage,
@@ -39,10 +40,17 @@ export type EditorOptions = PromptSessionOptions &
     | "onActiveToolsChange"
     | "model"
     | "onModelChange"
+    | "effort"
+    | "onEffortChange"
     | "onQueueOrderChange"
     | "onRemoveQueued"
     | "onSendQueued"
-  > & { models: readonly Model[]; sendOptions: readonly PromptSendOption[]; t: Translate };
+  > & {
+    models: readonly Model[];
+    efforts: readonly PromptEffort[];
+    sendOptions: readonly PromptSendOption[];
+    t: Translate;
+  };
 
 export interface EditorState {
   draft: PromptValue;
@@ -56,6 +64,7 @@ export interface EditorState {
   isCramped: boolean;
   tools: readonly string[] | undefined;
   model: string | undefined;
+  effort: string | undefined;
 }
 
 const hasToken = (value: PromptValue) => value.some((segment) => typeof segment !== "string");
@@ -80,6 +89,7 @@ export function createPromptEditor(first: EditorOptions, defaultValue: PromptVal
     isCramped: false,
     tools: undefined,
     model: undefined,
+    effort: undefined,
   };
   const set = (part: Partial<EditorState>) => {
     state = { ...state, ...part };
@@ -101,7 +111,8 @@ export function createPromptEditor(first: EditorOptions, defaultValue: PromptVal
     form: () => form!,
     chosen: () => ({
       tools: activeTools(),
-      model: offeredModel(options.models, options.model ?? state.model),
+      model: offeredChoice(options.models, options.model ?? state.model),
+      effort: offeredChoice(options.efforts, options.effort ?? state.effort),
     }),
     t: (key, ...values) => options.t(key, ...values),
     keep: (draft) => {
@@ -230,6 +241,11 @@ export function createPromptEditor(first: EditorOptions, defaultValue: PromptVal
       if (model === null) return details.cancel();
       options.onModelChange?.(model, details);
       if (!details.canceled) set({ model });
+    },
+    chooseEffort: (effort: string | null, details: ChangeDetails) => {
+      if (effort === null) return details.cancel();
+      options.onEffortChange?.(effort, details);
+      if (!details.canceled) set({ effort });
     },
   };
 }

@@ -11,7 +11,7 @@ export {
   canSendPrompt,
   createPromptSession,
   isPromptBlank,
-  offeredModel,
+  offeredChoice,
   otherPromptWay,
   promptLimits,
   promptWay,

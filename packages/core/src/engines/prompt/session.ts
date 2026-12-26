@@ -19,7 +19,6 @@ import { spaceDictation } from "../../dictation.ts";
 import type { Emoji } from "../../emoji-picker.ts";
 import type { promptEditorMessages } from "../../messages/prompt-editor.ts";
 import type { promptInputMessages } from "../../messages/prompt-input.ts";
-import type { Model } from "../../models.ts";
 import type { PromptFormat, PromptRange } from "../../prompt-format.ts";
 import { hasCommandKey } from "../../prompt-keys.ts";
 import { selectPlaces } from "../../prompt-place.ts";
@@ -46,7 +45,11 @@ export interface PromptSessionHost {
   options: () => PromptSessionOptions;
   value: () => PromptValue;
   form: () => HTMLFormElement;
-  chosen: () => { tools: readonly string[]; model: string | undefined };
+  chosen: () => {
+    tools: readonly string[];
+    model: string | undefined;
+    effort: string | undefined;
+  };
   t: Translate;
   keep: (value: PromptValue) => void;
   clear?: (sent: PromptValue) => void;
@@ -117,11 +120,11 @@ export const promptWayMessages = {
   keyof typeof promptInputMessages | keyof typeof promptEditorMessages
 >;
 
-export const offeredModel = (
-  models: readonly Model[],
+export const offeredChoice = (
+  offered: readonly { value: string }[],
   wanted: string | undefined,
 ): string | undefined =>
-  [wanted, models[0]?.value].find((model) => models.some(({ value }) => value === model));
+  [wanted, offered[0]?.value].find((choice) => offered.some(({ value }) => value === choice));
 
 export const canSendPrompt = (options: SendingOptions, empty: boolean): boolean =>
   canSubmitPrompt({
@@ -309,11 +312,12 @@ export function createPromptSession({
 
   const choices = (): PromptChoices => {
     const { attachments, tools } = options();
-    const { tools: active, model } = chosen();
+    const { tools: active, model, effort } = chosen();
     return {
       attachments,
       tools: active.filter((id) => tools.some((tool) => tool.id === id)),
       ...(model === undefined ? {} : { model }),
+      ...(effort === undefined ? {} : { effort }),
     };
   };
 

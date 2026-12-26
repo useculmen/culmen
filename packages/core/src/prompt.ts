@@ -175,10 +175,17 @@ export const quotePrompt = (value: PromptValue, text: string): PromptValue => {
   return typeof first === "string" ? [quote + first, ...rest] : [quote, ...value];
 };
 
+export interface PromptEffort {
+  value: string;
+  label: string;
+  description?: string;
+}
+
 export interface PromptChoices {
   attachments: readonly Attachment[];
   tools: readonly string[];
   model?: string;
+  effort?: string;
 }
 
 export interface QueuedPrompt {

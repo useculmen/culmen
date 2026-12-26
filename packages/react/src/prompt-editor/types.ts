@@ -6,6 +6,7 @@ import type {
   InlineCompletionProvider,
   Model,
   PromptChoices,
+  PromptEffort,
   PromptValue,
   QueuedPrompt,
   SpecProps,
@@ -73,10 +74,14 @@ export interface PromptEditorProps
   models?: readonly Model[] | undefined;
   model?: string | undefined;
   onModelChange?: ((model: string, details: ChangeDetails) => void) | undefined;
+  efforts?: readonly PromptEffort[] | undefined;
+  effort?: string | undefined;
+  onEffortChange?: ((effort: string, details: ChangeDetails) => void) | undefined;
   submitLabel?: string | undefined;
   stopLabel?: string | undefined;
   attachLabel?: string | undefined;
   modelLabel?: string | undefined;
+  effortLabel?: string | undefined;
   removeFileLabel?: ((name: string) => string) | undefined;
   complete?: InlineCompletionProvider | undefined;
   completionDelay?: number | undefined;

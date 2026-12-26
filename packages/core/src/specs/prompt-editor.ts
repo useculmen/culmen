@@ -6,7 +6,7 @@ export default defineSpec({
   status: "beta",
   since: "0.3",
   summary:
-    "A prompt field for a chat with an agent that turns mentions picked after @ and commands picked after / into tokens, and can take files, emoji, a model choice, suggestions, prompt history and inline completions.",
+    "A prompt field for a chat with an agent that turns mentions picked after @ and commands picked after / into tokens, and can take files, emoji, a choice of model and effort, suggestions, prompt history and inline completions.",
   behavior: [
     "In the compact layout the field and the controls share one row. The field takes the full width once the prompt needs a second line, or when the row leaves it too little room, and the draft stays that way until it is empty. In both layouts Tab reaches the field first, then the controls from start to end. The stacked layout always gives the field its own row.",
     "Send looks and reads as disabled while there is nothing to send or a file is not ready, and stays focusable. Pressing it then moves focus to the field.",
@@ -14,7 +14,8 @@ export default defineSpec({
     "Given emoji, a button opens an EmojiPicker that inserts at the caret, and typing a colon and two letters, such as :ro, offers emoji by name. Both insert the character as text. The emoji load when they are first needed.",
     "The Send icon button becomes a Stop icon button while a response streams.",
     "Given onQueue, Enter while a response streams passes the next message to the app instead of doing nothing, and a button beside Stop does the same. The app lists the messages that wait in queue, each with a button that takes it back, and a status says how many wait.",
-    "Sending, queueing and steering pass the files, the active tools and the chosen model with the message, so an app can keep them with a message that waits.",
+    "Given efforts, a button beside the model picker offers how long the model thinks before it answers. Without effort it starts on the first of them. An effort that is no longer offered is neither shown nor sent.",
+    "Sending, queueing and steering pass the files, the active tools, the chosen model and the effort with the message, so an app can keep them with a message that waits.",
     "A queued message can also be edited, moved and sent now, given onEditQueued, onQueueOrderChange and onSendQueued. Editing puts it in the field in one undo step, and the app takes it out of the queue. Sending now is for the app to do, with or without stopping the response.",
     "Given onSteer, a message can go into the response that streams. With onQueue as well, whileStreaming says what Enter does, Enter with Control or Command does the other, and a menu beside Stop offers both.",
     "Given tools, a plus button opens a menu with Attach files and the tools, each turned on or off. A tool that is on shows as a button beside it that turns it off.",
@@ -56,6 +57,7 @@ export default defineSpec({
     undoImprove: { element: "button" },
     voice: { element: "div" },
     model: { element: "button" },
+    effort: { element: "button" },
     emoji: { element: "button" },
     drop: { element: "div" },
     menu: { element: "div" },
@@ -115,6 +117,16 @@ export default defineSpec({
     },
     emoji: { type: "boolean", holds: "Whether people can pick emoji and type them by name" },
     model: { type: "string", holds: "The value of the chosen model" },
+    efforts: {
+      type: "list",
+      of: {
+        value: { type: "string", required: true, holds: "The value the effort stands for" },
+        label: { type: "string", required: true, holds: "The name of the effort, such as High" },
+        description: { type: "string", holds: "What it costs or is good for, in a few words" },
+      },
+      holds: "How long the model may think, from which the person picks one",
+    },
+    effort: { type: "string", holds: "The value of the chosen effort" },
     queue: {
       type: "list",
       of: {
@@ -130,7 +142,7 @@ export default defineSpec({
     onValueChange:
       "Runs on each change of the draft, also when sending empties it, with the reason in details; details.cancel() refuses it",
     onSubmit:
-      "Runs on send while no response streams, with the value, its text and the attachments, tools and model chosen",
+      "Runs on send while no response streams, with the value, its text and the attachments, tools, model and effort chosen",
     onStop: "Runs when the person presses Stop while a response streams",
     onQueue:
       "Runs when the person sends a message to wait while a response streams; the app adds it to queue",
@@ -175,11 +187,14 @@ export default defineSpec({
       "Adds a remove button to each file and runs when it is pressed, with its id; the app drops it from attachments",
     onModelChange:
       "Runs when the person picks a model, with its value; details.cancel() keeps the one before",
+    onEffortChange:
+      "Runs when the person picks an effort, with its value; details.cancel() keeps the one before",
     submitLabel: "Accessible name of the Send button, Send by default",
     stopLabel:
       "Accessible name of the Stop button that takes the place of Send while a response streams, Stop by default",
     attachLabel: "Accessible name of the button that picks files, Attach files by default",
     modelLabel: "Accessible name of the model picker, Model by default",
+    effortLabel: "Accessible name of the effort picker, Effort by default",
     removeFileLabel:
       "Gets a file name and returns the accessible name of its remove button, Remove {name} by default",
     complete: "Returns the text to offer after the caret, shown as ghost text that Tab accepts",
@@ -271,7 +286,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
-  searchWords: ["chat composer", "chat input", "message box", "rich prompt"],
+  searchWords: ["chat composer", "chat input", "message box", "rich prompt", "reasoning effort"],
   useWhen: [
     "Taking the person's next prompt in a chat with an agent, when the prompt can mention people, files or other items, start with a command, or hold emoji",
   ],

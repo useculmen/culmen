@@ -8,6 +8,7 @@ export const promptEditorMessages = {
   "promptEditor.steer": "Send into this response",
   "promptEditor.whileStreaming": "Choose when to send",
   "promptEditor.emoji": "Emoji",
+  "promptEditor.effort": "Effort",
   "promptEditor.drop": "Drop to attach",
   "promptEditor.mention": "mention",
   "promptEditor.command": "command",

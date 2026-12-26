@@ -69,6 +69,10 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   models?: readonly { value: string; label: string }[];
   model?: string;
   onModelChange?: (model: string) => void;
+  efforts?: readonly { value: string; label: string; description?: string }[];
+  effort?: string;
+  onEffortChange?: (effort: string, details: ChangeDetails) => void;
+  effortLabel?: string;
   transcribe?: (sound: Blob, duration: number) => Promise<string>;
   dictate?: (sound: AsyncIterable<Blob>, signal: AbortSignal) => AsyncIterable<string>;
   improve?: (
@@ -110,6 +114,11 @@ const commands: readonly PromptOption[] = [
 const models = [
   { value: "fast", label: "Fast" },
   { value: "deep", label: "Deep" },
+];
+
+const efforts = [
+  { value: "low", label: "Low", description: "Quick answers" },
+  { value: "high", label: "High", description: "Hard problems" },
 ];
 
 const noChoices: PromptChoices = { attachments: [], tools: [] };
@@ -423,6 +432,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
           commands,
           models,
           model: "fast",
+          efforts,
           defaultValue: tokens,
           attachments: [ready("notes.txt"), { ...ready("chart.png"), status: "uploading" }],
           onAttach: () => {},
@@ -1283,7 +1293,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(submit.disabled).toBe(true);
     });
 
-    test("passes the files, tools and model with a queued message", async () => {
+    test("passes the files, tools, model and effort with a queued message", async () => {
       const onQueue = vi.fn();
       const attachments = [ready("upload.log")];
       const { field, update } = live({
@@ -1291,6 +1301,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
         onQueue,
         attachments,
         models,
+        efforts,
         tools: [
           { id: "web", label: "Web search" },
           { id: "tests", label: "Run tests" },
@@ -1298,7 +1309,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
         defaultActiveTools: ["tests", "gone"],
       });
       await typeInto(field, "Next{Enter}");
-      const choices = { attachments, tools: ["tests"], model: "fast" };
+      const choices = { attachments, tools: ["tests"], model: "fast", effort: "low" };
       expect(onQueue).toHaveBeenLastCalledWith(["Next"], "Next", choices);
       update({ model: "deep" });
       await typeInto(field, "Again{Enter}");
@@ -1316,6 +1327,58 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       update({ models: [] });
       await typeInto(field, "On{Enter}");
       expect(onSubmit).toHaveBeenLastCalledWith(["On"], "On", noChoices);
+    });
+
+    test("has no effort button until the app gives efforts, and then one after the model", () => {
+      const { root, update } = live({ models });
+      const pickers = () =>
+        [...root.querySelectorAll(".culmen-model-picker")].map((each) =>
+          each.getAttribute("aria-label"),
+        );
+      expect(pickers()).toEqual(["Model: Fast"]);
+      update({ efforts });
+      expect(pickers()).toEqual(["Model: Fast", "Effort: Low"]);
+      update({ effortLabel: "Thinking", effort: "high" });
+      expect(pickers()).toEqual(["Model: Fast", "Thinking: High"]);
+      update({ efforts: [] });
+      expect(pickers()).toEqual(["Model: Fast"]);
+    });
+
+    test("keeps the picked effort and sends it, and a refused one changes nothing", async () => {
+      const onSubmit = vi.fn();
+      const onEffortChange = vi.fn();
+      const { root, field, update } = live({ efforts, onSubmit, onEffortChange });
+      const effort = root.querySelector<HTMLElement>(".culmen-prompt-editor__effort")!;
+      const pick = async (index: number) => {
+        await userEvent.click(effort);
+        await optionsShow(2);
+        await userEvent.click(options()[index]!);
+        await optionsShow(0);
+      };
+      await pick(1);
+      expect(onEffortChange).toHaveBeenLastCalledWith("high", expect.anything());
+      expect(effort.getAttribute("aria-label")).toBe("Effort: High");
+      await typeInto(field, "Go{Enter}");
+      expect(onSubmit).toHaveBeenLastCalledWith(["Go"], "Go", { ...noChoices, effort: "high" });
+      update({
+        onEffortChange: (_: string, details: ChangeDetails) => details.cancel(),
+      });
+      await pick(0);
+      expect(effort.getAttribute("aria-label")).toBe("Effort: High");
+    });
+
+    test("follows the effort of the app, and shows and sends only one still offered", async () => {
+      const onSubmit = vi.fn();
+      const { root, field, update } = live({ efforts, effort: "high", onSubmit });
+      const effort = root.querySelector<HTMLElement>(".culmen-prompt-editor__effort")!;
+      await userEvent.click(effort);
+      await optionsShow(2);
+      await userEvent.click(options()[0]!);
+      expect(effort.getAttribute("aria-label")).toBe("Effort: High");
+      update({ efforts: efforts.slice(0, 1) });
+      expect(effort.getAttribute("aria-label")).toBe("Effort: Low");
+      await typeInto(field, "Go{Enter}");
+      expect(onSubmit).toHaveBeenLastCalledWith(["Go"], "Go", { ...noChoices, effort: "low" });
     });
 
     test("queues the next message while a response streams and takes one back", async () => {
@@ -1445,8 +1508,8 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     test("fits 320 CSS pixels with every control and long tokens", () => {
       const { root } = live(
         {
-          models,
-          model: "fast",
+          models: [{ value: "fast", label: "A model with a rather long name" }],
+          efforts: [{ value: "high", label: "Extra high for the hardest work" }],
           onAttach: () => {},
           start: "Tools",
           end: "Voice",
