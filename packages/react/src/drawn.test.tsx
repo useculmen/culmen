@@ -17,6 +17,7 @@ import { useState, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, onTestFinished, test } from "vitest";
 import { AccessList } from "./access-list/access-list.tsx";
 import { ActivityLog } from "./activity-log/activity-log.tsx";
+import { ChangeHistory } from "./change-history/change-history.tsx";
 import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { loadPanel } from "./color-picker/load-panel.ts";
 import { Conversation } from "./conversation/conversation.tsx";
@@ -587,6 +588,21 @@ test("DataImport draws only the row that is skipped, and the row that a check fi
   await expect.poll(isQuiet).toBe(true);
   const checked = await componentsDrawn(() => answer!([{ row: 0, message: "Taken." }]));
   expect(timesDrawn(checked, "Line", "Rows")).toEqual([1, 0]);
+});
+
+const noteEntries = (value: string) =>
+  ten.map((at) => ({
+    id: `${at}`,
+    time: `2026-03-09T0${9 - at}:00Z`,
+    changes: [{ field: "note", before: "Old", after: at === 3 ? value : "New" }],
+  }));
+
+test("ChangeHistory draws only the entry that changes", async () => {
+  const set = await show(noteEntries("First"), (given) => (
+    <ChangeHistory label="Note history" entries={given} onRestore={() => {}} />
+  ));
+  expect(timesDrawn(await set(noteEntries("First")), "Entry")).toEqual([0]);
+  expect(timesDrawn(await set(noteEntries("Second")), "Entry")).toEqual([1]);
 });
 
 test("TerminalOutput draws only the text that arrives", async () => {

@@ -55,6 +55,7 @@ export default defineSpec({
     "Dated events still to come beside past ones, such as the milestones of a project",
   ],
   doNotUseWhen: [
+    "Showing which fields of a record changed, by whom and from what to what: use ChangeHistory",
     "Showing what an agent is doing now, with new entries announced: use ActivityLog",
     "Showing where a person is in a process with a fixed number of steps: use Stepper",
     "Comparing or sorting events by their fields: use DataTable",

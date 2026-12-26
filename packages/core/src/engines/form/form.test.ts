@@ -232,3 +232,16 @@ test("the problems of a form that was read fit what a save returns", () => {
     NonNullable<ReadFormData<typeof typed>["problems"]>[number]["field"]
   >().toEqualTypeOf<"email" | "stops" | `email.${string}` | `stops.${string}` | undefined>();
 });
+
+const inKolkata = (field: Parameters<typeof fieldText>[0], value: unknown) =>
+  fieldText(field, value, "en-US", undefined, "Asia/Kolkata");
+
+test("shows a time in the given zone, also in the rows of a list", () => {
+  const at = { name: "at", label: "At", type: "date-time" } as const;
+  expect(inKolkata(at, "2026-10-14T20:00:00Z")).toBe("Oct 15, 2026, 1:30 AM");
+  expect(fieldText(at, "2026-10-14T20:00:00Z", "en-US", undefined, "UTC")).toBe(
+    "Oct 14, 2026, 8:00 PM",
+  );
+  const stops = { name: "stops", label: "Stops", type: "list", fields: [at] } as const;
+  expect(inKolkata(stops, [{ at: "2026-10-14T20:00:00Z" }])).toBe("Oct 15, 2026, 1:30 AM");
+});

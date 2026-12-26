@@ -60,6 +60,7 @@ export default defineSpec({
     "The person wants a record of what an agent already did, such as files read, commands run and errors met",
   ],
   doNotUseWhen: [
+    "Showing which fields of a record changed, from what to what: use ChangeHistory",
     "Showing steps that are still ahead: use Plan",
     "Showing the input and output of one tool call: use ToolCall",
     "Showing a short message that goes away: use Toast",
