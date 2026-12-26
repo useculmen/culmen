@@ -6,7 +6,7 @@ export default defineSpec({
   status: "beta",
   since: "0.2",
   summary:
-    "A Table with sortable columns, filters, groups, nested rows, row selection and pages, driven by TanStack Table's core and announced to screen readers. People can choose, move and resize the columns, and selected rows can have actions.",
+    "A Table with sortable columns, filters, groups, nested rows, row selection and pages, driven by TanStack Table's core and announced to screen readers. People can choose, move and resize the columns and export the rows to a CSV or Excel file, and selected rows can have actions.",
   behavior: [
     "cell and rowDetail update in place when a row gets new data, so a field or a button in them keeps its text and focus. The row they get always reads the newest data. Compare rows by id, not by identity.",
     "With getRowId, new data keeps the person on their page while at least half of the rows on it are still in the data, such as when a live list is refreshed or a row is deleted. When every row on the last page is deleted, the page before shows. A sort, a filter or other rows go back to the first page. An app that sets page decides for itself.",
@@ -30,6 +30,15 @@ export default defineSpec({
     "width, minWidth and columnWidths only do something with columnResize, and are in rem. Without it, the content decides how wide a column is. With it, a column with neither a width nor an entry in columnWidths takes an equal share of what is left, and at least its minWidth or 8rem. When the columns do not fit, the table scrolls sideways.",
     "Dragging the edge of a column also sets the width of the columns before it that had none, so the edge stays under the pointer. A width stays between minWidth, or 4rem, and 60rem.",
     "With stickyHeader the table has no frame that scrolls, so columns wider than the page make the page scroll sideways.",
+    "With exportFormats, a button in the toolbar writes the rows to a CSV or Excel file in the browser: every row that passes the filters, on every page, in sort order, or only the selected ones. With one format and nothing selected, one press exports at once. The code that writes the file loads on first use.",
+    "The file holds the columns that are shown, in the order they are shown, without a totals row. A cell holds the value of the column, not what cell draws. Set exportValue on a column to write something else, or to false to leave it out, and type to date on a column of days, so that they have no time.",
+    "In an Excel file, groups and nested rows become an outline, and nested rows are there also when they are closed. A CSV file has no groups and no levels. A row above a match, which a filter keeps to show the place, is exported too.",
+    "The export of the selected rows holds as many rows as the bar for them counts, so also those that a filter hides. An id that is not in the data has no row to export.",
+    "exportName names the file and is the caption unless it is set. Above exportLimit rows, 100,000 unless it is set, no file is written and the table says how many there are.",
+    "onExport gets the request, with the columns, the sort, the filters and the selected ids, before anything is written. Cancel it when the app makes the file itself, such as on a server.",
+    "A manual table does not have the rows of other pages. Give it exportRows, which returns the rows of the request in order, all at once or page by page, or onExport when a server makes the file. Without either it shows no export button. Return the rows of a group next to each other. When every matching row is selected, the request asks for all rows.",
+    "With getSubRows, exportRows returns the top rows, and the nested ones are read from them with getSubRows. For the selected rows, return every selected row, with or without its parent: of the nested rows only the selected ones are written. A row with an id of getRowId is written once, so return a parent before a child that you also return on its own.",
+    "While an export runs, the table shows how far it is and a button to cancel it. When the rows cannot be read, it says so, offers to try again and passes the error to reportError.",
     "Unselecting a row or a page, clearing, changing filters or removing ids from a controlled selection sets allRowsSelected back to false and keeps only the ids the table has. Pass a manual table the same filters as the server, or control allRowsSelected and reset it when the query changes.",
   ],
   parts: {
@@ -37,6 +46,9 @@ export default defineSpec({
     toolbar: { element: "div" },
     tools: { element: "div" },
     columns: { element: "button" },
+    export: { element: "button" },
+    exportStatus: { element: "div" },
+    exportCancel: { element: "button" },
     scroll: { element: "div" },
     table: { element: "table" },
     sort: { element: "button" },
@@ -82,6 +94,12 @@ export default defineSpec({
       of: {
         key: { type: "string", required: true, holds: "The field of a row that it shows" },
         header: { type: "string", required: true, holds: "What its header says" },
+        type: {
+          type: "option",
+          options: ["choice", "text", "number", "date"],
+          holds:
+            "What its values are. With date, a day such as 2026-03-01 is exported as a date without a time",
+        },
         align: {
           type: "option",
           options: ["start", "end"],
@@ -160,16 +178,25 @@ export default defineSpec({
     rowDetail: "Draws the detail of a row, shown under it when a button on the row opens it",
     rowExpandable:
       "Whether a row has detail to open; default every row. With getSubRows alone, true also gives a button to a row whose rows are still to load",
+    exportFormats:
+      "The files that a person can export the rows to, csv or xlsx; with one or more, the toolbar shows an Export button",
+    exportName: "The name of the exported file, without its ending; default the caption",
+    exportLimit: "The most rows in one file; default 100,000. Above it no file is written",
+    onExport:
+      "Runs with the format, rows, columns, filters and sorting asked for, before the file is written; cancel the details to write it somewhere else, such as on the server",
+    exportRows:
+      "Returns the rows that a request asks for, all at once or page by page; a manual table needs it, because its data is one page",
   },
   spoken: {
-    "A person sorts, selects or changes the page, rows load, or a menu moves or resizes a column": {
-      says: {
-        holds:
-          "The sorting, the number selected, the page, that rows load, or the new place or width of the column",
+    "A person sorts, selects or changes the page, rows load, a menu moves or resizes a column, or an export starts or ends":
+      {
+        says: {
+          holds:
+            "The sorting, the number selected, the page, that rows load, the new place or width of the column, or that the export runs, is done with the number of rows, failed and why, or is canceled",
+        },
+        priority: "next",
+        level: "quiet",
       },
-      priority: "next",
-      level: "quiet",
-    },
   },
   markup: {
     html: '<div class="culmen-data-table"><div class="culmen-data-table__scroll" role="group" aria-label="Team members" tabindex="0"><table class="culmen-table culmen-data-table__table"><caption class="culmen-table__caption">Team members</caption><thead class="culmen-table__head"><tr class="culmen-table__row"><th class="culmen-table__header" scope="col" aria-sort="none"><button class="culmen-data-table__sort" type="button">Name</button></th><th class="culmen-table__header" scope="col">Role</th><th class="culmen-table__header" scope="col" aria-sort="none" data-align="end"><button class="culmen-data-table__sort" type="button">Age</button></th></tr></thead><tbody class="culmen-table__body"><tr class="culmen-table__row"><td class="culmen-table__cell">Ada Lovelace</td><td class="culmen-table__cell">Engineer</td><td class="culmen-table__cell" data-align="end">36</td></tr><tr class="culmen-table__row"><td class="culmen-table__cell">Grace Hopper</td><td class="culmen-table__cell">Admiral</td><td class="culmen-table__cell" data-align="end">85</td></tr><tr class="culmen-table__row"><td class="culmen-table__cell">Alan Turing</td><td class="culmen-table__cell">Researcher</td><td class="culmen-table__cell" data-align="end">41</td></tr></tbody></table></div><div class="culmen-data-table__footer"><nav class="culmen-pagination" aria-label="Pagination"><ul class="culmen-pagination__list"><li class="culmen-pagination__item"><a class="culmen-pagination__step" role="link" tabindex="-1" aria-disabled="true" data-step="previous" data-disabled>Previous</a></li><li class="culmen-pagination__item"><a class="culmen-pagination__link" href="?page=1" aria-label="Page 1" aria-current="page" data-current>1</a></li><li class="culmen-pagination__item"><a class="culmen-pagination__link" href="?page=2" aria-label="Page 2">2</a></li><li class="culmen-pagination__item"><a class="culmen-pagination__step" href="?page=2" data-step="next">Next</a></li></ul></nav></div><div class="culmen-data-table__status" aria-live="polite"></div></div>',
@@ -195,11 +222,13 @@ export default defineSpec({
     "data-moving",
     "data-drop",
     "data-resizing",
+    "data-status",
   ],
   cssVars: ["--culmen-data-table-sort-indicator", "--culmen-data-table-indent"],
   keyboard: {
-    Tab: "move between the column menu, the sort buttons, the options buttons of the columns, the detail buttons, the row checkboxes, the rows-per-page select and the pages",
-    ArrowDown: "open the menu of the focused options button, which moves and resizes its column",
+    Tab: "move between the column menu, the export button, the sort buttons, the options buttons of the columns, the detail buttons, the row checkboxes, the rows-per-page select and the pages",
+    ArrowDown:
+      "open the menu of the focused options button, which moves and resizes its column, or of the export button",
     Escape: "put back the column that is being dragged, or its width",
     Enter:
       "sort by the focused column, then reverse it, or show and hide the focused row's detail or nested rows",
@@ -225,6 +254,7 @@ export default defineSpec({
     "Text of very different lengths, or columns people compare side by side: set columnResize and columnMove, and keep columnOrder and columnWidths where the person's other settings are",
     "Acting on several rows at once: set selectable and bulkActions. A selected row stays selected when a filter hides it, and the bar says how many are not shown",
     "Acting on more rows than one page holds: set selectAllRows",
+    "People who take the rows into a spreadsheet: set exportFormats. For a manual table, give exportRows too",
     "Rows that a server sorts, filters and pages: set manual and rowCount. Groups then hold only the rows of the page and show no count",
   ],
   doNotUseWhen: [

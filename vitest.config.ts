@@ -369,6 +369,11 @@ export default defineConfig({
         test: { name: "icons", include: ["src/**/*.browser.test.ts"], browser: browser() },
       },
       {
+        root: "packages/core",
+        plugins: [direct],
+        test: { name: "core", include: ["src/**/*.browser.test.ts"], browser: browser() },
+      },
+      {
         root: "packages/css",
         plugins: [direct],
         test: { name: "css", include: ["src/**/*.test.ts"], browser: browser() },

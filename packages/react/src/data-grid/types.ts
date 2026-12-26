@@ -2,6 +2,7 @@ import type { ChangeDetails, ReferenceProps, SpecProps } from "@culmen/core";
 import type { DataTableSort } from "@culmen/core/data-table";
 import type { CellChange, GridColumn, RowSource } from "@culmen/core/engines/grid";
 import type { StagedChanges } from "@culmen/core/engines/operate";
+import type { ExportFormat, ExportRequest } from "@culmen/core/engines/export";
 import type { FilterRule } from "@culmen/core/filter";
 import type spec from "@culmen/core/specs/data-grid";
 import type { UrlLink } from "@culmen/core/url-state";
@@ -36,6 +37,10 @@ export interface DataGridProps<T extends object>
   staged?: StagedChanges | undefined;
   isOutline?: boolean | undefined;
   empty?: ReactNode;
+  toolbar?: ReactNode;
+  exportFormats?: readonly ExportFormat[] | undefined;
+  exportName?: string | undefined;
+  exportLimit?: number | undefined;
   onSortChange?: ((sort: DataTableSort | null, details: ChangeDetails) => void) | undefined;
   onColumnOrderChange?: ((order: string[], details: ChangeDetails) => void) | undefined;
   onColumnWidthsChange?:
@@ -43,5 +48,6 @@ export interface DataGridProps<T extends object>
     | undefined;
   onCollapsedGroupsChange?: ((keys: readonly string[], details: ChangeDetails) => void) | undefined;
   onCellsChange?: ((changes: readonly CellChange[], details: ChangeDetails) => void) | undefined;
+  onExport?: ((request: ExportRequest, details: ChangeDetails) => void) | undefined;
   className?: string | undefined;
 }

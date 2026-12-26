@@ -1,5 +1,6 @@
 import "@culmen/css/badge.css";
 import "@culmen/css/data-grid.css";
+import "@culmen/css/filter-bar.css";
 import {
   createMemoryRows,
   writeToRows,
@@ -7,6 +8,7 @@ import {
   type RowSource,
 } from "@culmen/core/engines/grid";
 import { createStagedChanges } from "@culmen/core/engines/operate";
+import type { FilterField, GridFilter } from "@culmen/core/filter";
 import spec from "@culmen/core/specs/data-grid";
 import { createReferences, type Reference } from "@culmen/core";
 import { useEffect, useRef, useState } from "react";
@@ -15,6 +17,7 @@ import { Button } from "../button/button.tsx";
 import { Badge } from "../badge/badge.tsx";
 import type { BadgeVariant } from "../badge/types.ts";
 import { changeFrom } from "@culmen/core/controls";
+import { FilterBar } from "../filter-bar/filter-bar.tsx";
 import { DataGrid } from "./data-grid.tsx";
 import type { DataGridColumnProps, DataGridProps } from "./types.ts";
 
@@ -158,6 +161,33 @@ export const ArrangedColumns: Story = {
       ...more.map((column) => ({ ...column, bands: ["Follow-up"] })),
     ],
   },
+};
+
+const byStatus: GridFilter = { key: "status", operator: "is", values: ["Sent", "Late"] };
+
+const filterFields: FilterField[] = [
+  { key: "customer", label: "Customer", options: customers },
+  { key: "status", label: "Status", options: Object.keys(statuses) },
+];
+
+function Filtered(props: DataGridProps<Invoice>) {
+  const [filters, setFilters] = useState<readonly GridFilter[]>([byStatus]);
+  return (
+    <DataGrid
+      {...props}
+      filters={filters}
+      toolbar={<FilterBar fields={filterFields} filters={filters} onFiltersChange={setFilters} />}
+    />
+  );
+}
+
+export const ToolbarWithExport: Story = {
+  args: { exportFormats: ["csv", "xlsx"] },
+  render: (args) => (
+    <div style={{ inlineSize: "42rem", blockSize: "22rem" }}>
+      <Filtered {...args} />
+    </div>
+  ),
 };
 
 export const HundredThousandRows: Story = {

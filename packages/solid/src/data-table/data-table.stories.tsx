@@ -240,6 +240,63 @@ export const ColumnMoveAndResize: Story = {
   ),
 };
 
+interface Order {
+  id: string;
+  customer: string;
+  placed: string;
+  total: number;
+}
+
+const orders: Order[] = [
+  { id: "A-1042", customer: "Northwind Books", placed: "2026-03-01", total: 316 },
+  { id: "A-1043", customer: "Harbor Coffee", placed: "2026-03-02", total: 242.5 },
+  { id: "A-1044", customer: "Juniper Studio", placed: "2026-03-02", total: 837 },
+  { id: "A-1045", customer: "Alder & Finch", placed: "2026-03-04", total: 874 },
+  { id: "A-1046", customer: "Meridian Labs", placed: "2026-03-05", total: 721.25 },
+  { id: "A-1047", customer: "Copper Lane", placed: "2026-03-08", total: 129 },
+];
+
+const orderFields = [{ key: "total", label: "Total", type: "number" as const }];
+
+function Orders() {
+  const [filters, setFilters] = createSignal<readonly GridFilter[]>([]);
+  return (
+    <div style={{ "inline-size": "38rem", "max-inline-size": "100%" }}>
+      <DataTable
+        caption="Orders in March"
+        data={orders}
+        getRowId={(order) => order.id}
+        defaultPageSize={5}
+        exportFormats={["csv", "xlsx"]}
+        columnChoice
+        selectable
+        defaultSelection={["A-1043", "A-1044"]}
+        filters={filters()}
+        toolbar={
+          <FilterBar fields={orderFields} filters={filters()} onFiltersChange={setFilters} />
+        }
+        columns={[
+          { key: "id", header: "Order", nowrap: true },
+          { key: "customer", header: "Customer", sortable: true },
+          { key: "placed", header: "Placed", type: "date", nowrap: true, sortable: true },
+          {
+            key: "total",
+            header: "Total",
+            sortable: true,
+            align: "end",
+            cell: ({ total }) => money.format(total),
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+export const ExportRows: Story = {
+  parameters: { screenshot: { width: 640, height: 480 } },
+  render: () => <Orders />,
+};
+
 const exportRows = (ids: () => readonly string[]) => (
   <Button variant="outline" size="sm">
     Export {ids().length}

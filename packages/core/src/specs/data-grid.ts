@@ -40,10 +40,21 @@ export default defineSpec({
     "With onRefer and a surface name, a person can refer to the selected cells or rows. A reference holds ids, so it means the same rows after a sort or a filter, and at most 1,000 cells.",
     "With references from createReferences, a reference can be shown in the grid: it scrolls there, opens a closed group and draws a dashed outline. The focus moves only when a person pressed. A target that a filter hides stays hidden, and the grid says so.",
     "Showing a row that is not loaded yet needs locate on the source. It gives the position of each row id in the given order, and the groups that hide it. createMemoryRows has it.",
+    "Put a FilterBar or other controls in toolbar. It sits above the headers and outside the grid, so its controls keep their own tab stops while the rows scroll below.",
+    "exportFormats adds an Export button to the toolbar that writes a CSV or Excel file in the browser. The file holds every row that passes the filters, in the order they are sorted and grouped, also the rows that are not loaded and the ones in closed groups. The total rows of an outline are in the Excel file and not in the CSV file, and they do not count as rows. With a range of cells, the person can also export only its rows. The columns follow their order in the grid, and a header with bands takes their names too.",
+    "The file holds an edit that is not saved yet, as the grid shows it. A staged change is left out until the person keeps it.",
+    "exportValue on a column gives another value for the file, or false to leave the column out. exportName names the file and is the label of the grid when it is not set. exportLimit is the most rows in one file, 100,000 when it is not set. Above it no file is written, and the grid says so.",
+    "While an export runs, the toolbar shows how far it is and a button to cancel it. When the rows cannot be read, it says so, offers to try again and passes the error to reportError.",
+    "onExport hears each export before it starts. Cancel it when a server makes the file. For a range, selection holds the ids of its rows, or nothing when some of them are not loaded.",
     "Rows out of view are not in the page, so the browser's find in page does not see them. Offer a FilterBar when people need to search.",
   ],
   parts: {
     root: { element: "div" },
+    toolbar: { element: "div" },
+    tools: { element: "div" },
+    export: { element: "button" },
+    "export-status": { element: "div" },
+    "export-cancel": { element: "button" },
     viewport: { element: "div" },
     head: { element: "div" },
     header: { element: "div" },
@@ -108,6 +119,13 @@ export default defineSpec({
       "The registry the grid joins under surface, so that a reference can be checked and shown",
     onRefer:
       "Runs with a reference to the chosen cells or rows; adds the controls that make one, and needs surface",
+    toolbar: "Controls above the grid, such as a FilterBar",
+    exportFormats:
+      "The files that a person can export the rows to, csv or xlsx; with one or more, the toolbar shows an Export button",
+    exportName: "The name of the exported file, without its ending; default the label of the grid",
+    exportLimit: "The most rows in one file; default 100,000. Above it no file is written",
+    onExport:
+      "Runs with the format, rows, columns, filters and sorting asked for, before the file is written; cancel the details to write it somewhere else",
   },
   references: {
     cells: {
@@ -120,7 +138,7 @@ export default defineSpec({
     },
   },
   spoken: {
-    "A person sorts, selects, edits or arranges columns from the menu, or something is not saved or loaded":
+    "A person sorts, selects, edits, exports or arranges columns from the menu, or something is not saved or loaded":
       {
         says: { holds: "What changed, or what went wrong" },
         priority: "next",
@@ -214,6 +232,7 @@ export default defineSpec({
     "Thousands of rows to scroll through and sort, from memory or from a server",
     "Rows that several people or agents change at the same time",
     "Many columns, with the ones that name a row kept in view by pin",
+    "Records that people take to a spreadsheet, with exportFormats",
     "Wide records whose columns each person arranges and resizes to suit their work",
   ],
   doNotUseWhen: [

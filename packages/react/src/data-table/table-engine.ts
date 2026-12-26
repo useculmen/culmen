@@ -11,6 +11,7 @@ import {
   countedRows,
   createDataTable,
   currentSort,
+  dataTableRequest,
   pageAnnouncement,
   pageGroups,
   pageSizeAnnouncement,
@@ -25,8 +26,11 @@ import {
   type DataTableState,
 } from "@culmen/core/data-table";
 import type { ColumnWidths } from "@culmen/core/engines/columns";
+import type { ExportFormat, ExportRequest, ExportTable } from "@culmen/core/engines/export";
 import { flushSync } from "react-dom";
-import type { DataTableProps } from "./types.ts";
+import type { DataTableColumnProps, DataTableProps } from "./types.ts";
+
+const loadExport = () => import("@culmen/core/engines/export");
 
 export interface OwnState {
   sort: DataTableSort | null;
@@ -131,7 +135,7 @@ export function createTableEngine<T extends object>(
     else say(status);
   };
 
-  const { table, control, update, change, selected } = createDataTable<T>({
+  const { table, control, update, change, selected, exportSource } = createDataTable<T>({
     onSortChange: (sort, details) => {
       props.onSortChange?.(sort, details);
       if (details.canceled) return;
@@ -306,8 +310,51 @@ export function createTableEngine<T extends object>(
       return read(props, own);
     };
 
+  const requestExport = (
+    format: ExportFormat,
+    rows: ExportRequest["rows"],
+    columns: readonly DataTableColumnProps<T>[],
+  ) => {
+    place(props, own);
+    return dataTableRequest(
+      { format, rows, name: props.exportName ?? props.caption },
+      {
+        columns,
+        sort: currentSort(table),
+        filters: props.filters,
+        groupBy: props.groupBy,
+        ids: selected().ids,
+        isEveryRow: hasEveryRow(),
+      },
+    );
+  };
+
+  const exportTable = async (asked: ExportRequest): Promise<ExportTable> => {
+    place(props, own);
+    const from = exportSource(asked.rows);
+    const { columns, columnResize, columnWidths, exportRows } = props;
+    const options = {
+      request: asked,
+      columns,
+      noGroup: t("dataTable.noGroup"),
+      widths: columnResize ? (columnWidths ?? own.widths) : undefined,
+      exportRows,
+    };
+    const { dataTableExport } = await loadExport();
+    return dataTableExport(from, options);
+  };
+
+  const askExport = (asked: ExportRequest, details: ChangeDetails) => {
+    props.onExport?.(asked, details);
+    if (props.manual && !props.exportRows && !details.canceled) details.cancel();
+  };
+
   return {
     own,
+    requestExport,
+    exportTable,
+    askExport,
+    say: act(sayAgain),
     read,
     commit: (
       { props: next, source, askedPage: page, pageCount }: TableShown<T>,

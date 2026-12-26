@@ -1,5 +1,6 @@
 import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type { DataTableColumn, DataTableSort, SubRowsOf } from "@culmen/core/data-table";
+import type { ExportFormat, ExportRequest, ExportRowsOf } from "@culmen/core/engines/export";
 import type { FilterRule } from "@culmen/core/filter";
 import type spec from "@culmen/core/specs/data-table";
 import type { ComponentPropsWithRef, ReactNode } from "react";
@@ -40,6 +41,11 @@ export interface DataTableOptions<T extends object> extends DataTableSpecProps {
   defaultColumnOrder?: readonly string[] | undefined;
   columnWidths?: Readonly<Record<string, number>> | undefined;
   defaultColumnWidths?: Readonly<Record<string, number>> | undefined;
+  exportFormats?: readonly ExportFormat[] | undefined;
+  exportName?: string | undefined;
+  exportLimit?: number | undefined;
+  onExport?: ((request: ExportRequest, details: ChangeDetails) => void) | undefined;
+  exportRows?: ExportRowsOf<T> | undefined;
   toolbar?: ReactNode;
   bulkActions?: ((ids: readonly string[], allRows: boolean) => ReactNode) | undefined;
   allRowsSelected?: boolean | undefined;

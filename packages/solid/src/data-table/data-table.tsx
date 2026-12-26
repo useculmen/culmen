@@ -24,6 +24,7 @@ import {
   countedRows,
   createDataTable,
   currentSort,
+  dataTableRequest,
   isRowChecked,
   openRows,
   pageAnnouncement,
@@ -46,6 +47,7 @@ import {
   type ChangeDetails,
   type SpecProps,
 } from "@culmen/core";
+import type { ExportFormat, ExportRequest, ExportRowsOf } from "@culmen/core/engines/export";
 import type { FilterRule } from "@culmen/core/filter";
 import type spec from "@culmen/core/specs/data-table";
 import { columnsIcon } from "@culmen/icons";
@@ -60,6 +62,7 @@ import { useMessages } from "../locale/locale.tsx";
 import { createSpeaker } from "../speaker.ts";
 import { createColumnArrangement } from "./column-arrangement.ts";
 import { ColumnLabel, ColumnTools } from "./column-tools.tsx";
+import { ExportControl } from "../export-control.tsx";
 
 type DataTableSpecProps = SpecProps<typeof spec>;
 
@@ -103,6 +106,11 @@ export interface DataTableProps<T extends object>
   defaultColumnOrder?: readonly string[];
   columnWidths?: Readonly<Record<string, number>>;
   defaultColumnWidths?: Readonly<Record<string, number>>;
+  exportFormats?: readonly ExportFormat[];
+  exportName?: string;
+  exportLimit?: number;
+  onExport?: (request: ExportRequest, details: ChangeDetails) => void;
+  exportRows?: ExportRowsOf<T>;
   toolbar?: JSX.Element;
   bulkActions?: (ids: Accessor<readonly string[]>, allRows: Accessor<boolean>) => JSX.Element;
   allRowsSelected?: boolean;
@@ -217,6 +225,11 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     "defaultColumnWidths",
     "onColumnOrderChange",
     "onColumnWidthsChange",
+    "exportFormats",
+    "exportName",
+    "exportLimit",
+    "onExport",
+    "exportRows",
     "class",
   );
   const [status, setStatus] = createSignal("");
@@ -230,7 +243,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       return next;
     },
   );
-  const { table, control, update, change, selected } = untrack(() =>
+  const { table, control, update, change, selected, exportSource } = untrack(() =>
     createDataTable<T>({
       defaultSort: props.sort === undefined ? props.defaultSort : props.sort,
       defaultPage: props.page ?? props.defaultPage,
@@ -333,15 +346,11 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   const hidden = () => props.hiddenColumns ?? ownHidden();
   const hasDetailColumn = () => Boolean(props.rowDetail && !props.getSubRows);
   const leading = () => (hasDetailColumn() ? 1 : 0) + (props.selectable ? 1 : 0);
-  const arrangement = createColumnArrangement(props, {
-    columns,
-    hidden,
-    leading,
-    say: (text) => {
-      if (text === untrack(status)) announce(text, { level: "quiet" });
-      else setStatus(text);
-    },
-  });
+  const say = (text: string) => {
+    if (text === untrack(status)) announce(text, { level: "quiet" });
+    else setStatus(text);
+  };
+  const arrangement = createColumnArrangement(props, { columns, hidden, leading, say });
   const shownColumns = arrangement.shown;
   const hasColumnTools = () => Boolean(props.columnMove || props.columnResize);
   const shownHeaders = createMemo(() =>
@@ -417,6 +426,36 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     if (allRows() && !requestAllRows(false, details)) return;
     change(details, () => table.resetRowSelection(true));
   };
+  const exportFormats = () =>
+    props.manual && !props.exportRows && !props.onExport ? [] : (props.exportFormats ?? []);
+  const requestExport = (format: ExportFormat, wanted: ExportRequest["rows"]) =>
+    dataTableRequest(
+      { format, rows: wanted, name: props.exportName ?? props.caption },
+      {
+        columns: shownColumns(),
+        sort: state().sort,
+        filters: filters(),
+        groupBy: props.groupBy,
+        ids: selectedIds(),
+        isEveryRow: allRows(),
+      },
+    );
+  const askExport = (request: ExportRequest, details: ChangeDetails) => {
+    props.onExport?.(request, details);
+    if (props.manual && !props.exportRows && !details.canceled) details.cancel();
+  };
+  const exportTable = async (request: ExportRequest) => {
+    const from = exportSource(request.rows);
+    const options = {
+      request,
+      columns: columns(),
+      noGroup: t("dataTable.noGroup"),
+      widths: props.columnResize ? arrangement.widths() : undefined,
+      exportRows: props.exportRows,
+    };
+    const { dataTableExport } = await import("@culmen/core/engines/export");
+    return dataTableExport(from, options);
+  };
   const offersAllRows = () =>
     Boolean(props.selectable && props.selectAllRows) &&
     state().allSelected &&
@@ -488,7 +527,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       class={["culmen-data-table", props.class]}
       data-selectable={props.selectable ? "" : undefined}
     >
-      <Show when={toolbar() !== undefined || props.columnChoice}>
+      <Show when={toolbar() !== undefined || props.columnChoice || exportFormats().length > 0}>
         <div class="culmen-data-table__toolbar">
           <div class="culmen-data-table__tools">{toolbar()}</div>
           <Show when={props.columnChoice}>
@@ -516,6 +555,18 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                 />
               )}
             </Show>
+          </Show>
+          <Show when={exportFormats().length > 0}>
+            <ExportControl
+              block="culmen-data-table"
+              formats={exportFormats()}
+              selected={selectedCount() || null}
+              limit={props.exportLimit}
+              request={requestExport}
+              table={exportTable}
+              onExport={askExport}
+              say={say}
+            />
           </Show>
         </div>
       </Show>

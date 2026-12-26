@@ -9,7 +9,16 @@ import { expectNoAxeViolations } from "@culmen/conformance/overlay";
 import type { ChangeDetails } from "@culmen/core";
 import type { DataTableSort } from "@culmen/core/data-table";
 import type { GridFilter } from "@culmen/core/filter";
-import { startTransition, Suspense, use, useEffect, useLayoutEffect, useState } from "react";
+import {
+  Activity,
+  startTransition,
+  Suspense,
+  use,
+  useEffect,
+  useLayoutEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import { flushSync } from "react-dom";
 import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
@@ -1177,6 +1186,70 @@ describe("new rows", () => {
     slow.resolve("late");
     await expect.poll(() => rowNames(root)).toEqual(["Grace"]);
   });
+});
+
+const never = new Promise<never>(() => {});
+
+let shownAgain: PromiseWithResolvers<unknown>;
+
+function Waiting({ on }: { on: Promise<unknown> | null }) {
+  if (on) use(on);
+  return null;
+}
+
+test.each<[string, (isHidden: boolean, table: ReactNode) => ReactNode]>([
+  [
+    "a Suspense boundary that suspends again",
+    (isHidden, table) => (
+      <Suspense fallback={<p>Loading</p>}>
+        {table}
+        <Waiting on={isHidden ? shownAgain.promise : null} />
+      </Suspense>
+    ),
+  ],
+  [
+    "an Activity",
+    (isHidden, table) => <Activity mode={isHidden ? "hidden" : "visible"}>{table}</Activity>,
+  ],
+])("an export that %s hides is idle when it shows again", async (_, around) => {
+  shownAgain = Promise.withResolvers();
+  const root = document.body.appendChild(document.createElement("div"));
+  const signals: AbortSignal[] = [];
+  const exportRows = (_request: unknown, signal: AbortSignal) => {
+    signals.push(signal);
+    return never;
+  };
+  const { dispose, set } = mountWith(
+    false,
+    (isHidden) =>
+      around(
+        isHidden,
+        <DataTable
+          caption="People"
+          data={[{ id: "Ada" }]}
+          columns={[{ key: "id", header: "Name" }]}
+          manual
+          exportFormats={["csv"]}
+          exportRows={exportRows}
+        />,
+      ),
+    root,
+  );
+  onTestFinished(() => {
+    dispose();
+    root.remove();
+  });
+  const button = () => root.querySelector<HTMLButtonElement>(".culmen-data-table__export")!;
+  await userEvent.click(button());
+  await expect.poll(() => signals.length).toBe(1);
+  set(true);
+  expect(signals[0]!.aborted).toBe(true);
+  set(false);
+  shownAgain.resolve(null);
+  await expect.poll(() => button().checkVisibility()).toBe(true);
+  await expect.poll(() => button().hasAttribute("data-loading")).toBe(false);
+  await userEvent.click(button());
+  await expect.poll(() => signals.length).toBe(2);
 });
 
 test("a column can keep its text on one line, and draw nothing for a value", () => {

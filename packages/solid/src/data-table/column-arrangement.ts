@@ -105,6 +105,7 @@ export function createColumnArrangement<T extends object>(
   return {
     ordered,
     shown,
+    widths,
     layout,
     resizing,
     dropOn: (key: string) => {

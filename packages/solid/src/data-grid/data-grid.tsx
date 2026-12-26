@@ -2,6 +2,7 @@ import {
   For,
   Repeat,
   Show,
+  children,
   createEffect,
   createMemo,
   createSignal,
@@ -28,6 +29,7 @@ import {
   type SpecProps,
 } from "@culmen/core";
 import type { DataTableSort } from "@culmen/core/data-table";
+import type { ExportFormat, ExportRequest } from "@culmen/core/engines/export";
 import type { FilterRule } from "@culmen/core/filter";
 import type { StagedChange, StagedChanges } from "@culmen/core/engines/operate";
 import {
@@ -66,6 +68,7 @@ import { Button } from "../button/button.tsx";
 import type { UrlLink } from "@culmen/core/url-state";
 import { watchClipboard } from "@culmen/core/controls";
 import { changeFrom } from "../change.ts";
+import { ExportControl } from "../export-control.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { createReferenceSurface } from "../references.ts";
 import type { DataGridMenuProps } from "./data-grid-menu.tsx";
@@ -100,11 +103,16 @@ export interface DataGridProps<T extends object>
   staged?: StagedChanges;
   isOutline?: boolean;
   empty?: JSX.Element;
+  toolbar?: JSX.Element;
+  exportFormats?: readonly ExportFormat[];
+  exportName?: string;
+  exportLimit?: number;
   onSortChange?: (sort: DataTableSort | null, details: ChangeDetails) => void;
   onColumnOrderChange?: (order: string[], details: ChangeDetails) => void;
   onColumnWidthsChange?: (widths: Record<string, number>, details: ChangeDetails) => void;
   onCollapsedGroupsChange?: (keys: readonly string[], details: ChangeDetails) => void;
   onCellsChange?: (changes: readonly CellChange[], details: ChangeDetails) => void;
+  onExport?: (request: ExportRequest, details: ChangeDetails) => void;
   class?: string;
 }
 
@@ -121,6 +129,8 @@ const linkIn = (element: Element | null | undefined) =>
   element?.querySelector<HTMLAnchorElement>(".culmen-data-grid__link");
 
 const messages = { ...dataGridMessages, ...columnsMessages };
+
+const noContent: readonly unknown[] = [undefined, null, false, true, ""];
 
 const quietKeys = ["Tab", "Shift", "Control", "Alt", "AltGraph", "Meta", "CapsLock", "Escape"];
 
@@ -242,6 +252,11 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     "defaultColumnWidths",
     "onColumnOrderChange",
     "onColumnWidthsChange",
+    "toolbar",
+    "exportFormats",
+    "exportName",
+    "exportLimit",
+    "onExport",
     "surface",
     "references",
     "onRefer",
@@ -801,6 +816,13 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     return drag?.kind === "move" && drag.over === key ? drag.side : undefined;
   };
 
+  const toolbar = children(() => props.toolbar);
+  const hasToolbar = () => !noContent.includes(toolbar());
+  const canExport = () => (props.exportFormats?.length ?? 0) > 0;
+  const selectedRows = createMemo(() =>
+    canExport() && columns() && lines() && range() ? grid.selectedRows() : null,
+  );
+
   const formatCount = (count: number) => new Intl.NumberFormat(locale()).format(count);
 
   const Line = (line: { index: number }) => {
@@ -923,6 +945,27 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
       data-density={props.density ?? "comfortable"}
       style={style()}
     >
+      <Show when={hasToolbar() || canExport()}>
+        <div class="culmen-data-grid__toolbar">
+          <Show when={hasToolbar()}>
+            <div class="culmen-data-grid__tools">{toolbar()}</div>
+          </Show>
+          <Show when={canExport()}>
+            <ExportControl
+              block="culmen-data-grid"
+              formats={props.exportFormats ?? []}
+              selected={selectedRows()}
+              limit={props.exportLimit}
+              request={(format, which) =>
+                grid.exportRequest(format, which, props.exportName ?? props["aria-label"])
+              }
+              table={grid.exportTable}
+              onExport={(request, details) => props.onExport?.(request, details)}
+              say={grid.announce}
+            />
+          </Show>
+        </div>
+      </Show>
       <div
         ref={viewport}
         class="culmen-data-grid__viewport"
