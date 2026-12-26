@@ -289,6 +289,9 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
     load: () =>
       Promise.all([import("@culmen/core/specs/treemap"), import("../treemap/treemap.tsx")]),
   },
+  Sankey: {
+    load: () => Promise.all([import("@culmen/core/specs/sankey"), import("../sankey/sankey.tsx")]),
+  },
   DataTable: {
     load: () =>
       Promise.all([

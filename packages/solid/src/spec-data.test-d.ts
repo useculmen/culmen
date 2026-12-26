@@ -181,6 +181,8 @@ import type { CodeBlockProps } from "./code-block/code-block.tsx";
 import type { TerminalOutputProps } from "./terminal-output/terminal-output.tsx";
 import type chartSpec from "@culmen/core/specs/chart";
 import type { ChartProps } from "./chart/chart.tsx";
+import type sankeySpec from "@culmen/core/specs/sankey";
+import type { SankeyProps } from "./sankey/sankey.tsx";
 import type treemapSpec from "@culmen/core/specs/treemap";
 import type { TreemapProps } from "./treemap/treemap.tsx";
 import type dataTableSpec from "@culmen/core/specs/data-table";
@@ -395,6 +397,7 @@ export type SpecDataMatchesProps = AllMatch<{
   CodeBlock: Matches<typeof codeBlock, CodeBlockProps>;
   TerminalOutput: Matches<typeof terminalOutput, TerminalOutputProps>;
   Chart: Matches<typeof chartSpec, ChartProps>;
+  Sankey: Matches<typeof sankeySpec, SankeyProps>;
   Treemap: Matches<typeof treemapSpec, TreemapProps>;
   DataTable: Matches<typeof dataTableSpec, DataTableProps<DataRow>>;
   FilterBar: Matches<typeof filterBarSpec, FilterBarProps>;

@@ -713,6 +713,13 @@ export const culmenSamples: Readonly<Record<string, Record<string, unknown>>> = 
     x: "row",
     value: "seats",
   },
+  Sankey: {
+    "@accessibility": { label: "Seats" },
+    data: [{ from: "Seat", to: "Row", seats: 3 }],
+    source: "from",
+    target: "to",
+    value: "seats",
+  },
   Time: { value: "2026-10-14" },
   CopyButton: { value: "sk-4f9a", children: "Seat" },
   Table: { caption: "Seats", columns: sampleColumns, rows },

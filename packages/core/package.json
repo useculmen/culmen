@@ -27,6 +27,7 @@
     "./sparkline": "./src/sparkline.ts",
     "./heatmap": "./src/heatmap.ts",
     "./picture": "./src/picture.ts",
+    "./sankey": "./src/sankey.ts",
     "./treemap": "./src/treemap.ts",
     "./qr-code": "./src/qr-code.ts",
     "./url-state": "./src/url-state.ts",
@@ -83,6 +84,10 @@
       "./picture": {
         "types": "./dist/picture.d.ts",
         "default": "./dist/picture.js"
+      },
+      "./sankey": {
+        "types": "./dist/sankey.d.ts",
+        "default": "./dist/sankey.js"
       },
       "./treemap": {
         "types": "./dist/treemap.d.ts",

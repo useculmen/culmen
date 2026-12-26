@@ -1,0 +1,81 @@
+@import "./chart.css";
+
+@layer culmen.components {
+  .culmen-sankey {
+    --culmen-sankey-flow: var(--culmen-color-chart-1);
+    --culmen-sankey-node: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-sankey__flow {
+    fill: var(--culmen-sankey-flow);
+    fill-opacity: 0.25;
+
+    &[data-active] {
+      fill-opacity: 0.6;
+    }
+  }
+
+  .culmen-sankey__node {
+    fill: var(--culmen-sankey-node);
+  }
+
+  .culmen-sankey__label,
+  .culmen-sankey__value {
+    direction: ltr;
+    fill: var(--culmen-color-fg-default);
+    stroke: var(--culmen-chart-halo);
+    stroke-width: 0.1875rem;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+
+  .culmen-sankey__label {
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-sankey .culmen-chart__plot {
+    font-size: var(--culmen-font-size-100);
+  }
+
+  .culmen-sankey .culmen-chart__tooltip {
+    box-sizing: border-box;
+    margin-inline-end: var(--culmen-space-3);
+
+    &:dir(rtl) {
+      margin-inline: var(--culmen-space-3) 0;
+    }
+  }
+
+  .culmen-sankey
+    :is(
+      .culmen-chart__tooltip-label,
+      .culmen-chart__tooltip-row > :first-child,
+      tbody th,
+      td:nth-child(2)
+    ) {
+    overflow-wrap: anywhere;
+  }
+
+  @media (forced-colors: active) {
+    .culmen-sankey__flow {
+      fill: CanvasText;
+      stroke: CanvasText;
+      stroke-width: 1px;
+
+      &[data-active] {
+        fill: Highlight;
+        fill-opacity: 1;
+      }
+    }
+
+    .culmen-sankey__node {
+      fill: CanvasText;
+    }
+
+    .culmen-sankey__label,
+    .culmen-sankey__value {
+      fill: CanvasText;
+      stroke: Canvas;
+    }
+  }
+}
