@@ -58,6 +58,7 @@
     position: absolute;
     inset: 0;
     overflow: scroll;
+    touch-action: none;
     scroll-padding: var(--culmen-space-6);
     scrollbar-width: none;
     pointer-events: none;

@@ -1599,8 +1599,9 @@ export const whiteboardPrimitive = definePrimitive({
         direct ||
         context
           .element("surface")
-          ?.ownerDocument.elementFromPoint(clientX, clientY)
-          ?.closest<HTMLElement>("[data-object]");
+          ?.ownerDocument.elementsFromPoint(clientX, clientY)
+          .map((each) => each.closest<HTMLElement>("[data-object]"))
+          .find((each) => each !== null);
       const id = el ? el.dataset["object"] : undefined;
       return id !== undefined && context.element("object", id) === el ? id : undefined;
     };
