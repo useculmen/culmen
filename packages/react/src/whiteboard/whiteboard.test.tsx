@@ -22,13 +22,16 @@ describeWhiteboard(
       container,
     ),
   {
-    renderGiven: (first, container, { class: className, kinds, ...props } = {}) =>
-      mountWith(
-        first,
-        (board) => (
-          <Whiteboard {...props} className={className} kinds={drawn(kinds)} board={board} />
-        ),
+    renderGiven: (first, container, { class: className, kinds, ...props } = {}) => {
+      const { set, dispose } = mountWith(
+        { resolveImage: props.resolveImage, board: first },
+        (given) => <Whiteboard {...props} {...given} className={className} kinds={drawn(kinds)} />,
         container,
-      ),
+      );
+      return {
+        set: (board, resolveImage = props.resolveImage) => set({ board, resolveImage }),
+        dispose,
+      };
+    },
   },
 );

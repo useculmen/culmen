@@ -29,14 +29,18 @@ describeWhiteboard(
   {
     renderGiven: (first, container, { kinds, ...props } = {}) => {
       const [board, setBoard] = createSignal(first);
+      const [resolve, setResolve] = createSignal(() => props.resolveImage);
       const dispose = render(
-        () => <Whiteboard {...props} kinds={drawn(kinds)} board={board()} />,
+        () => (
+          <Whiteboard {...props} resolveImage={resolve()!} kinds={drawn(kinds)} board={board()} />
+        ),
         container,
       );
       flush();
       return {
-        set: (next) => {
+        set: (next, resolveImage = props.resolveImage) => {
           setBoard(next);
+          setResolve(() => resolveImage);
           flush();
         },
         dispose,
