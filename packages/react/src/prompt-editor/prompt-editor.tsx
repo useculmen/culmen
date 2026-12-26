@@ -59,6 +59,7 @@ const messages = { ...promptEditorMessages, ...promptInputMessages };
 
 const nothing: PromptValue = [];
 const none: readonly never[] = [];
+const askedByEditor = async () => none;
 
 const SteadyAddMenu = memo(AddMenu, sameProps);
 const SteadyFiles = memo(Files, sameProps);
@@ -115,6 +116,7 @@ export function PromptEditor({
   suggestions = none,
   mentions,
   commands,
+  templates,
   attachments = none,
   accept,
   maxFiles,
@@ -161,6 +163,7 @@ export function PromptEditor({
     maxPasteLength,
     mentions,
     commands,
+    templates,
     improve,
     complete,
     completionLabel,
@@ -218,6 +221,7 @@ export function PromptEditor({
 
   const isCompact = layout === "compact";
   const hasFormatting = Boolean(formatting);
+  const hasTemplates = templates !== undefined;
   const hasCompletions = complete !== undefined;
   const isAttachable = onAttach !== undefined;
   useLayoutEffect(() => editor.update(options));
@@ -227,6 +231,9 @@ export function PromptEditor({
     () => session.countAttachments(attachments.length),
     [session, attachments.length],
   );
+  useEffect(() => {
+    if (hasTemplates) session.loadTemplates();
+  }, [session, hasTemplates]);
   useEffect(() => {
     if (hasFormatting) session.loadPaste();
   }, [session, hasFormatting]);
@@ -295,8 +302,9 @@ export function PromptEditor({
           defaultValue={initial}
           disabled={disabled}
           attributes={attributes}
-          mentions={typeof mentions === "function" ? editor.findMentions : mentions}
-          commands={typeof commands === "function" ? editor.findCommands : commands}
+          mentions={typeof mentions === "function" ? askedByEditor : mentions}
+          commands={typeof commands === "function" ? askedByEditor : commands}
+          templates={typeof templates === "function" ? askedByEditor : templates}
           hasEmoji={Boolean(emoji)}
         />
         <div className="culmen-prompt-input__actions">

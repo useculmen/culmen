@@ -16,6 +16,7 @@ import type {
   PromptImprover,
   PromptOptionSource,
   PromptSendOption,
+  PromptTemplateSource,
   PromptTool,
 } from "@culmen/core/engines/prompt";
 import type spec from "@culmen/core/specs/prompt-editor";
@@ -62,6 +63,7 @@ export interface PromptEditorProps
   suggestions?: readonly string[] | undefined;
   mentions?: PromptOptionSource | undefined;
   commands?: PromptOptionSource | undefined;
+  templates?: PromptTemplateSource | undefined;
   attachments?: readonly Attachment[] | undefined;
   accept?: string | undefined;
   maxFiles?: number | undefined;

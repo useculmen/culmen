@@ -6,7 +6,7 @@ export default defineSpec({
   status: "beta",
   since: "0.3",
   summary:
-    "A prompt field for a chat with an agent that turns mentions picked after @ and commands picked after / into tokens, and can take files, emoji, a choice of model and effort, suggestions, prompt history and inline completions.",
+    "A prompt field for a chat with an agent that turns mentions picked after @ and commands picked after / into tokens, and can take prompt templates, files, emoji, a choice of model and effort, suggestions, prompt history and inline completions.",
   behavior: [
     "In the compact layout the field and the controls share one row. The field takes the full width once the prompt needs a second line, or when the row leaves it too little room, and the draft stays that way until it is empty. In both layouts Tab reaches the field first, then the controls from start to end. The stacked layout always gives the field its own row.",
     "Send looks and reads as disabled while there is nothing to send or a file is not ready, and stays focusable. Pressing it then moves focus to the field.",
@@ -25,6 +25,8 @@ export default defineSpec({
     "Given formatting, a button shows a bar that puts Markdown marks around the selected text or in front of its lines, or takes them away. The value open shows it from the start. Its code loads when it is first shown. The marks stay in the text, and each press is one undo step.",
     "Given sendOptions, a button beside Send opens a menu of other ways to send, such as later. They are disabled while Send would do nothing: with an empty draft, or until every file is uploaded. The draft stays until the app clears it.",
     "Commands open only at the start of a line.",
+    "A list of options narrows on each key. While a function looks up more, the options that are there and match stay, so Enter never picks one that does not match what was typed.",
+    "Templates show in the same list after the commands. Picking one puts its text in the field in one undo step and selects its first blank, written as {{name}}, so typing fills it. A status says how many blanks are left. A prompt with blanks can still be sent; promptBlanks from @culmen/core lists them for an app that wants to check first.",
     "Suggestions show as buttons above the field while nothing is typed or attached and no response streams. Choosing one fills the field without sending and puts the caret at its end.",
     "Each earlier prompt that the arrow keys bring back is one undo step, with the caret at the end.",
     "It checks files against type, size and count limits and lists them with Attachments while the app uploads them.",
@@ -62,6 +64,8 @@ export default defineSpec({
     drop: { element: "div" },
     menu: { element: "div" },
     option: { element: "div" },
+    optionGroup: { element: "div" },
+    optionGroupLabel: { element: "div" },
     optionLabel: { element: "span" },
     optionEmoji: { element: "span" },
     optionDetail: { element: "span" },
@@ -170,6 +174,8 @@ export default defineSpec({
       "What @ offers: a list, or a function that gets what was typed and returns a promise of options",
     commands:
       "What / offers at the start of a line: a list, or a function that gets what was typed and returns a promise of options",
+    templates:
+      "Whole prompts that / offers after the commands, with blanks as {{name}}: a list, or a function that gets what was typed and returns a promise of templates",
     attachments: "The files attached to the draft, which the app holds and uploads",
     accept:
       "File types that can be attached, as for a file input, such as image/*,.pdf; any file when left out",
@@ -286,7 +292,15 @@ export default defineSpec({
       "4.1.3",
     ],
   },
-  searchWords: ["chat composer", "chat input", "message box", "rich prompt", "reasoning effort"],
+  searchWords: [
+    "chat composer",
+    "chat input",
+    "message box",
+    "rich prompt",
+    "reasoning effort",
+    "prompt template",
+    "prompt library",
+  ],
   useWhen: [
     "Taking the person's next prompt in a chat with an agent, when the prompt can mention people, files or other items, start with a command, or hold emoji",
   ],

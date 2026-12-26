@@ -3,6 +3,7 @@ import type { MessageGroup } from "../translate.ts";
 export const promptEditorMessages = {
   "promptEditor.mentions": "Mentions",
   "promptEditor.commands": "Commands",
+  "promptEditor.templates": "Templates",
   "promptEditor.add": "Add files and tools",
   "promptEditor.turnOff": "Turn off {tool}",
   "promptEditor.steer": "Send into this response",
@@ -19,6 +20,8 @@ export const promptEditorMessages = {
     one: "{count} option. Enter to insert it.",
     other: "{count} options. Up and Down to choose, Enter to insert.",
   },
+  "promptEditor.blanksLeft": { one: "{count} blank left", other: "{count} blanks left" },
+  "promptEditor.noBlanksLeft": "No blanks left",
   "promptEditor.completion": "Suggestion, Tab to accept, Escape to dismiss: {text}",
   "promptEditor.completionInserted": "Inserted {text}",
   "promptEditor.suggestions": "Suggested prompts",

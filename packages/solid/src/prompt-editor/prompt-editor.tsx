@@ -24,6 +24,8 @@ import {
 import {
   TriggerMenu,
   TriggerMenuContent,
+  TriggerMenuGroup,
+  TriggerMenuGroupLabel,
   TriggerMenuItem,
   TriggerMenuList,
   TriggerMenuStatus,
@@ -53,15 +55,18 @@ import {
 import {
   beforeImprovement,
   canSendPrompt,
+  createPromptList,
   createPromptSession,
   describePromptToken,
+  hasPromptList,
   improvementMessages,
   isPromptBlank,
   loadPromptEmoji,
   offeredChoice,
   otherPromptWay,
   promptLimits,
-  promptListNames,
+  promptEntryKey,
+  promptListName,
   promptTriggers,
   promptWay,
   promptWayMessages,
@@ -70,8 +75,12 @@ import {
   type ImprovementStage,
   type PromptEditorChangeReason,
   type PromptImprover,
+  type PromptListEntry,
+  type PromptListState,
+  type PromptOptionGroup,
   type PromptOptionSource,
   type PromptSendOption,
+  type PromptTemplateSource,
   type PromptTool,
 } from "@culmen/core/engines/prompt";
 import type spec from "@culmen/core/specs/prompt-editor";
@@ -106,6 +115,7 @@ export type {
   PromptImprover,
   PromptOptionSource,
   PromptSendOption,
+  PromptTemplateSource,
   PromptTool,
 } from "@culmen/core/engines/prompt";
 
@@ -150,6 +160,7 @@ export interface PromptEditorProps
   suggestions?: readonly string[];
   mentions?: PromptOptionSource;
   commands?: PromptOptionSource;
+  templates?: PromptTemplateSource;
   attachments?: readonly Attachment[];
   accept?: string;
   maxFiles?: number;
@@ -231,6 +242,7 @@ export function PromptEditor(props: PromptEditorProps) {
     "suggestions",
     "mentions",
     "commands",
+    "templates",
     "attachments",
     "accept",
     "maxFiles",
@@ -313,12 +325,33 @@ export function PromptEditor(props: PromptEditorProps) {
   );
 
   const loadEmoji = () => loadPromptEmoji(merged.emoji);
+  const [listed, setListed] = createSignal<PromptListState>({ entries: [], isLoading: false });
+  const sources = createMemo(() => ({
+    mentions: merged.mentions,
+    commands: merged.commands,
+    templates: merged.templates,
+    templatesLabel: t("promptEditor.templates"),
+  }));
+  const promptList = createPromptList({
+    menu,
+    sources,
+    fill: session.fillTemplate,
+    onChange: setListed,
+  });
+  onCleanup(promptList.dispose);
+  createEffect(sources, promptList.follow);
   const triggers = createMemo(() =>
     promptTriggers({
-      mentions: merged.mentions,
-      commands: merged.commands,
+      ...sources(),
+      offers: promptList.offers,
       loadEmoji: merged.emoji ? loadEmoji : undefined,
     }),
+  );
+  createEffect(
+    () => merged.templates !== undefined,
+    (offered) => {
+      if (offered) session.loadTemplates();
+    },
   );
   createEffect(
     () => Boolean(merged.formatting),
@@ -519,34 +552,27 @@ export function PromptEditor(props: PromptEditorProps) {
             controller={menu}
             triggers={triggers()}
             pendingAnnouncement={t("promptEditor.loading")}
-            onOpenChange={(open, details) => open && setTrigger(details.trigger)}
+            {...(listed().isLoading ? { status: "loading" } : {})}
+            onQueryChange={promptList.follow}
+            onOpenChange={(open, details) => {
+              promptList.onOpenChange(open, details);
+              if (open && !details.canceled) setTrigger(details.trigger);
+            }}
+            onSelect={promptList.select}
           >
             <TriggerMenuContent class="culmen-prompt-editor__menu" side="top">
               <TriggerMenuList
-                aria-label={t(promptListNames[trigger() ?? "@"] ?? "promptEditor.mentions")}
+                aria-label={t(promptListName(trigger(), merged.commands !== undefined))}
               >
                 {(state) => (
-                  <For each={state.items as PromptOption[]} keyed={(entry) => entry.value}>
-                    {(option) => (
-                      <TriggerMenuItem
-                        class="culmen-prompt-editor__option"
-                        value={option().value}
-                        label={option().label}
-                      >
-                        <Show when={trigger() === ":"}>
-                          <span class="culmen-prompt-editor__option-emoji" aria-hidden="true">
-                            {option().value}
-                          </span>
-                        </Show>
-                        <span class="culmen-prompt-editor__option-label">{option().label}</span>
-                        <Show when={option().description}>
-                          <span class="culmen-prompt-editor__option-detail">
-                            {option().description}
-                          </span>
-                        </Show>
-                      </TriggerMenuItem>
-                    )}
-                  </For>
+                  <Entries
+                    entries={
+                      hasPromptList(trigger(), merged)
+                        ? listed().entries
+                        : (state.items as PromptListEntry[])
+                    }
+                    emoji={trigger() === ":"}
+                  />
                 )}
               </TriggerMenuList>
             </TriggerMenuContent>
@@ -764,6 +790,48 @@ export function PromptEditor(props: PromptEditorProps) {
         )}
       </Show>
     </form>
+  );
+}
+
+function Entries(props: { entries: readonly PromptListEntry[]; emoji: boolean }) {
+  return (
+    <For each={props.entries} keyed={promptEntryKey}>
+      {(entry) => (
+        <Show
+          when={"type" in entry() && (entry() as PromptOptionGroup)}
+          fallback={<Option option={entry() as PromptOption} emoji={props.emoji} />}
+        >
+          {(group) => (
+            <TriggerMenuGroup class="culmen-prompt-editor__option-group">
+              <TriggerMenuGroupLabel class="culmen-prompt-editor__option-group-label">
+                {group().label}
+              </TriggerMenuGroupLabel>
+              <Entries entries={group().items} emoji={false} />
+            </TriggerMenuGroup>
+          )}
+        </Show>
+      )}
+    </For>
+  );
+}
+
+function Option(props: { option: PromptOption; emoji: boolean }) {
+  return (
+    <TriggerMenuItem
+      class="culmen-prompt-editor__option"
+      value={props.option.value}
+      label={props.option.label}
+    >
+      <Show when={props.emoji}>
+        <span class="culmen-prompt-editor__option-emoji" aria-hidden="true">
+          {props.option.value}
+        </span>
+      </Show>
+      <span class="culmen-prompt-editor__option-label">{props.option.label}</span>
+      <Show when={props.option.description}>
+        <span class="culmen-prompt-editor__option-detail">{props.option.description}</span>
+      </Show>
+    </TriggerMenuItem>
   );
 }
 

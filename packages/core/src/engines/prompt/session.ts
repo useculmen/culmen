@@ -26,6 +26,7 @@ import {
   canSubmitPrompt,
   flatPrompt,
   isPromptEmpty,
+  promptBlanks,
   promptLength,
   promptToText,
   slicePrompt,
@@ -34,7 +35,9 @@ import {
   type QueuedPrompt,
 } from "../../prompt.ts";
 import type { TranslateGroup } from "../../translate.ts";
+import type { BlankCount } from "../prompt-templates/index.ts";
 import { createImprovement, improvementMessages, type ImprovementStage } from "./improvement.ts";
+import type { FillTemplate } from "./list.ts";
 import type { PromptEditorChangeReason, PromptSessionOptions } from "./types.ts";
 
 type Translate = TranslateGroup<typeof promptEditorMessages>;
@@ -61,6 +64,8 @@ export interface PromptSessionHost {
   draw: <T>(edit: () => T) => T;
   flush: () => void;
 }
+
+const loadTemplates = () => import("../prompt-templates/index.ts");
 
 const longerThanARow = 80;
 
@@ -164,6 +169,7 @@ export function createPromptSession({
   let cause: PromptEditorChangeReason | undefined;
   let recalled: PromptValue | undefined;
   let completion = "";
+  let blanks: BlankCount | undefined;
   let layer: { sync: () => void } | undefined;
   let listening: AbortController | undefined;
   let toMarkdown: ((html: string) => string) | undefined;
@@ -274,11 +280,42 @@ export function createPromptSession({
     if (moved) queueMicrotask(restoreCaret);
   };
 
+  const fillTemplate: FillTemplate = ({ label, text }, details) => {
+    const before = promptToText(latest);
+    isRefused = false;
+    draw(() => details.insert(text));
+    if (isRefused) return;
+    if (promptBlanks([text]).length === 0)
+      return onSpoken(t("promptEditor.completionInserted", { text: label }));
+    const filled = flatPrompt(latest);
+    void loadTemplates().then(
+      ({ countBlanks, selectBlank }) => {
+        if (isRemoved || flatPrompt(latest) !== filled) return;
+        flush();
+        selectBlank(controller, latest, details.match.start);
+        blanks = countBlanks(
+          latest,
+          (next) => isPromptBlank(next) || promptToText(next) === before,
+          (count) =>
+            onSpoken(
+              count === undefined
+                ? ""
+                : count === 0
+                  ? t("promptEditor.noBlanksLeft")
+                  : t("promptEditor.blanksLeft", { count }),
+            ),
+        );
+      },
+      () => {},
+    );
+  };
+
   const follow = (next: PromptValue, locked: boolean) => {
     if (next !== latest) followCaret(next);
     if (isPromptEmpty(next) && !isPromptEmpty(latest)) listening?.abort();
     latest = next;
     isLocked = locked;
+    blanks?.follow(next);
     layer?.sync();
   };
 
@@ -449,6 +486,7 @@ export function createPromptSession({
       if (!report(next, change)) return details.cancel();
       latest = next;
       moved = undefined;
+      blanks?.follow(next);
       if (cause === "history") recalled = next;
     },
     onEnter: (event: Event | undefined) => {
@@ -522,6 +560,8 @@ export function createPromptSession({
         if (!details.canceled) pastes.delete(name);
       };
     },
+    fillTemplate,
+    loadTemplates: () => void loadTemplates().catch(() => {}),
     loadPaste: () =>
       void import("../paste/index.ts").then(
         (engine) => (toMarkdown = engine.htmlToMarkdown),

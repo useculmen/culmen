@@ -45,7 +45,7 @@ Specs, props, stories and docs use one word for each idea.
 
 - An **agent** acts or responds and is not a person. A **model** is what an agent runs on, and its **effort** is how long it thinks before it answers. `from="assistant"` on Message is the one exception, because the protocols send that word.
 - A **conversation** holds **messages**. A person writes a **prompt**, the agent's message back is a **response**, and a **reply** is a message in the thread under another message. A **quote** is text from a message that a person puts at the start of a prompt.
-- A **suggestion** is a whole prompt offered for one click. A **change** is what an agent edited or wants to edit, and a person keeps or undoes it.
+- A **suggestion** is a whole prompt offered for one click. A **template** is a prompt with **blanks** that a person fills in, written {{name}}. A **change** is what an agent edited or wants to edit, and a person keeps or undoes it.
 - A **run** is one piece of work by an agent. A **request** is an approval, a question or a form that waits for a person, and an **answer** is what the person decides.
 - A **task** is something that a person does, and Checklist lists tasks. An agent's Plan has **steps**. A **hint** is the text of a Tooltip, and a **coachmark** is a dot that opens a card about something new.
 - A **job** is work that the app does in the background, such as an import or an export.

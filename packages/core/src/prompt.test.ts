@@ -11,6 +11,7 @@ import {
   promptFromText,
   promptToText,
   quotePrompt,
+  promptBlanks,
 } from "./prompt.ts";
 
 describe("prompt options", () => {
@@ -150,4 +151,12 @@ describe("quotePrompt", () => {
       "> Two\n\n> One\n\nCompare",
     ]);
   });
+});
+
+it("finds the blanks of a prompt, counting a token as one character", () => {
+  expect(promptBlanks(["Ask ", ada, " about {{ topic }} and {{when}}"])).toEqual([
+    { name: "topic", start: 12, end: 23 },
+    { name: "when", start: 28, end: 36 },
+  ]);
+  expect(promptBlanks(["{{}} {{ }} {one} {{a\nb}} {{", ada, "}}"])).toEqual([]);
 });

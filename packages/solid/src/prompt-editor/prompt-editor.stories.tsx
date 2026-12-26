@@ -32,6 +32,27 @@ const commands = [
   { value: "summarize", label: "summarize", description: "Summarize this thread" },
 ];
 
+const templates = [
+  {
+    value: "bug",
+    label: "Bug report",
+    description: "Find the cause of a failure",
+    text: "Find out why {{what fails}} fails since {{version or date}}.\n\nExpected: {{what should happen}}\nSeen: {{what happens}}",
+  },
+  {
+    value: "review",
+    label: "Review a change",
+    description: "Look for risks before a merge",
+    text: "Review {{pull request}} for {{what matters most}}. List the risks first.",
+  },
+  {
+    value: "release",
+    label: "Release notes",
+    description: "Say what is new to customers",
+    text: "Write release notes for {{version}} in plain words.",
+  },
+];
+
 const models = [
   { value: "fast", label: "Fast" },
   { value: "deep", label: "Deep" },
@@ -92,6 +113,10 @@ export const MentionsAndCommands: Story = {
     model: "fast",
     placeholder: "Type @ to mention a file or a person, / for a command",
   },
+};
+
+export const Templates: Story = {
+  args: { commands, templates, placeholder: "Type / for a command or a template" },
 };
 
 export const Stacked: Story = {

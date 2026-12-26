@@ -4,11 +4,21 @@ import type { Attachment, AttachmentRejection } from "../../attachments.ts";
 import type { ChangeDetails } from "../../change.ts";
 import type { InlineCompletionProvider, InlineCompletionRequest } from "../../completion.ts";
 import type { EmojiGroup } from "../../emoji-picker.ts";
-import type { PromptChoices, PromptOption, PromptValue, QueuedPrompt } from "../../prompt.ts";
+import type {
+  PromptChoices,
+  PromptOption,
+  PromptTemplate,
+  PromptValue,
+  QueuedPrompt,
+} from "../../prompt.ts";
 
 export type PromptOptionSource =
   | readonly PromptOption[]
   | ((query: string, signal: AbortSignal) => Promise<readonly PromptOption[]>);
+
+export type PromptTemplateSource =
+  | readonly PromptTemplate[]
+  | ((query: string, signal: AbortSignal) => Promise<readonly PromptTemplate[]>);
 
 export type PromptEditorChangeReason =
   | TokenInputValueChangeReason

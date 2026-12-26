@@ -1,8 +1,20 @@
 export { beforeImprovement, improvementMessages, type ImprovementStage } from "./improvement.ts";
 export {
+  createPromptList,
+  hasPromptList,
+  promptEntryKey,
+  type FillTemplate,
+  type PromptList,
+  type PromptListEntry,
+  type PromptListOptions,
+  type PromptListSources,
+  type PromptListState,
+  type PromptOptionGroup,
+} from "./list.ts";
+export {
   describePromptToken,
   loadPromptEmoji,
-  promptListNames,
+  promptListName,
   promptTriggers,
   type PromptTriggerSources,
 } from "./options.ts";

@@ -4,15 +4,16 @@ import { searchEmoji, type EmojiGroup } from "../../emoji-picker.ts";
 import type { promptEditorMessages } from "../../messages/prompt-editor.ts";
 import { matchesPromptOption, type PromptOption } from "../../prompt.ts";
 import type { TranslateGroup } from "../../translate.ts";
+import { hasPromptList, shownOptions, type PromptList, type PromptListSources } from "./list.ts";
 import type { PromptOptionSource } from "./types.ts";
 
 type Translate = TranslateGroup<typeof promptEditorMessages>;
 
-const shown = 8;
-
-export const promptListNames: Readonly<
-  Record<string, "promptEditor.mentions" | "promptEditor.commands" | "promptEditor.emoji">
-> = { "@": "promptEditor.mentions", "/": "promptEditor.commands", ":": "promptEditor.emoji" };
+export const promptListName = (trigger: string | null, hasCommands: boolean) => {
+  if (trigger === ":") return "promptEditor.emoji";
+  if (trigger !== "/") return "promptEditor.mentions";
+  return hasCommands ? "promptEditor.commands" : "promptEditor.templates";
+};
 
 export const loadPromptEmoji = (
   emoji: boolean | (() => Promise<readonly EmojiGroup[]>),
@@ -21,22 +22,31 @@ export const loadPromptEmoji = (
     ? emoji()
     : import("../../emoji.ts").then(({ englishEmoji }) => englishEmoji);
 
-const rule = (char: string, type: string, source: PromptOptionSource): TriggerDefinition => ({
-  char,
-  type,
-  maxVisible: shown,
-  filter: (item, query) => matchesPromptOption(item, query),
-  items:
-    typeof source === "function"
-      ? (query, { signal }) => source(query, signal).then((options) => [...options])
-      : [...source],
-});
+const rule = (
+  char: string,
+  type: string,
+  sources: PromptTriggerSources,
+  source: PromptOptionSource | undefined,
+): TriggerDefinition =>
+  hasPromptList(char, sources)
+    ? {
+        char,
+        type,
+        filter: ({ value }, query) => sources.offers?.(char, value, query) ?? false,
+      }
+    : {
+        char,
+        type,
+        maxVisible: shownOptions,
+        filter: (item, query) => matchesPromptOption(item, query),
+        items: typeof source === "function" ? [] : [...(source ?? [])],
+      };
 
 const emojiRule = (load: () => Promise<readonly EmojiGroup[]>): TriggerDefinition => {
   const find = async (query: string): Promise<PromptOption[]> =>
     searchEmoji(await load(), query)
       .filter(({ image }) => image === undefined)
-      .slice(0, shown)
+      .slice(0, shownOptions)
       .map(({ character, name }) => ({ value: character, label: name }));
   return {
     char: ":",
@@ -45,21 +55,21 @@ const emojiRule = (load: () => Promise<readonly EmojiGroup[]>): TriggerDefinitio
   };
 };
 
-export interface PromptTriggerSources {
-  mentions?: PromptOptionSource | undefined;
-  commands?: PromptOptionSource | undefined;
+export interface PromptTriggerSources extends PromptListSources {
+  offers?: PromptList["offers"];
   loadEmoji?: (() => Promise<readonly EmojiGroup[]>) | undefined;
 }
 
-export const promptTriggers = ({
-  mentions,
-  commands,
-  loadEmoji,
-}: PromptTriggerSources): TriggerDefinition[] => [
-  ...(mentions ? [rule("@", "mention", mentions)] : []),
-  ...(commands ? [{ ...rule("/", "command", commands), boundary: "line" as const }] : []),
-  ...(loadEmoji ? [emojiRule(loadEmoji)] : []),
-];
+export const promptTriggers = (sources: PromptTriggerSources): TriggerDefinition[] => {
+  const { mentions, commands, templates, loadEmoji } = sources;
+  return [
+    ...(mentions ? [rule("@", "mention", sources, mentions)] : []),
+    ...(commands || templates
+      ? [{ ...rule("/", "command", sources, commands), boundary: "line" as const }]
+      : []),
+    ...(loadEmoji ? [emojiRule(loadEmoji)] : []),
+  ];
+};
 
 export const describePromptToken = (token: Token, t: Translate): string => {
   const type =
