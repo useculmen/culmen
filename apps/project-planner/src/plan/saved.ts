@@ -1,3 +1,5 @@
+import { browserStore } from "@culmen/core";
+import { browserStorage } from "@culmen/core/url-state";
 import { inWeek } from "./days.ts";
 import { statuses, withProgress, type Status, type Task } from "./task.ts";
 
@@ -31,28 +33,13 @@ const isTask = (value: Partial<Task> | null) =>
   statuses.includes(value?.status as Status) &&
   Array.isArray(value?.waitsFor);
 
-export const readTasks = (): Task[] => {
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
-    return Array.isArray(saved) && saved.every(isTask) ? (saved as Task[]) : samples();
-  } catch {
-    return samples();
-  }
-};
+const store = browserStore<readonly Task[]>(key, {
+  fallback: samples,
+  accept: (saved) => Array.isArray(saved) && saved.every(isTask),
+});
 
-export const saveTasks = (tasks: readonly Task[]) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(tasks));
-    return true;
-  } catch {
-    return false;
-  }
-};
+export const readTasks = store.read;
 
-export const onTasksSaved = (listener: () => void) => {
-  const hear = (event: StorageEvent) => {
-    if (event.key === key || event.key === null) listener();
-  };
-  addEventListener("storage", hear);
-  return () => removeEventListener("storage", hear);
-};
+export const saveTasks = store.write;
+
+export const onTasksSaved = (listener: () => void) => browserStorage(key).subscribe(listener);
