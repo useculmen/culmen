@@ -2,10 +2,10 @@ import "@culmen/css/approval-request.css";
 import "@culmen/css/button.css";
 import "@culmen/css/code-block.css";
 import "@culmen/css/conversation.css";
-import "@culmen/css/heading.css";
 import "@culmen/css/live-region.css";
 import "@culmen/css/markdown.css";
 import "@culmen/css/message.css";
+import "@culmen/css/page-header.css";
 import "@culmen/css/prompt-input.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/suggestions.css";
@@ -14,10 +14,10 @@ import "@culmen/css/tool-call.css";
 import { ApprovalRequest } from "@culmen/react/approval-request";
 import { Button } from "@culmen/react/button";
 import { Conversation } from "@culmen/react/conversation";
-import { Heading } from "@culmen/react/heading";
 import { LiveRegion } from "@culmen/react/live-region";
 import { Markdown } from "@culmen/react/markdown";
 import { Message } from "@culmen/react/message";
+import { PageHeader } from "@culmen/react/page-header";
 import { PromptInput } from "@culmen/react/prompt-input";
 import { Stack } from "@culmen/react/stack";
 import { Suggestions } from "@culmen/react/suggestions";
@@ -130,9 +130,7 @@ function Ask() {
   };
   return (
     <div className="ask">
-      <Heading level={1} size="xl">
-        Ask a question
-      </Heading>
+      <PageHeader title="Ask a question" />
       <noscript>
         <Text>
           The assistant needs JavaScript. You can still search the articles or write to us.

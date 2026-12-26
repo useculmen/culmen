@@ -2,7 +2,7 @@ import "@culmen/css/app-shell.css";
 import "@culmen/css/breadcrumb.css";
 import "@culmen/css/button.css";
 import "@culmen/css/command-palette.css";
-import "@culmen/css/empty.css";
+import "@culmen/css/job-tray.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/split-view.css";
 import "@culmen/css/toast.css";
@@ -12,8 +12,8 @@ import { AppShell } from "@culmen/solid/app-shell";
 import { Breadcrumb } from "@culmen/solid/breadcrumb";
 import { Button } from "@culmen/solid/button";
 import { CommandPalette } from "@culmen/solid/command-palette";
-import { Empty } from "@culmen/solid/empty";
 import { Icon } from "@culmen/solid/icon";
+import { JobTray } from "@culmen/solid/job-tray";
 import { Sidebar } from "@culmen/solid/sidebar";
 import { SplitView } from "@culmen/solid/split-view";
 import { ThemeProvider, useTheme } from "@culmen/solid/theme";
@@ -23,12 +23,11 @@ import { createMemo, Match, Show, Switch, useContext } from "solid-js";
 import { AssistantPanel } from "./assistant/panel.tsx";
 import { DeskContext } from "./desk/context.ts";
 import { DeskProvider } from "./desk/desk.tsx";
-import { customers } from "./desk/sample.ts";
 import { CustomerPage } from "./pages/customer.tsx";
 import { CustomersPage } from "./pages/customers.tsx";
 import { OrderPage } from "./pages/order.tsx";
 import { OrdersPage } from "./pages/orders.tsx";
-import { PageTitle } from "./pages/title.tsx";
+import { DeskHeader } from "./pages/title.tsx";
 
 const sections = {
   orders: { label: "Orders", icon: packageIcon, pages: ["orders", "order"] },
@@ -82,15 +81,17 @@ function Navigation() {
 
 function Missing(props: { what: string }) {
   return (
-    <Empty
-      title={<PageTitle>{`${props.what} not found`}</PageTitle>}
-      description="The link may be old, or the sample data has changed since."
-    />
+    <div class="scroll">
+      <DeskHeader
+        title={`${props.what} not found`}
+        description="The link may be old, or the sample data has changed since."
+      />
+    </div>
   );
 }
 
 function Desk() {
-  const { route, go, linkTo, orders } = useContext(DeskContext);
+  const { route, go, linkTo, orders, customers, jobs } = useContext(DeskContext);
   const [isAssistantOpen, setAssistantOpen] = createUrlState("assistant", urlFlag, {
     source: device,
   });
@@ -102,7 +103,7 @@ function Desk() {
   };
   const order = createMemo(() => (route().page === "order" ? orders.find(openId()) : undefined));
   const customer = createMemo(() =>
-    route().page === "customer" ? customers.find(({ id }) => id === openId()) : undefined,
+    route().page === "customer" ? customers.all().find(({ id }) => id === openId()) : undefined,
   );
   const section = (): Section =>
     sections.orders.pages.some((page) => page === route().page) ? "orders" : "customers";
@@ -131,6 +132,7 @@ function Desk() {
                 <Breadcrumb.Item current>{customer()?.name ?? openId()}</Breadcrumb.Item>
               </Show>
             </Breadcrumb.Root>
+            <JobTray list={jobs} />
             <Button
               ref={(element: HTMLButtonElement) => (assistantButton = element)}
               variant="outline"

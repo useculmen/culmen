@@ -5,7 +5,7 @@ const confirmMark = "data-agent-confirm";
 const hiddenMark = "data-agent-hidden";
 
 const forPeople =
-  ".culmen-access-list, .culmen-approval-request, .culmen-change-review, .culmen-question, .culmen-data-grid__choices, .culmen-diff-view__actions, .culmen-document-editor__review, .culmen-undo-deadline, .culmen-sign-in";
+  ".culmen-access-list, .culmen-approval-request, .culmen-change-history__restore, .culmen-change-review, .culmen-question, .culmen-data-grid__choices, .culmen-data-import, .culmen-diff-view__actions, .culmen-document-editor__review, .culmen-job-tray__cancel, .culmen-job-tray__retry, .culmen-job-tray__dismiss, .culmen-job-tray__clear, .culmen-sign-in, .culmen-undo-deadline";
 
 const candidates = `${controls}, [data-danger], ${forPeople}`;
 

@@ -7,6 +7,7 @@ import preview from "../.storybook/preview.ts";
 import * as checkboxGroup from "./checkbox-group/checkbox-group.stories.tsx";
 import * as dateTimeField from "./date-time-field/date-time-field.stories.tsx";
 import * as form from "./form/form.stories.tsx";
+import * as jobTray from "./job-tray/job-tray.stories.tsx";
 import { PageHeader } from "./page-header/page-header.tsx";
 import * as pageHeader from "./page-header/page-header.stories.tsx";
 import * as times from "./time/time.stories.tsx";
@@ -317,4 +318,23 @@ test("a form from a server in another time zone shows and keeps the person's own
   await expect.poll(() => new Date(time.value).getTime()).toBe(Date.parse(sent));
   host.querySelector("form")!.requestSubmit();
   await expect.poll(() => onSave.mock.calls[0]?.[0]).toMatchObject({ leaves: sent });
+});
+
+test("a job tray shows the jobs kept in this browser once it has hydrated", async () => {
+  const Story = composeStories(jobTray).Empty as unknown as () => JSX.Element;
+  const host = await served("./job-tray/job-tray.stories.tsx", "Empty");
+  const trigger = host.querySelector(".culmen-job-tray__trigger")!;
+  expect(trigger.textContent).toBe("Background work");
+  localStorage.setItem(
+    "culmen-story-jobs",
+    JSON.stringify([{ id: "a", title: "Export", status: "failed", startedAt: 1, endedAt: 2 }]),
+  );
+  onTestFinished(() => localStorage.removeItem("culmen-story-jobs"));
+  const reports = [vi.spyOn(console, "warn"), vi.spyOn(console, "error")];
+  onTestFinished(() => void vi.restoreAllMocks());
+  dispose = hydrate(() => <Story />, host);
+  flush();
+  await expect.poll(() => trigger.textContent).toContain("1 failed");
+  expect(host.querySelector(".culmen-job-tray__trigger")).toBe(trigger);
+  expect(reports.flatMap((spy) => spy.mock.calls.map(String))).toEqual([]);
 });

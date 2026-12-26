@@ -1,0 +1,31 @@
+import type { MessageGroup } from "../translate.ts";
+
+export const changeHistoryMessages = {
+  "changeHistory.empty": "No changes yet.",
+  "changeHistory.agent": "Agent",
+  "changeHistory.app": "App",
+  "changeHistory.someone": "Someone",
+  "changeHistory.blank": "Empty",
+  "changeHistory.changed": "Changed",
+  "changeHistory.changedValue": "{label} changed",
+  "changeHistory.fromTo": "{label} changed from {before} to {after}",
+  "changeHistory.added": "{label} changed: added {added}",
+  "changeHistory.removed": "{label} changed: removed {removed}",
+  "changeHistory.addedAndRemoved": "{label} changed: removed {removed}, added {added}",
+  "changeHistory.more": { other: "and {count} more" },
+  "changeHistory.whole": "Show full text",
+  "changeHistory.less": "Show less",
+  "changeHistory.earlier": "Show earlier changes",
+  "changeHistory.restore": "Restore",
+  "changeHistory.restoredFrom": "Went back on the change of {time}",
+  "changeHistory.restoredEarlier": "Went back to an earlier value",
+  "changeHistory.ask": "Restore the earlier values?",
+  "changeHistory.goesBack": "{label} goes back to {value}.",
+  "changeHistory.goesBlank": "{label} becomes empty again.",
+  "changeHistory.staysLater": "{label} stays as it is, because it was changed again later.",
+  "changeHistory.staysUnknown":
+    "{label} stays as it is, because its earlier value is not kept here.",
+  "changeHistory.cancel": "Cancel",
+  "changeHistory.restored": "Restored",
+  "changeHistory.failed": "Not restored. Try again.",
+} as const satisfies MessageGroup;

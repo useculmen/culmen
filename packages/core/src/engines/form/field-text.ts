@@ -31,6 +31,7 @@ export const fieldText = (
   value: unknown,
   locale?: string,
   t: FormTranslate = translateGroup(formTexts, locale),
+  timeZone?: string,
 ): string => {
   const given = settledValue(field, value);
   if (given === undefined) return "";
@@ -61,7 +62,9 @@ export const fieldText = (
       const time = Date.parse(`${given}`);
       return Number.isNaN(time)
         ? `${given}`
-        : plainSpaces(dateFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(time));
+        : plainSpaces(
+            dateFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone }).format(time),
+          );
     }
     case "date-range": {
       const [start, end] = given as readonly unknown[];
@@ -79,7 +82,7 @@ export const fieldText = (
       return (given as readonly unknown[])
         .map((row) =>
           listText(
-            field.fields.map((one) => fieldText(one, ownValue(row, one.name), locale, t)),
+            field.fields.map((one) => fieldText(one, ownValue(row, one.name), locale, t, timeZone)),
             locale,
           ),
         )

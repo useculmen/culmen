@@ -1,4 +1,5 @@
 import type { Scope } from "@culmen/core";
+import type { HistoryActor, HistoryEntry } from "@culmen/core/engines/history";
 import type { FilterField, GridFilter } from "@culmen/core/filter";
 import type { IconName } from "@culmen/icons";
 
@@ -105,6 +106,39 @@ export const fields = {
 export type Field = keyof typeof fields;
 
 export const fieldNames = Object.keys(fields) as Field[];
+
+export const historyFields = fieldNames.map((name) => ({
+  name,
+  label: fields[name].label,
+  type: "text" as const,
+}));
+
+const lead: HistoryActor = { kind: "person", id: "lena", name: "Lena Fischer" };
+
+export const issueHistory = ({ status, priority, assignee }: Issue): HistoryEntry[] => [
+  {
+    id: "planned",
+    time: "2026-03-09T09:10Z",
+    by: lead,
+    changes: [
+      { field: "assignee", after: assignee },
+      { field: "priority", after: priority },
+    ],
+  },
+  {
+    id: "moved",
+    time: "2026-03-10T14:35Z",
+    by: { kind: "person", id: assignee, name: assignee },
+    changes: [{ field: "status", before: status === "Backlog" ? null : "Backlog", after: status }],
+  },
+];
+
+export const entryByYou = (entry: Partial<HistoryEntry>): HistoryEntry => ({
+  id: crypto.randomUUID(),
+  time: new Date().toISOString(),
+  by: { kind: "person", id: "you", name: "You" },
+  ...entry,
+});
 
 export const stages = [
   "Backlog",

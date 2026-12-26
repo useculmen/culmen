@@ -1,13 +1,13 @@
 import "@culmen/css/form.css";
-import "@culmen/css/heading.css";
+import "@culmen/css/page-header.css";
 import "@culmen/css/stack.css";
+import { focusHeading } from "@culmen/core";
 import { defineFields } from "@culmen/core/engines/form";
 import { Form } from "@culmen/react/form";
-import { Heading } from "@culmen/react/heading";
+import { PageHeader } from "@culmen/react/page-header";
 import { Stack } from "@culmen/react/stack";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { focusHeading } from "../help/focus.ts";
 import { sendToSupport } from "../help/support.functions.ts";
 import { receive } from "../help/support.server.ts";
 import { topics } from "../help/support.ts";
@@ -62,7 +62,7 @@ const messageIn = (values: FormData) => ({
 });
 
 function Sent(props: { number: string }) {
-  useEffect(focusHeading, []);
+  useEffect(() => void focusHeading(), []);
   return (
     <Notice
       title="We have your message"
@@ -82,9 +82,7 @@ function Contact() {
   if (sent) return <Sent number={sent} />;
   return (
     <Stack gap="6">
-      <Heading level={1} size="xl">
-        Contact us
-      </Heading>
+      <PageHeader title="Contact us" />
       <Form
         className="fields"
         fields={fields}

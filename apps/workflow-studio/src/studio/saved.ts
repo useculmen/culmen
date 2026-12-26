@@ -1,3 +1,5 @@
+import { browserStore } from "@culmen/core";
+import { browserStorage } from "@culmen/core/url-state";
 import { firstTiles, isTileKind, type Tile } from "../results/tiles.ts";
 import { kinds, sample, type Workflow } from "./steps.ts";
 
@@ -32,30 +34,15 @@ const areTiles = (tiles: readonly Tile[] | undefined) =>
 
 const first = (): Saved => ({ draft: sample, published: sample, tiles: firstTiles });
 
-export const readSaved = (): Saved => {
-  try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? "null") as Partial<Saved> | null;
-    return isWorkflow(saved?.draft) && isWorkflow(saved?.published) && areTiles(saved?.tiles)
-      ? (saved as Saved)
-      : first();
-  } catch {
-    return first();
-  }
+const isSaved = (value: unknown) => {
+  const saved = value as Partial<Saved> | null;
+  return isWorkflow(saved?.draft) && isWorkflow(saved?.published) && areTiles(saved?.tiles);
 };
 
-export const save = (change: Partial<Saved>) => {
-  try {
-    localStorage.setItem(key, JSON.stringify({ ...readSaved(), ...change }));
-    return true;
-  } catch {
-    return false;
-  }
-};
+const store = browserStore<Saved>(key, { fallback: first, accept: isSaved });
 
-export const onSaved = (listener: () => void) => {
-  const hear = (event: StorageEvent) => {
-    if (event.key === key || event.key === null) listener();
-  };
-  addEventListener("storage", hear);
-  return () => removeEventListener("storage", hear);
-};
+export const readSaved = store.read;
+
+export const save = (change: Partial<Saved>) => store.write({ ...readSaved(), ...change });
+
+export const onSaved = (listener: () => void) => browserStorage(key).subscribe(listener);

@@ -48,7 +48,7 @@ test("a created issue is at the top of Todo and opens", async () => {
   await expect
     .element(page.getByRole("heading", { name: "Keep the scroll position" }))
     .toBeVisible();
-  await expect.element(page.getByText("You created the issue")).toBeVisible();
+  await expect.element(page.getByText("Created the issue")).toBeVisible();
 });
 
 test("a status changed on the open issue moves it in the list", async () => {
@@ -56,7 +56,7 @@ test("a status changed on the open issue moves it in the list", async () => {
   await userEvent.selectOptions(page.getByLabelText("Status"), "Todo");
   await expect.poll(() => rows("Todo")).toEqual(["CUL-142", "CUL-137", "CUL-131"]);
   expect(rows("In progress")).toEqual(["CUL-139"]);
-  await expect.element(page.getByText("Status changed to Todo")).toBeVisible();
+  await expect.element(page.getByText("Status changed from In progress to Todo")).toBeVisible();
 });
 
 const focused = () => document.activeElement?.id;
@@ -131,7 +131,7 @@ test("keys keep changing the open issue after it leaves the list", async () => {
   await userEvent.keyboard("p");
   await expect.element(page.getByPlaceholder("Change priority of CUL-142")).toBeVisible();
   await userEvent.keyboard("Low{Enter}");
-  await expect.element(page.getByText("Priority changed to Low")).toBeVisible();
+  await expect.element(page.getByText(/^Priority changed from .* to Low$/)).toBeVisible();
   await expect.poll(focused).toBe("issue-title");
   await userEvent.keyboard("j");
   await expect.poll(focused).toBe("issue-CUL-139");

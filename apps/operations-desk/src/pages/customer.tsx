@@ -14,7 +14,7 @@ import { DeskContext } from "../desk/context.ts";
 import { showDay, showMoney } from "../desk/format.ts";
 import type { Customer } from "../desk/sample.ts";
 import { Details } from "./details.tsx";
-import { PageTitle } from "./title.tsx";
+import { DeskHeader } from "./title.tsx";
 
 export function CustomerPage(props: { customer: Customer }) {
   const { orders, linkTo } = useContext(DeskContext);
@@ -26,7 +26,7 @@ export function CustomerPage(props: { customer: Customer }) {
   return (
     <div class="scroll">
       <Stack class="record" gap="6">
-        <PageTitle>{props.customer.name}</PageTitle>
+        <DeskHeader title={props.customer.name} />
         <div class="columns">
           <DataTable
             class="one-line"
@@ -69,8 +69,18 @@ export function CustomerPage(props: { customer: Customer }) {
               title="Contact"
               items={[
                 { term: "Email", details: props.customer.email },
+                { term: "Phone", details: props.customer.phone },
                 { term: "City", details: props.customer.city },
-              ]}
+                { term: "Country", details: props.customer.country },
+                {
+                  term: "Customer since",
+                  details: props.customer.joined && showDay(props.customer.joined),
+                },
+                {
+                  term: "Yearly spend",
+                  details: props.customer.spend !== undefined && showMoney(props.customer.spend),
+                },
+              ].filter(({ details }) => details)}
             />
             <Card>
               <Stat.Root>

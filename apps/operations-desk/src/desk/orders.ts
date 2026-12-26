@@ -5,17 +5,17 @@ import {
   type CellEdit,
   type RowSource,
 } from "@culmen/core/engines/grid";
+import { restorePreview, type HistoryActor, type HistoryEntry } from "@culmen/core/engines/history";
 import { createStagedChanges, isWaiting } from "@culmen/core/engines/operate";
 import { createStoreSignal } from "@culmen/solid/store-signal";
 import { createSignal } from "solid-js";
-import { columns } from "./columns.tsx";
 import { showTime } from "./format.ts";
 import { createOutbox } from "./outbox.ts";
 import { sampleHistory, sampleOrders, type Order } from "./sample.ts";
 
 const everything = { filters: [], sorts: [], offset: 0, limit: Infinity };
 
-const labelOf = (key: string) => columns.find((column) => column.key === key)?.header ?? key;
+const you: HistoryActor = { kind: "person", id: "you", name: "You" };
 
 export const createOrders = () => {
   const received = sampleOrders();
@@ -24,6 +24,8 @@ export const createOrders = () => {
   const [entries, setEntries] = createSignal<Readonly<Record<string, readonly ActivityEntry[]>>>(
     {},
   );
+  const [changed, setChanged] = createSignal<Readonly<Record<string, readonly HistoryEntry[]>>>({});
+  const historyOf = (id: string) => [...(changed()[id] ?? []), ...(past.get(id) ?? [])];
 
   const log = (orderId: string, entry: ActivityEntry) =>
     setEntries((logged) => ({
@@ -47,17 +49,30 @@ export const createOrders = () => {
       ),
     );
 
-  const commit = async (edits: readonly CellEdit[]) => {
+  const commit = async (edits: readonly CellEdit[], restoredFrom?: string) => {
+    const old = edits.map(({ rowId }) => rows.get([rowId])[0]?.data);
     const results = await rows.commit(edits);
-    for (const [at, { rowId, key, value, by }] of edits.entries())
-      if (results[at]!.status === "saved")
-        log(rowId, {
-          title: `${labelOf(key)} changed to ${String(value ?? "") || "empty"}`,
-          ...(by?.kind === "agent" && { detail: "Suggested by the assistant" }),
-        });
+    for (const [at, { rowId, key, value: after, by = you }] of edits.entries())
+      if (results[at]!.status === "saved") {
+        const entry = {
+          id: crypto.randomUUID(),
+          time: new Date().toISOString(),
+          by,
+          changes: [{ field: key, before: old[at]?.[key as keyof Order], after }],
+          canRestore: after !== "Cancelled",
+          ...(restoredFrom && { restoredFrom }),
+        };
+        setChanged((all) => ({ ...all, [rowId]: [entry, ...(all[rowId] ?? [])] }));
+      }
     return results;
   };
-  const source: RowSource<Order> = { ...rows, commit };
+  const update = async (id: string, key: string, value: unknown, restoredFrom?: string) => {
+    const [row] = rows.get([id]);
+    if (!row) return false;
+    const [result] = await commit([{ rowId: id, key, value, version: row.version }], restoredFrom);
+    return result?.status === "saved";
+  };
+  const source: RowSource<Order> = { ...rows, commit: (edits) => commit(edits) };
   const staged = createStagedChanges({ write: writeToRows(source) });
 
   const all = createStoreSignal(rows.subscribe, () =>
@@ -71,7 +86,8 @@ export const createOrders = () => {
     waiting,
     all,
     find: (id: string) => all().find((order) => order.id === id),
-    historyOf: (id: string) => [...(past.get(id) ?? []), ...(entries()[id] ?? [])],
+    historyOf,
+    emailLogOf: (id: string) => entries()[id] ?? [],
     email: (orderIds: readonly string[], message: string) => {
       const request = `emails-${++requests}`;
       for (const orderId of orderIds) {
@@ -107,11 +123,10 @@ export const createOrders = () => {
       const times = await outbox.holdLonger(ids);
       setUndo((id) => (times.has(id) ? { until: times.get(id)! } : undefined));
     },
-    update: async (id: string, key: keyof Order, value: unknown) => {
-      const [row] = rows.get([id], new AbortController().signal);
-      if (!row) return false;
-      const [result] = await commit([{ rowId: id, key, value, version: row.version }]);
-      return result?.status === "saved";
+    update,
+    restore: async (id: string, entryId: string) => {
+      for (const { field, after } of restorePreview(historyOf(id), entryId).back)
+        if (!(await update(id, field, after, entryId))) throw new Error("Not saved");
     },
   };
 };

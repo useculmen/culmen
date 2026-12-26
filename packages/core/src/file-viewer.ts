@@ -176,7 +176,7 @@ const columnLimit = 100;
 const cellLimit = 20_000;
 const separators = [",", ";", "\t"] as const;
 
-const separatorOf = (text: string) => {
+export const separatorOf = (text: string) => {
   const line = text
     .slice(0, 10_000)
     .split(/\r?\n/, 1)[0]!

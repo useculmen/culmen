@@ -2,11 +2,11 @@ import "@culmen/tokens/theme.css";
 import "@culmen/css/link.css";
 import "@culmen/css/toast.css";
 import "../app.css";
+import { focusHeading } from "@culmen/core";
 import { Toaster } from "@culmen/react/toast";
 import { createRootRoute, HeadContent, Outlet, Scripts, useRouter } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { AssistantProvider } from "../help/assistant.tsx";
-import { focusHeading } from "../help/focus.ts";
 import { PageLink } from "../links.tsx";
 
 export const Route = createRootRoute({

@@ -67,6 +67,9 @@ const freeText = {
   "link-list": ".culmen-link-list__link",
   listbox: ".culmen-field__label, .culmen-listbox__item",
   "live-view": ".culmen-live-view__title, .culmen-live-view__address, .culmen-live-view__status",
+  "change-history":
+    ".culmen-change-history__by, .culmen-change-history__label, .culmen-change-history__before, .culmen-change-history__after",
+  "job-tray": ".culmen-job-tray__title, .culmen-job-tray__name, .culmen-job-tray__problem",
   "memory-panel": ".culmen-memory-panel__title, .culmen-memory-panel__text",
   markdown: ".culmen-markdown",
   meter: ".culmen-meter__label",
