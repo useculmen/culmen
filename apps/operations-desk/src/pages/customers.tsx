@@ -13,7 +13,7 @@ import { createMemo, createSignal, useContext } from "solid-js";
 import { DeskContext } from "../desk/context.ts";
 import { showDay, showMoney } from "../desk/format.ts";
 import { customers } from "../desk/sample.ts";
-import { PageTitle } from "./title.tsx";
+import { DeskHeader } from "./title.tsx";
 
 export function CustomersPage() {
   const { orders, linkTo } = useContext(DeskContext);
@@ -37,18 +37,20 @@ export function CustomersPage() {
   return (
     <div class="scroll">
       <Stack gap="4">
-        <Stack direction="row" align="center" justify="between" gap="3" wrap>
-          <PageTitle>Customers</PageTitle>
-          <InputGroup
-            label={<VisuallyHidden>Search customers</VisuallyHidden>}
-            placeholder="Search customers"
-            type="search"
-            size="sm"
-            start={<Icon icon="search" decorative />}
-            value={query()}
-            onValueChange={setQuery}
-          />
-        </Stack>
+        <DeskHeader
+          title="Customers"
+          actions={
+            <InputGroup
+              label={<VisuallyHidden>Search customers</VisuallyHidden>}
+              placeholder="Search customers"
+              type="search"
+              size="sm"
+              start={<Icon icon="search" decorative />}
+              value={query()}
+              onValueChange={setQuery}
+            />
+          }
+        />
         <DataTable
           class="one-line"
           caption="Customers"

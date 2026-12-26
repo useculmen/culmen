@@ -9,7 +9,7 @@ import { columns } from "../desk/columns.tsx";
 import { DeskContext } from "../desk/context.ts";
 import type { Order } from "../desk/sample.ts";
 import { filterFields, groupings, savedViews, searchKeys } from "../desk/views.ts";
-import { PageTitle } from "./title.tsx";
+import { DeskHeader } from "./title.tsx";
 
 export function OrdersPage() {
   const { orders, view, linkTo, assistant } = useContext(DeskContext);
@@ -20,7 +20,7 @@ export function OrdersPage() {
   );
   return (
     <div class="orders">
-      <PageTitle>Orders</PageTitle>
+      <DeskHeader title="Orders" />
       <ChangeReview staged={assistant.operator.changes} />
       <RecordList
         grid

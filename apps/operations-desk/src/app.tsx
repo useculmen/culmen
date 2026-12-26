@@ -2,7 +2,6 @@ import "@culmen/css/app-shell.css";
 import "@culmen/css/breadcrumb.css";
 import "@culmen/css/button.css";
 import "@culmen/css/command-palette.css";
-import "@culmen/css/empty.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/split-view.css";
 import "@culmen/css/toast.css";
@@ -12,7 +11,6 @@ import { AppShell } from "@culmen/solid/app-shell";
 import { Breadcrumb } from "@culmen/solid/breadcrumb";
 import { Button } from "@culmen/solid/button";
 import { CommandPalette } from "@culmen/solid/command-palette";
-import { Empty } from "@culmen/solid/empty";
 import { Icon } from "@culmen/solid/icon";
 import { Sidebar } from "@culmen/solid/sidebar";
 import { SplitView } from "@culmen/solid/split-view";
@@ -28,7 +26,7 @@ import { CustomerPage } from "./pages/customer.tsx";
 import { CustomersPage } from "./pages/customers.tsx";
 import { OrderPage } from "./pages/order.tsx";
 import { OrdersPage } from "./pages/orders.tsx";
-import { PageTitle } from "./pages/title.tsx";
+import { DeskHeader } from "./pages/title.tsx";
 
 const sections = {
   orders: { label: "Orders", icon: packageIcon, pages: ["orders", "order"] },
@@ -82,10 +80,12 @@ function Navigation() {
 
 function Missing(props: { what: string }) {
   return (
-    <Empty
-      title={<PageTitle>{`${props.what} not found`}</PageTitle>}
-      description="The link may be old, or the sample data has changed since."
-    />
+    <div class="scroll">
+      <DeskHeader
+        title={`${props.what} not found`}
+        description="The link may be old, or the sample data has changed since."
+      />
+    </div>
   );
 }
 

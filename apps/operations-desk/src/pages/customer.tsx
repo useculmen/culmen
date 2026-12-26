@@ -14,7 +14,7 @@ import { DeskContext } from "../desk/context.ts";
 import { showDay, showMoney } from "../desk/format.ts";
 import type { Customer } from "../desk/sample.ts";
 import { Details } from "./details.tsx";
-import { PageTitle } from "./title.tsx";
+import { DeskHeader } from "./title.tsx";
 
 export function CustomerPage(props: { customer: Customer }) {
   const { orders, linkTo } = useContext(DeskContext);
@@ -26,7 +26,7 @@ export function CustomerPage(props: { customer: Customer }) {
   return (
     <div class="scroll">
       <Stack class="record" gap="6">
-        <PageTitle>{props.customer.name}</PageTitle>
+        <DeskHeader title={props.customer.name} />
         <div class="columns">
           <DataTable
             class="one-line"

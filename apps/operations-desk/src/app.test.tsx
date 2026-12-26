@@ -45,6 +45,7 @@ test("Enter on an order number opens the order, and Back returns to the list", a
   open();
   const cell = page.getByRole("gridcell", { name: "SO-6120" });
   await expect.element(cell).toBeVisible();
+  await expect.element(page.getByRole("heading", { level: 1, name: "Orders" })).toHaveFocus();
   (cell.element() as HTMLElement).focus();
   await userEvent.keyboard("{Enter}");
   await expect.element(page.getByRole("heading", { name: "Order SO-6120" })).toHaveFocus();

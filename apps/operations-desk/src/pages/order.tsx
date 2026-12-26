@@ -6,7 +6,6 @@ import "@culmen/css/change-review.css";
 import "@culmen/css/link.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/table.css";
-import "@culmen/css/text.css";
 import { deliveryIcon, packageIcon, type IconSource } from "@culmen/icons";
 import { ActivityLog } from "@culmen/solid/activity-log";
 import { AlertDialog } from "@culmen/solid/alert-dialog";
@@ -16,7 +15,6 @@ import { Heading } from "@culmen/solid/heading";
 import { Link } from "@culmen/solid/link";
 import { Stack } from "@culmen/solid/stack";
 import { Table } from "@culmen/solid/table";
-import { Text } from "@culmen/solid/text";
 import { toast } from "@culmen/solid/toast";
 import { flush, For, Show, useContext } from "solid-js";
 import { StatusBadge } from "../desk/columns.tsx";
@@ -24,7 +22,7 @@ import { DeskContext } from "../desk/context.ts";
 import { showDay, showMoney } from "../desk/format.ts";
 import { customers, type Order, type Status } from "../desk/sample.ts";
 import { Details } from "./details.tsx";
-import { PageTitle } from "./title.tsx";
+import { DeskHeader } from "./title.tsx";
 
 const nextSteps: Partial<Record<Status, { label: string; status: Status; icon: IconSource }>> = {
   "To pack": { label: "Mark as packed", status: "Packed", icon: packageIcon },
@@ -55,45 +53,41 @@ export function OrderPage(props: { order: Order }) {
   return (
     <div class="scroll" ref={(element) => (page = element)}>
       <Stack class="record" gap="6">
-        <Stack direction="row" align="center" justify="between" gap="4" wrap>
-          <Stack gap="1">
-            <Stack direction="row" align="center" gap="3" wrap>
-              <PageTitle>{`Order ${props.order.id}`}</PageTitle>
-              <StatusBadge status={props.order.status} />
-            </Stack>
-            <Text as="p" tone="muted">
-              {`Placed on ${showDay(props.order.placed)}. Ship by ${showDay(props.order.shipBy)}.`}
-            </Text>
-          </Stack>
-          <Show when={next()}>
-            {(step) => (
-              <Stack direction="row" gap="2" wrap>
-                <Button startIcon={step().icon} onClick={() => void setStatus(step().status)}>
-                  {step().label}
-                </Button>
-                <AlertDialog.Root>
-                  <AlertDialog.Trigger variant="outline" danger>
-                    Cancel order
-                  </AlertDialog.Trigger>
-                  <AlertDialog.Content
-                    finalFocus={() => (next() ? undefined : page.querySelector("h1"))}
-                  >
-                    <AlertDialog.Title>{`Cancel order ${props.order.id}?`}</AlertDialog.Title>
-                    <AlertDialog.Description>
-                      {`${props.order.customer} gets ${showMoney(props.order.total)} back. This cannot be undone.`}
-                    </AlertDialog.Description>
-                    <AlertDialog.Actions>
-                      <AlertDialog.Close variant="outline">Keep order</AlertDialog.Close>
-                      <AlertDialog.Close danger onClick={() => void setStatus("Cancelled")}>
-                        Cancel order
-                      </AlertDialog.Close>
-                    </AlertDialog.Actions>
-                  </AlertDialog.Content>
-                </AlertDialog.Root>
-              </Stack>
-            )}
-          </Show>
-        </Stack>
+        <DeskHeader
+          title={`Order ${props.order.id}`}
+          status={<StatusBadge status={props.order.status} />}
+          description={`Placed on ${showDay(props.order.placed)}. Ship by ${showDay(props.order.shipBy)}.`}
+          actions={
+            <Show when={next()}>
+              {(step) => (
+                <>
+                  <Button startIcon={step().icon} onClick={() => void setStatus(step().status)}>
+                    {step().label}
+                  </Button>
+                  <AlertDialog.Root>
+                    <AlertDialog.Trigger variant="outline" danger>
+                      Cancel order
+                    </AlertDialog.Trigger>
+                    <AlertDialog.Content
+                      finalFocus={() => (next() ? undefined : page.querySelector("h1"))}
+                    >
+                      <AlertDialog.Title>{`Cancel order ${props.order.id}?`}</AlertDialog.Title>
+                      <AlertDialog.Description>
+                        {`${props.order.customer} gets ${showMoney(props.order.total)} back. This cannot be undone.`}
+                      </AlertDialog.Description>
+                      <AlertDialog.Actions>
+                        <AlertDialog.Close variant="outline">Keep order</AlertDialog.Close>
+                        <AlertDialog.Close danger onClick={() => void setStatus("Cancelled")}>
+                          Cancel order
+                        </AlertDialog.Close>
+                      </AlertDialog.Actions>
+                    </AlertDialog.Content>
+                  </AlertDialog.Root>
+                </>
+              )}
+            </Show>
+          }
+        />
         <Show when={proposed().length > 0}>
           <ChangeReview
             changes={proposed()}
