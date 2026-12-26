@@ -32,6 +32,7 @@ import { Slider } from "./slider/slider.tsx";
 import { Switch } from "./switch/switch.tsx";
 import { TextArea } from "./text-area/text-area.tsx";
 import { TextField } from "./text-field/text-field.tsx";
+import { TreeSelect } from "./tree-select/tree-select.tsx";
 import { TimeField } from "./time-field/time-field.tsx";
 import { Toggle } from "./toggle/toggle.tsx";
 import { ToggleGroup } from "./toggle-group/toggle-group.tsx";
@@ -74,6 +75,9 @@ const views: Record<string, () => JSX.Element> = {
   "range-slider": () => <RangeSlider label="Field" />,
   listbox: () => <Listbox label="Field" items={items} />,
   select: () => <Select label="Field" items={items} />,
+  "tree-select": () => (
+    <TreeSelect label="Field" items={items.map((item) => ({ value: item, label: item }))} />
+  ),
   autocomplete: () => <Autocomplete label="Field" items={items} />,
   combobox: () => <Combobox label="Field" items={items} />,
   "date-picker": () => <DatePicker label="Field" />,

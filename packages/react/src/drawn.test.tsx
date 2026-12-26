@@ -49,6 +49,7 @@ import { TagsInput } from "./tags-input/tags-input.tsx";
 import { Timeline } from "./timeline/timeline.tsx";
 import { TerminalOutput } from "./terminal-output/terminal-output.tsx";
 import { Root as Tree } from "./tree/tree.tsx";
+import { TreeSelect } from "./tree-select/tree-select.tsx";
 import { ToolCallGroup } from "./tool-call-group/tool-call-group.tsx";
 import type { TreeItemData } from "./tree/types.ts";
 import { VirtualList } from "./virtual-list/virtual-list.tsx";
@@ -560,6 +561,15 @@ test("RequestForm draws only the field whose problem goes away", async () => {
     field.dispatchEvent(new InputEvent("input", { bubbles: true })),
   );
   expect(timesDrawn(drawn, "FormControl")).toEqual([1]);
+});
+
+test("TreeSelect draws no item for equal items and a new callback", async () => {
+  const set = await show(treeItems("Plan"), (items) => (
+    <TreeSelect label="Folder" items={items} defaultOpen onValueChange={() => {}} />
+  ));
+  expect(document.querySelectorAll("[role=treeitem]")).toHaveLength(10);
+  const drawn = await set(treeItems("Plan"));
+  expect(timesDrawn(drawn, "TreeSelect", "TreeItem", "Item")).toEqual([1, 0, 0]);
 });
 
 test("a Whiteboard draws only the object that moved", async () => {

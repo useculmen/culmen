@@ -103,6 +103,7 @@ const freeText = {
   "tool-call": ".culmen-tool-call__tool",
   "tool-call-group": ".culmen-tool-call-group__label",
   tree: ".culmen-tree__text",
+  "tree-select": ".culmen-field__label, .culmen-select__value",
   "typing-indicator": ".culmen-typing-indicator__label",
   "usage-budget": ".culmen-meter__label",
   whiteboard: ".culmen-whiteboard__object:nth-of-type(2) .culmen-whiteboard__text",

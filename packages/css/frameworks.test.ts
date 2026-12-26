@@ -55,6 +55,7 @@ const testedOtherwiseInReact: Record<string, readonly string[]> = {
     "reports a user toggle through onOpenChange and still runs onToggle",
     "a controlled open returns to the prop after a toggle until the prop changes",
   ],
+  "tree-select": ["stays open after a choice when its props come from one reactive object"],
   "voice-session": ["closes the sound once when the person stops while it starts"],
 };
 
