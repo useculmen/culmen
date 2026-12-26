@@ -1,3 +1,4 @@
+import type { AccessEntry, AccessRole } from "@culmen/core/engines/access";
 import type { FilterField } from "@culmen/core/filter";
 
 export interface Member {
@@ -23,3 +24,21 @@ export const memberFields: FilterField[] = [
   { key: "role", label: "Role", options: ["Owner", "Admin", "Editor", "Viewer"] },
   { key: "status", label: "Status", options: ["Active", "Invited", "Suspended"] },
 ];
+
+export const memberRoles: readonly AccessRole[] = [
+  { value: "Owner", label: "Owner", detail: "Runs the workspace and its billing." },
+  { value: "Admin", label: "Admin", detail: "Manages people and settings." },
+  { value: "Editor", label: "Editor", detail: "Creates and changes projects." },
+  { value: "Viewer", label: "Viewer", detail: "Reads and comments." },
+];
+
+export const memberAccess: readonly AccessEntry[] = members
+  .filter(({ status }) => status !== "Suspended")
+  .map(({ id, name, email, role, status }) => ({
+    id,
+    kind: status === "Invited" ? "invitation" : "person",
+    name,
+    email,
+    role,
+    isYou: id === "ada",
+  }));

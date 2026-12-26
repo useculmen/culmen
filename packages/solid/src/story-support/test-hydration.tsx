@@ -77,6 +77,9 @@ const clientOnly: Record<string, readonly string[]> = {
   ],
 };
 
+const isAnnouncer = (node: Node) =>
+  node instanceof HTMLElement && node.dataset["culmenAnnouncer"] !== undefined;
+
 const ignored = new Set(Object.values(clientOnly).flat());
 
 const settlesOnNativeButton = (name: string, server: Element, client: Element) =>
@@ -86,7 +89,8 @@ const childNodes = (node: Node) =>
   [...node.childNodes].filter(
     (child) =>
       !(child.nodeType === Node.TEXT_NODE && child.nodeValue === "") &&
-      !(child.nodeType === Node.COMMENT_NODE && child.nodeValue === "!$"),
+      !(child.nodeType === Node.COMMENT_NODE && child.nodeValue === "!$") &&
+      !isAnnouncer(child),
   );
 
 const styleOf = (element: Element) => (element as HTMLElement).style;
