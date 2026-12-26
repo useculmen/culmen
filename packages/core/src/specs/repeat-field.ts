@@ -116,6 +116,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["recurrence", "recurring", "rrule", "cron", "frequency"],
   useWhen: [
     "A person sets how often an event, a report or an agent's run comes back",
     "The app stores or sends repeats as calendar rules",
