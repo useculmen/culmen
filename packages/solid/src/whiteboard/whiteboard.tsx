@@ -1,10 +1,14 @@
-import { attributeChange, whiteboardMessages, type ChangeDetails } from "@culmen/core";
+import { attributeChange, keepEqual, whiteboardMessages, type ChangeDetails } from "@culmen/core";
 import {
   colorIn,
+  colorOfPerson,
   customKindOf,
   customToolOf,
   itemLabel,
   kindNameOf,
+  labelWithNames,
+  namesBySelected,
+  personArrow,
   sameValue,
   thicknessIn,
   toolNameOf,
@@ -24,6 +28,7 @@ import {
   type WhiteboardLine,
   type WhiteboardMenuAction,
   type WhiteboardNote,
+  type WhiteboardPerson,
   type WhiteboardPoint,
   type WhiteboardShape,
   type WhiteboardStroke,
@@ -92,6 +97,8 @@ export type {
   WhiteboardItem,
   WhiteboardLine,
   WhiteboardNote,
+  WhiteboardPerson,
+  WhiteboardPoint,
   WhiteboardShape,
   WhiteboardStroke,
   WhiteboardText,
@@ -131,6 +138,8 @@ export interface WhiteboardProps
   onToolChange?: (tool: WhiteboardTool, details: ChangeDetails) => void;
   resolveImage?: (src: string) => string | null;
   uploadImage?: (file: File) => Promise<string>;
+  people?: readonly WhiteboardPerson[];
+  onPointerChange?: (pointer: WhiteboardPoint | null) => void;
 }
 
 const toolIcons = {
@@ -146,11 +155,12 @@ const toolIcons = {
 };
 
 const noKinds: readonly WhiteboardKind[] = [];
+const noPeople: readonly WhiteboardPerson[] = [];
 
 const itself = { equals: sameValue };
 
 export function Whiteboard(props: WhiteboardProps) {
-  const { t } = useMessages(whiteboardMessages);
+  const { t, locale } = useMessages(whiteboardMessages);
   const merged = merge({ readOnly: false, kinds: noKinds }, props);
   const rest = omit(
     merged,
@@ -170,6 +180,8 @@ export function Whiteboard(props: WhiteboardProps) {
     "onToolChange",
     "resolveImage",
     "uploadImage",
+    "people",
+    "onPointerChange",
     "class",
   );
   const hintId = createUniqueId();
@@ -181,6 +193,11 @@ export function Whiteboard(props: WhiteboardProps) {
   const positions = createMemo(
     () => new Map(readWhiteboard(board()).reading.map(({ id }, index) => [id, index + 1])),
   );
+
+  const people = createMemo<readonly WhiteboardPerson[]>((last) =>
+    keepEqual(last, deep(props.people ?? noPeople)),
+  );
+  const names = createMemo(() => namesBySelected(people()), itself);
 
   const [place, setPlace] = createSignal<WhiteboardMenuProps["place"] | null>(null);
   const [menuOpen, setMenuOpen] = createSignal(false);
@@ -226,6 +243,8 @@ export function Whiteboard(props: WhiteboardProps) {
         onToolChange: (tool, details) => props.onToolChange?.(tool, attributeChange(details)),
         resolveImage: props.resolveImage,
         uploadImage: props.uploadImage,
+        people: people(),
+        onPointerChange: props.onPointerChange && ((pointer) => props.onPointerChange?.(pointer)),
         onMenu: ({ clientX: x, clientY: y }) => openMenu({ x, y }),
         label: (item, itemOf) => itemLabel(item, t, merged.kinds, itemOf),
         name: (item) => kindNameOf(item, t),
@@ -296,7 +315,16 @@ export function Whiteboard(props: WhiteboardProps) {
     const label = createMemo(() => {
       const now = item();
       const mates = readWhiteboard(board()).groups.get(now?.group ?? "");
-      return now && itemLabel(now, t, merged.kinds, (id) => places()[id], mates);
+      return (
+        now &&
+        labelWithNames(
+          itemLabel(now, t, merged.kinds, (id) => places()[id], mates),
+          itemProps.id,
+          names(),
+          t,
+          locale(),
+        )
+      );
     });
     const drawing = createMemo(() => {
       const now = item();
@@ -491,6 +519,44 @@ export function Whiteboard(props: WhiteboardProps) {
     </For>
   );
 
+  const Outline = (outlineProps: { person: WhiteboardPerson }) => {
+    const outline = useSlot("outline", () => ({ value: outlineProps.person.id }), {
+      class: "culmen-whiteboard__outline",
+    });
+    return <path {...outline} data-color={colorOfPerson(outlineProps.person)} />;
+  };
+
+  const Person = (personProps: { person: WhiteboardPerson }) => {
+    const person = useSlot("person", () => ({ value: personProps.person.id }), {
+      class: "culmen-whiteboard__person",
+    });
+    return (
+      <div
+        {...person}
+        data-color={colorOfPerson(personProps.person)}
+        data-pointing={personProps.person.pointer ? "" : undefined}
+      >
+        <svg class="culmen-whiteboard__arrow" viewBox="0 0 16 16">
+          <path d={personArrow} />
+        </svg>
+        <span class="culmen-whiteboard__person-name">{personProps.person.name}</span>
+      </div>
+    );
+  };
+
+  const People = () => (
+    <div class="culmen-whiteboard__people" aria-hidden="true">
+      <svg class="culmen-whiteboard__outlines">
+        <For each={people()} keyed={(person) => person.id}>
+          {(person) => <Outline person={person()} />}
+        </For>
+      </svg>
+      <For each={people()} keyed={(person) => person.id}>
+        {(person) => <Person person={person()} />}
+      </For>
+    </div>
+  );
+
   const Failed = () => {
     const retry = useSlot("retryImages");
     const dismiss = useSlot("dismissImages");
@@ -572,6 +638,9 @@ export function Whiteboard(props: WhiteboardProps) {
               <For each={drawn()}>{(id) => <Item id={id} />}</For>
             </div>
             <Coming />
+            <Show when={people().length > 0}>
+              <People />
+            </Show>
             <Show when={editing()} keyed>
               {(id) => <Show when={places()[id]}>{(item) => <Editor item={item()} />}</Show>}
             </Show>

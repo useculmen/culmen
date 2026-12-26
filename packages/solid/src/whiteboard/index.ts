@@ -14,6 +14,8 @@ export type {
   WhiteboardKind,
   WhiteboardLine,
   WhiteboardNote,
+  WhiteboardPerson,
+  WhiteboardPoint,
   WhiteboardProps,
   WhiteboardShape,
   WhiteboardStroke,

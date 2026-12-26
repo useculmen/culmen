@@ -1,11 +1,18 @@
 import "@culmen/css/whiteboard.css";
 import { describeWhiteboardSpeed } from "@culmen/conformance/whiteboard-speed";
 import { render } from "@solidjs/web";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { Whiteboard } from "./whiteboard.tsx";
 
-describeWhiteboardSpeed((props, container) => {
-  const dispose = render(() => <Whiteboard aria-label="Notes" {...props} />, container);
+describeWhiteboardSpeed((first, container) => {
+  const [props, setProps] = createSignal(first);
+  const dispose = render(() => <Whiteboard aria-label="Notes" {...props()} />, container);
   flush();
-  return dispose;
+  return {
+    set: (next) => {
+      setProps(next);
+      flush();
+    },
+    dispose,
+  };
 });

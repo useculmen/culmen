@@ -1,6 +1,7 @@
 import "@culmen/css/whiteboard.css";
 import "@culmen/css/badge.css";
 import {
+  boardPeople,
   crowdedBoard,
   drawnBoard,
   launchBoard,
@@ -74,6 +75,8 @@ export const WithDrawings: Story = {
     defaultTool: "pen",
   },
 };
+
+export const WithPeople: Story = { args: { people: boardPeople } };
 
 export const WithImages: Story = {
   args: {

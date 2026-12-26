@@ -6,6 +6,7 @@ export * from "./edit.ts";
 export * from "./history.ts";
 export * from "./menu.ts";
 export type { WhiteboardLayer } from "./order.ts";
+export * from "./people.ts";
 export * from "./place.ts";
 export * from "./read.ts";
 export * from "./stroke.ts";

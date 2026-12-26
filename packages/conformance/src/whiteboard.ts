@@ -5,6 +5,8 @@ import type {
   WhiteboardCustomKind,
   WhiteboardImage,
   WhiteboardItem,
+  WhiteboardPerson,
+  WhiteboardPoint,
   WhiteboardStroke,
   WhiteboardTool,
 } from "@culmen/core/engines/whiteboard";
@@ -17,6 +19,7 @@ import axe from "axe-core";
 import { afterEach, beforeAll, describe, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import {
+  boardPeople,
   crowdedBoard,
   drawnBoard,
   launchBoard,
@@ -39,6 +42,8 @@ export interface WhiteboardContract {
   defaultTool?: WhiteboardTool;
   resolveImage?: (src: string) => string | null;
   uploadImage?: (file: File) => Promise<string>;
+  people?: readonly WhiteboardPerson[];
+  onPointerChange?: (pointer: WhiteboardPoint | null) => void;
   onBoardChange?: (
     board: WhiteboardContent<WhiteboardItem>,
     details: WhiteboardChangeDetails,
@@ -52,7 +57,7 @@ export type RenderGiven = (
 ) => {
   set: (
     board: WhiteboardContent<WhiteboardItem>,
-    resolveImage?: (src: string) => string | null,
+    more?: Pick<WhiteboardContract, "resolveImage" | "people">,
   ) => void;
   dispose: () => void;
 };
@@ -314,6 +319,26 @@ export function describeWhiteboard(
     const shownImage = (id: string) =>
       mounted.root.querySelector<HTMLImageElement>(`[data-object="${id}"] img`);
     return { ...mounted, onBoardChange, uploadImage, images, drop: dropFiles, shownImage };
+  };
+
+  const mountPeople = (more: WhiteboardContract = {}, draw?: (host: HTMLElement) => () => void) => {
+    const mounted = mount(
+      { defaultView: { x: 0, y: 0, zoom: 1 }, people: boardPeople, ...more },
+      draw,
+    );
+    const tags = () => [
+      ...mounted.root.querySelectorAll<HTMLElement>(".culmen-whiteboard__person"),
+    ];
+    const tag = (name: string) => tags().find((entry) => entry.textContent.trim() === name)!;
+    const outline = (index: number) =>
+      mounted.root.querySelectorAll<SVGPathElement>(".culmen-whiteboard__outline")[index]!;
+    const placeOf = (name: string) => {
+      const arrow = tag(name).querySelector("svg")!.getBoundingClientRect();
+      const frame = mounted.root.querySelector(".culmen-whiteboard__surface")!;
+      const { x, y } = frame.getBoundingClientRect();
+      return [arrow.x - x, arrow.y - y].map(Math.round);
+    };
+    return { ...mounted, tags, tag, outline, placeOf };
   };
 
   const mountSignUp = (props: WhiteboardContract = {}) =>
@@ -2142,9 +2167,9 @@ export function describeWhiteboard(
         return given.dispose;
       });
       expect(shownImage("trail")).toBeNull();
-      given!.set(photoBoard, (src) => src);
+      given!.set(photoBoard, { resolveImage: (src) => src });
       await expect.poll(() => shownImage("trail")).toBeTruthy();
-      given!.set(photoBoard, () => null);
+      given!.set(photoBoard, { resolveImage: () => null });
       await expect.poll(() => shownImage("trail")).toBeNull();
     });
 
@@ -2165,7 +2190,7 @@ export function describeWhiteboard(
       };
       await expect.poll(color).toBeTruthy();
       expect(color()).not.toEqual([159, 211, 245]);
-      given!.set(defaultBoard!, (src) => src);
+      given!.set(defaultBoard!, { resolveImage: (src) => src });
       await expect.poll(color).toEqual([159, 211, 245]);
     });
 
@@ -2190,7 +2215,7 @@ export function describeWhiteboard(
       await new Promise((resolve) => setTimeout(resolve, 300));
       expect(first).toHaveBeenCalledTimes(length);
       const second = vi.fn(() => "data:image/png;base64,broken");
-      given!.set(defaultBoard!, second);
+      given!.set(defaultBoard!, { resolveImage: second });
       await expect.poll(() => second.mock.calls.length).toBeGreaterThan(0);
       await new Promise((resolve) => setTimeout(resolve, 100));
       expect(color()).toEqual([159, 211, 245]);
@@ -2263,6 +2288,189 @@ export function describeWhiteboard(
       await expect
         .poll(() => colorAt(picture()!, at(80, 215)).slice(0, 3))
         .toEqual([159, 211, 245]);
+    });
+  });
+
+  describe.runIf(scripted)("Whiteboard with other people", () => {
+    test.each(["light", "dark"])("passes axe in %s mode", async (mode) => {
+      document.body.dataset.mode = mode;
+      mountPeople();
+      expect(await violated()).toEqual([]);
+    });
+
+    test("shows where people point, at the same size at every zoom", async () => {
+      const { tags, tag, placeOf } = mountPeople({ defaultView: { x: 10, y: 20, zoom: 0.5 } });
+      expect(tags()).toHaveLength(3);
+      await expect.poll(() => placeOf("Mira")).toEqual([10 + 330 / 2, 20 + 180 / 2]);
+      const { width } = tag("Mira").querySelector("svg")!.getBoundingClientRect();
+      expect(Math.round(width)).toBe(18);
+    });
+
+    test("outlines what each person selected, and names a person who points nowhere", async () => {
+      const { tag, outline, box } = mountPeople();
+      const { x, y, width, height } = outline(1).getBoundingClientRect();
+      expect([x + 4, y + 4, width - 8, height - 8].map(Math.round)).toEqual(
+        box("Diamond: Ready?, selected by Tom"),
+      );
+      const name = tag("Tom").querySelector("span")!.getBoundingClientRect();
+      expect(Math.round(name.x)).toBe(Math.round(x));
+      expect(Math.round(name.bottom)).toBe(Math.round(y));
+      expect(getComputedStyle(tag("Tom").querySelector("svg")!).display).toBe("none");
+      expect(tag("Mira").dataset["color"]).not.toBe(tag("Tom").dataset["color"]);
+    });
+
+    test("a screen reader hears who selected an object", () => {
+      const { labels } = mountPeople({
+        people: [
+          { id: "a", name: "Mira", selection: ["plan", "ship"] },
+          { id: "b", name: "Tom", selection: ["plan"] },
+        ],
+      });
+      expect(labels()).toContain("Rectangle: Plan, selected by Mira and Tom");
+      expect(labels()).toContain("Ellipse: Ship, selected by Mira");
+      expect(labels()).toContain("Text: Next release");
+    });
+
+    test("names stand above each other at one object, and beside the arrow in Hebrew", () => {
+      const { tag } = mountPeople({
+        people: [
+          { id: "a", name: "Mira", selection: ["ship"] },
+          { id: "b", name: "Tom", selection: ["ship"] },
+          { id: "c", name: "מירה כהן", pointer: { x: 300, y: 360 } },
+        ],
+      });
+      const nameBox = (name: string) => tag(name).querySelector("span")!.getBoundingClientRect();
+      expect(nameBox("Tom").x).toBe(nameBox("Mira").x);
+      expect(nameBox("Tom").bottom).toBeLessThanOrEqual(nameBox("Mira").top);
+      const arrow = tag("מירה כהן").querySelector("svg")!.getBoundingClientRect();
+      expect(nameBox("מירה כהן").x).toBeGreaterThan(arrow.x + 10);
+    });
+
+    test("the name is at the first object, and above the title of a frame", () => {
+      const { tag, root, outline } = mountPeople({
+        people: [
+          { id: "a", name: "Mira", selection: ["gone", "ship", "plan"] },
+          { id: "b", name: "Tom", selection: ["ideas", "ship"] },
+        ],
+      });
+      const nameBox = (name: string) => tag(name).querySelector("span")!.getBoundingClientRect();
+      const ship = [...root.querySelectorAll("[data-kind]")].find((object) =>
+        object.textContent?.includes("Ship"),
+      )!;
+      expect(Math.round(nameBox("Mira").x)).toBe(Math.round(ship.getBoundingClientRect().x) - 4);
+      const title = root.querySelector(".culmen-whiteboard__title")!.getBoundingClientRect();
+      expect(nameBox("Tom").bottom).toBeLessThanOrEqual(title.top + 2);
+      expect(outline(0).getAttribute("d")!.match(/M/g)).toHaveLength(2);
+    });
+
+    test("any id is fine for an object, and one that is not on the board is left out", () => {
+      const [first] = launchBoard.objects as [WhiteboardItem];
+      const { labels, outline } = mountPeople({
+        defaultBoard: { version: 1, objects: [{ ...first, id: "constructor" }] },
+        people: [{ id: "a", name: "Mira", selection: ["toString", "gone"] }],
+      });
+      expect(labels()).toEqual(["Frame: What went well"]);
+      expect(outline(0).getAttribute("d")).toBeFalsy();
+    });
+
+    test("a lifted finger and a board that goes away end the pointer", async () => {
+      const onPointerChange = vi.fn<NonNullable<WhiteboardContract["onPointerChange"]>>();
+      const { root, at } = mountPeople({ onPointerChange });
+      const surface = root.querySelector(".culmen-whiteboard__surface")!;
+      const touch = { pointerType: "touch" };
+      press("pointermove", surface, at(300, 300), touch);
+      await expect.poll(() => onPointerChange.mock.lastCall?.[0]).toBeTruthy();
+      press("pointerup", document.body, at(300, 300), touch);
+      await expect.poll(() => onPointerChange.mock.lastCall).toEqual([null]);
+      press("pointermove", surface, at(320, 300));
+      await expect.poll(() => onPointerChange.mock.lastCall?.[0]).toBeTruthy();
+      for (const dispose of disposers.splice(0)) dispose();
+      expect(onPointerChange.mock.lastCall).toEqual([null]);
+    });
+
+    test("an outline follows an object while this person drags it", async () => {
+      const { outline, middle, object } = mountPeople();
+      const before = outline(1).getBoundingClientRect();
+      const from = middle("Diamond: Ready?, selected by Tom");
+      const target = object("Diamond: Ready?, selected by Tom");
+      press("pointerdown", target, from);
+      press("pointermove", target, { x: from.x + 20, y: from.y + 20 });
+      press("pointermove", target, { x: from.x + 60, y: from.y + 40 }, { altKey: true });
+      await expect.poll(() => Math.round(outline(1).getBoundingClientRect().x - before.x)).toBe(60);
+      press("pointerup", target, { x: from.x + 60, y: from.y + 40 });
+    });
+
+    test("one outline goes around more than 100 selected objects", () => {
+      const { defaultBoard } = packed();
+      const { outline } = mountPeople({
+        defaultBoard: defaultBoard!,
+        people: [{ id: "a", name: "Ada", selection: defaultBoard!.objects.map(({ id }) => id) }],
+      });
+      expect(outline(0).getAttribute("d")!.match(/M/g)).toHaveLength(1);
+    });
+
+    test("tells the app where this person points on the board", async () => {
+      const onPointerChange = vi.fn<NonNullable<WhiteboardContract["onPointerChange"]>>();
+      const { root, at } = mountPeople({
+        onPointerChange,
+        defaultView: { x: 40, y: 20, zoom: 0.5 },
+      });
+      const surface = root.querySelector(".culmen-whiteboard__surface")!;
+      const frame = surface.getBoundingClientRect();
+      const spot = { x: frame.x + 240, y: frame.y + 220 };
+      press("pointermove", surface, at(300, 300));
+      press("pointermove", surface, spot);
+      await expect.poll(() => onPointerChange.mock.lastCall).toEqual([{ x: 400, y: 400 }]);
+      expect(onPointerChange).toHaveBeenCalledTimes(1);
+      surface.dispatchEvent(
+        new WheelEvent("wheel", { deltaY: 50, bubbles: true, cancelable: true }),
+      );
+      await expect.poll(() => onPointerChange.mock.lastCall).toEqual([{ x: 400, y: 500 }]);
+      surface.dispatchEvent(new PointerEvent("pointerleave", { isPrimary: true }));
+      await expect.poll(() => onPointerChange.mock.lastCall).toEqual([null]);
+    });
+
+    test.each(["select", "pen", "note"] as const)(
+      "keeps telling it during a drag with the %s tool",
+      async (defaultTool) => {
+        const onPointerChange = vi.fn<NonNullable<WhiteboardContract["onPointerChange"]>>();
+        const { root } = mountPeople({ onPointerChange, defaultTool });
+        const surface = root.querySelector(".culmen-whiteboard__surface")!;
+        const { x, y } = surface.getBoundingClientRect();
+        press("pointerdown", surface, { x: x + 100, y: y + 340 });
+        press("pointermove", surface, { x: x + 120, y: y + 350 });
+        press("pointermove", surface, { x: x + 160, y: y + 360 });
+        const place = defaultTool === "select" ? { x: 100, y: 340 } : { x: 160, y: 360 };
+        await expect.poll(() => onPointerChange.mock.lastCall).toEqual([place]);
+        press("pointerup", surface, { x: x + 160, y: y + 360 });
+      },
+    );
+
+    test.runIf(renderGiven)("people move, come and leave", async () => {
+      let given: ReturnType<RenderGiven>;
+      const { tags, tag, placeOf, labels } = mountPeople({}, (host) => {
+        given = renderGiven!(launchBoard, host, {
+          defaultView: { x: 0, y: 0, zoom: 1 },
+          people: boardPeople,
+        });
+        return given.dispose;
+      });
+      const [mira] = boardPeople as [WhiteboardPerson];
+      const kept = tag("Mira");
+      given!.set(launchBoard, {
+        people: [
+          { ...mira, pointer: { x: 40, y: 60 }, selection: ["ship"] },
+          { id: "new", name: "Ines" },
+        ],
+      });
+      await expect.poll(() => placeOf("Mira")).toEqual([40, 60]);
+      expect(tag("Mira")).toBe(kept);
+      expect(tags()).toHaveLength(2);
+      expect(tag("Ines").checkVisibility()).toBe(false);
+      await expect.poll(labels).toContain("Ellipse: Ship, selected by Mira");
+      expect(labels()).toContain("Rectangle: Plan");
+      given!.set(launchBoard, { people: [] });
+      await expect.poll(tags).toEqual([]);
     });
   });
 }

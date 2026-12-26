@@ -13,6 +13,8 @@ import type {
   WhiteboardItem,
   WhiteboardLine,
   WhiteboardNote,
+  WhiteboardPerson,
+  WhiteboardPoint,
   WhiteboardShape,
   WhiteboardStroke,
   WhiteboardText,
@@ -40,6 +42,8 @@ export type {
   WhiteboardItem,
   WhiteboardLine,
   WhiteboardNote,
+  WhiteboardPerson,
+  WhiteboardPoint,
   WhiteboardShape,
   WhiteboardStroke,
   WhiteboardText,
@@ -73,4 +77,6 @@ export interface WhiteboardProps
   onToolChange?: ((tool: WhiteboardTool, details: ChangeDetails) => void) | undefined;
   resolveImage?: ((src: string) => string | null) | undefined;
   uploadImage?: ((file: File) => Promise<string>) | undefined;
+  people?: readonly WhiteboardPerson[] | undefined;
+  onPointerChange?: ((pointer: WhiteboardPoint | null) => void) | undefined;
 }

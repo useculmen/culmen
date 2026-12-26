@@ -3,6 +3,7 @@ import type {
   WhiteboardContent,
   WhiteboardCustom,
   WhiteboardItem,
+  WhiteboardPerson,
 } from "@culmen/core/engines/whiteboard";
 
 export const launchBoard: WhiteboardContent<WhiteboardItem> = {
@@ -288,6 +289,24 @@ export const taskKind = {
   start: { text: "New task", data: { owner: "Nobody", status: "To do" } satisfies TaskData },
   describe: ({ data }: WhiteboardCustom<TaskData>) => (data ? `${data.status}, ${data.owner}` : ""),
 };
+
+export const boardPeople: readonly WhiteboardPerson[] = [
+  {
+    id: "mira",
+    name: "Mira",
+    color: "pink",
+    pointer: { x: 330, y: 180 },
+    selection: ["plan"],
+  },
+  { id: "tom", name: "Tom", color: "teal", selection: ["ready"] },
+  {
+    id: "planner",
+    name: "Planner",
+    color: "blue",
+    pointer: { x: 820, y: 262 },
+    selection: ["ship"],
+  },
+];
 
 export const photoBoard: WhiteboardContent<WhiteboardItem> = {
   version: 1,
