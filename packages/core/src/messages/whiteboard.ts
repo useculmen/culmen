@@ -5,6 +5,7 @@ export const whiteboardMessages = {
     "Arrow keys go to other objects. Space selects one and Enter edits it. Alt and an arrow key moves it, and Delete removes it.",
   "whiteboard.readOnlyHint": "Arrow keys go to other objects.",
   "whiteboard.objects": "Objects",
+  "whiteboard.more": { one: "{count} more object", other: "{count} more objects" },
   "whiteboard.empty": "Nothing here yet",
   "whiteboard.emptyHint": "Choose a tool, then press where it goes.",
   "whiteboard.tools": "Tools",

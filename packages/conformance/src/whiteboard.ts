@@ -273,10 +273,10 @@ export function describeWhiteboard(
     delete document.body.dataset.mode;
   });
 
-  const mountGiven = () => {
+  const mountGiven = (more: WhiteboardContract = {}) => {
     let set: (board: WhiteboardContent<WhiteboardItem>) => void;
     const mounted = mount({}, (host) => {
-      const given = renderGiven!(launchBoard, host);
+      const given = renderGiven!(launchBoard, host, more);
       ({ set } = given);
       return given.dispose;
     });
@@ -1174,6 +1174,46 @@ export function describeWhiteboard(
         expect(focused()).toBe("Text: Next release");
       },
     );
+
+    test("text that two people edit in different places keeps both", async () => {
+      const onBoardChange = watch();
+      const { object, set } = mountGiven({ onBoardChange });
+      object("Note: Docs were ready first").focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(focused).toBe("Note text");
+      await userEvent.keyboard("{End}, really");
+      set({
+        ...launchBoard,
+        objects: launchBoard.objects.map((item) =>
+          item.id === "docs" ? { ...item, text: "Guides were ready first" } : item,
+        ),
+      });
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(() => onBoardChange.mock.calls.length).toBe(1);
+      expect(onBoardChange.mock.lastCall![0].objects).toContainEqual(
+        expect.objectContaining({ id: "docs", text: "Guides were ready first, really" }),
+      );
+    });
+
+    test("an object grows to fit what two people wrote together", async () => {
+      const onBoardChange = watch();
+      const { object, set } = mountGiven({ onBoardChange });
+      object("Text: Next release").focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(focused).toBe("Text text");
+      await userEvent.keyboard("{End}!");
+      set({
+        ...launchBoard,
+        objects: launchBoard.objects.map((item) =>
+          item.id === "title" ? { ...item, text: `${"word ".repeat(60)}Next release` } : item,
+        ),
+      });
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(() => onBoardChange.mock.calls.length).toBe(1);
+      const title = onBoardChange.mock.lastCall![0].objects.find(({ id }) => id === "title");
+      expect(title).toMatchObject({ text: expect.stringMatching(/^word .*release!$/) });
+      expect((title as { height: number }).height).toBeGreaterThan(200);
+    });
 
     test("text that nobody touched keeps what someone else wrote", async () => {
       const { object, labels, set } = mountGiven();
