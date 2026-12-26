@@ -20,6 +20,6 @@ export { connectRows, serveRows } from "./remote.ts";
 export type { RowPort, WorkerPort } from "./remote.ts";
 export * from "./window.ts";
 export { offerGrid } from "./offers.ts";
-export type { GridOffer } from "./offers.ts";
+export type { GridOffer, GridPatch } from "./offers.ts";
 export { gridViewText } from "./view-text.ts";
 export type { GridArrangement, GridViewTextOptions } from "./view-text.ts";

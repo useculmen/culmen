@@ -1,4 +1,4 @@
-import { isFilledFilter } from "../../filter.ts";
+import { isFilledFilter, type FilterRule, type GridFilter } from "../../filter.ts";
 import { dataGridMessages } from "../../messages/data-grid.ts";
 import { translateGroup } from "../../translate.ts";
 import { defineAction, type AppState, type OfferedAction } from "../bridge/offers.ts";
@@ -9,11 +9,18 @@ import type { RowSource } from "./source.ts";
 import { arrangementOf, type GridArrangement } from "./view-text.ts";
 import type { GridColumn } from "./view.ts";
 
+export interface GridPatch {
+  filters?: readonly GridFilter[];
+  sorts?: GridArrangement["sorts"];
+}
+
 export interface GridOffer<T extends object, V extends GridArrangement> {
   source: RowSource<T>;
   columns: readonly GridColumn<T>[];
   staged: StagedChanges;
   view: AppState<V>;
+  filtersOf?: (view: V) => readonly FilterRule[];
+  changeView?: (view: V, patch: GridPatch) => V;
   t?: GridTranslate;
 }
 
@@ -24,6 +31,11 @@ const about = <T extends object>(column: GridColumn<T>) => {
   const choices = columnOptions(column).map(({ value }) => value);
   return `${column.key} (${column.header}, ${type === "choice" ? choices.join(" | ") : type === "date" ? "YYYY-MM-DD" : type})`;
 };
+
+const queryOf = (view: object) =>
+  "query" in view && typeof view.query === "string" && view.query.trim() !== ""
+    ? { query: view.query }
+    : {};
 
 const keyOf = <T extends object>(columns: readonly GridColumn<T>[]) => ({
   type: "option" as const,
@@ -37,11 +49,18 @@ export const offerGrid = <T extends object, V extends GridArrangement>({
   columns,
   staged,
   view,
+  filtersOf,
+  changeView = (last, patch) => ({ ...last, ...patch }),
   t = translateGroup(dataGridMessages),
 }: GridOffer<T, V>): Record<string, OfferedAction> => {
   const { readRows, sort, filter, editCells } = gridActions;
   const editable = columns.filter((column) => column.editable);
   const sortable = columns.filter((column) => column.sortable);
+  const inEffect = (shown: V) => ({
+    ...arrangementOf(shown),
+    ...(filtersOf && { filters: filtersOf(shown) }),
+  });
+  const matched = filtersOf ? "the filters and the search" : "the filters";
   const changeCells = {
     ...editCells,
     summary:
@@ -57,16 +76,18 @@ export const offerGrid = <T extends object, V extends GridArrangement>({
     readRows: defineAction(
       {
         ...readRows,
-        summary: `Read rows in the order the grid shows them, with their ids, the total number that match the filters, and the values that wait for the person. The most in one call is ${mostRows}`,
+        summary: `Read rows in the order the grid shows them, with their ids, the total number that match ${matched}, and the values that wait for the person. The most in one call is ${mostRows}`,
       },
       async ({ offset = 0, limit }, { signal }) => {
-        const { filters, sorts, groupBy } = view.read();
+        const shown = view.read();
+        const { filters, sorts, groupBy } = shown;
         const page = await source.query(
-          { filters, sorts, groupBy, offset, limit: Math.min(limit, mostRows) },
+          { ...inEffect(shown), offset, limit: Math.min(limit, mostRows) },
           signal,
         );
         return {
           total: page.total,
+          ...(filtersOf && queryOf(shown)),
           filters,
           sorts,
           groupBy,
@@ -95,7 +116,7 @@ export const offerGrid = <T extends object, V extends GridArrangement>({
             },
           },
         },
-        ({ sorts }, { change }) => change(view, { ...view.read(), sorts }),
+        ({ sorts }, { change }) => change(view, changeView(view.read(), { sorts })),
       ),
     }),
     filter: defineAction(
@@ -112,9 +133,9 @@ export const offerGrid = <T extends object, V extends GridArrangement>({
         const unfilled = filters.find((entry) => !isFilledFilter(entry));
         if (unfilled)
           throw new Error(`The filter on ${unfilled.key} has the wrong number of values.`);
-        await change(view, { ...view.read(), filters });
+        await change(view, changeView(view.read(), { filters }));
         const { total } = await source.query(
-          { ...arrangementOf(view.read()), offset: 0, limit: 0 },
+          { ...inEffect(view.read()), offset: 0, limit: 0 },
           signal,
         );
         return { total };
