@@ -16,3 +16,8 @@ export const placeOf = (editor: HTMLElement, offset: number): [Node, number] => 
   }
   return [editor, 0];
 };
+
+export const selectPlaces = (
+  editor: HTMLElement,
+  { start, end }: { start: number; end: number },
+): void => getSelection()?.setBaseAndExtent(...placeOf(editor, start), ...placeOf(editor, end));

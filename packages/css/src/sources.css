@@ -87,8 +87,13 @@
     overflow-wrap: anywhere;
   }
 
-  .culmen-sources__host {
+  .culmen-sources__host,
+  .culmen-sources__score {
     color: var(--culmen-sources-host);
     font-size: var(--culmen-font-size-100);
+  }
+
+  .culmen-sources__score {
+    font-variant-numeric: tabular-nums;
   }
 }

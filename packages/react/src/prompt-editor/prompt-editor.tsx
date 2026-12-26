@@ -9,7 +9,7 @@ import {
 import {
   canSendPrompt,
   isPromptBlank,
-  offeredModel,
+  offeredChoice,
   otherPromptWay,
   promptLimits,
   promptWay,
@@ -59,6 +59,7 @@ const messages = { ...promptEditorMessages, ...promptInputMessages };
 
 const nothing: PromptValue = [];
 const none: readonly never[] = [];
+const askedByEditor = async () => none;
 
 const SteadyAddMenu = memo(AddMenu, sameProps);
 const SteadyFiles = memo(Files, sameProps);
@@ -115,6 +116,7 @@ export function PromptEditor({
   suggestions = none,
   mentions,
   commands,
+  templates,
   attachments = none,
   accept,
   maxFiles,
@@ -127,10 +129,14 @@ export function PromptEditor({
   models = none,
   model,
   onModelChange,
+  efforts = none,
+  effort,
+  onEffortChange,
   submitLabel,
   stopLabel,
   attachLabel,
   modelLabel,
+  effortLabel,
   removeFileLabel,
   complete,
   completionDelay,
@@ -157,6 +163,7 @@ export function PromptEditor({
     maxPasteLength,
     mentions,
     commands,
+    templates,
     improve,
     complete,
     completionLabel,
@@ -166,6 +173,8 @@ export function PromptEditor({
     tools,
     models,
     model,
+    efforts,
+    effort,
     activeTools: givenTools,
     defaultActiveTools,
     onValueChange,
@@ -182,6 +191,7 @@ export function PromptEditor({
     onRemoveAttachment,
     onActiveToolsChange,
     onModelChange,
+    onEffortChange,
     t,
   };
   const [initial] = useState(defaultValue);
@@ -193,6 +203,7 @@ export function PromptEditor({
   const isMultiline = useEditorState(editor, (state) => state.isWrapped || state.isCramped);
   const ownTools = useEditorState(editor, (state) => state.tools);
   const ownModel = useEditorState(editor, (state) => state.model);
+  const ownEffort = useEditorState(editor, (state) => state.effort);
   const [isBarOpen, setBarOpen] = useState(formatting === "open");
   const [bar, setBar] = useState<{ FormattingBar: ComponentType<FormattingBarProps> }>();
   const barId = useId();
@@ -210,6 +221,7 @@ export function PromptEditor({
 
   const isCompact = layout === "compact";
   const hasFormatting = Boolean(formatting);
+  const hasTemplates = templates !== undefined;
   const hasCompletions = complete !== undefined;
   const isAttachable = onAttach !== undefined;
   useLayoutEffect(() => editor.update(options));
@@ -219,6 +231,9 @@ export function PromptEditor({
     () => session.countAttachments(attachments.length),
     [session, attachments.length],
   );
+  useEffect(() => {
+    if (hasTemplates) session.loadTemplates();
+  }, [session, hasTemplates]);
   useEffect(() => {
     if (hasFormatting) session.loadPaste();
   }, [session, hasFormatting]);
@@ -287,8 +302,9 @@ export function PromptEditor({
           defaultValue={initial}
           disabled={disabled}
           attributes={attributes}
-          mentions={typeof mentions === "function" ? editor.findMentions : mentions}
-          commands={typeof commands === "function" ? editor.findCommands : commands}
+          mentions={typeof mentions === "function" ? askedByEditor : mentions}
+          commands={typeof commands === "function" ? askedByEditor : commands}
+          templates={typeof templates === "function" ? askedByEditor : templates}
           hasEmoji={Boolean(emoji)}
         />
         <div className="culmen-prompt-input__actions">
@@ -356,8 +372,18 @@ export function PromptEditor({
                 aria-label={modelLabel ?? t("promptInput.model")}
                 disabled={disabled}
                 models={models}
-                value={offeredModel(models, model ?? ownModel)}
+                value={offeredChoice(models, model ?? ownModel)}
                 onValueChange={editor.chooseModel}
+              />
+            )}
+            {efforts.length > 0 && (
+              <SteadyModelPicker
+                className="culmen-prompt-editor__effort"
+                aria-label={effortLabel ?? t("promptEditor.effort")}
+                disabled={disabled}
+                models={efforts}
+                value={offeredChoice(efforts, effort ?? ownEffort)}
+                onValueChange={editor.chooseEffort}
               />
             )}
             {end}

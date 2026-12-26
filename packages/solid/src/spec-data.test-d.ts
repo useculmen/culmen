@@ -181,6 +181,8 @@ import type { CopyButtonProps } from "./copy-button/copy-button.tsx";
 import type { TimeProps } from "./time/time.tsx";
 import type { CodeBlockProps } from "./code-block/code-block.tsx";
 import type { TerminalOutputProps } from "./terminal-output/terminal-output.tsx";
+import type tableOfContentsSpec from "@culmen/core/specs/table-of-contents";
+import type { TableOfContentsProps } from "./table-of-contents/table-of-contents.tsx";
 import type chartSpec from "@culmen/core/specs/chart";
 import type { ChartProps } from "./chart/chart.tsx";
 import type sankeySpec from "@culmen/core/specs/sankey";
@@ -402,6 +404,7 @@ export type SpecDataMatchesProps = AllMatch<{
   Chart: Matches<typeof chartSpec, ChartProps>;
   Sankey: Matches<typeof sankeySpec, SankeyProps>;
   Treemap: Matches<typeof treemapSpec, TreemapProps>;
+  TableOfContents: Matches<typeof tableOfContentsSpec, TableOfContentsProps>;
   DataTable: Matches<typeof dataTableSpec, DataTableProps<DataRow>>;
   FilterBar: Matches<typeof filterBarSpec, FilterBarProps>;
   QrCode: Matches<typeof qrCodeSpec, QrCodeProps>;

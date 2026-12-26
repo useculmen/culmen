@@ -133,7 +133,11 @@ export const drawMath = (
     });
     if (markup.length > longestMarkup) return null;
     const math = new DOMParser().parseFromString(markup, "text/html").querySelector("math");
-    return math && copy(math);
+    if (!math) return null;
+    const drawn = copy(math) as MathMLElement;
+    const mark = displayMode ? "$$" : "$";
+    drawn.dataset["source"] = `${mark}${tex.trim()}${mark}`;
+    return drawn;
   } catch {
     return null;
   }

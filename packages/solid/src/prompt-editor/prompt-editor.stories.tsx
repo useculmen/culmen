@@ -32,9 +32,36 @@ const commands = [
   { value: "summarize", label: "summarize", description: "Summarize this thread" },
 ];
 
+const templates = [
+  {
+    value: "bug",
+    label: "Bug report",
+    description: "Find the cause of a failure",
+    text: "Find out why {{what fails}} fails since {{version or date}}.\n\nExpected: {{what should happen}}\nSeen: {{what happens}}",
+  },
+  {
+    value: "review",
+    label: "Review a change",
+    description: "Look for risks before a merge",
+    text: "Review {{pull request}} for {{what matters most}}. List the risks first.",
+  },
+  {
+    value: "release",
+    label: "Release notes",
+    description: "Say what is new to customers",
+    text: "Write release notes for {{version}} in plain words.",
+  },
+];
+
 const models = [
   { value: "fast", label: "Fast" },
   { value: "deep", label: "Deep" },
+];
+
+const efforts = [
+  { value: "low", label: "Low", description: "Quick answers to simple questions" },
+  { value: "medium", label: "Medium", description: "Enough for most work" },
+  { value: "high", label: "High", description: "Slower, for hard problems" },
 ];
 
 const draft: PromptValue = [
@@ -88,8 +115,16 @@ export const MentionsAndCommands: Story = {
   },
 };
 
+export const Templates: Story = {
+  args: { commands, templates, placeholder: "Type / for a command or a template" },
+};
+
 export const Stacked: Story = {
   args: { layout: "stacked", onAttach: fn(), models, model: "fast" },
+};
+
+export const Effort: Story = {
+  args: { onAttach: fn(), models, model: "deep", efforts, effort: "medium" },
 };
 
 export const Emoji: Story = {

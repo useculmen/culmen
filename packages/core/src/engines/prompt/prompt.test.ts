@@ -1,6 +1,12 @@
-import { expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { promptToText, type PromptValue } from "../../prompt.ts";
 import { createImprovement, type ImprovementStage } from "./improvement.ts";
+import {
+  createPromptList,
+  promptEntryKey,
+  type PromptListSources,
+  type PromptListState,
+} from "./list.ts";
 import { promptTriggers } from "./options.ts";
 import type { PromptImprover } from "./types.ts";
 
@@ -84,4 +90,136 @@ test("offers only the lists the app gives, and loads emoji at the second letter"
   expect(loadEmoji).not.toHaveBeenCalled();
   await find("sm", {});
   expect(loadEmoji).toHaveBeenCalledOnce();
+});
+
+const template = (value: string) => ({ value, label: value, text: `${value} {{name}}` });
+const command = (value: string) => ({ value, label: value });
+
+const fail = () => Promise.reject(new Error("Offline"));
+const never = () => new Promise<never>(() => {});
+const bug = async () => [template("bug")];
+const fix = async () => [command("fix")];
+
+const slash = (sources: PromptListSources) => {
+  let query: string | undefined;
+  let state: PromptListState = { entries: [], isLoading: false };
+  const fill = vi.fn();
+  const list = createPromptList({
+    menu: {
+      getMatch: () => (query === undefined ? null : { trigger: "/", start: 0, end: 0, query }),
+    },
+    sources: () => ({ templatesLabel: "Templates", ...sources }),
+    fill,
+    onChange: (next) => {
+      state = next;
+    },
+  });
+  return {
+    list,
+    fill,
+    type: (next: string | undefined) => {
+      query = next;
+      list.follow();
+    },
+    isLoading: () => state.isLoading,
+    shown: () =>
+      state.entries.map((entry) =>
+        "type" in entry ? { [entry.label]: entry.items.map(({ label }) => label) } : entry.label,
+      ),
+  };
+};
+
+const loads = () => vi.advanceTimersByTimeAsync(200);
+
+describe("the list that / opens", () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  test("offers templates after the commands, also when one list is loaded", async () => {
+    const { type, shown } = slash({
+      commands: [command("fix"), command("explain")],
+      templates: async (query) => [template(`${query}report`)],
+    });
+    type("f");
+    expect(shown()).toEqual(["fix"]);
+    await loads();
+    expect(shown()).toEqual(["fix", { Templates: ["freport"] }]);
+    const alone = slash({ templates: bug });
+    alone.type("");
+    expect(alone.isLoading()).toBe(true);
+    await loads();
+    expect(alone.shown()).toEqual(["bug"]);
+    expect(alone.isLoading()).toBe(false);
+  });
+
+  test("offers the list that loaded when the other fails or never answers", async () => {
+    for (const [sources, found] of [
+      [{ commands: fail, templates: bug }, [{ Templates: ["bug"] }]],
+      [{ commands: fix, templates: fail }, ["fix"]],
+      [{ commands: fix, templates: never }, ["fix"]],
+      [{ commands: never, templates: [template("bug")] }, [{ Templates: ["bug"] }]],
+      [{ commands: fail, templates: fail }, []],
+    ] as const) {
+      const { type, shown, isLoading } = slash(sources);
+      type("");
+      await loads();
+      expect(shown()).toEqual(found);
+      expect(isLoading()).toBe(false);
+    }
+  });
+
+  test("offers of an earlier answer only what matches until the next one is there", async () => {
+    const { type, shown, list } = slash({
+      commands: async (query) =>
+        query === "" ? ["c0", "c1", "c2"].map(command) : [command("like c2")],
+    });
+    type("");
+    await loads();
+    type("c2");
+    expect(shown()).toEqual(["c2"]);
+    expect([list.offers("/", "c0", "c2"), list.offers("/", "c2", "c2")]).toEqual([false, true]);
+    await loads();
+    expect(shown()).toEqual(["like c2"]);
+    type(undefined);
+    type("");
+    expect(shown()).toEqual([]);
+  });
+
+  test("keeps room for templates beside a long list of commands", () => {
+    const { type, shown, isLoading } = slash({
+      commands: Array.from({ length: 40 }, (_, index) => command(`c${index}`)),
+      templates: [template("bug"), template("cost")],
+    });
+    type("");
+    expect(shown()).toHaveLength(9);
+    type("c");
+    expect(shown().at(-1)).toEqual({ Templates: ["cost"] });
+    type("c39");
+    expect(shown()).toEqual(["c39"]);
+    expect(isLoading()).toBe(false);
+  });
+
+  test("keeps the menu closed while nothing matches and open while something does", () => {
+    const { type, list } = slash({ commands: [command("fix")], templates: [template("bug")] });
+    const canChangeTo = (open: boolean) => {
+      const cancel = vi.fn();
+      list.onOpenChange(open, { cancel });
+      return cancel.mock.calls.length === 0;
+    };
+    for (const [query, isOpen] of [
+      ["f", true],
+      ["fz", false],
+    ] as const) {
+      type(query);
+      expect([canChangeTo(true), canChangeTo(false)]).toEqual([isOpen, !isOpen]);
+    }
+    type("f");
+    type(undefined);
+    expect(canChangeTo(false)).toBe(true);
+  });
+});
+
+test("gives no option the key of the templates group", () => {
+  const group = { type: "group" as const, label: "Templates", items: [] };
+  expect(promptEntryKey(command("group"))).not.toBe(promptEntryKey(group));
 });

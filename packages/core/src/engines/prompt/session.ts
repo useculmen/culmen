@@ -19,13 +19,14 @@ import { spaceDictation } from "../../dictation.ts";
 import type { Emoji } from "../../emoji-picker.ts";
 import type { promptEditorMessages } from "../../messages/prompt-editor.ts";
 import type { promptInputMessages } from "../../messages/prompt-input.ts";
-import type { Model } from "../../models.ts";
 import type { PromptFormat, PromptRange } from "../../prompt-format.ts";
 import { hasCommandKey } from "../../prompt-keys.ts";
+import { selectPlaces } from "../../prompt-place.ts";
 import {
   canSubmitPrompt,
   flatPrompt,
   isPromptEmpty,
+  promptBlanks,
   promptLength,
   promptToText,
   slicePrompt,
@@ -34,7 +35,9 @@ import {
   type QueuedPrompt,
 } from "../../prompt.ts";
 import type { TranslateGroup } from "../../translate.ts";
+import type { BlankCount } from "../prompt-templates/index.ts";
 import { createImprovement, improvementMessages, type ImprovementStage } from "./improvement.ts";
+import type { FillTemplate } from "./list.ts";
 import type { PromptEditorChangeReason, PromptSessionOptions } from "./types.ts";
 
 type Translate = TranslateGroup<typeof promptEditorMessages>;
@@ -45,7 +48,11 @@ export interface PromptSessionHost {
   options: () => PromptSessionOptions;
   value: () => PromptValue;
   form: () => HTMLFormElement;
-  chosen: () => { tools: readonly string[]; model: string | undefined };
+  chosen: () => {
+    tools: readonly string[];
+    model: string | undefined;
+    effort: string | undefined;
+  };
   t: Translate;
   keep: (value: PromptValue) => void;
   clear?: (sent: PromptValue) => void;
@@ -57,6 +64,8 @@ export interface PromptSessionHost {
   draw: <T>(edit: () => T) => T;
   flush: () => void;
 }
+
+const loadTemplates = () => import("../prompt-templates/index.ts");
 
 const longerThanARow = 80;
 
@@ -116,11 +125,11 @@ export const promptWayMessages = {
   keyof typeof promptInputMessages | keyof typeof promptEditorMessages
 >;
 
-export const offeredModel = (
-  models: readonly Model[],
+export const offeredChoice = (
+  offered: readonly { value: string }[],
   wanted: string | undefined,
 ): string | undefined =>
-  [wanted, models[0]?.value].find((model) => models.some(({ value }) => value === model));
+  [wanted, offered[0]?.value].find((choice) => offered.some(({ value }) => value === choice));
 
 export const canSendPrompt = (options: SendingOptions, empty: boolean): boolean =>
   canSubmitPrompt({
@@ -156,9 +165,11 @@ export function createPromptSession({
   let refocuses = false;
   let passed: PromptValue | undefined;
   let selected: PromptRange | undefined;
+  let moved: PromptRange | undefined;
   let cause: PromptEditorChangeReason | undefined;
   let recalled: PromptValue | undefined;
   let completion = "";
+  let blanks: BlankCount | undefined;
   let layer: { sync: () => void } | undefined;
   let listening: AbortController | undefined;
   let toMarkdown: ((html: string) => string) | undefined;
@@ -189,7 +200,8 @@ export function createPromptSession({
 
   const place = () => {
     const length = promptLength(latest);
-    const range = controller.editor.selection() ?? selected ?? { start: length, end: length };
+    const end = { start: length, end: length };
+    const range = moved ?? controller.editor.selection() ?? selected ?? end;
     return { start: Math.min(range.start, length), end: Math.min(range.end, length) };
   };
 
@@ -248,10 +260,62 @@ export function createPromptSession({
     return passed;
   };
 
+  const restoreCaret = () => {
+    const field = controller.editor.element;
+    if (!moved || !field || document.activeElement !== field) return;
+    flush();
+    if (moved && !field.matches(":active")) selectPlaces(field, moved);
+    moved = undefined;
+  };
+
+  const followCaret = (next: PromptValue) => {
+    const before = flatPrompt(latest);
+    const after = flatPrompt(next);
+    if (after === before) return;
+    const isFocused = controller.editor.selection() !== null;
+    const isMoved = after.endsWith(before) && (isFocused || !isPromptEmpty(latest));
+    const { start, end } = place();
+    const added = after.length - before.length;
+    moved = isMoved ? { start: start + added, end: end + added } : undefined;
+    if (moved) queueMicrotask(restoreCaret);
+  };
+
+  const fillTemplate: FillTemplate = ({ label, text }, details) => {
+    const before = promptToText(latest);
+    isRefused = false;
+    draw(() => details.insert(text));
+    if (isRefused) return;
+    if (promptBlanks([text]).length === 0)
+      return onSpoken(t("promptEditor.completionInserted", { text: label }));
+    const filled = flatPrompt(latest);
+    void loadTemplates().then(
+      ({ countBlanks, selectBlank }) => {
+        if (isRemoved || flatPrompt(latest) !== filled) return;
+        flush();
+        selectBlank(controller, latest, details.match.start);
+        blanks = countBlanks(
+          latest,
+          (next) => isPromptBlank(next) || promptToText(next) === before,
+          (count) =>
+            onSpoken(
+              count === undefined
+                ? ""
+                : count === 0
+                  ? t("promptEditor.noBlanksLeft")
+                  : t("promptEditor.blanksLeft", { count }),
+            ),
+        );
+      },
+      () => {},
+    );
+  };
+
   const follow = (next: PromptValue, locked: boolean) => {
+    if (next !== latest) followCaret(next);
     if (isPromptEmpty(next) && !isPromptEmpty(latest)) listening?.abort();
     latest = next;
     isLocked = locked;
+    blanks?.follow(next);
     layer?.sync();
   };
 
@@ -285,11 +349,12 @@ export function createPromptSession({
 
   const choices = (): PromptChoices => {
     const { attachments, tools } = options();
-    const { tools: active, model } = chosen();
+    const { tools: active, model, effort } = chosen();
     return {
       attachments,
       tools: active.filter((id) => tools.some((tool) => tool.id === id)),
       ...(model === undefined ? {} : { model }),
+      ...(effort === undefined ? {} : { effort }),
     };
   };
 
@@ -382,6 +447,7 @@ export function createPromptSession({
     focus: () => controller.focus(),
     dispose: () => {
       isRemoved = true;
+      moved = undefined;
       improvement.dispose();
     },
     revive: () => {
@@ -419,6 +485,8 @@ export function createPromptSession({
       const change = cause ? changeFrom(cause) : createChange(details.reason, { source, event });
       if (!report(next, change)) return details.cancel();
       latest = next;
+      moved = undefined;
+      blanks?.follow(next);
       if (cause === "history") recalled = next;
     },
     onEnter: (event: Event | undefined) => {
@@ -492,6 +560,8 @@ export function createPromptSession({
         if (!details.canceled) pastes.delete(name);
       };
     },
+    fillTemplate,
+    loadTemplates: () => void loadTemplates().catch(() => {}),
     loadPaste: () =>
       void import("../paste/index.ts").then(
         (engine) => (toMarkdown = engine.htmlToMarkdown),
@@ -499,7 +569,9 @@ export function createPromptSession({
       ),
     watchSelection: () =>
       controller.editor.subscribe(() => {
-        selected = controller.editor.selection() ?? selected;
+        const range = controller.editor.selection();
+        if (range && moved) queueMicrotask(restoreCaret);
+        else selected = range ?? selected;
       }),
     record: async (sound: Blob, duration: number) => {
       const text = (await options().transcribe!(sound, duration)).trim();

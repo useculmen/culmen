@@ -3,9 +3,13 @@
 import { promptEditorMessages, type PromptOption, type PromptValue } from "@culmen/core";
 import {
   describePromptToken,
-  promptListNames,
+  hasPromptList,
+  promptEntryKey,
+  promptListName,
   promptTriggers,
+  type PromptListEntry,
   type PromptOptionSource,
+  type PromptTemplateSource,
 } from "@culmen/core/engines/prompt";
 import {
   TokenInput,
@@ -16,6 +20,8 @@ import {
 import {
   TriggerMenu,
   TriggerMenuContent,
+  TriggerMenuGroup,
+  TriggerMenuGroupLabel,
   TriggerMenuItem,
   TriggerMenuList,
   TriggerMenuStatus,
@@ -74,48 +80,75 @@ function Text({ editor, attributes }: TextProps) {
 interface OptionsProps extends PartProps {
   mentions: PromptOptionSource | undefined;
   commands: PromptOptionSource | undefined;
+  templates: PromptTemplateSource | undefined;
   hasEmoji: boolean;
 }
 
-function Options({ editor, mentions, commands, hasEmoji }: OptionsProps) {
+function Option({ option, isEmoji }: { option: PromptOption; isEmoji: boolean }) {
+  const { value, label, description } = option;
+  return (
+    <TriggerMenuItem className="culmen-prompt-editor__option" value={value} label={label}>
+      {isEmoji && (
+        <span className="culmen-prompt-editor__option-emoji" aria-hidden="true">
+          {value}
+        </span>
+      )}
+      <span className="culmen-prompt-editor__option-label">{label}</span>
+      {description && <span className="culmen-prompt-editor__option-detail">{description}</span>}
+    </TriggerMenuItem>
+  );
+}
+
+function Options({ editor, mentions, commands, templates, hasEmoji }: OptionsProps) {
   const { t } = useMessages(promptEditorMessages);
   const [trigger, setTrigger] = useState<string | null>(null);
+  const { entries, isLoading } = useEditorState(editor, (state) => state.list);
   const speaker = useSpeaker<HTMLDivElement>(() => ({ level: "quiet" }));
   const triggers = useMemo(
     () =>
-      promptTriggers({ mentions, commands, loadEmoji: hasEmoji ? editor.loadEmoji : undefined }),
-    [editor, mentions, commands, hasEmoji],
+      promptTriggers({
+        mentions,
+        commands,
+        templates,
+        offers: editor.list.offers,
+        loadEmoji: hasEmoji ? editor.loadEmoji : undefined,
+      }),
+    [editor, mentions, commands, templates, hasEmoji],
   );
+  const hasList = hasPromptList(trigger, { mentions, commands, templates });
   return (
     <TriggerMenu
       controller={editor.menu}
       triggers={triggers}
       pendingAnnouncement={t("promptEditor.loading")}
+      {...(isLoading ? { status: "loading" } : {})}
+      onQueryChange={editor.list.follow}
       onOpenChange={(open, details) => {
-        if (open) setTrigger(details.trigger);
+        editor.list.onOpenChange(open, details);
+        if (open && !details.canceled) setTrigger(details.trigger);
       }}
+      onSelect={editor.list.select}
     >
       <TriggerMenuContent className="culmen-prompt-editor__menu" side="top">
-        <TriggerMenuList aria-label={t(promptListNames[trigger ?? "@"] ?? "promptEditor.mentions")}>
+        <TriggerMenuList aria-label={t(promptListName(trigger, commands !== undefined))}>
           {(state) =>
-            (state.items as PromptOption[]).map(({ value, label, description }) => (
-              <TriggerMenuItem
-                key={value}
-                className="culmen-prompt-editor__option"
-                value={value}
-                label={label}
-              >
-                {trigger === ":" && (
-                  <span className="culmen-prompt-editor__option-emoji" aria-hidden="true">
-                    {value}
-                  </span>
-                )}
-                <span className="culmen-prompt-editor__option-label">{label}</span>
-                {description && (
-                  <span className="culmen-prompt-editor__option-detail">{description}</span>
-                )}
-              </TriggerMenuItem>
-            ))
+            (hasList ? entries : (state.items as PromptListEntry[])).map((entry) =>
+              "type" in entry ? (
+                <TriggerMenuGroup
+                  key={promptEntryKey(entry)}
+                  className="culmen-prompt-editor__option-group"
+                >
+                  <TriggerMenuGroupLabel className="culmen-prompt-editor__option-group-label">
+                    {entry.label}
+                  </TriggerMenuGroupLabel>
+                  {entry.items.map((option) => (
+                    <Option key={option.value} option={option} isEmoji={false} />
+                  ))}
+                </TriggerMenuGroup>
+              ) : (
+                <Option key={promptEntryKey(entry)} option={entry} isEmoji={trigger === ":"} />
+              ),
+            )
           }
         </TriggerMenuList>
       </TriggerMenuContent>
@@ -170,6 +203,7 @@ export function Field({
   attributes,
   mentions,
   commands,
+  templates,
   hasEmoji,
 }: FieldProps) {
   const { t } = useMessages(promptEditorMessages);
@@ -190,7 +224,13 @@ export function Field({
       onSubmit={(_value, { event }) => editor.session.onEnter(event)}
     >
       <SteadyText editor={editor} attributes={attributes} />
-      <SteadyOptions editor={editor} mentions={mentions} commands={commands} hasEmoji={hasEmoji} />
+      <SteadyOptions
+        editor={editor}
+        mentions={mentions}
+        commands={commands}
+        templates={templates}
+        hasEmoji={hasEmoji}
+      />
     </TokenInput>
   );
 }

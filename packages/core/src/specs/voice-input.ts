@@ -14,6 +14,7 @@ export default defineSpec({
     "`disabled` takes no new recording. One that runs can still be stopped or discarded.",
     "Discard, or Escape while it records, drops the sound. So does removing the component.",
     "The browser asks for the microphone on the first press. A second press then stops waiting. The message says when the browser refuses, or when there is no microphone.",
+    "`microphone` is the id of the microphone to use. When it is not connected, the browser takes the default one. A change counts from the next recording. `watchMicrophones` from @culmen/core gives the app the ids and names for its own Select, and again when one is plugged in or out. It never asks for the microphone, so the list is empty until the person has allowed it once.",
     "Recording stops by itself after `maxDuration` seconds, and when the microphone is unplugged. The app still gets what was said.",
     "The code that records loads on the first press. The bars follow the voice without a change to the page's layout.",
   ],
@@ -29,6 +30,10 @@ export default defineSpec({
   needsApp: true,
   data: {
     maxDuration: { type: "number", holds: "The seconds after which recording stops by itself" },
+    microphone: {
+      type: "string",
+      holds: "The id of the microphone to use. The browser's default one when not given",
+    },
   },
   other: {
     onRecord:

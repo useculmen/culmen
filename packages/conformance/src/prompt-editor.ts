@@ -7,6 +7,7 @@ import {
   type InlineCompletionProvider,
   type InlineCompletionRequest,
   type PromptOption,
+  type PromptTemplate,
   type ChangeDetails,
   type PromptChoices,
   type PromptValue,
@@ -58,6 +59,9 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   suggestions?: readonly string[];
   mentions?: Source;
   commands?: Source;
+  templates?:
+    | readonly PromptTemplate[]
+    | ((query: string, signal: AbortSignal) => Promise<readonly PromptTemplate[]>);
   attachments?: readonly Attachment[];
   accept?: string;
   maxFiles?: number;
@@ -69,6 +73,10 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   models?: readonly { value: string; label: string }[];
   model?: string;
   onModelChange?: (model: string) => void;
+  efforts?: readonly { value: string; label: string; description?: string }[];
+  effort?: string;
+  onEffortChange?: (effort: string, details: ChangeDetails) => void;
+  effortLabel?: string;
   transcribe?: (sound: Blob, duration: number) => Promise<string>;
   dictate?: (sound: AsyncIterable<Blob>, signal: AbortSignal) => AsyncIterable<string>;
   improve?: (
@@ -107,9 +115,24 @@ const commands: readonly PromptOption[] = [
   { value: "explain", label: "explain", description: "Explain the code" },
 ];
 
+const templates: readonly PromptTemplate[] = [
+  {
+    value: "fix",
+    label: "Bug report",
+    description: "Find a cause",
+    text: "Why does {{what}} fail?\nSince {{when}}",
+  },
+  { value: "tidy", label: "Tidy up", text: "Tidy up the code." },
+];
+
 const models = [
   { value: "fast", label: "Fast" },
   { value: "deep", label: "Deep" },
+];
+
+const efforts = [
+  { value: "low", label: "Low", description: "Quick answers" },
+  { value: "high", label: "High", description: "Hard problems" },
 ];
 
 const noChoices: PromptChoices = { attachments: [], tools: [] };
@@ -224,6 +247,17 @@ const asksFor = (complete: ReturnType<typeof completes>, text: string) =>
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const pickFrom = async (field: HTMLElement, typed: string) => {
+  await typeInto(field, typed);
+  await typeInto(field, "{Enter}");
+  await closed();
+};
+
+const selects = (text: string) => vi.waitFor(() => expect(String(getSelection())).toBe(text));
+
+const says = (status: HTMLElement | null, text: string) =>
+  vi.waitFor(() => expect(status!.textContent).toBe(text));
+
 const caretRect = () => {
   const caret = getSelection()!.getRangeAt(0);
   const rect = caret.getBoundingClientRect();
@@ -288,6 +322,21 @@ const firstMenuItem = () =>
     },
     { timeout: 5000 },
   );
+
+const numbered = (letter: string, count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    value: `${letter}${index}`,
+    label: `${letter}${index}`,
+  }));
+
+const later =
+  <T extends { value: string }>(found: readonly T[]) =>
+  async (query: string) =>
+    found.filter(({ value }) => value.includes(query));
+
+const never = () => new Promise<never>(() => {});
+
+const token = (type: string, value: string) => [{ type, value, label: value }, " "];
 
 export function describePromptEditor(render: Render, renderLive?: RenderLive) {
   const disposers: (() => void)[] = [];
@@ -423,6 +472,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
           commands,
           models,
           model: "fast",
+          efforts,
           defaultValue: tokens,
           attachments: [ready("notes.txt"), { ...ready("chart.png"), status: "uploading" }],
           onAttach: () => {},
@@ -646,6 +696,93 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       document.body.dataset.mode = mode;
       live({ suggestions, mentions, onAttach: () => {} });
       await expectNoViolations();
+    });
+  });
+
+  describe("PromptEditor caret", () => {
+    const quoted: PromptValue = ["> Three attempts\n\nWhy?"];
+
+    test("stays after the draft when the app puts a quote before it", async () => {
+      const onValueChange = vi.fn();
+      const { field, update } = live({ onValueChange });
+      await typeInto(field, "Why?");
+      update({ value: quoted });
+      await frame();
+      await typeInto(field, "!");
+      expect(onValueChange.mock.lastCall![0]).toEqual(["> Three attempts\n\nWhy?!"]);
+    });
+
+    test("goes after the draft when the app puts a quote before it and then the focus in it", async () => {
+      const onValueChange = vi.fn();
+      const { field, update } = live({ onValueChange });
+      await typeInto(field, "Why?");
+      field.blur();
+      update({ value: quoted });
+      field.focus();
+      await frame();
+      await typeInto(field, "!");
+      expect(onValueChange.mock.lastCall![0]).toEqual(["> Three attempts\n\nWhy?!"]);
+    });
+  });
+
+  describe("PromptEditor caret after the app changes the value", () => {
+    test("moves the selection along with the draft", async () => {
+      const onValueChange = vi.fn();
+      const { field, update } = live({ onValueChange });
+      await typeInto(field, "Why not?{ArrowLeft>1/}{Shift>}{ArrowLeft>3/}{/Shift}");
+      expect(String(getSelection())).toBe("not");
+      update({ value: ["> One\n\nWhy not?"] });
+      await frame();
+      expect(String(getSelection())).toBe("not");
+      await typeInto(field, "x");
+      expect(onValueChange.mock.lastCall![0]).toEqual(["> One\n\nWhy x?"]);
+    });
+
+    test("goes back to its place in the draft with the focus, also after two quotes", async () => {
+      const onValueChange = vi.fn();
+      const { field, update } = live({ onValueChange });
+      await typeInto(field, "Why?{ArrowLeft>1/}");
+      field.blur();
+      getSelection()!.removeAllRanges();
+      update({ value: ["> One\n\nWhy?"] });
+      await frame();
+      update({ value: ["> Two\n\n> One\n\nWhy?"] });
+      await frame();
+      field.focus();
+      await frame();
+      await typeInto(field, "x");
+      expect(onValueChange.mock.lastCall![0]).toEqual(["> Two\n\n> One\n\nWhyx?"]);
+    });
+
+    test("stays after a quote that starts the prompt", async () => {
+      const onValueChange = vi.fn();
+      const { field, update } = live({ onValueChange });
+      await userEvent.click(field);
+      update({ value: ["> One\n\n"] });
+      await frame();
+      await typeInto(field, "x");
+      expect(onValueChange.mock.lastCall![0]).toEqual(["> One\n\nx"]);
+    });
+
+    test("is left alone after another change, and in a field that was empty", async () => {
+      const { field, update } = live();
+      const caretAfter = async (...values: PromptValue[]) => {
+        field.blur();
+        getSelection()!.removeAllRanges();
+        for (const value of values) {
+          update({ value });
+          await frame();
+        }
+        field.focus();
+        await frame();
+        const { focusNode, focusOffset } = getSelection()!;
+        const before = document.createRange();
+        before.setStart(field, 0);
+        before.setEnd(focusNode!, focusOffset);
+        return before.toString().replaceAll("\u200b", "");
+      };
+      expect(await caretAfter(["A saved draft"])).toBe("");
+      expect(await caretAfter(["More: A saved draft"], ["Another draft"])).toBe("");
     });
   });
 
@@ -889,6 +1026,284 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await vi.waitFor(() => expect(optionLabels()).toEqual(["Grace Hopper"]));
       expect(load).toHaveBeenLastCalledWith("gr", expect.any(AbortSignal));
       expect(signals.slice(0, -1).every((signal) => signal.aborted)).toBe(true);
+    });
+  });
+
+  describe("PromptEditor templates", () => {
+    test("lists templates in a group after the commands, or alone", async () => {
+      const { field } = live({ commands, templates });
+      await typeInto(field, "/");
+      expect(listbox()!.getAttribute("aria-label")).toBe("Commands");
+      expect(optionLabels()).toEqual(["fix", "explain", "Bug report", "Tidy up"]);
+      const heading = listbox()!.querySelector("[role=group]")!.getAttribute("aria-labelledby");
+      expect(document.getElementById(heading!)!.textContent).toBe("Templates");
+      await expectNoViolations();
+      await typeInto(field, "tid");
+      expect(optionLabels()).toEqual(["Tidy up"]);
+      await typeInto(field, "{Escape}");
+      await closed();
+      const other = live({ templates });
+      await typeInto(other.field, "/");
+      expect(listbox()!.getAttribute("aria-label")).toBe("Templates");
+      expect(listbox()!.querySelector("[role=group]")).toBeNull();
+      expect(optionLabels()).toEqual(["Bug report", "Tidy up"]);
+    });
+
+    test("fills the field in one undo step, selects the first blank and counts the rest", async () => {
+      const onValueChange = vi.fn();
+      const { field, status } = live({ commands, templates, onValueChange });
+      await pickFrom(field, "/bug");
+      expect(onValueChange.mock.lastCall![0]).toEqual([templates[0]!.text]);
+      await selects("{{what}}");
+      await says(status, "2 blanks left");
+      await typeInto(field, "the upload");
+      expect(onValueChange.mock.lastCall![0]).toEqual([
+        "Why does the upload fail?\nSince {{when}}",
+      ]);
+      await says(status, "1 blank left");
+      await typeInto(field, "{Control>}{End}{/Control}{Backspace>8/}");
+      await says(status, "No blanks left");
+    });
+
+    test("takes a template back with one undo", async () => {
+      const onValueChange = vi.fn();
+      const { field, status } = live({ templates, onValueChange });
+      await pickFrom(field, "/bug");
+      await says(status, "2 blanks left");
+      await typeInto(field, "{Control>}z{/Control}");
+      expect(onValueChange.mock.lastCall![0]).toEqual(["/bug"]);
+      await frame();
+      expect(status!.textContent).not.toBe("2 blanks left");
+      await pause(500);
+      expect(status!.textContent).not.toBe("No blanks left");
+    });
+
+    test("keeps the lines around it, and says what a template without blanks put in", async () => {
+      const onValueChange = vi.fn();
+      const { field, status } = live({
+        templates,
+        onValueChange,
+        defaultValue: ["Hi {{you}} ", { type: "mention", value: "ada", label: "Ada" }],
+      });
+      await typeInto(field, "{Control>}{End}{/Control}{Shift>}{Enter}{/Shift}");
+      await pickFrom(field, "/bug");
+      await selects("{{what}}");
+      await says(status, "3 blanks left");
+      await typeInto(field, "{Control>}{End}{/Control}{Shift>}{Enter}{/Shift}");
+      await pickFrom(field, "/tidy");
+      await says(status, "Inserted Tidy up");
+      expect(plain(onValueChange.mock.lastCall![0])).toEqual([
+        "Hi {{you}} ",
+        { type: "mention", value: "ada", label: "Ada" },
+        `\n${templates[0]!.text}\nTidy up the code.`,
+      ]);
+    });
+
+    test("leaves the field alone when the app refuses the change", async () => {
+      const { field, status, update } = live({ templates });
+      await typeInto(field, "/bug");
+      update({ onValueChange: (_: PromptValue, details: ChangeDetails) => details.cancel() });
+      await typeInto(field, "{Enter}");
+      await closed();
+      await pause(500);
+      expect(shown(field)).toBe("/bug");
+      expect(status!.textContent).toBe("");
+    });
+
+    test("selects no blank once the app has put in other text", async () => {
+      const editor = live({
+        templates,
+        onValueChange: ([text]: PromptValue) => {
+          if (text === templates[0]!.text)
+            queueMicrotask(() => editor.update({ value: ["Ask {{who}} first"] }));
+        },
+      });
+      await pickFrom(editor.field, "/bug");
+      await pause(100);
+      expect(shown(editor.field)).toBe("Ask {{who}} first");
+      expect(String(getSelection())).toBe("");
+    });
+
+    test("selects no blank once the focus is somewhere else", async () => {
+      const other = document.createElement("input");
+      const { field } = live({
+        templates,
+        onValueChange: ([text]: PromptValue) => {
+          if (text === templates[0]!.text) queueMicrotask(() => other.focus());
+        },
+      });
+      document.body.append(other);
+      await pickFrom(field, "/bug");
+      await pause(100);
+      expect(document.activeElement).toBe(other);
+      expect(String(getSelection())).toBe("");
+    });
+
+    test("scrolls to the first blank", async () => {
+      const text = `${"A line\n".repeat(40)}Ask {{who}}`;
+      const { field } = live({ templates: [{ value: "long", label: "Long", text }] });
+      await pickFrom(field, "/long");
+      await selects("{{who}}");
+      const blank = getSelection()!.getRangeAt(0).getBoundingClientRect();
+      const box = field.getBoundingClientRect();
+      expect(blank.top).toBeGreaterThanOrEqual(box.top);
+      expect(blank.bottom).toBeLessThanOrEqual(box.bottom);
+    });
+
+    test("goes on counting the blanks around a template without any", async () => {
+      const { field, status } = live({ templates, defaultValue: [] });
+      await pickFrom(field, "/bug");
+      await says(status, "2 blanks left");
+      await typeInto(field, "{Control>}{End}{/Control}{Shift>}{Enter}{/Shift}");
+      await pickFrom(field, "/tidy");
+      await says(status, "Inserted Tidy up");
+      await typeInto(field, "{Control>}{Home}{/Control}{ArrowRight>9/}{Delete>8/}");
+      await says(status, "1 blank left");
+    });
+
+    test("sends a prompt with blanks left, and then says nothing about them", async () => {
+      const onSubmit = vi.fn();
+      const { field, status } = live({ templates, onSubmit });
+      await pickFrom(field, "/bug");
+      await says(status, "2 blanks left");
+      await typeInto(field, "{Enter}");
+      const { text } = templates[0]!;
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith([text], text, noChoices);
+      await pause(500);
+      expect(status!.textContent).toBe("");
+    });
+
+    test("loads templates for the typed query, drops late ones and keeps the commands", async () => {
+      const waiting = new Map<string, (found: readonly PromptTemplate[]) => void>();
+      const signals = new Map<string, AbortSignal>();
+      const load = vi.fn((query: string, signal: AbortSignal) => {
+        signals.set(query, signal);
+        if (query === "fix") return Promise.reject(new Error("Offline"));
+        return new Promise<readonly PromptTemplate[]>((resolve) => waiting.set(query, resolve));
+      });
+      const { field } = live({ commands, templates: load });
+      await typeInto(field, "/");
+      await vi.waitFor(() => expect(waiting.has("")).toBe(true));
+      await typeInto(field, "f");
+      await vi.waitFor(() => expect(waiting.has("f")).toBe(true));
+      expect(signals.get("")!.aborted).toBe(true);
+      waiting.get("")!([templates[1]!]);
+      waiting.get("f")!([templates[0]!]);
+      await vi.waitFor(() => expect(optionLabels()).toEqual(["fix", "Bug report"]));
+      await typeInto(field, "ix");
+      await vi.waitFor(() => expect(load).toHaveBeenLastCalledWith("fix", expect.anything()));
+      await vi.waitFor(() => expect(optionLabels()).toEqual(["fix"]));
+    });
+  });
+
+  describe("PromptEditor lists while a person types on", () => {
+    const three = numbered("c", 3);
+    const forms = numbered("t", 3).map((option) => ({ ...option, text: `${option.value} text` }));
+    const mixes: [string, Partial<PromptEditorContract>][] = [
+      ["listed commands and templates", { commands: three, templates: forms }],
+      ["ten commands and one template", { commands: numbered("c", 10), templates: [forms[2]!] }],
+      ["listed commands and loaded templates", { commands: three, templates: later(forms) }],
+      ["loaded commands and listed templates", { commands: later(three), templates: forms }],
+      ["loaded commands and templates", { commands: later(three), templates: later(forms) }],
+      ["loaded commands alone", { commands: later(three) }],
+      ["listed commands and templates that never load", { commands: three, templates: never }],
+      ["commands that never load and listed templates", { commands: never, templates: forms }],
+    ];
+
+    describe.each(mixes)("with %s", (_, sources) => {
+      const wanted = [
+        ["c2", token("command", "c2"), sources.commands && sources.commands !== never],
+        ["t2", ["t2 text"], sources.templates && sources.templates !== never],
+      ] as const;
+
+      test.each(wanted.filter(([, , isOffered]) => isOffered))(
+        "Enter and Tab right after /%s insert it",
+        async (typed, inserted) => {
+          for (const key of ["{Enter}", "{Tab}"]) {
+            const onValueChange = vi.fn();
+            const onSubmit = vi.fn();
+            const { field } = live({ ...sources, onValueChange, onSubmit });
+            await typeInto(field, "/");
+            const first = typed.replace("2", sources.templates?.length === 1 ? "2" : "0");
+            await vi.waitFor(() => expect(optionLabels()).toContain(typed === "c2" ? "c0" : first));
+            await userEvent.keyboard(`${typed}${key}`);
+            await closed();
+            expect(plain(onValueChange.mock.lastCall![0])).toEqual(inserted);
+            expect(onSubmit).not.toHaveBeenCalled();
+          }
+        },
+      );
+
+      test("Enter inserts nothing when nothing matches", async () => {
+        const onValueChange = vi.fn();
+        const { field } = live({ ...sources, onValueChange });
+        await typeInto(field, "/");
+        await vi.waitFor(() => expect(options().length).toBeGreaterThan(0));
+        await userEvent.keyboard("zz{Enter}");
+        await frame();
+        const typed = onValueChange.mock.calls.flatMap(([value]) => plain(value));
+        expect(typed.every((part) => typeof part === "string" && /^\/z*$/.test(part))).toBe(true);
+      });
+    });
+
+    test("Enter right after @ and a name inserts a loaded mention", async () => {
+      const onValueChange = vi.fn();
+      const { field } = live({ mentions: later(numbered("m", 3)), onValueChange });
+      await typeInto(field, "@");
+      await vi.waitFor(() => expect(optionLabels()).toEqual(["m0", "m1", "m2"]));
+      await userEvent.keyboard("m2{Enter}");
+      await closed();
+      expect(plain(onValueChange.mock.lastCall![0])).toEqual(token("mention", "m2"));
+    });
+
+    test("shows a listed command past the eighth as soon as it matches", async () => {
+      const { field } = live({ commands: numbered("c", 12), templates: never });
+      await typeInto(field, "/");
+      expect(optionLabels()).toHaveLength(8);
+      await typeInto(field, "c11");
+      expect(optionLabels()).toEqual(["c11"]);
+      await typeInto(field, "{Backspace>3/}");
+      expect(optionLabels()).toHaveLength(8);
+    });
+
+    test("shows what a source answers even when it does not hold the typed words", async () => {
+      const { field } = live({
+        commands: three,
+        templates: (query) => Promise.resolve(query === "late" ? forms : []),
+      });
+      await typeInto(field, "/late");
+      await vi.waitFor(() => expect(optionLabels()).toEqual(["t0", "t1", "t2"]));
+    });
+
+    test("keeps the option a person moved to when templates arrive", async () => {
+      const found = Promise.withResolvers<readonly PromptTemplate[]>();
+      const { field } = live({ commands: three, templates: () => found.promise });
+      await typeInto(field, "/{ArrowDown}");
+      await pause(200);
+      found.resolve(forms);
+      await vi.waitFor(() => expect(optionLabels()).toEqual(["c0", "c1", "c2", "t0", "t1", "t2"]));
+      await frame();
+      const selected = options().filter(
+        (option) => option.getAttribute("aria-selected") === "true",
+      );
+      expect(selected.map((option) => option.textContent)).toEqual(["c1"]);
+      expect(field.getAttribute("aria-activedescendant")).toBe(selected[0]!.id);
+    });
+
+    test("follows a list that the app changes while it is open", async () => {
+      const { field, update } = live({ commands: three, templates: forms.slice(0, 1) });
+      await typeInto(field, "/");
+      expect(optionLabels()).toEqual(["c0", "c1", "c2", "t0"]);
+      update({ templates: forms });
+      await vi.waitFor(() => expect(optionLabels()).toEqual(["c0", "c1", "c2", "t0", "t1", "t2"]));
+    });
+
+    test("tells a command named group from the templates", async () => {
+      const { field } = live({ commands: [{ value: "group", label: "group" }], templates: forms });
+      await typeInto(field, "/");
+      expect(optionLabels()).toEqual(["group", "t0", "t1", "t2"]);
+      await typeInto(field, "g");
+      expect(optionLabels()).toEqual(["group"]);
     });
   });
 
@@ -1196,7 +1611,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(submit.disabled).toBe(true);
     });
 
-    test("passes the files, tools and model with a queued message", async () => {
+    test("passes the files, tools, model and effort with a queued message", async () => {
       const onQueue = vi.fn();
       const attachments = [ready("upload.log")];
       const { field, update } = live({
@@ -1204,6 +1619,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
         onQueue,
         attachments,
         models,
+        efforts,
         tools: [
           { id: "web", label: "Web search" },
           { id: "tests", label: "Run tests" },
@@ -1211,7 +1627,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
         defaultActiveTools: ["tests", "gone"],
       });
       await typeInto(field, "Next{Enter}");
-      const choices = { attachments, tools: ["tests"], model: "fast" };
+      const choices = { attachments, tools: ["tests"], model: "fast", effort: "low" };
       expect(onQueue).toHaveBeenLastCalledWith(["Next"], "Next", choices);
       update({ model: "deep" });
       await typeInto(field, "Again{Enter}");
@@ -1229,6 +1645,58 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       update({ models: [] });
       await typeInto(field, "On{Enter}");
       expect(onSubmit).toHaveBeenLastCalledWith(["On"], "On", noChoices);
+    });
+
+    test("has no effort button until the app gives efforts, and then one after the model", () => {
+      const { root, update } = live({ models });
+      const pickers = () =>
+        [...root.querySelectorAll(".culmen-model-picker")].map((each) =>
+          each.getAttribute("aria-label"),
+        );
+      expect(pickers()).toEqual(["Model: Fast"]);
+      update({ efforts });
+      expect(pickers()).toEqual(["Model: Fast", "Effort: Low"]);
+      update({ effortLabel: "Thinking", effort: "high" });
+      expect(pickers()).toEqual(["Model: Fast", "Thinking: High"]);
+      update({ efforts: [] });
+      expect(pickers()).toEqual(["Model: Fast"]);
+    });
+
+    test("keeps the picked effort and sends it, and a refused one changes nothing", async () => {
+      const onSubmit = vi.fn();
+      const onEffortChange = vi.fn();
+      const { root, field, update } = live({ efforts, onSubmit, onEffortChange });
+      const effort = root.querySelector<HTMLElement>(".culmen-prompt-editor__effort")!;
+      const pick = async (index: number) => {
+        await userEvent.click(effort);
+        await optionsShow(2);
+        await userEvent.click(options()[index]!);
+        await optionsShow(0);
+      };
+      await pick(1);
+      expect(onEffortChange).toHaveBeenLastCalledWith("high", expect.anything());
+      expect(effort.getAttribute("aria-label")).toBe("Effort: High");
+      await typeInto(field, "Go{Enter}");
+      expect(onSubmit).toHaveBeenLastCalledWith(["Go"], "Go", { ...noChoices, effort: "high" });
+      update({
+        onEffortChange: (_: string, details: ChangeDetails) => details.cancel(),
+      });
+      await pick(0);
+      expect(effort.getAttribute("aria-label")).toBe("Effort: High");
+    });
+
+    test("follows the effort of the app, and shows and sends only one still offered", async () => {
+      const onSubmit = vi.fn();
+      const { root, field, update } = live({ efforts, effort: "high", onSubmit });
+      const effort = root.querySelector<HTMLElement>(".culmen-prompt-editor__effort")!;
+      await userEvent.click(effort);
+      await optionsShow(2);
+      await userEvent.click(options()[0]!);
+      expect(effort.getAttribute("aria-label")).toBe("Effort: High");
+      update({ efforts: efforts.slice(0, 1) });
+      expect(effort.getAttribute("aria-label")).toBe("Effort: Low");
+      await typeInto(field, "Go{Enter}");
+      expect(onSubmit).toHaveBeenLastCalledWith(["Go"], "Go", { ...noChoices, effort: "low" });
     });
 
     test("queues the next message while a response streams and takes one back", async () => {
@@ -1358,8 +1826,8 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     test("fits 320 CSS pixels with every control and long tokens", () => {
       const { root } = live(
         {
-          models,
-          model: "fast",
+          models: [{ value: "fast", label: "A model with a rather long name" }],
+          efforts: [{ value: "high", label: "Extra high for the hardest work" }],
           onAttach: () => {},
           start: "Tools",
           end: "Voice",

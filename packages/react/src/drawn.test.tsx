@@ -57,6 +57,8 @@ import { RunTimeline } from "./run-timeline/run-timeline.tsx";
 import { RunTree } from "./run-tree/run-tree.tsx";
 import { componentsDrawn, settle } from "./story-support/drawn.ts";
 import { mountWith } from "./story-support/mount.tsx";
+import { JsonView } from "./json-view/json-view.tsx";
+import { TableOfContents } from "./table-of-contents/table-of-contents.tsx";
 import { TagsInput } from "./tags-input/tags-input.tsx";
 import { Timeline } from "./timeline/timeline.tsx";
 import { TerminalOutput } from "./terminal-output/terminal-output.tsx";
@@ -235,6 +237,24 @@ test("Conversation draws no text of the messages above the one that streams", as
   expect(timesDrawn(await set("Hello there"), "Block", "Time")).toEqual([1, 0]);
 });
 
+const quoteButton = () => host.querySelector<HTMLElement>(".culmen-conversation__quote");
+
+test("Conversation draws no message again to quote from one", async () => {
+  await show("Hello", (text) => (
+    <Conversation aria-label="Chat" onQuote={() => {}}>
+      <Message author="Ada">
+        <Markdown>{text}</Markdown>
+      </Message>
+    </Conversation>
+  ));
+  await expect.poll(quoteButton).not.toBeNull();
+  const drawn = await componentsDrawn(() =>
+    getSelection()!.selectAllChildren(host.querySelector("p")!),
+  );
+  expect(quoteButton()!.hidden).toBe(false);
+  expect(timesDrawn(drawn, "Message", "Markdown")).toEqual([0, 0]);
+});
+
 const partsOf = (said: string, output: string): MessagePart[] => [
   ...["read", "search"].map((id): MessagePart => ({
     type: "tool-call",
@@ -406,6 +426,25 @@ const events = (last: string) =>
     time: `2026-01-01T0${index}:00:00Z`,
     title: index === 9 ? last : `Event ${index}`,
   }));
+
+const sectionItems = () =>
+  ten.map((index) => ({ id: `section-${index}`, label: `Section ${index}` }));
+
+test("TableOfContents draws the section that is reached and the one that is left", async () => {
+  const set = await show(0, (at) => (
+    <TableOfContents items={sectionItems()} current={`section-${at}`} />
+  ));
+  expect(timesDrawn(await set(4), "TableOfContents", "ContentsLink")).toEqual([1, 2]);
+});
+
+test("JsonView draws the branch that opens and its entries", async () => {
+  const value = { people: ten.map((index) => ({ index })), names: ten };
+  const set = await show(["/names"], (expanded) => (
+    <JsonView aria-label="People" value={value} expanded={expanded} />
+  ));
+  expect(timesDrawn(await set(["/names", "/people"]), "RowView", "Entry")).toEqual([11, 10]);
+  expect(timesDrawn(await set(["/names", "/people", "/people/4"]), "Entry")).toEqual([1]);
+});
 
 test("Timeline draws only the event that changed", async () => {
   const set = await show(events("Paid"), (items) => <Timeline events={items} />);

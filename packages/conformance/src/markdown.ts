@@ -1,6 +1,6 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/markdown";
-import { propCases, type SpecProps } from "@culmen/core";
+import { headingItems, propCases, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
@@ -50,6 +50,7 @@ export const markdownFixture = {
 export interface MarkdownContract extends SpecProps<typeof spec> {
   class?: string;
   title?: string;
+  headingIds?: string;
   children: string;
 }
 
@@ -210,6 +211,33 @@ export function describeMarkdown(render: Render, renderStream?: RenderStream) {
       expect(
         boxes.slice(1).map((box, index) => Math.round(box.top - boxes[index]!.bottom)),
       ).toEqual([12, 12, 12]);
+    });
+  });
+
+  describe.runIf(renderStream !== undefined)("Markdown heading ids", () => {
+    test("gives its headings ids only when asked", () => {
+      const children =
+        "# Report\n\nText.\n\n## Next steps\n\n> ## Next steps\n\n- ### What's `new`?";
+      const headings = (props: Partial<MarkdownContract>) =>
+        [...mount({ children, ...props }).querySelectorAll("h1, h2, h3")].map((heading) =>
+          heading.getAttribute("id"),
+        );
+      expect(headings({})).toEqual([null, null, null, null]);
+      expect(headings({ headingIds: "doc" })).toEqual([
+        "doc-report",
+        "doc-next-steps",
+        "doc-next-steps-2",
+        "doc-whats-new",
+      ]);
+    });
+
+    test("leaves the citations of a heading out of its item", () => {
+      const root = mount({
+        children: "## Next steps [1](cite:guide)\n\n## Plan **now [2](cite:guide)**",
+        headingIds: "doc",
+      });
+      expect(headingItems(root).map(({ label }) => label)).toEqual(["Next steps", "Plan now"]);
+      expect(root.querySelector("h2")!.textContent).toBe("Next steps [1]");
     });
   });
 

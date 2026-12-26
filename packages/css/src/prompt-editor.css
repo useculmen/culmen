@@ -313,6 +313,17 @@
     }
   }
 
+  .culmen-prompt-editor__option-group:not(:first-child) {
+    margin-block-start: var(--culmen-space-1);
+  }
+
+  .culmen-prompt-editor__option-group-label {
+    padding: var(--culmen-space-1) var(--culmen-space-2);
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
   .culmen-prompt-editor__option-emoji {
     flex: none;
   }

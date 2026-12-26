@@ -2,16 +2,19 @@ import "@culmen/css/conversation.css";
 import "@culmen/css/markdown.css";
 import "@culmen/css/message.css";
 import "@culmen/css/message-actions.css";
+import "@culmen/css/prompt-editor.css";
 import "@culmen/css/reasoning.css";
 import "@culmen/css/sources.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/suggestions.css";
 import spec from "@culmen/core/specs/conversation";
-import { useState } from "react";
+import { quotePrompt, type PromptValue } from "@culmen/core";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Markdown } from "../markdown/markdown.tsx";
 import { Message } from "../message/message.tsx";
 import { MessageActions, type MessageRating } from "../message-actions/index.ts";
+import { PromptEditor } from "../prompt-editor/prompt-editor.tsx";
 import { Reasoning } from "../reasoning/reasoning.tsx";
 import { Sources } from "../sources/sources.tsx";
 import { Stack } from "../stack/stack.tsx";
@@ -22,6 +25,7 @@ import {
   question,
   reasoning,
   sources,
+  steps,
   turns,
   type Turn,
 } from "@culmen/conformance/samples/retry-chat";
@@ -138,3 +142,41 @@ export const AnsweredTurn: Story = {
 };
 
 export const LostConnection: Story = { args: { connection: "offline" } };
+
+export const Quoting: Story = {
+  parameters: { ready: ".culmen-conversation__quote:not([hidden])" },
+  render: (args) => {
+    const [draft, setDraft] = useState<PromptValue>([]);
+    const answered = useRef<HTMLElement>(null);
+    const field = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+      const [first] = answered.current!.querySelectorAll("li");
+      getSelection()?.selectAllChildren(first!);
+    }, []);
+    return (
+      <Stack gap="2" style={{ inlineSize: logWidth, blockSize: "28rem" }}>
+        <Conversation
+          {...args}
+          onQuote={(text) => {
+            setDraft((written) => quotePrompt(written, text));
+            field.current?.focus();
+          }}
+        >
+          <Message from="user" author="You">
+            {question}
+          </Message>
+          <Message ref={answered} author="Assistant">
+            <Markdown>{steps}</Markdown>
+          </Message>
+        </Conversation>
+        <PromptEditor
+          ref={field}
+          aria-label="Message the assistant"
+          placeholder="Ask about your code"
+          value={draft}
+          onValueChange={setDraft}
+        />
+      </Stack>
+    );
+  },
+};

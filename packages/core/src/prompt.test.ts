@@ -10,6 +10,8 @@ import {
   moveQueued,
   promptFromText,
   promptToText,
+  quotePrompt,
+  promptBlanks,
 } from "./prompt.ts";
 
 describe("prompt options", () => {
@@ -124,4 +126,37 @@ describe("moveQueued", () => {
     expect(moveQueued(queue, "three", 1)).toEqual(["one", "two", "three"]);
     expect(moveQueued(queue, "gone", 1)).toEqual(["one", "two", "three"]);
   });
+});
+
+describe("quotePrompt", () => {
+  const mention = { type: "mention", value: "ada", label: "Ada" };
+
+  it("starts an empty draft with the quote and leaves a line to write on", () => {
+    expect(quotePrompt([], "One\n\nTwo\n")).toEqual(["> One\n>\n> Two\n\n"]);
+    expect(quotePrompt([" "], "One")).toEqual(["> One\n\n"]);
+    expect(quotePrompt([], "One\rTwo\r\nThree")).toEqual(["> One\n> Two\n> Three\n\n"]);
+  });
+
+  it("puts the quote before what is written, mentions included", () => {
+    expect(quotePrompt(["Why? ", mention, " knows"], "One")).toEqual([
+      "> One\n\nWhy? ",
+      mention,
+      " knows",
+    ]);
+    expect(quotePrompt([mention, " knows"], "One")).toEqual(["> One\n\n", mention, " knows"]);
+  });
+
+  it("keeps an earlier quote apart from the new one", () => {
+    expect(quotePrompt(quotePrompt(["Compare"], "One"), "Two")).toEqual([
+      "> Two\n\n> One\n\nCompare",
+    ]);
+  });
+});
+
+it("finds the blanks of a prompt, counting a token as one character", () => {
+  expect(promptBlanks(["Ask ", ada, " about {{ topic }} and {{when}}"])).toEqual([
+    { name: "topic", start: 12, end: 23 },
+    { name: "when", start: 28, end: 36 },
+  ]);
+  expect(promptBlanks(["{{}} {{ }} {one} {{a\nb}} {{", ada, "}}"])).toEqual([]);
 });

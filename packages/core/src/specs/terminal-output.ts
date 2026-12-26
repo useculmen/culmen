@@ -93,8 +93,20 @@ export default defineSpec({
     "Enter / Space": "open or fold long output, or jump to the end, on their buttons",
   },
   a11y: { role: "figure", wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.10", "2.1.1"] },
-  searchWords: ["console", "shell output", "logs", "command output"],
-  useWhen: ["Showing the output of a shell command an agent ran, such as a test run or an install"],
+  searchWords: [
+    "console",
+    "shell output",
+    "logs",
+    "command output",
+    "stack trace",
+    "error trace",
+    "test results",
+  ],
+  useWhen: [
+    "Showing the output of a shell command an agent ran, such as an install",
+    "Showing a stack trace: set status to failed. For a trace beside the code it points at, mark the lines with markedLines on CodeBlock",
+    "Showing a test run: set status, and give statusLabel the result in words, such as 2 of 48 failed. SegmentedBar shows the totals",
+  ],
   doNotUseWhen: [
     "Showing source code to read or copy: use CodeBlock",
     "Showing what changed in a file: use DiffView",

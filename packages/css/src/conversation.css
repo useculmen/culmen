@@ -97,4 +97,23 @@
       display: none;
     }
   }
+
+  .culmen-button.culmen-conversation__quote {
+    position: absolute;
+    z-index: 1;
+    box-shadow: var(--culmen-shadow-overlay);
+    user-select: none;
+    -webkit-user-select: none;
+
+    &:where(:not(.culmen)) {
+      --culmen-color-bg-surface: var(--culmen-color-raised-bg);
+      --culmen-color-bg-hover: var(--culmen-color-raised-bg-hover);
+      --culmen-color-bg-pressed: var(--culmen-color-raised-bg-pressed);
+      --culmen-color-border-default: var(--culmen-color-raised-border);
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
 }

@@ -4,19 +4,22 @@ import {
   type AttachmentRejection,
   type ChangeDetails,
   type Model,
+  type PromptEffort,
   type promptEditorMessages,
   type PromptValue,
   type TranslateGroup,
 } from "@culmen/core";
 import { changeFrom } from "@culmen/core/controls";
 import {
+  createPromptList,
   createPromptSession,
   isPromptBlank,
   loadPromptEmoji,
-  offeredModel,
+  offeredChoice,
   startsWrapped,
   watchPromptRow,
   type ImprovementStage,
+  type PromptListState,
   type PromptSendOption,
   type PromptSessionOptions,
 } from "@culmen/core/engines/prompt";
@@ -34,15 +37,23 @@ export type EditorOptions = PromptSessionOptions &
     | "value"
     | "mentions"
     | "commands"
+    | "templates"
     | "activeTools"
     | "defaultActiveTools"
     | "onActiveToolsChange"
     | "model"
     | "onModelChange"
+    | "effort"
+    | "onEffortChange"
     | "onQueueOrderChange"
     | "onRemoveQueued"
     | "onSendQueued"
-  > & { models: readonly Model[]; sendOptions: readonly PromptSendOption[]; t: Translate };
+  > & {
+    models: readonly Model[];
+    efforts: readonly PromptEffort[];
+    sendOptions: readonly PromptSendOption[];
+    t: Translate;
+  };
 
 export interface EditorState {
   draft: PromptValue;
@@ -56,6 +67,8 @@ export interface EditorState {
   isCramped: boolean;
   tools: readonly string[] | undefined;
   model: string | undefined;
+  effort: string | undefined;
+  list: PromptListState;
 }
 
 const hasToken = (value: PromptValue) => value.some((segment) => typeof segment !== "string");
@@ -80,6 +93,8 @@ export function createPromptEditor(first: EditorOptions, defaultValue: PromptVal
     isCramped: false,
     tools: undefined,
     model: undefined,
+    effort: undefined,
+    list: { entries: [], isLoading: false },
   };
   const set = (part: Partial<EditorState>) => {
     state = { ...state, ...part };
@@ -101,7 +116,8 @@ export function createPromptEditor(first: EditorOptions, defaultValue: PromptVal
     form: () => form!,
     chosen: () => ({
       tools: activeTools(),
-      model: offeredModel(options.models, options.model ?? state.model),
+      model: offeredChoice(options.models, options.model ?? state.model),
+      effort: offeredChoice(options.efforts, options.effort ?? state.effort),
     }),
     t: (key, ...values) => options.t(key, ...values),
     keep: (draft) => {
@@ -126,6 +142,18 @@ export function createPromptEditor(first: EditorOptions, defaultValue: PromptVal
     flush: () => flushSync(() => {}),
   });
 
+  const list = createPromptList({
+    menu,
+    sources: () => ({
+      mentions: options.mentions,
+      commands: options.commands,
+      templates: options.templates,
+      templatesLabel: options.t("promptEditor.templates"),
+    }),
+    fill: session.fillTemplate,
+    onChange: (next) => set({ list: next }),
+  });
+
   const field = () => form!.querySelector<HTMLElement>(".culmen-prompt-editor__field")!;
   const activeTools = () => options.activeTools ?? state.tools ?? options.defaultActiveTools ?? [];
   const toggleTool = (id: string, on: boolean, event?: Event) => {
@@ -139,6 +167,7 @@ export function createPromptEditor(first: EditorOptions, defaultValue: PromptVal
   return {
     controller,
     menu,
+    list,
     session,
     subscribe: (listener: () => void) => {
       listeners.add(listener);
@@ -146,7 +175,10 @@ export function createPromptEditor(first: EditorOptions, defaultValue: PromptVal
     },
     read: () => state,
     update: (next: EditorOptions) => {
+      const { mentions, commands, templates } = options;
       options = next;
+      if (mentions !== next.mentions || commands !== next.commands || templates !== next.templates)
+        list.follow();
     },
     attach: (element: HTMLFormElement) => {
       form = element;
@@ -160,6 +192,7 @@ export function createPromptEditor(first: EditorOptions, defaultValue: PromptVal
       return () => {
         unwatch();
         session.dispose();
+        list.dispose();
         session.improvement.end();
       };
     },
@@ -186,14 +219,6 @@ export function createPromptEditor(first: EditorOptions, defaultValue: PromptVal
         },
       }),
     loadEmoji: () => loadPromptEmoji(options.emoji),
-    findMentions: (query: string, signal: AbortSignal) =>
-      typeof options.mentions === "function"
-        ? options.mentions(query, signal)
-        : Promise.resolve(options.mentions ?? []),
-    findCommands: (query: string, signal: AbortSignal) =>
-      typeof options.commands === "function"
-        ? options.commands(query, signal)
-        : Promise.resolve(options.commands ?? []),
     openPicker: () =>
       form!.querySelector<HTMLInputElement>(".culmen-prompt-input__picker")!.click(),
     queueNow: () => {
@@ -230,6 +255,11 @@ export function createPromptEditor(first: EditorOptions, defaultValue: PromptVal
       if (model === null) return details.cancel();
       options.onModelChange?.(model, details);
       if (!details.canceled) set({ model });
+    },
+    chooseEffort: (effort: string | null, details: ChangeDetails) => {
+      if (effort === null) return details.cancel();
+      options.onEffortChange?.(effort, details);
+      if (!details.canceled) set({ effort });
     },
   };
 }

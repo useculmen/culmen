@@ -25,6 +25,7 @@ export const sourcesFixture: readonly Source[] = [
     title: "Disclosure pattern",
     url: "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/",
     quote: "Enter activates the disclosure control and toggles the content.",
+    score: 0.82,
   },
 ];
 
@@ -94,7 +95,7 @@ export function describeSources(render: Render, { sourcesFromProps = true } = {}
       expect(root.querySelector("ol")).not.toBeNull();
       expect(links.map((link) => link.textContent)).toEqual([
         "The Details disclosure elementdeveloper.mozilla.org",
-        "Disclosure patternw3.org",
+        "Disclosure patternw3.org82% match",
       ]);
       const ids = links.map((link) => link.closest("li")!.id);
       expect(ids[0]).toMatch(/source-1$/);
@@ -107,6 +108,35 @@ export function describeSources(render: Render, { sourcesFromProps = true } = {}
         sources: [{ title: "Run me", url: "javascript:alert(1)" }],
       });
       expect(root.querySelector(".culmen-sources__link")!.hasAttribute("href")).toBe(false);
+    });
+
+    test.runIf(sourcesFromProps)("says how well each source matches, in the order given", () => {
+      const scores = [0.614, 1, 0, 0.999, 1.0000001, -0.001, 82, -0.5, Number.NaN, undefined];
+      const { root } = mount({
+        sources: scores.map((score, index) => ({
+          title: `Page ${index}`,
+          url: "https://example.com",
+          ...(score === undefined ? {} : { score }),
+        })),
+      });
+      const items = [...root.querySelectorAll("li")];
+      expect(
+        items.map((item) => item.querySelector(".culmen-sources__title")!.textContent),
+      ).toEqual(scores.map((_, index) => `Page ${index}`));
+      expect(
+        items.map((item) => item.querySelector(".culmen-sources__score")?.textContent),
+      ).toEqual([
+        "61% match",
+        "100% match",
+        "0% match",
+        "100% match",
+        "100% match",
+        "0% match",
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+      ]);
     });
 
     test("shows the passage that supports the answer under its source", () => {

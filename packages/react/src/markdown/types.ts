@@ -14,4 +14,5 @@ export interface MarkdownProps
   code?: ((code: MarkdownCode) => ReactNode) | undefined;
   math?: MathLoader | null | undefined;
   diagram?: DiagramLoader | null | undefined;
+  headingIds?: string | undefined;
 }

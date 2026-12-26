@@ -12,7 +12,8 @@ export interface CopyButtonProps extends Omit<
   onCopied?: (value: string) => void;
 }
 
-export interface CopyControlProps extends CopyButtonProps {
+export interface CopyControlProps extends Omit<CopyButtonProps, "value"> {
+  value: string | (() => string);
   isStreamed?: boolean;
   onStatus: (text: string, isRefused: boolean, button: HTMLButtonElement) => void;
 }

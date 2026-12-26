@@ -132,3 +132,5 @@ export * from "./repeat-field.ts";
 export * from "./treemap.ts";
 export * from "./sankey.ts";
 export * from "./phone-field.ts";
+export * from "./table-of-contents.ts";
+export * from "./json-view.ts";

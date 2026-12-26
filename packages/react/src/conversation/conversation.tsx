@@ -10,10 +10,14 @@ import { useMessages } from "../locale/locale.tsx";
 import { mergeRefs } from "../refs.ts";
 import type { ConversationProps } from "./types.ts";
 
+const loadQuoteButton = () => import("./quote-button.tsx");
+
 export function Conversation({
   virtual = false,
   jumpLabel,
   connection,
+  onQuote,
+  quoteLabel,
   className,
   children,
   ref,
@@ -21,6 +25,10 @@ export function Conversation({
 }: ConversationProps) {
   const words = useMessages(conversationMessages);
   const [away, setAway] = useState(false);
+  const [quoting, setQuoting] = useState<
+    Awaited<ReturnType<typeof loadQuoteButton>> & { log: HTMLElement }
+  >();
+  const isQuotable = onQuote !== undefined;
   const viewport = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const attach = useMemo(() => mergeRefs(viewport, ref), [ref]);
@@ -36,6 +44,13 @@ export function Conversation({
     };
   }, []);
   useEffect(() => announceMessages(content.current!, translate as typeof words.t, localeNow), []);
+  useEffect(() => {
+    if (!isQuotable) return;
+    loadQuoteButton().then(
+      (loaded) => viewport.current && setQuoting({ ...loaded, log: viewport.current }),
+      () => {},
+    );
+  }, [isQuotable]);
   return (
     <div
       className={classes("culmen-conversation", className)}
@@ -60,6 +75,9 @@ export function Conversation({
           viewport.current!.focus({ preventScroll: true });
         }}
       />
+      {onQuote && quoting && (
+        <quoting.QuoteButton log={quoting.log} label={quoteLabel} onQuote={onQuote} />
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import type { VoiceRecording } from "@culmen/core/engines/voice";
 
 export interface RecorderOptions {
   maxDuration: number | undefined;
+  microphone: string | undefined;
   onRecord: ((sound: Blob, duration: number) => void | Promise<void>) | undefined;
   onListen: ((sound: AsyncIterable<Blob>, signal: AbortSignal) => Promise<void>) | undefined;
 }
@@ -71,6 +72,7 @@ export function createRecorder({ options, onStatus, onSeconds, onLevel }: Record
         onLevel,
         onEnded: () => void finish(),
         live: options().onListen !== undefined,
+        microphone: options().microphone,
       });
       if (mine !== attempt) return next.discard();
       recording = next;

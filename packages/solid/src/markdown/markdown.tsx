@@ -47,7 +47,10 @@ export interface MarkdownProps
   code?: ((code: MarkdownCode) => JSX.Element) | undefined;
   math?: MathLoader | null | undefined;
   diagram?: DiagramLoader | null | undefined;
+  headingIds?: string | undefined;
 }
+
+const InHeading = createContext(false);
 
 const Drawing = createContext<{
   highlight: () => CodeHighlighter | null;
@@ -132,7 +135,11 @@ const inlineViews: Record<MarkdownInline["type"], View<never>> = {
       const citation: MarkdownCitation = { type: "citation", id: id(), label: label() };
       return untrack(() => draw?.(citation)) ?? `[${citation.label}]`;
     });
-    return <>{drawn()}</>;
+    return (
+      <Show when={useContext(InHeading)} fallback={<>{drawn()}</>}>
+        <span data-citation>{drawn()}</span>
+      </Show>
+    );
   }) satisfies View<MarkdownCitation>,
   math: ((props) => (
     <Formula node={props.node} math={useContext(Drawing).math} />
@@ -163,8 +170,10 @@ type Of<K extends MarkdownBlock["type"]> = Extract<MarkdownBlock, { type: K }>;
 
 const blockViews: Record<MarkdownBlock["type"], View<never>> = {
   heading: ((props) => (
-    <Dynamic component={`h${props.node.level}`}>
-      <Inlines nodes={props.node.children} />
+    <Dynamic component={`h${props.node.level}`} id={props.node.id}>
+      <InHeading value={true}>
+        <Inlines nodes={props.node.children} />
+      </InHeading>
     </Dynamic>
   )) satisfies View<Of<"heading">>,
   paragraph: ((props) => (
@@ -271,10 +280,19 @@ export function Markdown(props: MarkdownProps) {
     "code",
     "math",
     "diagram",
+    "headingIds",
   );
   const hasMath = createMemo(() => Boolean(merged.math));
   const hasDiagrams = createMemo(() => Boolean(merged.diagram));
-  const read = createMemo(() => createMarkdownStream({ math: hasMath(), diagrams: hasDiagrams() }));
+  const headingIds = createMemo(() => merged.headingIds);
+  const read = createMemo(() => {
+    const prefix = headingIds();
+    return createMarkdownStream({
+      math: hasMath(),
+      diagrams: hasDiagrams(),
+      ...(prefix === undefined ? {} : { headingIds: prefix }),
+    });
+  });
   const snapshot = createMemo(() => read()(merged.children, !merged.streaming));
   const mention = createMemo(() => merged.mention);
   const citation = createMemo(() => merged.citation);

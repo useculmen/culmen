@@ -6,6 +6,10 @@ export interface PromptOption {
   description?: string;
 }
 
+export interface PromptTemplate extends PromptOption {
+  text: string;
+}
+
 export interface PromptTrigger {
   char: "/" | "@";
   start: number;
@@ -167,10 +171,40 @@ export const promptLength = (value: PromptValue): number =>
 export const isPromptEmpty = (value: PromptValue): boolean =>
   value.every((segment) => typeof segment === "string" && segment.trim() === "");
 
+export interface PromptBlank {
+  name: string;
+  start: number;
+  end: number;
+}
+
+export const promptBlanks = (value: PromptValue): PromptBlank[] =>
+  [...flatPrompt(value).matchAll(/\{\{[^\S\n]*([^{}\s\uFFFC][^{}\n\uFFFC]*)\}\}/g)].map(
+    ({ 0: text, 1: name, index }) => ({
+      name: name!.trimEnd(),
+      start: index,
+      end: index + text.length,
+    }),
+  );
+
+export const quotePrompt = (value: PromptValue, text: string): PromptValue => {
+  const lines = text.trim().split(/\r\n?|\n/);
+  const quote = `${lines.map((line) => (line === "" ? ">" : `> ${line}`)).join("\n")}\n\n`;
+  if (isPromptEmpty(value)) return [quote];
+  const [first, ...rest] = value;
+  return typeof first === "string" ? [quote + first, ...rest] : [quote, ...value];
+};
+
+export interface PromptEffort {
+  value: string;
+  label: string;
+  description?: string;
+}
+
 export interface PromptChoices {
   attachments: readonly Attachment[];
   tools: readonly string[];
   model?: string;
+  effort?: string;
 }
 
 export interface QueuedPrompt {

@@ -18,6 +18,7 @@ export default defineSpec({
     "Formulas are MathML, so screen readers can read them, and they use the math font of the device. Set `--culmen-markdown-math-font` to use one that the app loads. A formula with a link or a picture shows as its source, and colors are left out, so text always has the color of what is around it.",
     'Pass `diagram` to draw `mermaid` fences: install `mermaid` 13, then `diagram={() => import("mermaid")}`. The library loads when a text first holds a diagram. A diagram is a picture in token colors, drawn again when the mode changes. Its links do nothing and it loads nothing. Its name comes from `accTitle` or `title`, so ask the agent to write one. The source is under the picture. A content security policy must allow `data:` in `img-src`, or the source shows instead.',
     "The source shows while a formula or a diagram is half written, on the server, until its library has loaded, when it is not valid, and when a formula with its macros written out is too long. A drawn one stays as it is while more text streams. A wide one scrolls in its own box, which then takes the focus.",
+    'Pass `headingIds` to give each heading an id, for a link to one heading or for TableOfContents. The id is the text you pass, a hyphen and the words of the heading: `headingIds="report"` turns `## Next steps` into `report-next-steps`, and a second one into `report-next-steps-2`. Use another text for each Markdown on the page. While a heading is still being written its id changes with each word, so read the items when it is settled.',
   ],
   parts: {
     root: { element: "div" },
@@ -38,6 +39,8 @@ export default defineSpec({
     code: "Draws a code block in place of the plain one",
     math: 'Loads the math renderer, such as () => import("temml"); without it math stays as written',
     diagram: "Loads the library that draws Mermaid diagrams; without it they stay as code",
+    headingIds:
+      "Gives each heading an id that starts with this text, for links to one heading; without it headings have no id",
   },
   markup: {
     html: '<div class="culmen-prose culmen-markdown"></div>',

@@ -40,6 +40,16 @@ export const answer = [
   "> Add some random jitter to the wait if many clients upload at once, so their retries do not arrive together.",
 ].join("\n");
 
+export const steps = [
+  "The upload stops because nothing tries it again. To fix it:",
+  "",
+  "1. Wrap the upload in a loop of **three attempts**.",
+  "2. Double the wait after each failure, so a busy server gets a rest.",
+  "3. Rethrow the last error with `throw error`, so the page can show it.",
+  "",
+  "Add some random jitter if many clients upload at once.",
+].join("\n");
+
 export const summary =
   "Retry the upload in a loop that doubles the wait after each failure, and rethrow the last error so the page can show it.";
 

@@ -23,6 +23,7 @@ export interface VoiceInputProps
     VoiceInputSpecProps,
     Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof VoiceInputSpecProps | "children"> {
   maxDuration?: number;
+  microphone?: string | undefined;
   onRecord?: ((sound: Blob, duration: number) => void | Promise<void>) | undefined;
   onListen?: ((sound: AsyncIterable<Blob>, signal: AbortSignal) => Promise<void>) | undefined;
 }
@@ -35,6 +36,7 @@ export function VoiceInput(props: VoiceInputProps) {
     merged,
     "disabled",
     "maxDuration",
+    "microphone",
     "onRecord",
     "onListen",
     "class",
@@ -90,6 +92,7 @@ export function VoiceInput(props: VoiceInputProps) {
         onLevel: (level) => root.style.setProperty("--culmen-voice-input-level", level.toFixed(2)),
         onEnded: () => void finish(),
         live: merged.onListen !== undefined,
+        microphone: merged.microphone,
       });
       if (mine !== attempt) return next.discard();
       recording = next;
