@@ -9,12 +9,14 @@ export default defineSpec({
   status: "beta",
   since: "0.7",
   summary:
-    "Takes the rows of a CSV or TSV file into the app: the person chooses the file, matches its columns to your fields, fixes wrong cells and sees what was imported.",
+    "Takes the rows of a CSV, TSV or .xlsx file into the app: the person chooses the file, matches its columns to your fields, fixes wrong cells and sees what was imported.",
   behavior: [
     "Name the `fields` with `defineFields` from `@culmen/core/engines/form`. A field takes `aliases` for other names of its column, and `unique` when no two rows may share a value. `onImport` gets typed rows, 500 at a time or `batch` at a time, and returns the rows the server `refused`, counted from 0 in that batch, and how many it `updated`.",
-    "The file is read in the browser and never sent. A file over `limits` is refused before it is read. The encoding and the separator are found by themselves, and the person can change both. A spreadsheet file is refused with a hint to save it as CSV.",
+    "The file is read in the browser and never sent. A file over `limits` is refused before it is read. The encoding and the separator are found by themselves, and the person can change both.",
+    "From a .xlsx file the first visible sheet is read, and the person can choose another one. Rows and columns that are hidden in the spreadsheet are read too, and the person reads how many there are. A formula gives the result that the file holds, never the formula. Merged cells have their value in the first one. A file with a password, an old spreadsheet file and a damaged one are refused with what to do instead. The code for .xlsx files loads only when a person chooses one.",
+    "A date cell of a spreadsheet arrives as `2026-03-09`, with a time only when its format shows one. A percent cell arrives as `15%`, so a number field gets 15, as from a CSV file. Any other number arrives as the file holds it, not as it looks: a cell that shows 1.01 for 1.005 is 1.005, where a CSV file holds only 1.01. A currency sign is left out, so two currencies in one column are not noticed as they are in a CSV file. Digits after the fifteenth are rounded away, as the spreadsheet itself does when it shows them. A cell with an error, a formula without a result, a date that does not exist or a whole number over 15 digits is a problem to fix. When the field takes text, the person can also keep such a long number.",
     "A column is matched by its name, by an alias, as last time, or by what is in it when only one field fits. `onMatchChange` gives the match to keep, and `savedMatch` takes it back. Two columns never fill one field: a field that is chosen again moves.",
-    "Text stays as it is in the file, so `0012` keeps its zeros. Numbers, dates and choices are read as the column writes them. When a column leaves open whether the day or the month comes first, or what a comma means, the person is asked.",
+    "Text stays as it is in the file, so `0012` keeps its zeros, also when only the format of a spreadsheet cell shows them. Dashes and letters that only the format shows are not added. Numbers, dates and choices are read as the column writes them. When a column leaves open whether the day or the month comes first, or what a comma means, the person is asked.",
     "A cell that starts like a formula is imported as text, and its number is shown. Store it as text too, and quote it when you write it to a spreadsheet file.",
     "`check` asks the server about rows before they are sent, for example whether an address is taken. A row with a problem has to be fixed or skipped first. The fix step also shows when nothing is wrong. A row that was just fixed stays in its place, and leaves the list of wrong rows when the person shows that list again.",
     "Once sending starts, the rows are locked. When a batch fails, sending stops there. Try again goes on with that batch and never sends a finished one twice. The batch that failed may have arrived, and the person reads so. Let the server ignore a row that it already has.",
@@ -50,6 +52,7 @@ export default defineSpec({
     replacements: { element: "ul" },
     replace: { element: "li" },
     tools: { element: "div" },
+    keep: { element: "button" },
     skip: { element: "button" },
     rows: { element: "div" },
     wrong: { element: "mark" },
@@ -105,7 +108,7 @@ export default defineSpec({
       "Runs once when the import ends or is canceled, with the counts and the rows that the server refused",
     table: "The header and the rows, when the app has read the file itself; read once",
     limits:
-      "The most bytes, rows, columns and characters in a cell that a file may have; default 20 MB, 100,000 rows, 200 columns and 32,767 characters",
+      "The most bytes, rows, columns and characters in a cell that a file may have; default 20 MB, 100,000 rows, 200 columns and 32,767 characters. A .xlsx file may unpack to 10 times the bytes",
     savedMatch: "The match of an earlier import, as `onMatchChange` gave it",
     onMatchChange:
       "Runs with the field of each column when a person or an agent matches one, so the app can keep it for next time. `cancel` on the details undoes the change",
@@ -138,7 +141,7 @@ export default defineSpec({
     },
   },
   markup: {
-    html: `<section class="culmen-data-import" aria-label="Import customers" data-step="file"><nav class="culmen-stepper culmen-data-import__steps" aria-label="Progress" data-orientation="horizontal"><ol class="culmen-stepper__list"><li class="culmen-stepper__step" data-state="current" aria-current="step"><span class="culmen-stepper__marker" aria-hidden="true"></span><button class="culmen-stepper__label" type="button" aria-disabled="true">Choose a file</button></li>${upcoming("Match columns")}${upcoming("Fix problems")}${upcoming("Import")}</ol></nav><h2 class="culmen-heading culmen-data-import__step-title" data-size="md" tabindex="-1">Choose a file</h2><div class="culmen-field"><label class="culmen-field__label" id="file-label" for="file">CSV or TSV file</label><div class="culmen-file-upload"><div class="culmen-file-upload__dropzone"><svg class="culmen-icon culmen-file-upload__icon" data-size="md" aria-hidden="true"><use href="#upload"></use></svg><p class="culmen-file-upload__prompt">Drag and drop a file here</p><button class="culmen-button culmen-file-upload__trigger" id="file" type="button" data-variant="outline" data-size="sm" aria-labelledby="file-label file" aria-describedby="file-description">Browse for a file</button></div><div class="culmen-file-upload__list" role="list" aria-label="Files"></div><input type="file" accept=".csv,.tsv,.tab,.txt,text/csv" tabindex="-1" aria-hidden="true" style="position: absolute; inset: 0px; width: 1px; height: 1px; margin: 0px; padding: 0px; border: 0px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none;"></div><p class="culmen-field__description" id="file-description">The file needs a column for Name and Email. At most 100,000 rows and 20 MB.</p></div></section>`,
+    html: `<section class="culmen-data-import" aria-label="Import customers" data-step="file"><nav class="culmen-stepper culmen-data-import__steps" aria-label="Progress" data-orientation="horizontal"><ol class="culmen-stepper__list"><li class="culmen-stepper__step" data-state="current" aria-current="step"><span class="culmen-stepper__marker" aria-hidden="true"></span><button class="culmen-stepper__label" type="button" aria-disabled="true">Choose a file</button></li>${upcoming("Match columns")}${upcoming("Fix problems")}${upcoming("Import")}</ol></nav><h2 class="culmen-heading culmen-data-import__step-title" data-size="md" tabindex="-1">Choose a file</h2><div class="culmen-field"><label class="culmen-field__label" id="file-label" for="file">CSV, TSV or .xlsx file</label><div class="culmen-file-upload"><div class="culmen-file-upload__dropzone"><svg class="culmen-icon culmen-file-upload__icon" data-size="md" aria-hidden="true"><use href="#upload"></use></svg><p class="culmen-file-upload__prompt">Drag and drop a file here</p><button class="culmen-button culmen-file-upload__trigger" id="file" type="button" data-variant="outline" data-size="sm" aria-labelledby="file-label file" aria-describedby="file-description">Browse for a file</button></div><div class="culmen-file-upload__list" role="list" aria-label="Files"></div><input type="file" accept=".xlsx,.csv,.tsv,.tab,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" tabindex="-1" aria-hidden="true" style="position: absolute; inset: 0px; width: 1px; height: 1px; margin: 0px; padding: 0px; border: 0px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none;"></div><p class="culmen-field__description" id="file-description">The file needs a column for Name and Email. At most 100,000 rows and 20 MB.</p></div></section>`,
     slots: {},
     attributes: {
       disabled: [
@@ -176,7 +179,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
-  searchWords: ["csv import", "spreadsheet upload", "column mapping", "bulk upload"],
+  searchWords: ["csv import", "xlsx import", "spreadsheet upload", "column mapping", "bulk upload"],
   useWhen: [
     "People bring many records from a file, such as customers, products or contacts",
     "The columns of the file differ from the fields of the app, or cells have to be checked first",

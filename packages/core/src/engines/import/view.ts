@@ -57,7 +57,15 @@ export const onlyProblems: readonly GridFilter[] = [
   { key: importRowKeys.problem, operator: "not-empty", values: [] },
 ];
 
-export const importFileTypes = [".csv", ".tsv", ".tab", ".txt", "text/csv"] as const;
+export const importFileTypes = [
+  ".xlsx",
+  ".csv",
+  ".tsv",
+  ".tab",
+  ".txt",
+  "text/csv",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+] as const;
 
 export const describeFile = (
   fields: readonly ImportField[],
@@ -191,6 +199,21 @@ export const describeSamples = (
           .join(", "),
       });
 
+export const describeHidden = (
+  { table, sheets }: Pick<ImportState, "table" | "sheets">,
+  t: ImportTranslate,
+): string | undefined => {
+  const { hiddenRows = 0, hiddenColumns = 0 } = table ?? {};
+  const found = [
+    ...(hiddenRows > 0 ? [t("dataImport.hiddenRows", { count: hiddenRows })] : []),
+    ...(hiddenColumns > 0 ? [t("dataImport.hiddenColumns", { count: hiddenColumns })] : []),
+    ...(sheets && sheets.hidden > 0
+      ? [t("dataImport.hiddenSheets", { count: sheets.hidden })]
+      : []),
+  ];
+  return found.length > 0 ? found.join(" ") : undefined;
+};
+
 export const describeMatch = (
   { field, by }: Pick<ImportColumn, "field" | "by">,
   t: ImportTranslate,
@@ -251,15 +274,15 @@ export const describeImport = (
   }
   if (reading.status === "failed" && reading.problem !== undefined)
     return { text: reading.problem, priority: "now" };
-  if (step === "match" && table)
-    return {
-      text: t("dataImport.read", {
-        count: table.rowCount,
-        matched: columns.filter(({ field }) => field !== undefined).length,
-        columns: columns.length,
-      }),
-      priority: "next",
-    };
+  if (step === "match" && table) {
+    const read = t("dataImport.read", {
+      count: table.rowCount,
+      matched: columns.filter(({ field }) => field !== undefined).length,
+      columns: columns.length,
+    });
+    const hidden = describeHidden(state, t);
+    return { text: hidden === undefined ? read : sentences([read, hidden]), priority: "next" };
+  }
   if (step === "fix" && checking.status === "done")
     return {
       text: sentences([

@@ -15,6 +15,8 @@ type ImportText = Extract<keyof typeof dataImportMessages, `dataImport.problem.$
 
 export type CellProblem = FieldProblem | { message: ImportText; row?: number };
 
+export const roundedProblem = "dataImport.problem.rounded" satisfies ImportText;
+
 export const describeCellProblem = (problem: CellProblem, t: ImportTranslate): string =>
   problem.message.startsWith("dataImport.")
     ? t(problem.message as "dataImport.problem.sameAs", {

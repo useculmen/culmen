@@ -1,6 +1,7 @@
 import { formatNumber } from "../../format.ts";
 import { dataImportMessages } from "../../messages/data-import.ts";
 import { translateGroup, type TranslateGroup } from "../../translate.ts";
+import type { CellProblem } from "./texts.ts";
 
 export interface ImportLimits {
   maxSize?: number;
@@ -36,7 +37,18 @@ export type ReadProblem =
   | { code: "size" | "rows"; limit: number; found: number }
   | { code: "columns" | "cell"; limit: number; found: number; row: number }
   | { code: "openQuote" | "brokenQuote"; row: number }
-  | { code: "encoding" | "binary" | "spreadsheet" | "unreadable" };
+  | { code: "unpacked" | "problems"; limit: number }
+  | {
+      code:
+        | "encoding"
+        | "binary"
+        | "spreadsheet"
+        | "noSheet"
+        | "password"
+        | "broken"
+        | "unusual"
+        | "unreadable";
+    };
 
 export const inMegabytes = (
   bytes: number,
@@ -55,6 +67,12 @@ export const describeReadProblem = (
         found: inMegabytes(problem.found, locale, Math.ceil),
         limit: inMegabytes(problem.limit, locale, Math.floor),
       });
+    case "unpacked":
+      return t("dataImport.read.unpacked", {
+        limit: inMegabytes(problem.limit, locale, Math.floor),
+      });
+    case "problems":
+      return t("dataImport.read.problems", problem);
     case "rows":
       return t("dataImport.read.rows", problem);
     case "columns":
@@ -78,6 +96,11 @@ export class ImportReadError extends Error {
   }
 }
 
+export interface CellNotes {
+  readonly isNumber: (row: number, column: number) => boolean;
+  readonly problemAt: (row: number, column: number) => CellProblem | undefined;
+}
+
 export interface ReadTable {
   readonly header: readonly string[];
   readonly headerNumber: number;
@@ -89,6 +112,9 @@ export interface ReadTable {
   readonly encoding?: ImportEncoding;
   readonly isEncodingGuess?: boolean;
   readonly separator?: string;
+  readonly notes?: CellNotes;
+  readonly hiddenRows?: number;
+  readonly hiddenColumns?: number;
 }
 
 const dataCell = /^(?:[-+(]?\s*\p{Sc}?\s*\d[\d.,/:\s-]*%?\)?|[^\s@]+@[^\s@]+|https?:\/\/\S+)$/iu;
@@ -119,7 +145,37 @@ export const withHeader = (table: ReadTable, hasHeader: boolean): ReadTable => {
   return { ...table, hasHeader, header, headerNumber, rows, numbers };
 };
 
-const isBlank = (cells: readonly string[]) => cells.every((cell) => cell.trim() === "");
+export interface FoundRows {
+  rows: string[][];
+  numbers: number[];
+  count: number;
+  columnCount: number;
+}
+
+export const tableOf = (
+  { rows, numbers, count, columnCount }: FoundRows,
+  wanted: boolean | undefined,
+  { maxRows }: Required<ImportLimits>,
+  extra: Partial<ReadTable>,
+): ReadTable => {
+  const hasHeader = wanted ?? (rows[0] !== undefined && !looksLikeData(rows[0]));
+  const dataCount = count - (hasHeader && count > 0 ? 1 : 0);
+  if (dataCount > maxRows)
+    throw new ImportReadError({ code: "rows", limit: maxRows, found: dataCount });
+  const plain: ReadTable = {
+    header: [],
+    headerNumber: 0,
+    rows,
+    numbers,
+    columnCount,
+    hasHeader: false,
+    isHeaderGuess: wanted === undefined,
+    ...extra,
+  };
+  return withHeader(plain, hasHeader);
+};
+
+export const isBlank = (cells: readonly string[]) => cells.every((cell) => cell.trim() === "");
 
 export const givenTable = (
   { header, rows }: Pick<ReadTable, "header" | "rows">,

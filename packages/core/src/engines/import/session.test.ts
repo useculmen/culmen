@@ -4,6 +4,11 @@ import {
   importSamples,
   sampleFile,
 } from "../../../../conformance/src/samples/import.ts";
+import {
+  customerSheets,
+  spreadsheetFile,
+  unsureCustomers,
+} from "../../../../conformance/src/samples/spreadsheet.ts";
 import { defineFields } from "../form/fields.ts";
 import type { GridPage } from "../grid/source.ts";
 import { translateGroup } from "../../translate.ts";
@@ -933,69 +938,328 @@ test("a check tells of the rows it finds wrong, and a list of wrong rows takes t
   expect(await toldBy(session, edit("w@example.com"))).toEqual([["3"], ["3"]]);
 });
 
-test("reads, matches and checks 100,000 rows of 10 columns without holding the page", async ({
-  annotate,
-}) => {
-  const fields = defineFields([
-    { name: "id", label: "Column 0", type: "text", required: true, unique: true },
-    { name: "name", label: "Column 1", type: "text", required: true },
-    { name: "email", label: "Column 2", type: "email", required: true, unique: true },
-    { name: "city", label: "Column 3", type: "text" },
-    { name: "since", label: "Column 4", type: "date" },
-    { name: "spend", label: "Column 5", type: "number" },
-    { name: "active", label: "Column 6", type: "boolean" },
-    { name: "plan", label: "Column 7", type: "choice", options: ["free", "team", "business"] },
-    { name: "seats", label: "Column 8", type: "integer" },
-    { name: "note", label: "Column 9", type: "text" },
-  ]);
-  const header = fields.map(({ label }) => label).join(",");
-  const lines = Array.from(
-    { length: 100_000 },
-    (_, row) =>
-      `${String(row).padStart(6, "0")},Ada Okafor ${row},ada${row}@example.com,Lagos,${row % 28 || 28}/02/2024,"1,${100 + (row % 900)}.50",yes,team,${row % 50},"Called, wants a quote"`,
-  );
-  const file = csv(`${header}\n${lines.join("\n")}`);
-  let sent = 0;
-  const session = createImportSession(() => ({
-    label: "Large",
-    fields,
-    onImport: (rows) => {
-      sent += rows.length;
-    },
-  }));
-  let longest = 0;
-  let last = performance.now();
-  const { port1, port2 } = new MessageChannel();
-  port1.addEventListener("message", () => {
-    const now = performance.now();
-    longest = Math.max(longest, now - last);
-    last = now;
-    port2.postMessage(null);
-  });
-  port1.start();
-  port2.postMessage(null);
-  const measure = async (name: string, run: () => Promise<void>) => {
-    longest = 0;
-    last = performance.now();
-    const start = last;
-    await run();
-    const time = performance.now() - start;
-    await annotate(
-      `${name}: ${Math.round(time)} ms, longest hold ${Math.round(Math.max(longest, performance.now() - last))} ms`,
-    );
-  };
-  const before = usedMemory();
-  await measure("read", () => session.choose(file));
-  const after = usedMemory();
-  await measure("check", () => session.next());
-  await annotate(
-    `file ${(file.size / 1_000_000).toFixed(1)} MB, heap +${Math.round(after - before)} MB read, +${Math.round(usedMemory() - before)} MB checked`,
-  );
+test("reads the first sheet, says what is hidden, and reads another sheet when it is chosen", async () => {
+  const { session, onImport } = open();
+  await session.choose(await spreadsheetFile(customerSheets));
   expect(session.read()).toMatchObject({
-    step: "fix",
-    counts: { rows: 100_000, wrong: 0, ready: 100_000 },
+    step: "match",
+    sheets: { names: ["This year", "Last year"], chosen: 0, hidden: 1 },
+    table: { rowCount: 2, hiddenRows: 1, hiddenColumns: 0 },
+    missing: [],
   });
-  await measure("send", () => session.start());
-  port1.close();
-  expect(sent).toBe(100_000);
-}, 60_000);
+  expect(session.read().table).not.toHaveProperty("separator");
+  await session.setHasHeader(false);
+  await session.setSheet(1);
+  expect(session.read()).toMatchObject({
+    sheets: { chosen: 1 },
+    table: { rowCount: 1, hasHeader: true, hiddenRows: 0 },
+  });
+  await session.setSheet(0);
+  await session.next();
+  await session.start();
+  expect(onImport.mock.calls[0]![0]).toMatchObject([
+    { number: "00012", spend: 1200.5, joined: "2024-03-09" },
+    { number: "00013", spend: 0.3, joined: "2025-11-30" },
+  ]);
+});
+
+test("another sheet can be chosen when the first one cannot be read", async () => {
+  const { session } = open({ limits: { maxRows: 1 } });
+  await session.choose(await spreadsheetFile(customerSheets));
+  expect(session.read()).toMatchObject({
+    step: "file",
+    reading: { status: "failed", code: "rows" },
+    sheets: { chosen: 0 },
+  });
+  await session.setSheet(1);
+  expect(session.read()).toMatchObject({ step: "match", table: { rowCount: 1 } });
+  await session.choose(csv("Name,Email\nAda,ada@example.com"));
+  expect(session.read().sheets).toBeUndefined();
+});
+
+test("a cell that the spreadsheet does not answer for is a problem until a person writes it", async () => {
+  const { session, onImport } = await fixing({}, await spreadsheetFile(unsureCustomers));
+  expect(session.read().counts).toMatchObject({ rows: 3, wrong: 2, ready: 1 });
+  expect(session.read().problems.map(({ field, message }) => [field, message])).toEqual([
+    ["number", expect.stringContaining("only 15 digits")],
+    ["spend", expect.stringContaining("shows an error here")],
+    ["spend", expect.stringContaining("holds no result for this formula")],
+    ["joined", expect.stringContaining("holds no real date")],
+  ]);
+  session.editCell(2, "number", "1234567890123456");
+  session.editCell(2, "number", "1234567890123450");
+  session.editCell(2, "spend", "");
+  session.editCell(3, "spend", "900");
+  session.editCell(3, "joined", "1900-03-01");
+  await vi.waitFor(() => expect(session.read().counts).toMatchObject({ wrong: 0, ready: 3 }));
+  await session.start();
+  const [first, second] = onImport.mock.calls[0]![0];
+  expect(first).toMatchObject({ number: "1234567890123450" });
+  expect(first).not.toHaveProperty("spend");
+  expect(second).toMatchObject({ spend: 900, joined: "1900-03-01" });
+});
+
+const text = (value: string) => `<c t="inlineStr"><is><t>${value}</t></is></c>`;
+
+test("a number cell is never read as thousands, also when texts beside it use a comma", async () => {
+  const row = (name: string, spend: string) =>
+    `<row>${text(name)}${text(`${name}@example.com`)}${spend}</row>`;
+  const file = await spreadsheetFile({
+    name: "mixed.xlsx",
+    sheets: [
+      {
+        name: "Mixed",
+        rows:
+          row("Name", text("Yearly spend")).replace("Name@example.com", "Email") +
+          row("a", "<c><v>1.234</v></c>") +
+          row("b", text("1.234,50")) +
+          row("c", "<c><v>1234.5</v></c>"),
+      },
+    ],
+  });
+  const { session, onImport } = await fixing({}, file);
+  expect(session.read().columns[2]!.format).toMatchObject({ decimal: ",", isAmbiguous: false });
+  await session.start();
+  expect(onImport.mock.calls[0]![0].map(({ spend }) => spend)).toEqual([1.234, 1234.5, 1234.5]);
+});
+
+const kinds = defineFields([
+  { name: "number", label: "Number", type: "number" },
+  { name: "text", label: "Text", type: "text" },
+]);
+const days = defineFields([
+  { name: "number", label: "Number", type: "date" },
+  { name: "text", label: "Text", type: "text" },
+]);
+
+const importedFrom = async (file: File, fields: typeof kinds | typeof days) => {
+  const sent: unknown[] = [];
+  const session = createImportSession(() => ({
+    label: "Kinds",
+    fields,
+    onImport: (rows) => void sent.push(...rows),
+  }));
+  await session.choose(file);
+  if (session.read().columns[0]!.format?.isAmbiguous)
+    await session.setFormat("Number", fields === days ? { dateOrder: "dmy" } : { decimal: "." });
+  await session.next();
+  await session.start();
+  return sent[0];
+};
+
+const bothFrom = async (
+  value: string,
+  format: string | number,
+  shown: string,
+  fields: typeof kinds | typeof days = kinds,
+) => {
+  const cell = `<c s="1"><v>${value}</v></c>`;
+  const spreadsheet = await spreadsheetFile({
+    name: "kinds.xlsx",
+    formats: [0, format],
+    sheets: [
+      { name: "A", rows: `<row>${text("Number")}${text("Text")}</row><row>${cell}${cell}</row>` },
+    ],
+  });
+  const quoted = `"${shown}"`;
+  return [
+    await importedFrom(spreadsheet, fields),
+    await importedFrom(csv(`Number,Text\n${quoted},${quoted}`), fields),
+  ];
+};
+
+test.each<[kind: string, value: string, format: string | number, shown: string, number: number]>([
+  ["percent", "0.15", 9, "15%", 15],
+  ["percent with noise", "0.070000000000000007", 9, "7%", 7],
+  ["percent with a decimal", "0.155", "0.0%", "15.5%", 15.5],
+  ["zeros-only", "12", "00000", "00012", 12],
+  ["plain number", "1234.5", 0, "1234.5", 1234.5],
+])("a %s cell gives the same from .xlsx and CSV", async (_, value, format, shown, number) => {
+  const [spreadsheet, plain] = await bothFrom(value, format, shown);
+  expect(spreadsheet).toEqual({ number, text: shown });
+  expect(plain).toEqual(spreadsheet);
+});
+
+test("a date gives the same from .xlsx and CSV once the person said how the CSV writes it", async () => {
+  expect(await bothFrom("45360", "yyyy\\-mm\\-dd", "2024-03-09", days)).toEqual([
+    { number: "2024-03-09", text: "2024-03-09" },
+    { number: "2024-03-09", text: "2024-03-09" },
+  ]);
+  expect(await bothFrom("45360", 14, "09/03/2024", days)).toEqual([
+    { number: "2024-03-09", text: "2024-03-09" },
+    { number: "2024-03-09", text: "09/03/2024" },
+  ]);
+});
+
+test("a currency gives the same number, and its sign only where the CSV wrote it as text", async () => {
+  expect(await bothFrom("1200.5", '"$"#,##0.00', "$1,200.50")).toEqual([
+    { number: 1200.5, text: "1200.5" },
+    { number: 1200.5, text: "$1,200.50" },
+  ]);
+});
+
+test("a number that the format rounds is exact from .xlsx, because the CSV lost the rest", async () => {
+  expect(await bothFrom("1.005", "0.00", "1.01")).toEqual([
+    { number: 1.005, text: "1.005" },
+    { number: 1.01, text: "1.01" },
+  ]);
+  expect(await bothFrom("0.155", 9, "16%")).toMatchObject([{ number: 15.5 }, { number: 16 }]);
+});
+
+test("a long number can be kept where the field takes text, and only there", async () => {
+  const long = "1234567890123450";
+  const row = (name: string) =>
+    `<row><c><v>${long}</v></c>${text(name)}${text(`${name}@example.com`)}<c><v>${long}</v></c></row>`;
+  const file = await spreadsheetFile({
+    name: "long.xlsx",
+    sheets: [
+      {
+        name: "A",
+        rows: `<row>${["Customer number", "Name", "Email", "Yearly spend"].map(text).join("")}</row>${row("a")}${row("b")}${row("c")}`,
+      },
+    ],
+  });
+  const { session, onImport } = await fixing({}, file);
+  const kept = () => session.read().problems.map(({ field, canKeep }) => [field, canKeep ?? false]);
+  expect(kept()).toEqual([
+    ["number", true],
+    ["spend", false],
+  ]);
+  session.skipRows([4]);
+  expect(session.keepNumbers("number")).toBe(2);
+  expect(session.keepNumbers("spend")).toBe(2);
+  expect(kept()).toEqual([["spend", false]]);
+  session.skipRows([4], false);
+  session.replaceAll("spend", long, "7");
+  expect(session.read().problems.map(({ field, count }) => [field, count])).toEqual([
+    ["number", 1],
+  ]);
+  expect(session.keepNumbers("number")).toBe(1);
+  await vi.waitFor(() => expect(session.read().counts).toMatchObject({ wrong: 0, ready: 3 }));
+  await session.start();
+  expect(onImport.mock.calls[0]![0]).toEqual(
+    ["a", "b", "c"].map((name) => expect.objectContaining({ number: long, name, spend: 7 })),
+  );
+});
+
+const largeRow = (row: number) => [
+  String(row).padStart(6, "0"),
+  `Ada Okafor ${row}`,
+  `ada${row}@example.com`,
+  "Lagos",
+  `${row % 28 || 28}/02/2024`,
+  `"1,${100 + (row % 900)}.50"`,
+  "yes",
+  "team",
+  String(row % 50),
+  '"Called, wants a quote"',
+];
+
+const largeCsv = (header: readonly string[], count: number) =>
+  csv(
+    [header, ...Array.from({ length: count }, (_, row) => largeRow(row))]
+      .map((cells) => cells.join(","))
+      .join("\n"),
+  );
+
+const largeSpreadsheet = (isShared: boolean) => (header: readonly string[], count: number) => {
+  const known = new Map<string, number>();
+  const cell = (value: string, column: number, row: number) => {
+    const at = `r="${"ABCDEFGHIJ"[column]}${row}"`;
+    if (row > 1 && column === 0) return `<c ${at} s="1"><v>${Number(value)}</v></c>`;
+    if (row > 1 && column === 4)
+      return `<c ${at} s="2"><v>${45_323 + parseInt(value, 10) - 1}</v></c>`;
+    if (row > 1 && column === 5) return `<c ${at}><v>${value.replaceAll(/[",]/g, "")}</v></c>`;
+    if (row > 1 && column === 6) return `<c ${at} t="b"><v>1</v></c>`;
+    if (row > 1 && column === 8) return `<c ${at}><v>${value}</v></c>`;
+    const words = value.replaceAll('"', "");
+    if (!isShared) return `<c ${at} t="inlineStr"><is><t>${words}</t></is></c>`;
+    const index = known.get(words) ?? known.size;
+    known.set(words, index);
+    return `<c ${at} t="s"><v>${index}</v></c>`;
+  };
+  const rows = [header, ...Array.from({ length: count }, (_, row) => largeRow(row))]
+    .map(
+      (cells, index) =>
+        `<row r="${index + 1}" spans="1:10">${cells.map((value, column) => cell(value, column, index + 1)).join("")}</row>`,
+    )
+    .join("");
+  return spreadsheetFile({
+    name: "large.xlsx",
+    formats: [0, "000000", 14],
+    sheets: [{ name: "Large", rows }],
+    ...(isShared && {
+      strings: Array.from(known.keys(), (words) => `<si><t>${words}</t></si>`).join(""),
+    }),
+  });
+};
+
+test.for([
+  ["CSV", largeCsv],
+  [".xlsx with shared strings", largeSpreadsheet(true)],
+  [".xlsx with inline strings", largeSpreadsheet(false)],
+] as const)(
+  "reads, matches and checks 100,000 rows of 10 columns of %s without holding the page",
+  { timeout: 60_000 },
+  async ([, build], { annotate }) => {
+    const fields = defineFields([
+      { name: "id", label: "Column 0", type: "text", required: true, unique: true },
+      { name: "name", label: "Column 1", type: "text", required: true },
+      { name: "email", label: "Column 2", type: "email", required: true, unique: true },
+      { name: "city", label: "Column 3", type: "text" },
+      { name: "since", label: "Column 4", type: "date" },
+      { name: "spend", label: "Column 5", type: "number" },
+      { name: "active", label: "Column 6", type: "boolean" },
+      { name: "plan", label: "Column 7", type: "choice", options: ["free", "team", "business"] },
+      { name: "seats", label: "Column 8", type: "integer" },
+      { name: "note", label: "Column 9", type: "text" },
+    ]);
+    const file = await build(
+      fields.map(({ label }) => label),
+      100_000,
+    );
+    let sent = 0;
+    const session = createImportSession(() => ({
+      label: "Large",
+      fields,
+      onImport: (rows) => {
+        sent += rows.length;
+      },
+    }));
+    let longest = 0;
+    let last = performance.now();
+    const { port1, port2 } = new MessageChannel();
+    port1.addEventListener("message", () => {
+      const now = performance.now();
+      longest = Math.max(longest, now - last);
+      last = now;
+      port2.postMessage(null);
+    });
+    port1.start();
+    port2.postMessage(null);
+    const measure = async (name: string, run: () => Promise<void>) => {
+      longest = 0;
+      last = performance.now();
+      const start = last;
+      await run();
+      const time = performance.now() - start;
+      await annotate(
+        `${name}: ${Math.round(time)} ms, longest hold ${Math.round(Math.max(longest, performance.now() - last))} ms`,
+      );
+    };
+    const before = usedMemory();
+    await measure("read", () => session.choose(file));
+    const after = usedMemory();
+    await measure("check", () => session.next());
+    await annotate(
+      `file ${(file.size / 1_000_000).toFixed(1)} MB, heap +${Math.round(after - before)} MB read, +${Math.round(usedMemory() - before)} MB checked`,
+    );
+    expect(session.read()).toMatchObject({
+      step: "fix",
+      counts: { rows: 100_000, wrong: 0, ready: 100_000 },
+    });
+    await measure("send", () => session.start());
+    port1.close();
+    expect(sent).toBe(100_000);
+  },
+);

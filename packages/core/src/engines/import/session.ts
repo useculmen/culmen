@@ -12,7 +12,7 @@ import { createDraft, type Draft, type FoundInCheck } from "./draft.ts";
 import type { ImportField } from "./fields.ts";
 import { matchColumns, type MatchedBy, type SavedMatch } from "./match.ts";
 import { createPace } from "./pace.ts";
-import { readTextTable } from "./read-file.ts";
+import { readFileTable, type ImportSheets } from "./read-file.ts";
 import { createRowSource, type ImportRow } from "./row-source.ts";
 import {
   checkRowCount,
@@ -109,6 +109,7 @@ export interface ImportProblem {
   field: string | undefined;
   label: string | undefined;
   message: string;
+  canKeep?: true;
   count: number;
   rows: readonly number[];
   values: readonly { text: string; count: number }[];
@@ -126,10 +127,13 @@ export interface ImportState {
     problem: string | undefined;
     code: ReadProblem["code"] | "noRows" | undefined;
   };
+  sheets: ImportSheets | undefined;
   table:
     | (Pick<ReadTable, "hasHeader" | "isHeaderGuess" | "encoding" | "separator"> & {
         isEncodingGuess: boolean;
         rowCount: number;
+        hiddenRows: number;
+        hiddenColumns: number;
       })
     | undefined;
   columns: readonly ImportColumn[];
@@ -170,6 +174,7 @@ interface Source {
   encoding?: ImportEncoding | undefined;
   separator?: string | undefined;
   hasHeader?: boolean | undefined;
+  sheet?: number | undefined;
 }
 
 interface Sending {
@@ -219,6 +224,7 @@ export function createImportSession<const F extends readonly ImportField[]>(
   let reading: Omit<ImportState["reading"], "problem" | "code"> & {
     problem?: ReadProblem | "noRows" | undefined;
   } = noReading;
+  let sheets: ImportSheets | undefined;
   let table: ReadTable | undefined;
   let draft: { id: number; draft: Draft } | undefined;
   let draftCount = 0;
@@ -309,11 +315,14 @@ export function createImportSession<const F extends readonly ImportField[]>(
               : describeReadProblem(problem, t, live().locale),
         code: typeof problem === "object" ? problem.code : problem,
       },
+      sheets,
       table: table && {
         hasHeader: table.hasHeader,
         isHeaderGuess: table.isHeaderGuess,
         isEncodingGuess: table.isEncodingGuess ?? false,
         rowCount: table.rows.length,
+        hiddenRows: table.hiddenRows ?? 0,
+        hiddenColumns: table.hiddenColumns ?? 0,
         ...(table.encoding !== undefined && { encoding: table.encoding }),
         ...(table.separator !== undefined && { separator: table.separator }),
       },
@@ -497,6 +506,7 @@ export function createImportSession<const F extends readonly ImportField[]>(
   const clearFile = () => {
     stopReading();
     stopChecks();
+    sheets = undefined;
     table = undefined;
     draft = undefined;
     sending = undefined;
@@ -527,10 +537,13 @@ export function createImportSession<const F extends readonly ImportField[]>(
     publish();
     tellRows();
     try {
-      const found = await readTextTable(file, {
+      const found = await readFileTable(file, {
         ...how,
         limits: limits(),
         signal,
+        onSheets: (listed) => {
+          if (read === mine) sheets = listed;
+        },
         onProgress: (progress) => {
           if (read !== mine) return;
           reading = { status: "running", ...progress };
@@ -982,6 +995,10 @@ export function createImportSession<const F extends readonly ImportField[]>(
     setSeparator: async (separator: string): Promise<void> => {
       if (mayRead() && !sending && source) await readSource({ ...source, separator });
     },
+    setSheet: async (sheet: number): Promise<void> => {
+      if (!mayRead() || sending || !source || sheet === sheets?.chosen) return;
+      await readSource({ ...source, sheet, hasHeader: undefined });
+    },
     setHasHeader: async (hasHeader: boolean): Promise<void> => {
       const known = table;
       if (!mayRead() || sending || !known) return;
@@ -1027,6 +1044,14 @@ export function createImportSession<const F extends readonly ImportField[]>(
       );
       if (from === to || mine.columnOf(field) === -1) return 0;
       return writeCells(found.map((row) => ({ row, field, text: to }))) ? found.length : 0;
+    },
+    keepNumbers: (field: string): number => {
+      if (!mayEdit()) return 0;
+      const mine = draft!.draft;
+      const found = mine.rounded(field);
+      return writeCells(found.map((row) => ({ row, field, text: mine.text(row, field) })))
+        ? found.length
+        : 0;
     },
     skipRows: (rowNumbers: readonly number[] | "wrong", isSkipped = true): void => {
       if (!mayEdit()) return;

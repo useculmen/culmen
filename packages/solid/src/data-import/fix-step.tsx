@@ -65,7 +65,7 @@ function Replace(props: { replacement: ImportReplacement }) {
 }
 
 function Problem(props: { problem: ImportProblem }) {
-  const { state, fields, t } = useImport();
+  const { session, state, fields, t, isDisabled } = useImport();
   const replacements = createMemo(() => replacementsOf(props.problem, state().columns, fields()));
   return (
     <li class="culmen-data-import__problem">
@@ -77,6 +77,17 @@ function Problem(props: { problem: ImportProblem }) {
       <span class="culmen-data-import__amount">
         {t("dataImport.wrong", { count: props.problem.count })}
       </span>
+      <Show when={props.problem.canKeep}>
+        <Button
+          class="culmen-data-import__keep"
+          variant="outline"
+          size="sm"
+          disabled={isDisabled()}
+          onClick={() => session.keepNumbers(props.problem.field!)}
+        >
+          {t("dataImport.keep", { count: props.problem.count, label: props.problem.label! })}
+        </Button>
+      </Show>
       <Show when={replacements().length > 0}>
         <ul class="culmen-data-import__replacements" role="list">
           <For each={replacements()} keyed={({ text }) => text}>
@@ -151,7 +162,12 @@ export function FixStep() {
         </div>
       </Show>
       <Show when={problems().length > 0}>
-        <ul class="culmen-data-import__problems" role="list">
+        <ul
+          class="culmen-data-import__problems"
+          role="list"
+          aria-label={t("dataImport.problems")}
+          tabindex="0"
+        >
           <For each={problems()} keyed={problemKey}>
             {(problem) => <Problem problem={problem()} />}
           </For>

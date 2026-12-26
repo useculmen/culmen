@@ -2,6 +2,7 @@ import { createMemo, For, Show } from "solid-js";
 import {
   dateOrders,
   decimalMarks,
+  describeHidden,
   describeMatch,
   describeSamples,
   type ImportColumn,
@@ -9,7 +10,7 @@ import {
 import { Button } from "../button/button.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { useImport } from "./context.ts";
-import { EncodingSelect, HeaderCheckbox, SeparatorSelect } from "./file-step.tsx";
+import { EncodingSelect, HeaderCheckbox, SeparatorSelect, SheetSelect } from "./file-step.tsx";
 import { ProblemAlert } from "./problem-alert.tsx";
 
 const leftOut = "$leave-out";
@@ -96,8 +97,12 @@ export function MatchStep() {
           columns: columns().length,
         })}
       </p>
+      <Show when={describeHidden(state(), t)}>
+        {(hidden) => <p class="culmen-data-import__line">{hidden()}</p>}
+      </Show>
       <Show when={!hasTable()}>
         <div class="culmen-data-import__options">
+          <SheetSelect />
           <Show when={table()?.separator !== undefined}>
             <SeparatorSelect />
           </Show>

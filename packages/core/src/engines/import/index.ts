@@ -8,7 +8,13 @@ export {
 } from "./cell.ts";
 export type { ImportField } from "./fields.ts";
 export { matchColumns, type ColumnMatch, type MatchedBy, type SavedMatch } from "./match.ts";
-export { readTextTable, type ReadTextOptions } from "./read-file.ts";
+export {
+  readFileTable,
+  readTextTable,
+  type ImportSheets,
+  type ReadFileOptions,
+  type ReadTextOptions,
+} from "./read-file.ts";
 export { importRowKeys, type ImportRow } from "./row-source.ts";
 export {
   createImportSession,
@@ -31,6 +37,7 @@ export {
   importLimits,
   ImportReadError,
   withHeader,
+  type CellNotes,
   type ImportEncoding,
   type ImportLimits,
   type ReadProblem,
@@ -43,6 +50,7 @@ export {
   decimalMarks,
   describeCounts,
   describeFile,
+  describeHidden,
   describeImport,
   describeMatch,
   describeSamples,

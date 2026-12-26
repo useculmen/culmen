@@ -1,5 +1,5 @@
 import { createMemo, For, Show } from "solid-js";
-import { describeCounts, importedRows } from "@culmen/core/engines/import";
+import { describeCounts, importedRows, refusedRows } from "@culmen/core/engines/import";
 import { Alert } from "../alert/alert.tsx";
 import { Button } from "../button/button.tsx";
 import { Progress } from "../progress/progress.tsx";
@@ -75,7 +75,12 @@ export function ResultStep() {
         )}
       </Show>
       <Show when={refused().length > 0}>
-        <ul class="culmen-data-import__refused" role="list">
+        <ul
+          class="culmen-data-import__refused"
+          role="list"
+          aria-label={t("dataImport.refused", { count: refusedRows({ refused: refused() }) })}
+          tabindex="0"
+        >
           <For each={refused().slice(0, shownRefusals)} keyed={false}>
             {(one) => (
               <li>

@@ -11,6 +11,12 @@ import {
   walkImport,
   type ImportSample,
 } from "@culmen/conformance/samples/import";
+import {
+  customerSheets,
+  spreadsheetFile,
+  unsureCustomers,
+  type SpreadsheetSample,
+} from "@culmen/conformance/samples/spreadsheet";
 import { createOperator, type Operator } from "@culmen/core/engines/bridge";
 import type { ImportAnswer, ImportContext } from "@culmen/core/engines/import";
 import spec from "@culmen/core/specs/data-import";
@@ -23,6 +29,9 @@ import { DataImport, type DataImportProps } from "./data-import.tsx";
 type CustomerImport = DataImportProps<typeof customerFields>;
 
 const width = { "inline-size": "min(52rem, 100vw - 2rem)" };
+
+const fileOf = (sample: Pick<ImportSample, "name" | "content"> | SpreadsheetSample) =>
+  "sheets" in sample ? spreadsheetFile(sample) : sampleFile(sample);
 
 const save = () => new Promise<void>((resolve) => setTimeout(resolve, 300));
 
@@ -38,13 +47,13 @@ const refuseOne = (): ImportAnswer => ({
 
 function Import(
   props: Partial<CustomerImport> & {
-    sample?: Pick<ImportSample, "name" | "content">;
+    sample?: Pick<ImportSample, "name" | "content"> | SpreadsheetSample;
     presses?: readonly ("next" | "start")[];
   },
 ) {
   let root!: HTMLDivElement;
   onSettled(() => {
-    if (props.sample) void walkImport(root, sampleFile(props.sample), props.presses);
+    if (props.sample) void walkImport(root, fileOf(props.sample), props.presses);
   });
   return (
     <div style={width} ref={root}>
@@ -85,6 +94,11 @@ export const Matching: Story = {
   parameters: { ready: '[data-step="match"]', phoneHeight: 1140 },
 };
 
+export const ChooseSheet: Story = {
+  render: () => <Import sample={customerSheets} />,
+  parameters: { ready: '[data-step="match"]', phoneHeight: 1210 },
+};
+
 export const MissingRequired: Story = {
   render: () => <Import sample={unmatchedCustomers} presses={["next"]} />,
   parameters: { ready: ".culmen-data-import__missing" },
@@ -92,6 +106,15 @@ export const MissingRequired: Story = {
 
 export const FixProblems: Story = {
   render: () => <Import sample={mixedCustomers} presses={["next"]} />,
+  parameters: {
+    ready: ".culmen-data-import__wrong",
+    screenshot: { width: 900, height: 1200 },
+    phoneHeight: 1500,
+  },
+};
+
+export const FixSpreadsheet: Story = {
+  render: () => <Import sample={unsureCustomers} presses={["next"]} />,
   parameters: {
     ready: ".culmen-data-import__wrong",
     screenshot: { width: 900, height: 1200 },

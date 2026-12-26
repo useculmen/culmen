@@ -1,6 +1,11 @@
 "use client";
 
-import { describeCounts, importedRows, type ImportState } from "@culmen/core/engines/import";
+import {
+  describeCounts,
+  importedRows,
+  refusedRows,
+  type ImportState,
+} from "@culmen/core/engines/import";
 import { Description, Root as Alert, Title } from "../alert/alert.tsx";
 import { Button } from "../button/button.tsx";
 import { WholeProgress as Progress } from "../progress/progress.tsx";
@@ -86,7 +91,12 @@ function Ended({ result, sending }: { result: Result; sending: Sending }) {
         )}
       </Alert>
       {refused.length > 0 && (
-        <ul className="culmen-data-import__refused" role="list">
+        <ul
+          className="culmen-data-import__refused"
+          role="list"
+          aria-label={t("dataImport.refused", { count: refusedRows(result) })}
+          tabIndex={0}
+        >
           {refused.slice(0, shownRefusals).map(({ row, message }, index) => (
             <li key={index}>
               {row === undefined ? message : t("dataImport.refusedRow", { row, message })}

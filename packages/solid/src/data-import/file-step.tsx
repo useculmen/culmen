@@ -18,6 +18,23 @@ import { ProblemAlert } from "./problem-alert.tsx";
 
 const noFiles: File[] = [];
 
+export function SheetSelect() {
+  const { session, state, t, isDisabled } = useImport();
+  const names = () => state().sheets?.names ?? [];
+  return (
+    <Show when={names().length > 1}>
+      <NativeSelect
+        class="culmen-data-import__option"
+        label={t("dataImport.sheet")}
+        value={String(state().sheets?.chosen ?? 0)}
+        disabled={isDisabled()}
+        items={names().map((name, index) => ({ value: String(index), label: name }))}
+        onValueChange={(sheet) => void session.setSheet(Number(sheet))}
+      />
+    </Show>
+  );
+}
+
 export function SeparatorSelect() {
   const { session, state, t, isDisabled } = useImport();
   return (
@@ -75,6 +92,7 @@ function Failed() {
         title={state().reading.problem}
         onRetry={remedy() === "retry" ? () => void session.retry() : undefined}
       />
+      <SheetSelect />
       <Show when={remedy() === "encoding"}>
         <EncodingSelect />
       </Show>

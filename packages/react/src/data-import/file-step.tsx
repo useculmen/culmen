@@ -19,6 +19,22 @@ import { ProblemAlert } from "./problem-alert.tsx";
 
 const noFiles: File[] = [];
 
+export function SheetSelect() {
+  const { session, t, isDisabled } = useImport();
+  const sheets = useImportPart(session, (state) => state.sheets);
+  if (!sheets || sheets.names.length < 2) return null;
+  return (
+    <NativeSelect
+      className="culmen-data-import__option"
+      label={t("dataImport.sheet")}
+      value={String(sheets.chosen)}
+      disabled={isDisabled}
+      items={sheets.names.map((name, index) => ({ value: String(index), label: name }))}
+      onValueChange={(sheet) => void session.setSheet(Number(sheet))}
+    />
+  );
+}
+
 export function SeparatorSelect() {
   const { session, t, isDisabled } = useImport();
   const separator = useImportPart(session, ({ table }) => table?.separator);
@@ -78,6 +94,7 @@ function Failed() {
         title={problem}
         onRetry={remedy === "retry" ? () => void session.retry() : undefined}
       />
+      <SheetSelect />
       {remedy === "encoding" && <EncodingSelect />}
       {remedy === "separator" && <SeparatorSelect />}
       {remedy === "header" && hasHeader && <HeaderCheckbox />}

@@ -15,6 +15,12 @@ import {
   walkImport,
   type ImportSample,
 } from "./samples/import.ts";
+import {
+  customerSheets,
+  spreadsheetFile,
+  unsureCustomers,
+  type SpreadsheetSample,
+} from "./samples/spreadsheet.ts";
 import { describeStatic, type StaticContract } from "./static.ts";
 
 type Options = ImportSessionOptions<typeof customerFields>;
@@ -123,6 +129,11 @@ export function describeDataImport(render: Render, isLive = false) {
     const dispose = show(props);
     await walkImport(root(), sampleFile({ name, content }), presses);
     return dispose;
+  };
+
+  const openSpreadsheet = async (sample: SpreadsheetSample, props: DataImportContract = {}) => {
+    show(props);
+    await walkImport(root(), spreadsheetFile(sample));
   };
 
   describe("DataImport with a file", () => {
@@ -250,11 +261,81 @@ export function describeDataImport(render: Render, isLive = false) {
         .toBe("This file has 1.6 MB. The most is 1 MB.");
       await walkImport(
         root(),
+        new File([new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0, 0])], "customers.csv"),
+      );
+      await expect
+        .poll(() => part("missing")?.textContent)
+        .toBe(
+          "This kind of spreadsheet file cannot be read. Save it as .xlsx or CSV, then choose the new file.",
+        );
+      await walkImport(
+        root(),
         new File([new Uint8Array([0x50, 0x4b, 3, 4, 0, 0])], "customers.csv"),
       );
       await expect
         .poll(() => part("missing")?.textContent)
-        .toBe("This is a spreadsheet file. Save it as CSV, then choose the new file.");
+        .toBe(
+          "This spreadsheet file is damaged. Open it in a spreadsheet app, save it as .xlsx or CSV, then choose the new file.",
+        );
+    });
+
+    test("reads the first sheet of a .xlsx file, says what is hidden, and takes another sheet", async () => {
+      const onImport = vi.fn<Options["onImport"]>();
+      await openSpreadsheet(customerSheets, { onImport });
+      const sheet = page.getByRole("combobox", { name: "Sheet", exact: true });
+      await expect.element(sheet).toHaveValue("0");
+      expect(part("line").textContent).toBe(
+        "1 row that is hidden in the spreadsheet was read too. 1 hidden sheet was left out.",
+      );
+      await expect
+        .element(page.getByRole("combobox", { name: "Columns are separated by" }))
+        .not.toBeInTheDocument();
+      await expectNoAxeViolations();
+      await sheet.selectOptions("Last year");
+      await expect.poll(() => part("summary")?.textContent).toMatch(/^1 row read, 6 of 6/);
+      await expect.element(sheet).toHaveValue("1");
+      await expect.poll(() => root().contains(document.activeElement)).toBe(true);
+      await press("Continue");
+      await press("Import 1 row");
+      await expect.poll(() => onImport.mock.calls.length).toBe(1);
+      expect(onImport.mock.lastCall![0]).toEqual([
+        {
+          number: "00009",
+          name: "Haddad & Sons",
+          email: "omar@haddad.example",
+          country: "de",
+          spend: 800,
+          joined: "2023-03-10",
+        },
+      ]);
+    });
+
+    test("another sheet can be chosen when the first one has no rows", async () => {
+      const [first, second] = customerSheets.sheets;
+      await openSpreadsheet({ ...customerSheets, sheets: [{ ...first!, rows: "" }, second!] });
+      await expect.poll(() => part("missing")?.textContent).toBe("This file has no rows.");
+      await page.getByRole("combobox", { name: "Sheet", exact: true }).selectOptions("Last year");
+      await expect.poll(step).toBe("match");
+    });
+
+    test("a cell without a value that can be trusted is a problem to fix", async () => {
+      await openSpreadsheet(unsureCustomers);
+      await expect.poll(step).toBe("match");
+      await press("Continue");
+      await expect.poll(counts).toEqual(["1 row is ready", "2 rows have a problem"]);
+      await expect
+        .poll(() => parts("problem").map(({ textContent }) => textContent))
+        .toEqual([
+          expect.stringContaining("Customer number: A spreadsheet keeps only 15 digits"),
+          expect.stringContaining("Yearly spend: The spreadsheet shows an error here."),
+          expect.stringContaining("Yearly spend: The file holds no result for this formula."),
+          expect.stringContaining("Customer since: The spreadsheet holds no real date here."),
+        ]);
+      await press("Keep 1 number in Customer number");
+      await expect.poll(() => parts("problem").length).toBe(3);
+      expect(part("keep")).toBeNull();
+      await expect.poll(() => cell("1234567890123450")?.querySelector("mark")).toBeNull();
+      await expect.poll(() => root().contains(document.activeElement)).toBe(true);
     });
 
     test("a quotation mark in the wrong place offers another separator", async () => {
@@ -478,6 +559,21 @@ export function describeDataImport(render: Render, isLive = false) {
         "Row 3: Known.",
         "Row 3: Blocked.",
       ]);
+    });
+
+    test("a long list of refused rows takes focus, so the keyboard can scroll it", async () => {
+      const refused = Array.from({ length: 40 }, (_, row) => ({ row, message: "Known." }));
+      await open({ name: "many.csv", content: csv(40) }, ["next", "start"], {
+        onImport: () => ({ refused }),
+      });
+      const list = page.getByRole("list", { name: "40 rows refused" });
+      await expect.element(list).toBeVisible();
+      expect(part("refused").scrollHeight).toBeGreaterThan(part("refused").clientHeight);
+      await expectNoAxeViolations();
+      await userEvent.tab();
+      expect(document.activeElement).toBe(part("refused"));
+      await userEvent.keyboard("{End}");
+      await expect.poll(() => part("refused").scrollTop).toBeGreaterThan(0);
     });
 
     test("the rows are locked once they are sent, until another file is chosen", async () => {

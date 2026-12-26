@@ -29,6 +29,8 @@
   }
 
   .culmen-data-import__step-title,
+  .culmen-data-import__problems,
+  .culmen-data-import__refused,
   .culmen-data-import__missing {
     &:focus-visible {
       outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);

@@ -73,7 +73,7 @@ function Replace({ replacement: { field, text, options } }: { replacement: Impor
 }
 
 const Problem = memo(function Problem({ problem }: { problem: ImportProblem }) {
-  const { session, fields, t } = useImport();
+  const { session, fields, t, isDisabled } = useImport();
   const columns = useImportPart(session, (state) => state.columns);
   const { label, message, count } = problem;
   const replacements = replacementsOf(problem, columns, fields);
@@ -83,6 +83,17 @@ const Problem = memo(function Problem({ problem }: { problem: ImportProblem }) {
         {label === undefined ? message : t("form.problemAt", { label, problem: message })}
       </span>
       <span className="culmen-data-import__amount">{t("dataImport.wrong", { count })}</span>
+      {problem.canKeep && (
+        <Button
+          className="culmen-data-import__keep"
+          variant="outline"
+          size="sm"
+          disabled={isDisabled}
+          onClick={() => session.keepNumbers(problem.field!)}
+        >
+          {t("dataImport.keep", { count, label: label! })}
+        </Button>
+      )}
       {replacements.length > 0 && (
         <ul className="culmen-data-import__replacements" role="list">
           {replacements.map((replacement) => (
@@ -157,11 +168,16 @@ function Unclear() {
 }
 
 function Problems() {
-  const { session } = useImport();
+  const { session, t } = useImport();
   const problems = useImportPart(session, (state) => state.problems);
   if (problems.length === 0) return null;
   return (
-    <ul className="culmen-data-import__problems" role="list">
+    <ul
+      className="culmen-data-import__problems"
+      role="list"
+      aria-label={t("dataImport.problems")}
+      tabIndex={0}
+    >
       {problems.map((problem) => (
         <Problem key={JSON.stringify([problem.field, problem.message])} problem={problem} />
       ))}

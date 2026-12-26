@@ -5,7 +5,7 @@ export const dataImportMessages = {
   "dataImport.stepMatch": "Match columns",
   "dataImport.stepFix": "Fix problems",
   "dataImport.stepResult": "Import",
-  "dataImport.file": "CSV or TSV file",
+  "dataImport.file": "CSV, TSV or .xlsx file",
   "dataImport.dropFile": "Drag and drop a file here",
   "dataImport.pickFile": "Browse for a file",
   "dataImport.needs": "The file needs a column for {fields}.",
@@ -16,6 +16,19 @@ export const dataImportMessages = {
     other: "{count} rows read, {matched} of {columns} columns matched",
   },
   "dataImport.noRows": "This file has no rows.",
+  "dataImport.sheet": "Sheet",
+  "dataImport.hiddenRows": {
+    one: "{count} row that is hidden in the spreadsheet was read too.",
+    other: "{count} rows that are hidden in the spreadsheet were read too.",
+  },
+  "dataImport.hiddenColumns": {
+    one: "{count} column that is hidden in the spreadsheet was read too.",
+    other: "{count} columns that are hidden in the spreadsheet were read too.",
+  },
+  "dataImport.hiddenSheets": {
+    one: "{count} hidden sheet was left out.",
+    other: "{count} hidden sheets were left out.",
+  },
   "dataImport.encoding": "Text encoding",
   "dataImport.encodingGuess": "The encoding is a guess. Change it if letters look wrong.",
   "dataImport.separator": "Columns are separated by",
@@ -74,6 +87,10 @@ export const dataImportMessages = {
   "dataImport.asInFile": "As in the file",
   "dataImport.replace": "Replace all",
   "dataImport.replaceWith": "Replace {value} with",
+  "dataImport.keep": {
+    one: "Keep {count} number in {label}",
+    other: "Keep {count} numbers in {label}",
+  },
   "dataImport.skip": { one: "Skip {count} row", other: "Skip {count} rows" },
   "dataImport.start": { one: "Import {count} row", other: "Import {count} rows" },
   "dataImport.job": "Import {name}",
@@ -97,6 +114,8 @@ export const dataImportMessages = {
   "dataImport.again": "Import another file",
   "dataImport.read.size": "This file has {found}. The most is {limit}.",
   "dataImport.read.rows": "This file has {found} rows. The most is {limit}.",
+  "dataImport.read.problems":
+    "This sheet has more than {limit} cells with an error, a wrong date or no result. Fix it in a spreadsheet app, or save only the cells you need as CSV.",
   "dataImport.read.columns": "Row {row} has {found} columns. The most is {limit}.",
   "dataImport.read.cell": "A cell in row {row} has {found} characters. The most is {limit}.",
   "dataImport.read.openQuote":
@@ -106,9 +125,19 @@ export const dataImportMessages = {
   "dataImport.read.encoding":
     "This file is not written in the chosen encoding. Choose another encoding.",
   "dataImport.read.binary":
-    "This file is not plain text. Choose a CSV or TSV file, or another encoding.",
+    "This file is not plain text. Choose a CSV, TSV or .xlsx file, or another encoding.",
   "dataImport.read.spreadsheet":
-    "This is a spreadsheet file. Save it as CSV, then choose the new file.",
+    "This kind of spreadsheet file cannot be read. Save it as .xlsx or CSV, then choose the new file.",
+  "dataImport.read.noSheet":
+    "This file has no sheet that can be read. Open it in a spreadsheet app, save it as .xlsx or CSV, then choose the new file.",
+  "dataImport.read.password":
+    "This file has a password. Remove the password in a spreadsheet app, then choose the file again.",
+  "dataImport.read.broken":
+    "This spreadsheet file is damaged. Open it in a spreadsheet app, save it as .xlsx or CSV, then choose the new file.",
+  "dataImport.read.unusual":
+    "This spreadsheet file is written in a way that is not read here. Open it in a spreadsheet app, save it again as .xlsx or CSV, then choose the new file.",
+  "dataImport.read.unpacked":
+    "This spreadsheet file holds more than {limit} once it is unpacked. Keep only the rows to import, or save the sheet as CSV.",
   "dataImport.read.unreadable": "This file could not be read. Choose it again.",
   "dataImport.problem.unclearDate": "Day or month first? Choose how dates are written.",
   "dataImport.problem.unclearNumber":
@@ -120,6 +149,12 @@ export const dataImportMessages = {
   "dataImport.problem.year": "Write the year with four digits",
   "dataImport.problem.digits": "Write it with the digits 0 to 9",
   "dataImport.problem.long": "A number has at most 15 digits. Import a longer one as text.",
+  "dataImport.problem.rounded":
+    "A spreadsheet keeps only 15 digits of a number, so the last ones may be wrong. Enter the full number.",
+  "dataImport.problem.error": "The spreadsheet shows an error here. Enter the value.",
+  "dataImport.problem.formula":
+    "The file holds no result for this formula. Enter the value, or save the file again in a spreadsheet app.",
+  "dataImport.problem.noDate": "The spreadsheet holds no real date here. Enter the date.",
   "dataImport.problem.currency": "This column holds more than one currency",
   "dataImport.problem.repeated": "Another row has the same value",
   "dataImport.problem.sameAs": "Row {row} has the same value",

@@ -11,7 +11,7 @@ import {
 import type { ImportField } from "./fields.ts";
 import { matchColumns, type ColumnMatch, type MatchedBy, type SavedMatch } from "./match.ts";
 import type { ReadTable } from "./table.ts";
-import type { CellProblem, ImportTranslate } from "./texts.ts";
+import { roundedProblem, type CellProblem, type ImportTranslate } from "./texts.ts";
 
 export interface FoundInCheck {
   field?: string | undefined;
@@ -23,6 +23,7 @@ export type RowProblem = CellProblem | { text: string };
 export interface ProblemGroup {
   field: string | undefined;
   problem: RowProblem;
+  canKeep?: true;
   count: number;
   rows: readonly number[];
   values: readonly { text: string; count: number }[];
@@ -36,6 +37,16 @@ const countedValues = 1000;
 
 const wholeRow = "";
 
+type ReadText = (text: string) => CellReading;
+
+interface Reader {
+  index: number;
+  readText: ReadText;
+  readNumber: ReadText;
+}
+
+const exact: ColumnFormat = { decimal: ".", isAmbiguous: false };
+
 const untouched: ReadonlySet<number> = new Set();
 
 interface OpenGroup extends Omit<ProblemGroup, "values"> {
@@ -44,6 +55,9 @@ interface OpenGroup extends Omit<ProblemGroup, "values"> {
 }
 
 const repeated: RowProblem = { message: "dataImport.problem.repeated" };
+
+const isRounded = (problem: RowProblem | undefined) =>
+  problem !== undefined && "message" in problem && problem.message === roundedProblem;
 
 const problemKeys = new WeakMap<RowProblem, string>();
 
@@ -80,7 +94,7 @@ export function createDraft(
   saved: SavedMatch,
   reader: () => { timeZone: string | undefined; t: ImportTranslate },
 ) {
-  const { rows, numbers, header, hasHeader, columnCount } = table;
+  const { rows, numbers, header, hasHeader, columnCount, notes } = table;
   const sampleRows = rows.slice(0, sampleRowCount);
   const samples = Array.from({ length: columnCount }, (_, index) => samplesIn(sampleRows, index));
   let fields = given;
@@ -108,8 +122,7 @@ export function createDraft(
   let revision = 0;
   let isRead = false;
   let groups: { revision: number; list: readonly ProblemGroup[] } | undefined;
-  let readers: ReadonlyMap<string, { index: number; read: (text: string) => CellReading }> =
-    new Map();
+  let readers: ReadonlyMap<string, Reader> = new Map();
 
   const fieldNamed = (name: string | undefined) => fields.find((field) => field.name === name);
   const columnOf = (field: string) => matches.findIndex((match) => match.field === field);
@@ -128,8 +141,12 @@ export function createDraft(
       matches.flatMap(({ field: name }, index) => {
         const field = fieldNamed(name);
         if (!field) return [];
-        const read = createCellReader(field, { format: formatOf(index), ...reader() });
-        return [[field.name, { index, read }] as const];
+        const readText = createCellReader(field, { format: formatOf(index), ...reader() });
+        const readNumber =
+          notes && formatKind(field) === "number"
+            ? createCellReader(field, { format: exact, ...reader() })
+            : readText;
+        return [[field.name, { index, readText, readNumber }] as const];
       }),
     );
     keys.clear();
@@ -137,6 +154,14 @@ export function createDraft(
     unsettled.clear();
     for (const field of fields)
       if (field.unique && readers.has(field.name)) keys.set(field.name, []);
+  };
+
+  const readAt = (row: number, { index, readText, readNumber }: Reader): CellReading => {
+    const text = textAt(row, index);
+    if (!notes || edits.get(row)?.has(index)) return readText(text);
+    const problem = notes.problemAt(numbers[row]!, index);
+    if (problem) return { problem };
+    return (notes.isNumber(numbers[row]!, index) ? readNumber : readText)(text);
   };
 
   const readRow = (row: number) => {
@@ -147,9 +172,9 @@ export function createDraft(
     if (hasHeader && cells.length > header.length)
       if (cells.some((cell, index) => index >= header.length && cell.trim() !== ""))
         add(wholeRow, { message: "dataImport.problem.extraCells" });
-    for (const [name, { index, read }] of readers) {
-      const text = textAt(row, index);
-      const reading = read(text);
+    for (const [name, column] of readers) {
+      const text = textAt(row, column.index);
+      const reading = readAt(row, column);
       if ("problem" in reading) add(name, reading.problem);
       const known = keys.get(name);
       const value = "value" in reading ? reading.value : undefined;
@@ -255,7 +280,8 @@ export function createDraft(
 
   const writeCell = (row: number, index: number, text: string | undefined) => {
     const last = edits.get(row)?.get(index);
-    const next = text === rawAt(row, index) ? undefined : text;
+    const isAsRead = text === rawAt(row, index) && !notes?.problemAt(numbers[row]!, index);
+    const next = isAsRead ? undefined : text;
     if (last === next) return false;
     const own = edits.get(row) ?? new Map<number, string>();
     if (next === undefined) own.delete(index);
@@ -273,6 +299,11 @@ export function createDraft(
       each(row);
       if (pace.isDue()) await pace.rest();
     }
+  };
+
+  const canKeep = (name: string, problem: RowProblem) => {
+    const field = fieldNamed(name);
+    return isRounded(problem) && field !== undefined && formatKind(field) !== "number";
   };
 
   return {
@@ -296,6 +327,7 @@ export function createDraft(
       const index = columnOf(field);
       return index === -1 ? "" : textAt(row, index);
     },
+    rounded: (name: string) => wrong.filter((row) => isRounded(inFile.get(row)?.get(name))),
     missing: () => fields.filter(({ required, name }) => required && columnOf(name) === -1),
     counts: () => {
       let formulaCount = 0;
@@ -316,8 +348,8 @@ export function createDraft(
       const read = [...readers];
       return (row: number): Record<string, unknown> =>
         Object.fromEntries(
-          read.flatMap(([name, { index, read: readText }]) => {
-            const reading = readText(textAt(row, index));
+          read.flatMap(([name, column]) => {
+            const reading = readAt(row, column);
             if ("problem" in reading) throw new Error("A row with a problem is never sent.");
             return reading.value === undefined ? [] : [[name, reading.value] as const];
           }),
@@ -333,7 +365,8 @@ export function createDraft(
       });
       if (wanted.length === 0) return false;
       await inSlices(createPace(signal), (row) => {
-        for (const { index, guess } of wanted) guess.add(rawAt(row, index));
+        for (const { index, guess } of wanted)
+          if (!notes?.isNumber(numbers[row]!, index)) guess.add(rawAt(row, index));
       });
       for (const { key, guess } of wanted) guesses.set(key, guess.read());
       mustReadAgain();
@@ -426,6 +459,7 @@ export function createDraft(
         const group = groupsOf.get(key) ?? {
           field: name === wholeRow ? undefined : name,
           problem,
+          ...(canKeep(name, problem) && { canKeep: true }),
           count: 0,
           rows: [],
           values: new Map<string, number>(),

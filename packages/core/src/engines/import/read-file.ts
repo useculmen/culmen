@@ -4,8 +4,7 @@ import {
   createRowReader,
   importLimits,
   ImportReadError,
-  looksLikeData,
-  withHeader,
+  tableOf,
   type ImportEncoding,
   type ImportLimits,
   type ReadTable,
@@ -38,6 +37,9 @@ const spreadsheets = [
 const startsWith = (bytes: Uint8Array, start: readonly number[]) =>
   start.every((byte, index) => bytes[index] === byte);
 
+const markedEncoding = (start: Uint8Array) =>
+  marks.find(([bytes]) => startsWith(start, bytes))?.[1];
+
 const separatorLine = /^"?sep=([^"\r\n])"?(?:\r\n|\r|\n|$)/i;
 
 const isTabbed = (file: Blob) =>
@@ -54,6 +56,19 @@ const readFrom = async <T>(source: () => Promise<T>, signal: AbortSignal | undef
     throw new ImportReadError({ code: "unreadable" }, { cause });
   }
 };
+
+const checkSize = (file: Blob, { maxSize }: Required<ImportLimits>) => {
+  if (file.size > maxSize)
+    throw new ImportReadError({ code: "size", limit: maxSize, found: file.size });
+};
+
+const startOf = async (file: Blob, signal: AbortSignal | undefined) => {
+  const start = await readFrom(async () => file.slice(0, 4).arrayBuffer(), signal);
+  signal?.throwIfAborted();
+  return new Uint8Array(start);
+};
+
+const isSpreadsheet = (start: Uint8Array) => spreadsheets.some((bytes) => startsWith(start, bytes));
 
 async function* textOf(
   file: Blob,
@@ -136,13 +151,10 @@ export const readTextTable = async (
   signal?.throwIfAborted();
   if (separator !== undefined && !isFor(separator))
     throw new Error("A separator is one character that is no quotation mark and no line break.");
-  if (file.size > limits.maxSize)
-    throw new ImportReadError({ code: "size", limit: limits.maxSize, found: file.size });
-  const start = new Uint8Array(await readFrom(async () => file.slice(0, 4).arrayBuffer(), signal));
-  signal?.throwIfAborted();
-  if (spreadsheets.some((bytes) => startsWith(start, bytes)))
-    throw new ImportReadError({ code: "spreadsheet" });
-  const marked = marks.find(([bytes]) => startsWith(start, bytes))?.[1];
+  checkSize(file, limits);
+  const start = await startOf(file, signal);
+  if (isSpreadsheet(start)) throw new ImportReadError({ code: "spreadsheet" });
+  const marked = markedEncoding(start);
   let encoding = options.encoding ?? marked ?? "utf-8";
   let isEncodingGuess = false;
   const read = async () => {
@@ -157,22 +169,45 @@ export const readTextTable = async (
       return readAs(file, encoding, options, limits);
     }
   };
-  const { rows, numbers, count, columnCount, separator: found } = await read();
-  const hasHeader = options.hasHeader ?? (rows[0] !== undefined && !looksLikeData(rows[0]));
-  const dataCount = count - (hasHeader && count > 0 ? 1 : 0);
-  if (dataCount > limits.maxRows)
-    throw new ImportReadError({ code: "rows", limit: limits.maxRows, found: dataCount });
-  const plain: ReadTable = {
-    header: [],
-    headerNumber: 0,
-    rows,
-    numbers,
-    columnCount,
-    hasHeader: false,
-    isHeaderGuess: options.hasHeader === undefined,
-    encoding,
-    isEncodingGuess,
-    separator: found,
-  };
-  return withHeader(plain, hasHeader);
+  const { separator: found, ...rows } = await read();
+  return tableOf(rows, options.hasHeader, limits, { encoding, isEncodingGuess, separator: found });
+};
+
+export interface ImportSheets {
+  readonly names: readonly string[];
+  readonly chosen: number;
+  readonly hidden: number;
+}
+
+export interface ReadFileOptions extends ReadTextOptions {
+  sheet?: number | undefined;
+  onSheets?: ((sheets: ImportSheets) => void) | undefined;
+}
+
+const spreadsheetName = /\.(?:xls[xmb]?|xlt[xm]?|f?ods)$/i;
+
+const otherContent = /^(?:\s*<|%PDF-|\{\\rtf)|\0/;
+
+const mustBeText = async (file: Blob, start: Uint8Array, signal: AbortSignal | undefined) => {
+  if (!("name" in file && typeof file.name === "string" && spreadsheetName.test(file.name))) return;
+  const head = await readFrom(async () => file.slice(0, 1024).arrayBuffer(), signal);
+  signal?.throwIfAborted();
+  if (otherContent.test(new TextDecoder(markedEncoding(start)).decode(head)))
+    throw new ImportReadError({ code: "noSheet" });
+};
+
+export const readFileTable = async (
+  file: Blob,
+  options: ReadFileOptions = {},
+): Promise<ReadTable> => {
+  const { signal } = options;
+  signal?.throwIfAborted();
+  checkSize(file, { ...importLimits, ...options.limits });
+  const start = await startOf(file, signal);
+  if (isSpreadsheet(start)) {
+    const { readXlsxTable } = await import("./xlsx.ts");
+    return readXlsxTable(file, options);
+  }
+  await mustBeText(file, start, signal);
+  return readTextTable(file, options);
 };

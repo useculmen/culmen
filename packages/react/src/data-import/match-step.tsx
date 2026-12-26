@@ -3,6 +3,7 @@
 import {
   dateOrders,
   decimalMarks,
+  describeHidden,
   describeMatch,
   describeSamples,
   type ImportColumn,
@@ -12,7 +13,7 @@ import { memo } from "react";
 import { Button } from "../button/button.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { useImport, useImportPart } from "./context.ts";
-import { EncodingSelect, HeaderCheckbox, SeparatorSelect } from "./file-step.tsx";
+import { EncodingSelect, HeaderCheckbox, SeparatorSelect, SheetSelect } from "./file-step.tsx";
 import { ProblemAlert } from "./problem-alert.tsx";
 
 const leftOut = "$leave-out";
@@ -92,6 +93,12 @@ function Read() {
   return <p className="culmen-data-import__summary">{t("dataImport.read", counts)}</p>;
 }
 
+function Hidden() {
+  const { session, t } = useImport();
+  const hidden = useImportPart(session, (state) => describeHidden(state, t));
+  return hidden === undefined ? null : <p className="culmen-data-import__line">{hidden}</p>;
+}
+
 export function StepAlert() {
   const { session } = useImport();
   const alert = useImportPart(session, (state) => state.alert);
@@ -117,8 +124,10 @@ export function MatchStep() {
   return (
     <>
       <Read />
+      <Hidden />
       {!hasTable && (
         <div className="culmen-data-import__options">
+          <SheetSelect />
           {hasSeparator && <SeparatorSelect />}
           {hasEncoding && <EncodingSelect />}
           <HeaderCheckbox />

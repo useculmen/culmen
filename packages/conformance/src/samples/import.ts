@@ -157,7 +157,7 @@ export const sampleFile = ({ name, content }: Pick<ImportSample, "name" | "conte
 
 export const walkImport = async (
   root: HTMLElement,
-  file: File,
+  file: File | Promise<File>,
   presses: readonly ("next" | "start")[] = [],
 ): Promise<void> => {
   const isThere = () => root.isConnected;
@@ -167,7 +167,7 @@ export const walkImport = async (
   );
   if (!input) return;
   const held = new DataTransfer();
-  held.items.add(file);
+  held.items.add(await file);
   input.files = held.files;
   input.dispatchEvent(new Event("change", { bubbles: true }));
   for (const name of presses)
