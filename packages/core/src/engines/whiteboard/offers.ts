@@ -193,6 +193,15 @@ export const offerWhiteboard = ({
     return above === id;
   };
 
+  const leftBehind = (board: Board, id: string) => {
+    const known = objectsById(board);
+    return board.objects.flatMap((object) => {
+      const { parent } = object;
+      if (parent === undefined || known.has(parent) || hasEnds(object)) return [];
+      return isUnder(board, parent, id) ? [object.id] : [];
+    });
+  };
+
   const placeIn = (board: Board, item: WhiteboardItem): Place => {
     const corner = cornerOf(board, item.parent);
     const known = corner && { frame: item.parent! };
@@ -280,15 +289,13 @@ export const offerWhiteboard = ({
       const ordered = order === undefined ? item : { ...item, order };
       if (!now) {
         if (isUnder(board, frame, id)) throw new Error("A frame cannot go into itself.");
-        const inside = board.objects.filter(({ parent }) => isUnder(board, parent, id));
+        const left = leftBehind(board, id);
         const before = cornerOf(board, id)!;
         away.set(id, { item: ordered, place: value });
         const after = cornerOf(board, id)!;
         const by = { x: after.x - before.x, y: after.y - before.y };
-        const ids = inside.filter((object) => !hasEnds(object)).map((object) => object.id);
-        const tops = ids.filter((top) => !ids.includes(objectIn(board, top)!.parent ?? ""));
-        return tops.length > 0
-          ? write(applied(board, [{ type: "move", ids: tops, by }]))
+        return left.length > 0
+          ? write(applied(board, [{ type: "move", ids: left, by }]))
           : undefined;
       }
       if (isPut && frame !== undefined && !objectIn(board, frame))
@@ -305,7 +312,7 @@ export const offerWhiteboard = ({
       return write(
         hasEnds(now) || (by.x === 0 && by.y === 0)
           ? next
-          : applied(next, [{ type: "move", ids: [id], by }]),
+          : applied(next, [{ type: "move", ids: [id, ...leftBehind(next, id)], by }]),
       );
     },
     text: (value) => {

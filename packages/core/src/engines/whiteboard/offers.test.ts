@@ -319,6 +319,18 @@ test("undoing from the top of the list down brings back what went into a moved n
   expect(board()).toEqual(start);
 });
 
+test("what was in a frame that is gone moves along with the frame around it", async () => {
+  const { run, staged, board } = setUp();
+  const [id] = addedIds(await run("addObjects", { objects: [{ kind: "frame", frame: "plan" }] }));
+  await run("changeObjects", { objects: [{ id: "ship", frame: id }] });
+  await run("changeObjects", { objects: [{ id: "plan", x: 300 }] });
+  await staged.undo(openIds(staged, ".object."));
+  await staged.undo(openIds(staged, ".place.plan"));
+  await staged.undo(openIds(staged, ".place.ship"));
+  await staged.undo(openIds(staged));
+  expect(board()).toEqual(start);
+});
+
 test("two removed frames never end up in each other", async () => {
   const { run, staged, board, set } = setUp();
   const [plan] = start.objects as [WhiteboardItem];
