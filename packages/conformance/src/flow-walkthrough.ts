@@ -224,7 +224,7 @@ export function describeFlowWalkthrough(render: Render, { scripted = true } = {}
       await vi.advanceTimersByTimeAsync(100);
       expect(play.textContent).toBe("Pause");
       await vi.advanceTimersByTimeAsync(30_000);
-      expect(play.textContent).toBe("Play");
+      await expect.poll(() => play.textContent).toBe("Play");
     });
 
     test("moves focus to Play when the pressed button goes away", async () => {
