@@ -47,12 +47,15 @@ const nextFrame = () =>
 
 let dispose: (() => void) | undefined;
 
-const mount = async () => {
+const mount = async (columnResize = false) => {
   const host = document.createElement("div");
   host.style.cssText = "inline-size: 75rem; block-size: 40rem";
   document.body.append(host);
   const source = createMemoryRows({ rows, getRowId: ({ id }) => String(id) });
-  dispose = mountIn(<DataGrid aria-label="Records" source={source} columns={columns} />, host);
+  dispose = mountIn(
+    <DataGrid aria-label="Records" source={source} columns={columns} columnResize={columnResize} />,
+    host,
+  );
   await nextFrame();
   return host.querySelector<HTMLElement>(".culmen-data-grid__viewport")!;
 };
@@ -93,6 +96,28 @@ describe("DataGrid performance with 100,000 rows and 12 columns", () => {
     await annotate(
       `${report("40 px a frame", slow)}; ${report("a full screen of new rows a frame", fast)}`,
     );
+  });
+
+  test("paints a step of a column resize within 100 ms p95 at 4x CPU", async ({ annotate }) => {
+    const viewport = await mount(true);
+    const [handle] = viewport.querySelectorAll<HTMLElement>(".culmen-data-grid__resize");
+    const point = (type: string, clientX: number) =>
+      handle!.dispatchEvent(
+        new PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 1, clientX }),
+      );
+    await commands.throttleCPU(4);
+    point("pointerdown", 100);
+    const steps: number[] = [];
+    for (let index = 1; index <= samples; index += 1) {
+      const start = performance.now();
+      point("pointermove", 100 + index * 4);
+      await nextFrame();
+      steps.push(performance.now() - start);
+    }
+    point("pointerup", 100 + samples * 4);
+    const summary = report("resize", steps);
+    await annotate(summary);
+    expect(percentile(steps, 0.95), summary).toBeLessThanOrEqual(100);
   });
 
   test("paints an edit within 100 ms p95 at 4x CPU", async ({ annotate }) => {

@@ -14,6 +14,7 @@ import { flushSync } from "react-dom";
 import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { mount as mountIn, mountWith } from "../story-support/mount.tsx";
+import { settle } from "../story-support/drawn.ts";
 import { DataTable } from "./data-table.tsx";
 import type { DataTableProps } from "./types.ts";
 
@@ -22,21 +23,36 @@ const totalled = dataTableFixture.columns.map((column) =>
   column.key === "age" ? { ...column, total: sumOfAges } : column,
 );
 
-describeDataTable(({ class: className, people, expandable, nested, totals, ...props }, container) =>
-  mountIn(
-    <DataTable
-      {...props}
-      className={className}
-      caption={dataTableFixture.caption}
-      data={people ?? (nested ? dataTableFixture.nested : dataTableFixture.people)}
-      getSubRows={nested ? (person: Person) => person.reports : undefined}
-      columns={totals ? totalled : dataTableFixture.columns}
-      getRowId={(person) => person.id}
-      defaultPageSize={dataTableFixture.defaultPageSize}
-      rowDetail={expandable ? (person) => `${person.name} is ${person.age}` : undefined}
-    />,
+const drawn = (columns: DataTableProps<Person>["columns"], onDraw: (() => void) | undefined) =>
+  onDraw
+    ? columns.map((column) => ({
+        ...column,
+        cell: (person: Person) => {
+          onDraw();
+          return person.name;
+        },
+      }))
+    : columns;
+
+describeDataTable(
+  (
+    { class: className, people, expandable, nested, totals, columns, onDraw, ...props },
     container,
-  ),
+  ) =>
+    mountIn(
+      <DataTable
+        {...props}
+        className={className}
+        caption={dataTableFixture.caption}
+        data={people ?? (nested ? dataTableFixture.nested : dataTableFixture.people)}
+        getSubRows={nested ? (person: Person) => person.reports : undefined}
+        columns={drawn(columns ?? (totals ? totalled : dataTableFixture.columns), onDraw)}
+        getRowId={(person) => person.id}
+        defaultPageSize={dataTableFixture.defaultPageSize}
+        rowDetail={expandable ? (person) => `${person.name} is ${person.age}` : undefined}
+      />,
+      container,
+    ),
 );
 
 let refreshes: (() => void)[] = [];
@@ -1227,4 +1243,63 @@ test("a button in a cell or in the details of a row keeps focus while the row ge
   expect(place.querySelector("tbody td:nth-child(2)")!.textContent).toBe("Step 3");
   await userEvent.click(button("Stop"));
   expect(stop).toHaveBeenCalledExactlyOnceWith(3);
+});
+
+test("a resize leaves the columns of a table in the details of a row alone", async () => {
+  const place = document.body.appendChild(document.createElement("div"));
+  const inner = [{ key: "name", header: "Name", width: 5 }] as const;
+  const { dispose } = mountWith(
+    [dataTableFixture.people],
+    (people) => (
+      <DataTable
+        caption="Outer"
+        data={people[0]!}
+        getRowId={({ id }) => id}
+        columns={dataTableFixture.columns}
+        columnResize
+        defaultExpanded={[people[0]![0]!.id]}
+        rowDetail={() => (
+          <DataTable
+            caption="Inner"
+            data={people[0]!}
+            getRowId={({ id }) => id}
+            columns={inner}
+            columnResize
+          />
+        )}
+      />
+    ),
+    place,
+  );
+  onTestFinished(() => {
+    dispose();
+    place.remove();
+  });
+  const tables = () => [...place.querySelectorAll("table")];
+  const widths = () =>
+    [...tables()[1]!.querySelectorAll("col")].map(({ style }) => style.inlineSize);
+  const before = widths();
+  const handle = tables()[0]!.querySelector<HTMLElement>(".culmen-data-table__resize")!;
+  const { x, y } = handle.getBoundingClientRect();
+  const send = (type: string, clientX: number, target: EventTarget = document) =>
+    target.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 7,
+        isPrimary: true,
+        button: type === "pointermove" ? -1 : 0,
+        buttons: type === "pointerup" ? 0 : 1,
+        clientX,
+        clientY: y,
+      }),
+    );
+  send("pointerdown", x, handle);
+  send("pointermove", x + 48);
+  await settle();
+  expect(tables()[0]!.querySelector("th[data-resizing]")).not.toBeNull();
+  expect(widths()).toEqual(before);
+  send("pointerup", x + 48);
+  await settle();
+  expect(widths()).toEqual(before);
 });

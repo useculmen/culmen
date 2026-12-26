@@ -204,6 +204,42 @@ export const ColumnChoice: Story = {
   args: { columnChoice: true, defaultHiddenColumns: ["status"] },
 };
 
+export const ColumnMoveAndResize: Story = {
+  parameters: { screenshot: { width: 640, height: 480 } },
+  args: {
+    columnMove: true,
+    columnResize: true,
+    selectable: true,
+    defaultColumnWidths: { status: 9 },
+    columns: [
+      { key: "email", header: "Email", sortable: true, minWidth: 10 },
+      {
+        key: "status",
+        header: "Status",
+        cell: (payment: Payment) => (
+          <Badge variant={statuses[payment.status]!}>{payment.status}</Badge>
+        ),
+      },
+      { key: "id", header: "Reference", nowrap: true, width: 8 },
+      {
+        key: "amount",
+        header: "Amount",
+        sortable: true,
+        align: "end",
+        width: 8,
+        cell: (payment: Payment) => money.format(payment.amount),
+        total: (rows: readonly Payment[]) =>
+          money.format(rows.reduce((sum, payment) => sum + payment.amount, 0)),
+      },
+    ],
+  },
+  render: (args) => (
+    <div style={{ "inline-size": "38rem", "max-inline-size": "100%" }}>
+      <DataTable {...args} />
+    </div>
+  ),
+};
+
 const exportRows = (ids: () => readonly string[]) => (
   <Button variant="outline" size="sm">
     Export {ids().length}

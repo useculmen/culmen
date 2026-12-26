@@ -2,9 +2,16 @@
 
 import { announce, dataTableMessages } from "@culmen/core";
 import { changeFrom } from "@culmen/core/controls";
-import { ariaSort, columnValue, isRowChecked, openRows } from "@culmen/core/data-table";
+import { columnValue, isRowChecked, openRows } from "@culmen/core/data-table";
 import { columnsIcon } from "@culmen/icons";
-import { memo, useCallback, useLayoutEffect, useMemo, useRef, type MouseEvent } from "react";
+import {
+  memo,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+  type MouseEvent,
+} from "react";
 import { Button } from "../button/button.tsx";
 import { classes } from "../classes.ts";
 import { Icon } from "../icon/icon.tsx";
@@ -16,10 +23,13 @@ import { Skeleton } from "../skeleton/skeleton.tsx";
 import { useSpeaker } from "../speak.ts";
 import { Body, Caption, Cell, Foot, Head, Header, Root, Row } from "../table/table.tsx";
 import { sameProps } from "../use-kept.ts";
+import { ColumnHeader } from "./column-header.tsx";
 import { DataRow } from "./data-row.tsx";
 import type { TableEngine, TableShown } from "./table-engine.ts";
 import type { DataTableColumnProps } from "./types.ts";
+import { useColumnArrangement } from "./use-column-arrangement.ts";
 
+const KeptHeader = memo(ColumnHeader, sameProps);
 const KeptRow = memo(DataRow, sameProps) as typeof DataRow;
 
 const count = (length: number) => Array.from({ length }, (_, index) => index);
@@ -36,6 +46,7 @@ export function TableView<T extends object>({
   const { t } = useMessages(dataTableMessages);
   const { props, ids, sort, isEveryRow, rows, total } = shown;
   const { selectable = false, stickyHeader = false, loading = false, manual = false } = props;
+  const { columnMove = false, columnResize = false } = props;
   const { bulkActions, rowDetail, totals = {}, groupBy } = props;
 
   const said = useRef("");
@@ -54,15 +65,12 @@ export function TableView<T extends object>({
 
   const columnsButton = useRef<HTMLButtonElement>(null);
   const columnMenu = useLazyMenu(columnsButton, loadColumnMenu);
-  const { hidden } = shown;
-  const columns = useMemo(
-    () => props.columns.filter(({ hideable, key }) => hideable === false || !hidden.includes(key)),
-    [props.columns, hidden],
-  );
   const expanded = new Set(shown.expanded);
   const isNested = props.getSubRows !== undefined;
   const hasDetailColumn = Boolean(rowDetail) && !isNested;
   const leading = (hasDetailColumn ? 1 : 0) + (selectable ? 1 : 0);
+  const arrangement = useColumnArrangement(shown, engine, leading);
+  const { columns, layout } = arrangement;
   const width = columns.length + leading;
 
   const hasTotal = ({ key, total: sum }: DataTableColumnProps<T>) =>
@@ -148,7 +156,7 @@ export function TableView<T extends object>({
                   focus={columnMenu.open}
                   onClose={columnMenu.close}
                   label={t("dataTable.columns")}
-                  columns={props.columns.filter(({ hideable }) => hideable !== false)}
+                  columns={arrangement.ordered.filter(({ hideable }) => hideable !== false)}
                   shown={columns.map(({ key }) => key)}
                   onShow={engine.showColumn}
                 />
@@ -166,8 +174,19 @@ export function TableView<T extends object>({
           density={props.density ?? "comfortable"}
           stickyHeader={stickyHeader}
           aria-busy={loading || undefined}
+          data-resizable={layout ? "" : undefined}
+          style={
+            layout ? ({ "--culmen-data-table-width": layout.table } as CSSProperties) : undefined
+          }
         >
           <Caption>{props.caption}</Caption>
+          {layout && (
+            <colgroup>
+              {layout.columns.map((inlineSize, index) => (
+                <col key={index} style={{ inlineSize }} />
+              ))}
+            </colgroup>
+          )}
           <Head>
             <Row>
               {hasDetailColumn && (
@@ -193,32 +212,28 @@ export function TableView<T extends object>({
                   />
                 </Header>
               )}
-              {columns.map(({ key, header, align, nowrap, sortable }) => {
-                const direction = sort?.key === key ? sort.direction : undefined;
-                return (
-                  <Header
-                    key={key}
-                    align={align}
-                    data-nowrap={nowrap ? "" : undefined}
-                    aria-sort={sortable ? (direction ?? ariaSort(false)) : undefined}
-                  >
-                    {sortable ? (
-                      <button
-                        className="culmen-data-table__sort"
-                        type="button"
-                        data-direction={direction}
-                        onClick={({ nativeEvent }) =>
-                          engine.sort(key, changeFrom("sort-press", nativeEvent))
-                        }
-                      >
-                        {header}
-                      </button>
-                    ) : (
-                      header
-                    )}
-                  </Header>
-                );
-              })}
+              {columns.map(({ key, header, align, nowrap, sortable, movable, resizable }) => (
+                <KeptHeader
+                  key={key}
+                  id={key}
+                  header={header}
+                  align={align}
+                  nowrap={nowrap ?? false}
+                  sortable={sortable ?? false}
+                  direction={sort?.key === key ? sort.direction : undefined}
+                  hasTools={columnMove || columnResize}
+                  canMove={columnMove && movable !== false}
+                  canResize={columnResize && resizable !== false}
+                  mark={arrangement.markOf(key)}
+                  isResizing={arrangement.isResizing(key)}
+                  items={arrangement.itemsOf(key)}
+                  onSort={engine.sort}
+                  onAction={arrangement.act}
+                  onMoveStart={arrangement.startMove}
+                  onResizeStart={arrangement.startResize}
+                  onReset={arrangement.resetWidth}
+                />
+              ))}
             </Row>
           </Head>
           {shown.groups.map((group) => (

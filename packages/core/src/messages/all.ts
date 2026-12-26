@@ -23,6 +23,7 @@ export * from "./checkpoint.ts";
 export * from "./coachmark.ts";
 export * from "./code-block.ts";
 export * from "./color-picker.ts";
+export * from "./columns.ts";
 export * from "./combobox.ts";
 export * from "./copy-button.ts";
 export * from "./load-state.ts";

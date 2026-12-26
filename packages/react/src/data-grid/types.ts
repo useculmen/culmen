@@ -20,6 +20,10 @@ export interface DataGridProps<T extends object> extends DataGridSpecProps, Refe
   columns: readonly DataGridColumnProps<T>[];
   sort?: DataTableSort | null | undefined;
   defaultSort?: DataTableSort | null | undefined;
+  columnOrder?: readonly string[] | undefined;
+  defaultColumnOrder?: readonly string[] | undefined;
+  columnWidths?: Readonly<Record<string, number>> | undefined;
+  defaultColumnWidths?: Readonly<Record<string, number>> | undefined;
   filters?: readonly FilterRule[] | undefined;
   defaultFilters?: readonly FilterRule[] | undefined;
   groupBy?: string | null | undefined;
@@ -29,6 +33,10 @@ export interface DataGridProps<T extends object> extends DataGridSpecProps, Refe
   isOutline?: boolean | undefined;
   empty?: ReactNode;
   onSortChange?: ((sort: DataTableSort | null, details: ChangeDetails) => void) | undefined;
+  onColumnOrderChange?: ((order: string[], details: ChangeDetails) => void) | undefined;
+  onColumnWidthsChange?:
+    | ((widths: Record<string, number>, details: ChangeDetails) => void)
+    | undefined;
   onCollapsedGroupsChange?: ((keys: readonly string[], details: ChangeDetails) => void) | undefined;
   onCellsChange?: ((changes: readonly CellChange[], details: ChangeDetails) => void) | undefined;
   className?: string | undefined;

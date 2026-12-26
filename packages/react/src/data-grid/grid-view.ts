@@ -7,12 +7,19 @@ import {
   type ReferenceSurface,
 } from "@culmen/core";
 import { changeFrom, watchClipboard } from "@culmen/core/controls";
+import {
+  measuredWidth,
+  type ColumnAction,
+  type ColumnTranslate,
+} from "@culmen/core/engines/columns";
 import type { DataTableSort } from "@culmen/core/data-table";
 import {
   createGrid,
   headerRow,
   headerRows,
+  startColumnDrag,
   type ChangeMaker,
+  type ColumnMenu,
   type GridCell,
   type GridGroup,
   type GridSettings,
@@ -30,14 +37,20 @@ export interface GridElements {
 
 export interface GridScreen {
   setAlignEnd: (alignEnd: boolean) => void;
-  openMenu: (anchor: HTMLElement) => void;
+  openMenu: (anchor: HTMLElement, column: ColumnMenu | null) => void;
 }
 
 export interface GridInput<T extends object> extends Pick<
   DataGridProps<T>,
-  "onSortChange" | "onCollapsedGroupsChange" | "onCellsChange"
+  | "columnResize"
+  | "columnMove"
+  | "onSortChange"
+  | "onColumnOrderChange"
+  | "onColumnWidthsChange"
+  | "onCollapsedGroupsChange"
+  | "onCellsChange"
 > {
-  t: GridTranslate;
+  t: GridTranslate & ColumnTranslate;
   locale: string | undefined;
   surface: ReferenceProps["surface"];
   onRefer: ReferenceProps["onRefer"];
@@ -49,6 +62,9 @@ const quietKeys = ["Tab", "Shift", "Control", "Alt", "AltGraph", "Meta", "CapsLo
 
 export const toSorts = (sort: DataTableSort | null | undefined) =>
   sort === undefined ? undefined : sort ? [sort] : [];
+
+const isOnHandle = ({ target }: Event) =>
+  (target as Element).closest(".culmen-data-grid__resize") !== null;
 
 const linkIn = (element: Element | null | undefined) =>
   element?.querySelector<HTMLAnchorElement>(".culmen-data-grid__link");
@@ -67,7 +83,14 @@ const isPlainKey = (event: KeyboardEvent) =>
 export function createGridView<T extends object>(
   settings: Settings<T>,
   input: GridInput<T>,
-  defaults: Pick<DataGridProps<T>, "defaultSort" | "defaultFilters" | "defaultCollapsedGroups">,
+  defaults: Pick<
+    DataGridProps<T>,
+    | "defaultSort"
+    | "defaultFilters"
+    | "defaultCollapsedGroups"
+    | "defaultColumnOrder"
+    | "defaultColumnWidths"
+  >,
   screen: GridScreen,
 ) {
   let latest = input;
@@ -75,7 +98,12 @@ export function createGridView<T extends object>(
   let shownLocale = input.locale;
   const grid = createGrid<T, DataGridColumnProps<T>>(settings, {
     t: (key, ...values) => latest.t(key, ...values),
+    columnText: (key, ...values) => latest.t(key, ...values),
     locale: () => latest.locale,
+    defaultColumnOrder: defaults.defaultColumnOrder,
+    defaultColumnWidths: defaults.defaultColumnWidths,
+    onColumnOrderChange: (order, details) => latest.onColumnOrderChange?.(order, details),
+    onColumnWidthsChange: (widths, details) => latest.onColumnWidthsChange?.(widths, details),
     defaultSorts: toSorts(defaults.defaultSort),
     defaultFilters: defaults.defaultFilters,
     defaultCollapsedGroups: defaults.defaultCollapsedGroups,
@@ -242,6 +270,37 @@ export function createGridView<T extends object>(
     else finish(made);
   };
 
+  const canArrange = () => ({
+    move: latest.columnMove ?? false,
+    resize: latest.columnResize ?? false,
+  });
+
+  const openColumnMenu = (cell: GridCell | undefined, event: Event) => {
+    if (cell?.row !== headerRow) return false;
+    const button = cellElement(cell)?.querySelector<HTMLElement>(".culmen-data-grid__menu");
+    if (!button) return false;
+    event.preventDefault();
+    if (grid.activate(cell, changeFrom("cell-edit", event)))
+      screen.openMenu(button, grid.columnMenu(cell.key, canArrange(), isRtl()));
+    return true;
+  };
+
+  const headerOf = (column: ColumnMenu | null) =>
+    (column && cellElement({ row: headerRow, key: column.key })) ?? null;
+
+  const actOnColumn = (column: ColumnMenu | null, action: ColumnAction, event: Event) => {
+    const header = headerOf(column);
+    if (!column || !header) return;
+    const { key } = column;
+    const details = changeFrom("item-press", event);
+    if (action === "move-before") grid.stepColumn(key, -1, details);
+    else if (action === "move-after") grid.stepColumn(key, 1, details);
+    else if (action === "reset-width") grid.resizeColumn(key, null, details);
+    else grid.stepColumnWidth(key, action === "wider" ? 1 : -1, details, measuredWidth(header));
+    draw();
+    showColumn(key);
+  };
+
   const isInRange = ({ row, key }: GridCell) => {
     const area = grid.range();
     const at = grid.state().columns.findIndex((column) => column.key === key);
@@ -372,6 +431,8 @@ export function createGridView<T extends object>(
     },
     reference,
     refer,
+    headerOf,
+    actOnColumn,
     showNextStaged,
     act: (run: () => void) => {
       run();
@@ -428,6 +489,8 @@ export function createGridView<T extends object>(
         if (!event.repeat) refer("cells", event);
         return;
       }
+      if (isAltOnly && event.key === "ArrowDown" && !event.repeat && !grid.state().editor)
+        if (openColumnMenu(grid.state().active, event)) return;
       const link =
         event.key === "Enter" && isPlainKey(event) && !grid.state().editor
           ? linkIn(cellElement(grid.state().active))
@@ -465,6 +528,16 @@ export function createGridView<T extends object>(
       grid.forget();
       const cell = cellOf(event);
       if (keepsRange(event, cell)) return;
+      if (cell?.row === headerRow && event.isPrimary && event.button === 0) {
+        stopDrag?.();
+        stopDrag = startColumnDrag(grid, event, {
+          can: canArrange(),
+          viewport,
+          headers: () => [...head.lastElementChild!.children] as HTMLElement[],
+          rtl: isRtl(),
+          change: (cause) => changeFrom("drag", cause),
+        });
+      }
       pressedActive = holdsFocus && isActive(cell);
       if (!cell || cell.row === headerRow || event.button !== 0 || event.pointerType === "touch")
         return;
@@ -477,25 +550,39 @@ export function createGridView<T extends object>(
         event.preventDefault();
         return;
       }
+      if (isOnHandle(event)) {
+        event.preventDefault();
+        return;
+      }
       const cell = event.button === 0 && event.shiftKey ? cellOf(event) : undefined;
       if (!cell || !holdsFocus || !grid.extendTo(cell)) return;
       event.preventDefault();
       focusActive();
     }),
     onClick: inGrid((event: MouseEvent) => {
+      if (isOnHandle(event)) return;
       const cell = cellOf(event);
+      if ((event.target as Element).closest(".culmen-data-grid__menu")) {
+        openColumnMenu(cell, event);
+        return;
+      }
       const group = cell && (grid.state().lines.groupAt(cell.row) ?? grid.branchAt(cell));
       if (group && !event.shiftKey) grid.toggleGroup(group, changeFrom("group-press", event));
       else if (cell?.row === headerRow) grid.toggleSort(cell.key, changeFrom("sort-press", event));
       else if (pressedActive && (event as PointerEvent).pointerType === "touch") openAt(event);
     }),
-    onDoubleClick: inGrid(openAt),
+    onDoubleClick: inGrid((event: MouseEvent) => {
+      const cell = isOnHandle(event) ? cellOf(event) : undefined;
+      if (cell) grid.resizeColumn(cell.key, null, changeFrom("reset-press", event));
+      else openAt(event);
+    }),
     onContextMenu: inGrid((event: MouseEvent) => {
+      if (openColumnMenu(cellOf(event), event)) return;
       const cell = canRefer() ? cellOf(event) : undefined;
       if (!cell || grid.state().lines.rowAt(cell.row) === undefined) return;
       if (!isInRange(cell) && !grid.activate(cell, changeFrom("cell-edit", event))) return;
       event.preventDefault();
-      screen.openMenu(cellElement(cell) ?? viewport);
+      screen.openMenu(cellElement(cell) ?? viewport, null);
     }),
   };
 }

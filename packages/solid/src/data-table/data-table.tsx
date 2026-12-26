@@ -57,6 +57,8 @@ import { Skeleton } from "../skeleton/skeleton.tsx";
 import { Table } from "../table/table.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { createSpeaker } from "../speaker.ts";
+import { createColumnArrangement } from "./column-arrangement.ts";
+import { ColumnLabel, ColumnTools } from "./column-tools.tsx";
 
 type DataTableSpecProps = SpecProps<typeof spec>;
 
@@ -90,6 +92,10 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
   hiddenColumns?: readonly string[];
   defaultHiddenColumns?: readonly string[];
   columnChoice?: boolean;
+  columnOrder?: readonly string[];
+  defaultColumnOrder?: readonly string[];
+  columnWidths?: Readonly<Record<string, number>>;
+  defaultColumnWidths?: Readonly<Record<string, number>>;
   toolbar?: JSX.Element;
   bulkActions?: (ids: Accessor<readonly string[]>, allRows: Accessor<boolean>) => JSX.Element;
   allRowsSelected?: boolean;
@@ -107,6 +113,8 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
   onPageChange?: (page: number, details: ChangeDetails) => void;
   onPageSizeChange?: (size: number, details: ChangeDetails) => void;
   onHiddenColumnsChange?: (keys: string[], details: ChangeDetails) => void;
+  onColumnOrderChange?: (order: string[], details: ChangeDetails) => void;
+  onColumnWidthsChange?: (widths: Record<string, number>, details: ChangeDetails) => void;
   class?: string;
 }
 
@@ -260,13 +268,23 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     untrack(() => props.defaultHiddenColumns ?? []),
   );
   const hidden = () => props.hiddenColumns ?? ownHidden();
-  const shownColumns = createMemo(() =>
-    columns().filter((entry) => entry.hideable === false || !hidden().includes(entry.key)),
-  );
+  const hasDetailColumn = () => Boolean(props.rowDetail && !props.getSubRows);
+  const leading = () => (hasDetailColumn() ? 1 : 0) + (props.selectable ? 1 : 0);
+  const arrangement = createColumnArrangement(props, {
+    columns,
+    hidden,
+    leading,
+    say: (text) => {
+      if (text === untrack(status)) announce(text, { level: "quiet" });
+      else setStatus(text);
+    },
+  });
+  const shownColumns = arrangement.shown;
+  const hasColumnTools = () => Boolean(props.columnMove || props.columnResize);
   const shownHeaders = createMemo(() =>
-    state().headers.flatMap((header) => {
-      const entry = shownColumns().find(({ key }) => key === header.column.id);
-      return entry ? [{ header, entry }] : [];
+    shownColumns().flatMap((entry) => {
+      const header = state().headers.find(({ column }) => column.id === entry.key);
+      return header ? [{ header, entry }] : [];
     }),
   );
   let columnsButton!: HTMLButtonElement;
@@ -281,13 +299,11 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   );
   const expanded = () => props.expanded ?? ownExpanded();
   const expandedIds = createMemo(() => new Set(expanded()));
-  const hasDetailColumn = () => Boolean(props.rowDetail && !props.getSubRows);
   const expand = (id: string, open: boolean, details: ChangeDetails) => {
     const next = toggleExpanded(expanded(), id, open);
     props.onExpandedChange?.(next, details);
     if (!details.canceled) setOwnExpanded(next);
   };
-  const leading = () => (hasDetailColumn() ? 1 : 0) + (props.selectable ? 1 : 0);
   const width = () => shownColumns().length + leading();
   const hasTotal = (entry: DataTableColumnProps<T>) =>
     entry.key in (props.totals ?? {}) || (!props.manual && entry.total !== undefined);
@@ -430,7 +446,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                   open={columnMenu.open()}
                   onClose={columnMenu.close}
                   label={t("dataTable.columns")}
-                  columns={columns().filter((entry) => entry.hideable !== false)}
+                  columns={arrangement.ordered().filter((entry) => entry.hideable !== false)}
                   shown={shownColumns().map((entry) => entry.key)}
                   onShow={showColumn}
                 />
@@ -450,8 +466,23 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           density={props.density ?? "comfortable"}
           stickyHeader={props.stickyHeader ?? false}
           aria-busy={props.loading ? "true" : undefined}
+          data-resizable={props.columnResize ? "" : undefined}
+          style={
+            arrangement.layout()
+              ? { "--culmen-data-table-width": arrangement.layout()!.table }
+              : undefined
+          }
         >
           <Table.Caption>{props.caption}</Table.Caption>
+          <Show when={arrangement.layout()}>
+            {(layout) => (
+              <colgroup>
+                <For each={layout().columns} keyed={false}>
+                  {(inlineSize) => <col style={{ "inline-size": inlineSize() }} />}
+                </For>
+              </colgroup>
+            )}
+          </Show>
           <Table.Head>
             <Table.Row>
               <Show when={hasDetailColumn()}>
@@ -483,7 +514,17 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                 {(item) => (
                   <Table.Header
                     align={item().entry.align ?? "start"}
+                    aria-label={hasColumnTools() ? item().entry.header : undefined}
                     data-nowrap={item().entry.nowrap ? "" : undefined}
+                    data-movable={
+                      props.columnMove && item().entry.movable !== false ? "" : undefined
+                    }
+                    data-moving={arrangement.isMoving(item().entry.key) ? "" : undefined}
+                    data-drop={arrangement.dropOn(item().entry.key)}
+                    data-resizing={arrangement.resizing() === item().entry.key ? "" : undefined}
+                    onPointerDown={(event) =>
+                      arrangement.startMove(item().entry.key, event.currentTarget, event)
+                    }
                     aria-sort={
                       item().entry.sortable
                         ? ariaSort(
@@ -494,7 +535,12 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                         : undefined
                     }
                   >
-                    <Show when={item().entry.sortable} fallback={item().entry.header}>
+                    <Show
+                      when={item().entry.sortable}
+                      fallback={
+                        <ColumnLabel text={item().entry.header} wrapped={hasColumnTools()} />
+                      }
+                    >
                       <button
                         class="culmen-data-table__sort"
                         type="button"
@@ -509,8 +555,15 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                           )
                         }
                       >
-                        {item().entry.header}
+                        <ColumnLabel text={item().entry.header} wrapped={hasColumnTools()} />
                       </button>
+                    </Show>
+                    <Show when={hasColumnTools()}>
+                      <ColumnTools
+                        id={item().entry.key}
+                        header={item().entry.header}
+                        arrangement={arrangement}
+                      />
                     </Show>
                   </Table.Header>
                 )}

@@ -8,6 +8,7 @@ import type {
   RunRow,
   RunTimelineRow,
 } from "@culmen/core";
+import { createMemoryRows } from "@culmen/core/engines/grid";
 import { createMemoryPivot, type PivotLayout } from "@culmen/core/engines/pivot";
 import { useState, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test } from "vitest";
@@ -19,6 +20,8 @@ import { FileChanges } from "./file-changes/file-changes.tsx";
 import { PeriodPicker } from "./period-picker/period-picker.tsx";
 import { loadPanel as loadPeriodPanel } from "./period-picker/load-panel.ts";
 import { Listbox } from "./listbox/listbox.tsx";
+import { DataGrid } from "./data-grid/data-grid.tsx";
+import type { DataGridColumnProps } from "./data-grid/types.ts";
 import { DataTable } from "./data-table/data-table.tsx";
 import type { DataTableColumnProps } from "./data-table/types.ts";
 import { CommentLayer } from "./comment-layer/comment-layer.tsx";
@@ -51,6 +54,7 @@ import { VirtualList } from "./virtual-list/virtual-list.tsx";
 import { Whiteboard } from "./whiteboard/whiteboard.tsx";
 import "@culmen/css/color-picker.css";
 import "@culmen/css/conversation.css";
+import "@culmen/css/data-grid.css";
 import "@culmen/css/data-table.css";
 import "@culmen/css/document-editor.css";
 import "@culmen/css/message-feed.css";
@@ -583,4 +587,34 @@ test("ReorderList draws no row again for one move among 100", async () => {
     ),
   );
   expect(timesDrawn(pressed, "RowParts", "RowContent")).toEqual([0, 0]);
+});
+
+const gridRows = createMemoryRows({ rows: orders(), getRowId: keyOf });
+const gridColumns: DataGridColumnProps<{ id: string; name: string }>[] = [
+  { key: "id", header: "Id", width: 6, pin: "start" },
+  { key: "name", header: "Name", width: 10, pin: "start", cell: (value) => String(value) },
+];
+
+test("DataGrid draws no row while a person resizes a column", async () => {
+  await show(null, () => (
+    <DataGrid aria-label="Orders" source={gridRows} columns={gridColumns} columnResize />
+  ));
+  const handle = host.querySelector<HTMLElement>(".culmen-data-grid__resize")!;
+  const point = (name: string, clientX: number) => () =>
+    handle.dispatchEvent(
+      new PointerEvent(name, { bubbles: true, isPrimary: true, pointerId: 1, clientX }),
+    );
+  point("pointerdown", 100)();
+  const template = () =>
+    host
+      .querySelector<HTMLElement>(".culmen-data-grid")!
+      .style.getPropertyValue("--culmen-data-grid-columns");
+  const names = ["GridHead", "Line", "CellView"] as const;
+  expect(timesDrawn(await componentsDrawn(point("pointermove", 116)), ...names)).toEqual([1, 0, 0]);
+  expect(template()).toBe("7rem 10rem");
+  expect(timesDrawn(await componentsDrawn(point("pointermove", 132)), ...names)).toEqual([0, 0, 0]);
+  expect(template()).toBe("8rem 10rem");
+  const ended = await componentsDrawn(point("pointerup", 132));
+  expect(timesDrawn(ended, ...names)).toEqual([1, 0, 0]);
+  expect(template()).toBe("8rem 10rem");
 });

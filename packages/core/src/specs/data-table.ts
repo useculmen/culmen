@@ -5,7 +5,7 @@ export default defineSpec({
   category: "data-display",
   status: "beta",
   summary:
-    "A Table with sortable columns, filters, groups, nested rows, row selection and pages, driven by TanStack Table's core and announced to screen readers. People can choose the columns, and selected rows can have actions.",
+    "A Table with sortable columns, filters, groups, nested rows, row selection and pages, driven by TanStack Table's core and announced to screen readers. People can choose, move and resize the columns, and selected rows can have actions.",
   behavior: [
     "cell and rowDetail update in place when a row gets new data, so a field or a button in them keeps its text and focus. The row they get always reads the newest data. Compare rows by id, not by identity.",
     "With getRowId, new data keeps the person on their page while at least half of the rows on it are still in the data, such as when a live list is refreshed or a row is deleted. When every row on the last page is deleted, the page before shows. A sort, a filter or other rows go back to the first page. An app that sets page decides for itself.",
@@ -23,6 +23,12 @@ export default defineSpec({
     "A column with total adds a totals row under the table. It counts every row that passes the filters, on every page, selected or not. A manual table has only one page of rows, so it calls no total and shows what totals gives for each column key.",
     "With selectAllRows, selecting the whole page offers to select every row, next to the selected count. On client data that selects the ids of every row that passes the filters, and onSelectionChange gets them.",
     "A manual table does not have the ids of other pages, so it sets allRowsSelected and calls onAllRowsSelectedChange. The ids of onSelectionChange and bulkActions are then only those the table has seen: act on the server's query instead. bulkActions gets allRows as its second argument.",
+    "With columnMove, a person drags a header to a new place with a mouse or a pen, or uses the options button in it, which also works by keyboard and touch. The column moves when it is dropped, and a press that does not move still sorts. A column with movable false keeps its place, and no other column passes it.",
+    "onColumnOrderChange gets the key of every column, also of hidden ones, which keep their place. In columnOrder, a key that is not in columns is ignored, and a column it leaves out comes after the others. The order applies without columnMove too.",
+    "With columnResize, a person drags the end edge of a header, or uses its options button. A double click on the edge gives the column its first width again. The width shows during the drag, and onColumnWidthsChange gets the widths once, when the drag ends. Escape puts back what a drag of either kind changed.",
+    "width, minWidth and columnWidths only do something with columnResize, and are in rem. Without it, the content decides how wide a column is. With it, a column with neither a width nor an entry in columnWidths takes an equal share of what is left, and at least its minWidth or 8rem. When the columns do not fit, the table scrolls sideways.",
+    "Dragging the edge of a column also sets the width of the columns before it that had none, so the edge stays under the pointer. A width stays between minWidth, or 4rem, and 60rem.",
+    "With stickyHeader the table has no frame that scrolls, so columns wider than the page make the page scroll sideways.",
     "Unselecting a row or a page, clearing, changing filters or removing ids from a controlled selection sets allRowsSelected back to false and keeps only the ids the table has. Pass a manual table the same filters as the server, or control allRowsSelected and reset it when the query changes.",
   ],
   parts: {
@@ -33,6 +39,9 @@ export default defineSpec({
     scroll: { element: "div" },
     table: { element: "table" },
     sort: { element: "button" },
+    label: { element: "span" },
+    columnOptions: { element: "button" },
+    resize: { element: "span" },
     select: { element: "input" },
     expandColumn: { element: "td" },
     expand: { element: "button" },
@@ -61,6 +70,8 @@ export default defineSpec({
     selectable: { type: "boolean", default: false },
     loading: { type: "boolean", default: false },
     selectAllRows: { type: "boolean", default: false },
+    columnResize: { type: "boolean", default: false },
+    columnMove: { type: "boolean", default: false },
   },
   data: {
     caption: { type: "string", required: true, holds: "What the table lists" },
@@ -82,6 +93,22 @@ export default defineSpec({
         },
         sortable: { type: "boolean", holds: "Whether the person can sort by it" },
         hideable: { type: "boolean", holds: "Whether the person can hide it, with columnChoice" },
+        width: {
+          type: "number",
+          holds: "Its first width in rem, with columnResize. Without one it shares the room left",
+        },
+        minWidth: {
+          type: "number",
+          holds: "The narrowest a person can make it in rem, with columnResize",
+        },
+        resizable: {
+          type: "boolean",
+          holds: "Whether the person can resize it, with columnResize. True unless it is false",
+        },
+        movable: {
+          type: "boolean",
+          holds: "Whether the person can move it, with columnMove. True unless it is false",
+        },
       },
       holds: "The columns, in order",
     },
@@ -109,10 +136,18 @@ export default defineSpec({
       holds: "Whether every matching row of a manual table is selected",
     },
     hiddenColumns: { type: "readonly string[]", holds: "The keys of the columns not shown" },
+    columnOrder: { type: "readonly string[]", holds: "The keys of the columns in their order" },
+    columnWidths: {
+      type: "Readonly<Record<string, number>>",
+      holds: "The width in rem of each column that has been resized",
+    },
   },
   spoken: {
-    "A person sorts, selects or changes the page, or rows load": {
-      says: { holds: "The sorting, the number selected, the page, or that rows load" },
+    "A person sorts, selects or changes the page, rows load, or a menu moves or resizes a column": {
+      says: {
+        holds:
+          "The sorting, the number selected, the page, that rows load, or the new place or width of the column",
+      },
       priority: "next",
       level: "quiet",
     },
@@ -125,6 +160,7 @@ export default defineSpec({
       stickyHeader: { on: ".culmen-data-table__table", name: "data-sticky-header" },
       selectable: "data-selectable",
       loading: { on: ".culmen-data-table__table", name: "aria-busy" },
+      columnResize: { on: ".culmen-data-table__table", name: "data-resizable" },
     },
   },
   dataAttributes: [
@@ -135,17 +171,27 @@ export default defineSpec({
     "data-selected",
     "data-align",
     "data-direction",
+    "data-resizable",
+    "data-movable",
+    "data-moving",
+    "data-drop",
+    "data-resizing",
   ],
   cssVars: ["--culmen-data-table-sort-indicator", "--culmen-data-table-indent"],
   keyboard: {
-    Tab: "move between the column menu, the sort buttons, the detail buttons, the row checkboxes, the rows-per-page select and the pages",
+    Tab: "move between the column menu, the sort buttons, the options buttons of the columns, the detail buttons, the row checkboxes, the rows-per-page select and the pages",
+    ArrowDown: "open the menu of the focused options button, which moves and resizes its column",
+    Escape: "put back the column that is being dragged, or its width",
     Enter:
       "sort by the focused column, then reverse it, or show and hide the focused row's detail or nested rows",
     Space:
       "toggle the focused row, or every row on the page from the header checkbox, or show and hide the focused row's detail or nested rows",
   },
-  a11y: { role: "table", wcag: ["1.3.1", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "4.1.2", "4.1.3"] },
-  searchWords: ["sortable table", "table with sorting", "paginated table"],
+  a11y: {
+    role: "table",
+    wcag: ["1.3.1", "1.4.11", "2.1.1", "2.4.7", "2.5.7", "2.5.8", "4.1.2", "4.1.3"],
+  },
+  searchWords: ["sortable table", "table with sorting", "paginated table", "resizable columns"],
   useWhen: [
     "Short values that must not break over two lines on a phone, such as an id or a date: set nowrap on the column",
     "More rows on a page than fit on the screen: set stickyHeader to keep the column names and sort buttons in view",
@@ -157,6 +203,7 @@ export default defineSpec({
     "More about one row than fits in its cells: pass rowDetail",
     "Rows that belong under other rows, such as services with their parts or accounts with their teams: pass getSubRows",
     "Many columns: set columnChoice so people can hide the ones they do not need, and hideable to false on a column that must stay",
+    "Text of very different lengths, or columns people compare side by side: set columnResize and columnMove, and keep columnOrder and columnWidths where the person's other settings are",
     "Acting on several rows at once: set selectable and bulkActions. A selected row stays selected when a filter hides it, and the bar says how many are not shown",
     "Acting on more rows than one page holds: set selectAllRows",
     "Rows that a server sorts, filters and pages: set manual and rowCount. Groups then hold only the rows of the page and show no count",

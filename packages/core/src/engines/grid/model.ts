@@ -2,6 +2,23 @@ import { createChange, type ChangeDetails } from "../../change.ts";
 import type { DataTableSort } from "../../data-table.ts";
 import type { FilterRule } from "../../filter.ts";
 import type { Reference, ReferenceHidden } from "../../reference.ts";
+import { columnsMessages } from "../../messages/columns.ts";
+import { translateGroup } from "../../translate.ts";
+import {
+  columnActions,
+  moveColumn as movedOrder,
+  orderOf,
+  widthStep,
+  withWidth,
+  type ColumnWidths,
+} from "../columns/arrange.ts";
+import {
+  columnMenuChoices,
+  columnMovedText,
+  columnResizedText,
+  type ColumnMenuChoice,
+  type ColumnTranslate,
+} from "../columns/text.ts";
 import type { StagedChange, StagedChanges } from "../operate/index.ts";
 import type { Actor } from "../runs/events.ts";
 import {
@@ -23,7 +40,9 @@ import {
   headerRows,
   readCell,
   sortText,
+  widthOfColumn,
   type CellReading,
+  type ColumnControls,
   type GridTranslate,
 } from "./columns.ts";
 import {
@@ -106,6 +125,17 @@ export interface GridEditor<T> extends GridCell {
   problem: string | null;
 }
 
+export type ColumnDrag =
+  | { kind: "resize"; key: string; widths: ColumnWidths }
+  | { kind: "move"; key: string; over?: string; side?: "before" | "after" };
+
+export type { ColumnMenuChoice };
+
+export interface ColumnMenu {
+  key: string;
+  choices: readonly ColumnMenuChoice[];
+}
+
 export type CellStatus = "saving" | "unsaved" | "rejected" | "conflict" | "staged";
 
 export interface CellProblem extends GridCell {
@@ -115,6 +145,9 @@ export interface CellProblem extends GridCell {
 
 export interface GridState<T extends object, C extends GridColumn<T> = GridColumn<T>> {
   columns: readonly C[];
+  columnOrder: readonly string[];
+  columnWidths: ColumnWidths;
+  columnDrag: ColumnDrag | null;
   sorts: readonly DataTableSort[];
   filters: readonly FilterRule[];
   order: GridOrder;
@@ -139,6 +172,8 @@ export interface GridState<T extends object, C extends GridColumn<T> = GridColum
 export interface GridSettings<T extends object, C extends GridColumn<T> = GridColumn<T>> {
   source: RowSource<T>;
   columns: readonly C[];
+  columnOrder?: readonly string[] | undefined;
+  columnWidths?: ColumnWidths | undefined;
   sorts?: readonly DataTableSort[] | undefined;
   filters?: readonly FilterRule[] | undefined;
   groupBy?: string | null | undefined;
@@ -148,10 +183,15 @@ export interface GridSettings<T extends object, C extends GridColumn<T> = GridCo
 
 export interface GridOptions {
   t: GridTranslate;
+  columnText?: ColumnTranslate | undefined;
   locale: () => string | undefined;
+  defaultColumnOrder?: readonly string[] | undefined;
+  defaultColumnWidths?: ColumnWidths | undefined;
   defaultSorts?: readonly DataTableSort[] | undefined;
   defaultFilters?: readonly FilterRule[] | undefined;
   defaultCollapsedGroups?: readonly string[] | undefined;
+  onColumnOrderChange?: (order: string[], details: ChangeDetails) => void;
+  onColumnWidthsChange?: (widths: Record<string, number>, details: ChangeDetails) => void;
   onSortChange?: (sorts: readonly DataTableSort[], details: ChangeDetails) => void;
   onCollapsedGroupsChange?: (keys: readonly string[], details: ChangeDetails) => void;
   onCellsChange?: (changes: readonly CellChange[], details: ChangeDetails) => void;
@@ -179,6 +219,11 @@ const sameSorts = (a: readonly DataTableSort[], b: readonly DataTableSort[]) =>
 const sameKeys = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((key, at) => key === b[at]);
 
+const sameWidths = (a: ColumnWidths, b: ColumnWidths) => {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]);
+};
+
 const nextDirection = { ascending: "descending", descending: undefined } as const;
 
 const replaces = (key: GridKey) =>
@@ -202,7 +247,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   settings: GridSettings<T, C>,
   options: GridOptions,
 ) {
-  const { t } = options;
+  const { t, columnText = translateGroup(columnsMessages) } = options;
   const listeners = new Set<() => void>();
   interface Book {
     source: RowSource<T>;
@@ -211,14 +256,15 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   }
   let controlled: Pick<
     GridSettings<T, C>,
-    "sorts" | "filters" | "collapsedGroups" | "staged"
+    "columns" | "columnOrder" | "columnWidths" | "sorts" | "filters" | "collapsedGroups" | "staged"
   > = settings;
   let stopListening: (() => void) | undefined;
   let disconnect: (() => void) | undefined;
   let connected = false;
   let place = { top: 0, size: 0, rowSize: 0 };
 
-  const columns = arrangeColumns(settings.columns);
+  const initialOrder = settings.columnOrder ?? options.defaultColumnOrder ?? [];
+  const columns = arrangeColumns(settings.columns, initialOrder);
   const initial = {
     sorts: settings.sorts ?? options.defaultSorts ?? [],
     filters: settings.filters ?? options.defaultFilters ?? [],
@@ -228,6 +274,9 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   let state: GridState<T, C> = {
     ...initial,
     columns,
+    columnOrder: initialOrder,
+    columnWidths: settings.columnWidths ?? options.defaultColumnWidths ?? {},
+    columnDrag: null,
     order: initial,
     blocks: new Map(),
     total: null,
@@ -1195,6 +1244,76 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     return true;
   };
 
+  const sayColumn = (text: string, { reason }: ChangeDetails): Partial<GridState<T, C>> =>
+    reason === "drag" ? {} : { announcement: text === state.announcement ? `${text}\u00a0` : text };
+
+  const moveColumn = (key: string, to: number, details: ChangeDetails): boolean => {
+    const given = controlled.columns;
+    const next = movedOrder(state.columns, orderOf(given, state.columnOrder), key, to);
+    if (!next) return false;
+    const { source, event, agentId } = details;
+    const saving = createChange("cell-edit", { source, event, ...(agentId && { agentId }) });
+    if (!saveEditor(saving)) return false;
+    options.onColumnOrderChange?.(next, details);
+    if (details.canceled) return false;
+    const moved = arrangeColumns(given, next);
+    const named = moved.map((column) => ({ ...column, header: columnTitle(column) }));
+    update({
+      ...sayColumn(columnMovedText(named, key, columnText), details),
+      ...(controlled.columnOrder === undefined && {
+        columnOrder: next,
+        columns: moved,
+        range: null,
+      }),
+    });
+    return true;
+  };
+
+  const stepColumn = (key: string, by: number, details: ChangeDetails): boolean => {
+    const at = state.columns.findIndex((column) => column.key === key);
+    return moveColumn(key, at + by, details);
+  };
+
+  const resizeColumn = (
+    key: string,
+    width: number | null,
+    details: ChangeDetails,
+    { from, others = {} }: { from?: number; others?: ColumnWidths } = {},
+  ): boolean => {
+    const column = columnOf(key);
+    if (!column || column.resizable === false) return false;
+    const { columnWidths } = state;
+    const before = from ?? widthOfColumn(column, columnWidths);
+    const next = withWidth({ ...columnWidths, ...others }, column, width, before);
+    if (next[key] === columnWidths[key]) return false;
+    options.onColumnWidthsChange?.(next, details);
+    if (details.canceled) return false;
+    const named = { ...column, header: columnTitle(column) };
+    const narrower = width !== null && width < before;
+    update({
+      ...sayColumn(columnResizedText(named, narrower, next[key] ?? null, columnText), details),
+      ...(controlled.columnWidths === undefined && { columnWidths: next }),
+    });
+    return true;
+  };
+
+  const stepColumnWidth = (
+    key: string,
+    by: number,
+    details: ChangeDetails,
+    shown?: number,
+  ): boolean => {
+    const column = columnOf(key);
+    if (!column) return false;
+    const from = shown ?? widthOfColumn(column, state.columnWidths);
+    return resizeColumn(key, from + by * widthStep, details, { from });
+  };
+
+  const columnMenu = (key: string, can: ColumnControls, rtl = false): ColumnMenu => ({
+    key,
+    choices: columnMenuChoices(columnActions(state.columns, key, state.columnWidths, can), rtl),
+  });
+
   const cellAt = (to: GridPosition | undefined): GridCell | undefined =>
     to && { row: to.row, key: state.columns[to.column]?.key ?? "" };
 
@@ -1366,7 +1485,19 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
         sorts !== state.sorts || filters !== state.filters || groupBy !== state.groupBy;
       const refolded = collapsedGroups !== state.collapsedGroups;
       const replaced = next.source !== book.source;
-      const nextColumns = arrangeColumns(next.columns);
+      const columnOrder =
+        next.columnOrder && !sameKeys(next.columnOrder, state.columnOrder)
+          ? next.columnOrder
+          : state.columnOrder;
+      const columnWidths =
+        next.columnWidths && !sameWidths(next.columnWidths, state.columnWidths)
+          ? next.columnWidths
+          : state.columnWidths;
+      const arranged = arrangeColumns(next.columns, columnOrder);
+      const isArranged =
+        arranged.length === state.columns.length &&
+        arranged.every((column, at) => column === state.columns[at]);
+      const nextColumns = isArranged ? state.columns : arranged;
       const { editor } = state;
       if (replaced || (editor && !nextColumns.some(({ key }) => key === editor.key)))
         settleEditor();
@@ -1379,6 +1510,8 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
         groupBy,
         collapsedGroups,
         columns: nextColumns,
+        columnOrder,
+        columnWidths,
         range:
           nextColumns.length === state.columns.length &&
           nextColumns.every(({ key }, at) => key === state.columns[at]!.key)
@@ -1440,6 +1573,14 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     },
     saveEditor,
     toggleSort,
+    moveColumn,
+    stepColumn,
+    resizeColumn,
+    stepColumnWidth,
+    columnMenu,
+    dragColumn: (columnDrag: ColumnDrag | null) => {
+      if (columnDrag !== state.columnDrag) update({ columnDrag });
+    },
     toggleGroup,
     branchAt,
     refer,

@@ -20,15 +20,29 @@ const totalled = dataTableFixture.columns.map((column) =>
   column.key === "age" ? { ...column, total: sumOfAges } : column,
 );
 
+const drawn = (columns: DataTableProps<Person>["columns"], onDraw: (() => void) | undefined) =>
+  onDraw
+    ? columns.map((column) => ({
+        ...column,
+        cell: (person: Person) => {
+          onDraw();
+          return person.name;
+        },
+      }))
+    : columns;
+
 describeDataTable((props, container) => {
-  const rest = omit(props, "people", "expandable", "nested", "totals");
+  const rest = omit(props, "people", "expandable", "nested", "totals", "columns", "onDraw");
   const dispose = render(
     () => (
       <DataTable
         {...rest}
         caption={dataTableFixture.caption}
         data={props.people ?? (props.nested ? dataTableFixture.nested : dataTableFixture.people)}
-        columns={props.totals ? totalled : dataTableFixture.columns}
+        columns={drawn(
+          props.columns ?? (props.totals ? totalled : dataTableFixture.columns),
+          props.onDraw,
+        )}
         getRowId={(person) => person.id}
         defaultPageSize={dataTableFixture.defaultPageSize}
         {...(props.nested ? { getSubRows: (person: Person) => person.reports } : {})}

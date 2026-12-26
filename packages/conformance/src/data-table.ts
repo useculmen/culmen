@@ -1,6 +1,7 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/data-table";
-import { propCases, type SpecProps } from "@culmen/core";
+import { propCases, type ChangeDetails, type SpecProps } from "@culmen/core";
+import type { DataTableColumn } from "@culmen/core/data-table";
 import type { FilterRule } from "@culmen/core/filter";
 import { renderMarkup } from "./markup.ts";
 import { expectNoAxeViolations, settle, shape } from "./overlay.ts";
@@ -61,6 +62,17 @@ export interface DataTableContract extends SpecProps<typeof spec> {
   defaultSelection?: readonly string[];
   filters?: readonly FilterRule[];
   totals?: boolean;
+  columns?: readonly DataTableColumn<Person>[];
+  onDraw?: () => void;
+  groupBy?: string;
+  columnChoice?: boolean;
+  hiddenColumns?: readonly string[];
+  columnOrder?: readonly string[];
+  defaultColumnOrder?: readonly string[];
+  onColumnOrderChange?: (order: string[], details: ChangeDetails) => void;
+  columnWidths?: Readonly<Record<string, number>>;
+  defaultColumnWidths?: Readonly<Record<string, number>>;
+  onColumnWidthsChange?: (widths: Record<string, number>, details: ChangeDetails) => void;
   onPageSizeChange?: (size: number) => void;
 }
 
@@ -88,17 +100,71 @@ const openAll = async (root: HTMLElement, ...rows: string[]) => {
     await settle();
   }
 };
+const nameOf = (cell: Element) => cell.ariaLabel ?? cell.textContent;
 const header = (root: HTMLElement, text: string) =>
-  [...root.querySelectorAll("th")].find((cell) => cell.textContent === text)!;
+  [...root.querySelectorAll("th")].find((cell) => nameOf(cell) === text)!;
+const headers = (root: HTMLElement) =>
+  [...root.querySelectorAll("thead th:not(:has(> input))")].map(nameOf);
+const widthOf = (root: HTMLElement, text: string) =>
+  header(root, text).getBoundingClientRect().width / 16;
+const tool = (root: HTMLElement, text: string, name: "column-options" | "resize" | "sort") =>
+  header(root, text).querySelector<HTMLElement>(`.culmen-data-table__${name}`)!;
+const menuItem = (label: string) =>
+  [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+    (item) => item.textContent === label,
+  );
+const columnItems = () =>
+  [...document.querySelectorAll('[role="menuitemcheckbox"]')].map((item) => item.textContent);
+const right = (element: Element) => element.getBoundingClientRect().right;
+const choose = async (root: HTMLElement, column: string, label: string) => {
+  await userEvent.click(tool(root, column, "column-options"));
+  await expect.poll(() => menuItem(label)).toBeDefined();
+  await userEvent.click(menuItem(label)!);
+  await settle();
+  await expect.poll(() => menuItem(label)).toBeUndefined();
+};
+const dragOnto = async (from: Element, to: Element, x: number) => {
+  const { width, height } = to.getBoundingClientRect();
+  await userEvent.dragAndDrop(from, to, {
+    targetPosition: { x: x < 0 ? width + x : x, y: height / 2 },
+    steps: 6,
+  } as object);
+  await settle();
+};
+const hold = async (from: HTMLElement, by: number, pointerType = "mouse") => {
+  const box = from.getBoundingClientRect();
+  const send = (type: string, x: number, target: EventTarget = document) =>
+    target.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 7,
+        pointerType,
+        isPrimary: true,
+        button: type === "pointermove" ? -1 : 0,
+        buttons: type === "pointerup" ? 0 : 1,
+        clientX: box.x + box.width / 2 + x,
+        clientY: box.y + box.height / 2,
+      }),
+    );
+  send("pointerdown", 0, from);
+  for (const share of [0.2, 0.6, 1]) send("pointermove", by * share);
+  await settle();
+  await settle();
+  return async () => {
+    send("pointerup", by);
+    await settle();
+  };
+};
 const topLevel = (root: Element) => [...root.children].map((child) => child.classList[0]);
 
 export function describeDataTable(render: Render, { scripted = true } = {}) {
   const disposers: (() => void)[] = [];
   document.body.classList.add("culmen");
 
-  const mount = async (overrides: Partial<DataTableContract> = {}) => {
+  const mount = async (overrides: Partial<DataTableContract> = {}, style = "") => {
     const host = document.createElement("main");
-    host.style.cssText = "inline-size: 36rem; background: var(--culmen-color-bg-canvas)";
+    host.style.cssText = `inline-size: 36rem; background: var(--culmen-color-bg-canvas); ${style}`;
     document.body.append(host);
     disposers.push(render(overrides, host));
     await settle();
@@ -419,6 +485,424 @@ export function describeDataTable(render: Render, { scripted = true } = {}) {
       const root = await mount({ people: [] });
       expect(part(root, "empty")!.textContent).toBe("No results.");
       expect(part(root, "empty")!.getAttribute("colspan")).toBe("3");
+    });
+  });
+
+  describe.runIf(scripted)("DataTable columns", () => {
+    const both = { columnMove: true, columnResize: true };
+
+    test("draws nothing for columns that nobody can move or resize", async () => {
+      const root = await mount();
+      expect(root.querySelector("colgroup, .culmen-data-table__label")).toBe(null);
+      expect(header(root, "Name").getAttributeNames().toSorted()).toEqual([
+        "aria-sort",
+        "class",
+        "scope",
+      ]);
+    });
+
+    test("a drag of a header moves its column, and a press still sorts", async () => {
+      const onColumnOrderChange = vi.fn();
+      const root = await mount({ ...both, onColumnOrderChange });
+      await dragOnto(tool(root, "Name", "sort"), header(root, "Age"), -4);
+      expect(headers(root)).toEqual(["Role", "Age", "Name"]);
+      expect(names(root)).toEqual(["Engineer", "Admiral", "Researcher"]);
+      expect(onColumnOrderChange).toHaveBeenCalledExactlyOnceWith(
+        ["role", "age", "name"],
+        expect.objectContaining({ reason: "drag", source: "mouse" }),
+      );
+      expect(header(root, "Name").getAttribute("aria-sort")).toBe("none");
+      expect(part(root, "status")!.textContent).toBe("");
+      await userEvent.click(tool(root, "Name", "sort"));
+      await settle();
+      expect(header(root, "Name").getAttribute("aria-sort")).toBe("ascending");
+      expect(onColumnOrderChange).toHaveBeenCalledOnce();
+    });
+
+    test("marks where a dragged column lands, and Escape puts it back", async () => {
+      const onColumnOrderChange = vi.fn();
+      const root = await mount({ ...both, onColumnOrderChange });
+      const marks = () =>
+        ["Name", "Role", "Age"].map((name) => {
+          const { moving, drop } = header(root, name).dataset;
+          return moving === undefined ? drop : "moving";
+        });
+      const far = widthOf(root, "Name") * 16;
+      const release = await hold(tool(root, "Name", "sort"), far * 1.6);
+      expect(marks()).toEqual(["moving", "after", undefined]);
+      expect(headers(root)).toEqual(["Name", "Role", "Age"]);
+      await userEvent.keyboard("{Escape}");
+      await settle();
+      expect(marks()).toEqual([undefined, undefined, undefined]);
+      await release();
+      expect(headers(root)).toEqual(["Name", "Role", "Age"]);
+      expect(onColumnOrderChange).not.toHaveBeenCalled();
+      const back = await hold(header(root, "Age"), far * -2);
+      expect(marks()).toEqual(["before", undefined, "moving"]);
+      await back();
+      expect(headers(root)).toEqual(["Age", "Name", "Role"]);
+    });
+
+    test("a drag of a header's edge resizes its column without drawing a row", async () => {
+      const onColumnWidthsChange = vi.fn();
+      const onDraw = vi.fn();
+      const root = await mount({ ...both, onColumnWidthsChange, onDraw });
+      const [name, role] = [widthOf(root, "Name"), widthOf(root, "Role")];
+      onDraw.mockClear();
+      const release = await hold(tool(root, "Role", "resize"), 32);
+      expect(header(root, "Role").hasAttribute("data-resizing")).toBe(true);
+      expect(widthOf(root, "Role")).toBeCloseTo(role + 2, 0);
+      expect(widthOf(root, "Name")).toBeCloseTo(name, 0);
+      expect(onDraw).not.toHaveBeenCalled();
+      expect(onColumnWidthsChange).not.toHaveBeenCalled();
+      await release();
+      expect(header(root, "Role").hasAttribute("data-resizing")).toBe(false);
+      expect(widthOf(root, "Role")).toBeCloseTo(role + 2, 0);
+      expect(onColumnWidthsChange).toHaveBeenCalledExactlyOnceWith(
+        { name: name, role: role + 2 },
+        expect.objectContaining({ reason: "drag" }),
+      );
+      expect(part(root, "status")!.textContent).toBe("");
+    });
+
+    test("the edge follows a real pointer and never sorts, also on the last column", async () => {
+      const root = await mount(both);
+      const table = root.querySelector("table")!;
+      const before = widthOf(root, "Age");
+      await dragOnto(tool(root, "Age", "resize"), header(root, "Age"), 80);
+      const narrow = widthOf(root, "Age");
+      expect(narrow).toBeLessThan(before);
+      expect(narrow).toBeCloseTo(5, 0);
+      expect(table.getBoundingClientRect().width).toBeLessThan(570);
+      expect(header(root, "Age").getAttribute("aria-sort")).toBe("none");
+      expect(names(root)).toEqual(["Ada Lovelace", "Grace Hopper", "Alan Turing"]);
+    });
+
+    test("Escape puts the width back, and a double click gives the first one again", async () => {
+      const onColumnWidthsChange = vi.fn();
+      const root = await mount({
+        ...both,
+        onColumnWidthsChange,
+        columns: dataTableFixture.columns.map((column) => ({ ...column, width: 10 })),
+      });
+      const release = await hold(tool(root, "Name", "resize"), 48);
+      expect(widthOf(root, "Name")).toBe(13);
+      await userEvent.keyboard("{Escape}");
+      await settle();
+      expect(widthOf(root, "Name")).toBe(10);
+      await release();
+      expect(onColumnWidthsChange).not.toHaveBeenCalled();
+      await (
+        await hold(tool(root, "Name", "resize"), 48)
+      )();
+      expect(widthOf(root, "Name")).toBe(13);
+      await userEvent.dblClick(tool(root, "Name", "resize"));
+      await settle();
+      expect(widthOf(root, "Name")).toBe(10);
+      expect(onColumnWidthsChange.mock.calls.map(([widths]) => widths)).toEqual([{ name: 13 }, {}]);
+    });
+
+    test("the options button moves a column by keyboard, keeps the focus and says it", async () => {
+      const onColumnOrderChange = vi.fn();
+      const root = await mount({ ...both, onColumnOrderChange });
+      const button = tool(root, "Name", "column-options");
+      expect(button.getAttribute("aria-label")).toBe("Column options, Name");
+      expect(button.tabIndex).toBe(0);
+      expect(header(root, "Name").ariaLabel).toBe("Name");
+      for (const place of [2, 3]) {
+        button.focus();
+        await userEvent.keyboard("{Enter}");
+        await expect.poll(() => menuItem("Move right")).toBeDefined();
+        await expect.poll(() => document.activeElement?.role).toBe("menuitem");
+        await expectNoAxeViolations();
+        if (document.activeElement !== menuItem("Move right"))
+          await userEvent.keyboard("{ArrowDown}");
+        await userEvent.keyboard("{Enter}");
+        await settle();
+        expect(headers(root).indexOf("Name")).toBe(place - 1);
+        await expect.poll(() => document.activeElement).toBe(button);
+        expect(part(root, "status")!.textContent).toBe(`Name moved to column ${place} of 3`);
+      }
+      expect(onColumnOrderChange.mock.lastCall![1]).toMatchObject({
+        reason: "item-press",
+        source: "keyboard",
+      });
+      await userEvent.click(button);
+      await expect.poll(() => menuItem("Move right")?.ariaDisabled).toBe("true");
+      expect(menuItem("Move left")!.ariaDisabled).not.toBe("true");
+    });
+
+    test("the options button makes a column wider and narrower, within its limits", async () => {
+      const root = await mount({
+        columnResize: true,
+        columns: [
+          { key: "name", header: "Name", width: 12 },
+          { key: "role", header: "Role", width: 9, minWidth: 8 },
+        ],
+      });
+      await choose(root, "Name", "Make wider");
+      expect(widthOf(root, "Name")).toBe(14);
+      expect(part(root, "status")!.textContent).toBe("Name is wider");
+      await choose(root, "Name", "Reset width");
+      expect(widthOf(root, "Name")).toBe(12);
+      expect(part(root, "status")!.textContent).toBe("Name has its first width again");
+      await choose(root, "Role", "Make narrower");
+      expect(widthOf(root, "Role")).toBe(8);
+      expect(part(root, "status")!.textContent).toBe("Role is as narrow as it can be");
+      await userEvent.click(tool(root, "Role", "column-options"));
+      await expect.poll(() => menuItem("Make narrower")?.ariaDisabled).toBe("true");
+      expect(menuItem("Move left")).toBeUndefined();
+    });
+
+    test("keeps an order and widths that the app does not change or refuses", async () => {
+      const refuse = vi.fn((_: unknown, details: ChangeDetails) => details.cancel());
+      const ask = vi.fn();
+      const root = await mount({
+        ...both,
+        columnOrder: ["age", "name", "role"],
+        columnWidths: { age: 8, name: 12, role: 10 },
+        onColumnOrderChange: ask,
+        onColumnWidthsChange: ask,
+      });
+      await dragOnto(header(root, "Age"), header(root, "Role"), -4);
+      await dragOnto(tool(root, "Name", "resize"), header(root, "Role"), 40);
+      expect(ask.mock.calls.map(([value]) => value)).toEqual([
+        ["name", "role", "age"],
+        { age: 8, name: expect.closeTo(14.5, 0), role: 10 },
+      ]);
+      expect(headers(root)).toEqual(["Age", "Name", "Role"]);
+      expect(widthOf(root, "Name")).toBe(12);
+      const free = await mount({
+        ...both,
+        defaultColumnWidths: { name: 12 },
+        onColumnOrderChange: refuse,
+        onColumnWidthsChange: refuse,
+      });
+      await dragOnto(header(free, "Role"), header(free, "Name"), 4);
+      await dragOnto(tool(free, "Name", "resize"), header(free, "Role"), 40);
+      await choose(free, "Name", "Make wider");
+      expect(refuse).toHaveBeenCalledTimes(3);
+      expect(headers(free)).toEqual(["Name", "Role", "Age"]);
+      expect(widthOf(free, "Name")).toBe(12);
+      expect(part(free, "status")!.textContent).toBe("");
+    });
+
+    test("a hidden column keeps its place, and the column menu follows the order", async () => {
+      const onColumnOrderChange = vi.fn();
+      const root = await mount({
+        ...both,
+        columnChoice: true,
+        hiddenColumns: ["role"],
+        onColumnOrderChange,
+      });
+      await dragOnto(header(root, "Age"), header(root, "Name"), 4);
+      expect(headers(root)).toEqual(["Age", "Name"]);
+      expect(onColumnOrderChange.mock.lastCall![0]).toEqual(["age", "role", "name"]);
+      await userEvent.click(part(root, "columns")!);
+      await expect.poll(columnItems).toEqual(["Age", "Role", "Name"]);
+    });
+
+    test("a column can refuse to move or to resize", async () => {
+      const root = await mount({
+        ...both,
+        columns: [
+          { key: "name", header: "Name", movable: false, resizable: false },
+          { key: "role", header: "Role", resizable: false },
+          { key: "age", header: "Age" },
+        ],
+      });
+      expect(tool(root, "Name", "column-options")).toBe(null);
+      expect(tool(root, "Name", "resize")).toBe(null);
+      expect(tool(root, "Role", "resize")).toBe(null);
+      await dragOnto(header(root, "Name"), header(root, "Age"), -4);
+      expect(headers(root)).toEqual(["Name", "Role", "Age"]);
+      await dragOnto(header(root, "Age"), header(root, "Name"), 4);
+      expect(headers(root)).toEqual(["Name", "Age", "Role"]);
+      await userEvent.click(tool(root, "Role", "column-options"));
+      await expect.poll(() => menuItem("Move left")).toBeDefined();
+      expect(menuItem("Make wider")).toBeUndefined();
+    });
+
+    test("a drag of a header is no drag of the text that is selected", async () => {
+      const root = await mount(both);
+      const name = header(root, "Name");
+      const dragText = () =>
+        name.dispatchEvent(new DragEvent("dragstart", { bubbles: true, cancelable: true }));
+      const drop = await hold(name, 300);
+      expect(dragText()).toBe(false);
+      await drop();
+      expect(dragText()).toBe(true);
+    });
+
+    test("a finger resizes from the edge, but does not drag the header", async () => {
+      const root = await mount(both);
+      await (
+        await hold(header(root, "Name"), 300, "touch")
+      )();
+      expect(headers(root)).toEqual(["Name", "Role", "Age"]);
+      const before = widthOf(root, "Name");
+      await (
+        await hold(tool(root, "Name", "resize"), -48, "touch")
+      )();
+      expect(widthOf(root, "Name")).toBeCloseTo(before - 3, 0);
+    });
+
+    test("flips both drags in a right-to-left page", async () => {
+      document.documentElement.dir = "rtl";
+      try {
+        const root = await mount(both);
+        const before = widthOf(root, "Name");
+        await (
+          await hold(tool(root, "Name", "resize"), -32)
+        )();
+        expect(widthOf(root, "Name")).toBeCloseTo(before + 2, 0);
+        await (
+          await hold(header(root, "Name"), -320)
+        )();
+        expect(headers(root)).not.toEqual(["Name", "Role", "Age"]);
+        expect(headers(root).indexOf("Name")).toBeGreaterThan(0);
+      } finally {
+        document.documentElement.removeAttribute("dir");
+      }
+    });
+
+    test("fills its frame while a column has no width, and scrolls when they do not fit", async () => {
+      const fits = [
+        { columnWidths: {}, width: 36, scrolls: false },
+        { columnWidths: { name: 20 }, width: 36, scrolls: false },
+        { columnWidths: { name: 24 }, width: 40, scrolls: true },
+        { columnWidths: { name: 6, role: 6, age: 6 }, width: 18, scrolls: false },
+      ];
+      for (const { columnWidths, width, scrolls } of fits) {
+        const root = await mount({ columnResize: true, columnWidths });
+        const frame = part(root, "scroll")!;
+        expect(root.querySelector("table")!.getBoundingClientRect().width / 16).toBeCloseTo(width);
+        expect(frame.scrollWidth > frame.clientWidth).toBe(scrolls);
+      }
+    });
+
+    test("selection, details, nested rows, totals and groups follow the columns", async () => {
+      const root = await mount({
+        ...both,
+        selectable: true,
+        nested: true,
+        totals: true,
+        groupBy: "role",
+        stickyHeader: true,
+        defaultColumnOrder: ["role", "age", "name"],
+      });
+      expect(root.querySelectorAll("col")).toHaveLength(4);
+      expect(getComputedStyle(header(root, "Name")).position).toBe("sticky");
+      expect(shownNames(root)).toEqual(["Lead", "Lead"]);
+      expect(root.querySelector("tfoot tr")!.textContent).toBe("Total110");
+      const box = boxOf(root, "Lead");
+      expect(box.ariaLabel).toBe("Select Ada");
+      expect(right(box)).toBeLessThanOrEqual(right(box.closest("td")!));
+      await dragOnto(header(root, "Name"), header(root, "Role"), 4);
+      expect(shownNames(root)).toEqual(["Ada", "Edsger"]);
+      expect(root.querySelector("tfoot tr")!.textContent).toBe("Total110");
+      await openAll(root, "Ada");
+      expect(shownNames(root)).toEqual(["Ada", "Grace", "Bea", "Edsger"]);
+    });
+
+    test("keeps placeholder rows in the new order while rows load", async () => {
+      const root = await mount({
+        ...both,
+        people: [],
+        loading: true,
+        defaultColumnOrder: ["age"],
+      });
+      const row = root.querySelector(".culmen-data-table__skeleton-row")!;
+      expect([...row.children].map((cell) => (cell as HTMLElement).dataset["align"])).toEqual([
+        "end",
+        undefined,
+        undefined,
+      ]);
+    });
+
+    test("never shrinks a column that shows wider than the widest width", async () => {
+      const root = await mount(
+        {
+          columnResize: true,
+          columns: [
+            { key: "name", header: "Name" },
+            { key: "role", header: "Role", width: 8 },
+          ],
+        },
+        "inline-size: 90rem",
+      );
+      const shown = widthOf(root, "Name");
+      expect(shown).toBeGreaterThan(60);
+      await choose(root, "Name", "Make wider");
+      expect(widthOf(root, "Name")).toBeCloseTo(shown, 0);
+      expect(part(root, "status")!.textContent).toBe("Name is as wide as it can be");
+      await (
+        await hold(tool(root, "Name", "resize"), -32)
+      )();
+      expect(widthOf(root, "Name")).toBeCloseTo(shown - 2, 0);
+    });
+
+    test("says that a column at its narrowest is as narrow as it can be", async () => {
+      const root = await mount({
+        columnResize: true,
+        columns: [{ key: "name", header: "Name", minWidth: 40 }],
+      });
+      expect(widthOf(root, "Name")).toBe(40);
+      await choose(root, "Name", "Make narrower");
+      expect(part(root, "status")!.textContent).toBe("Name is as narrow as it can be");
+    });
+
+    test("shows a width from the app no narrower than the column allows", async () => {
+      const root = await mount({
+        columnResize: true,
+        columns: [
+          { key: "name", header: "Name", minWidth: 6 },
+          { key: "role", header: "Role", width: 9 },
+        ],
+        columnWidths: { name: 1 },
+      });
+      expect(widthOf(root, "Name")).toBe(6);
+    });
+
+    test("moves a column the way the menu says in a right-to-left page", async () => {
+      document.documentElement.dir = "rtl";
+      try {
+        const root = await mount(both);
+        await userEvent.click(tool(root, "Name", "column-options"));
+        await expect.poll(() => menuItem("Move left")).toBeDefined();
+        const moves = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].slice(0, 2);
+        expect(moves.map(({ textContent, ariaDisabled }) => [textContent, ariaDisabled])).toEqual([
+          ["Move left", expect.not.stringMatching("true")],
+          ["Move right", "true"],
+        ]);
+        await userEvent.keyboard("{Escape}");
+        await expect.poll(() => menuItem("Move left")).toBeUndefined();
+        const x = () => header(root, "Name").getBoundingClientRect().x;
+        const before = x();
+        await choose(root, "Name", "Move left");
+        expect(x()).toBeLessThan(before);
+      } finally {
+        document.documentElement.removeAttribute("dir");
+      }
+    });
+
+    test("shows the options button and the edge on hover and on focus", async () => {
+      const root = await mount(both);
+      const button = tool(root, "Role", "column-options");
+      const opacity = () =>
+        [button, tool(root, "Role", "resize")].map((element) => getComputedStyle(element).opacity);
+      const text = () => part(root, "label")!.getBoundingClientRect().x;
+      const at = text();
+      await userEvent.unhover(document.body);
+      await expect.poll(opacity).toEqual(["0", "0"]);
+      await userEvent.hover(header(root, "Role"));
+      await expect.poll(opacity).toEqual(["1", "1"]);
+      expect(text()).toBe(at);
+      await userEvent.unhover(header(root, "Role"));
+      button.focus();
+      await expect.poll(opacity).toEqual(["1", "1"]);
+      const { width, height } = button.getBoundingClientRect();
+      expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
     });
   });
 
