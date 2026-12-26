@@ -42,3 +42,28 @@ export const UsageBudget: Story = {
     tone: "success",
   },
 };
+
+export const Gauge: Story = {
+  render: () => (
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        justifyContent: "space-between",
+        gap: "1rem",
+        inlineSize: "20rem",
+        maxInlineSize: "100%",
+      }}
+    >
+      <Meter shape="arc" label="Storage used" value={40} />
+      <Meter
+        shape="arc"
+        label="Spent this month"
+        value={41.8}
+        max={50}
+        format={{ style: "currency", currency: "USD" }}
+        tone="warning"
+      />
+    </div>
+  ),
+};

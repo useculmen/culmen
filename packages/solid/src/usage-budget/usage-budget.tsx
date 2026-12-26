@@ -5,7 +5,7 @@ import { Meter, type MeterRootProps } from "../meter/meter.tsx";
 
 export interface UsageBudgetProps extends Omit<
   MeterRootProps,
-  "children" | "value" | "min" | "max" | "format" | "getValueLabel" | "locale" | "tone"
+  "children" | "value" | "min" | "max" | "format" | "getValueLabel" | "locale" | "tone" | "shape"
 > {
   label: string;
   used: number;

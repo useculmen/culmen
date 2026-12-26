@@ -17,8 +17,15 @@ import type {
   MeterValueProps,
 } from "./types.ts";
 
-export function Root({ tone = "neutral", className, ...rest }: MeterRootProps) {
-  return <MeterRoot {...rest} className={classes("culmen-meter", className)} data-tone={tone} />;
+export function Root({ tone = "neutral", shape = "bar", className, ...rest }: MeterRootProps) {
+  return (
+    <MeterRoot
+      {...rest}
+      className={classes("culmen-meter", className)}
+      data-tone={tone}
+      data-shape={shape}
+    />
+  );
 }
 
 export function Label({ className, ...rest }: MeterLabelProps) {
