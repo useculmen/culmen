@@ -1,0 +1,41 @@
+import type { MessageGroup } from "../translate.ts";
+
+export const formMessages = {
+  "form.submit": "Save",
+  "form.continue": "Continue",
+  "form.back": "Back",
+  "form.saving": "Saving",
+  "form.saved": "Saved",
+  "form.notSaved": "Not saved",
+  "form.waiting": "Not saved yet. Fill in {fields} first.",
+  "form.failed": "This was not saved. Check your connection, then try again.",
+  "form.conflict":
+    "Someone else changed this while you were editing. Your changes are not saved yet.",
+  "form.conflictBy": "{by} changed this while you were editing. Your changes are not saved yet.",
+  "form.theirs": "Their answer: {value}",
+  "form.useTheirs": "Use theirs",
+  "form.keepMine": "Keep mine",
+  "form.change": "Change",
+  "form.changeStep": "Change {step}",
+  "form.firstDay": "First day",
+  "form.lastDay": "Last day",
+  "form.problemAt": "{label}: {problem}",
+  "form.cell": "{row}, {label}",
+  "form.row": "{name} {number}",
+  "form.entry": "Entry",
+  "form.addRow": "Add entry",
+  "form.empty": "No answer",
+  "form.yes": "Yes",
+  "form.no": "No",
+  "form.hidden": "Not shown",
+  "form.problem.range": "Choose the first and the last day",
+  "form.problem.order": "Choose a last day that is not before the first",
+  "form.problem.fewRows": {
+    one: "Add at least {count} entry",
+    other: "Add at least {count} entries",
+  },
+  "form.problem.manyRows": {
+    one: "Keep at most {count} entry",
+    other: "Keep at most {count} entries",
+  },
+} as const satisfies MessageGroup;

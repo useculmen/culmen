@@ -80,3 +80,20 @@ test("says how large a whole number can be", () => {
     "Enter 9,007,199,254,740,991 or less",
   );
 });
+
+test("a field can say in its own words what is wrong", () => {
+  const field: FormField = {
+    name: "x",
+    label: "X",
+    type: "choice",
+    options,
+    required: true,
+    problems: { missing: "Choose a team.", choose: "That team is gone." },
+  };
+  const t = translateGroup(requestFormMessages);
+  expect(describeFormProblem(formProblem(field, undefined)!, t)).toBe("Choose a team.");
+  expect(describeFormProblem(formProblem(field, "c")!, t)).toBe("That team is gone.");
+  expect(describeFormProblem(formProblem({ ...field, problems: {} }, undefined)!, t)).toBe(
+    "Choose an answer",
+  );
+});

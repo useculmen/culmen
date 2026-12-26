@@ -15,6 +15,18 @@ export {
 export { closeTab } from "./tab-close.ts";
 export { watchClipboard } from "./focused-clipboard.ts";
 export { enterChatPanel, leaveChatPanel, watchChatPanel } from "./chat-panel.ts";
+export {
+  enteredBefore,
+  focusedName,
+  hasFocusIn,
+  isPickingIn,
+  keepPress,
+  refusalIn,
+  refusalsIn,
+  sendsOnEnter,
+  setRefusal,
+  showText,
+} from "./form-inputs.ts";
 
 if (typeof document !== "undefined") {
   sourceOf();
