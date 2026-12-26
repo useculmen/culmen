@@ -21,6 +21,8 @@ import { RadioGroup } from "./radio-group/index.ts";
 import { FileUpload } from "./file-upload/index.ts";
 import { RangeSlider } from "./range-slider/index.ts";
 import { TimeField } from "./time-field/index.ts";
+import { DateTimeField } from "./date-time-field/index.ts";
+import { TreeSelect } from "./tree-select/index.ts";
 import { SegmentedControl } from "./segmented-control/index.ts";
 import { Listbox } from "./listbox/index.ts";
 import { SignaturePad } from "./signature-pad/index.ts";
@@ -57,6 +59,8 @@ describeAppIds({
   SignaturePad: show(<SignaturePad {...appIdProps} />),
   RangeSlider: show(<RangeSlider {...appIdProps} />),
   TimeField: show(<TimeField {...appIdProps} />),
+  DateTimeField: show(<DateTimeField {...appIdProps} />),
+  TreeSelect: show(<TreeSelect {...appIdProps} items={[{ value: "work", label: "Work" }]} />),
   FileUpload: show(<FileUpload {...appIdProps} />),
   Rating: show(<Rating {...appIdProps} />),
 });

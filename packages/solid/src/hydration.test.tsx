@@ -5,6 +5,7 @@ import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { commands } from "vitest/browser";
 import preview from "../.storybook/preview.ts";
 import * as checkboxGroup from "./checkbox-group/checkbox-group.stories.tsx";
+import * as dateTimeField from "./date-time-field/date-time-field.stories.tsx";
 import { PageHeader } from "./page-header/page-header.tsx";
 import * as pageHeader from "./page-header/page-header.stories.tsx";
 import * as times from "./time/time.stories.tsx";
@@ -118,6 +119,30 @@ const served = async (path: string, name: string) => {
   host.innerHTML = html;
   return host;
 };
+
+test.each([
+  ["untouched", undefined, "2026-10-14T13:30:00.000Z"],
+  ["with a date typed before it hydrated", "10/15/2026", undefined],
+])("a server that does not know the time zone shows no wrong time, %s", async (_, typed, sent) => {
+  const path = "./date-time-field/date-time-field.stories.tsx";
+  const Story = composeStories(dateTimeField).BrowserTimeZone as () => JSX.Element;
+  const parent = document.body.appendChild(document.createElement("form"));
+  const host = await served(path, "BrowserTimeZone");
+  parent.append(host);
+  const [date, hour] = host.querySelectorAll<HTMLInputElement>("input");
+  expect([date!.value, hour!.value]).toEqual(["", ""]);
+  expect(parent.checkValidity()).toBe(true);
+  expect(new FormData(parent).get("start")).toBe("2026-10-14T13:30:00.000Z");
+  if (typed) date!.value = typed;
+  dispose = hydrate(() => <Story />, host);
+  flush();
+  const local = new Date("2026-10-14T13:30:00.000Z");
+  if (typed) local.setDate(15);
+  const shown = `10/${local.getDate()}/2026`;
+  await expect.poll(() => host.querySelector("input")!.value).toBe(typed ?? shown);
+  await expect.poll(() => host.querySelectorAll("input")[1]!.value).not.toBe("");
+  await expect.poll(() => new FormData(parent).get("start")).toBe(sent ?? local.toISOString());
+});
 
 test("a hydrated page header moves no focus", async () => {
   const other = document.body.appendChild(document.createElement("div"));

@@ -23,6 +23,8 @@ const changesAfterMount: Record<string, string> = {
   ".culmen-mcp-app-frame__app": "loads the app once the page listens to it",
   ".culmen-time":
     "is drawn again in the language, time zone and clock of the browser once it has mounted",
+  ".culmen-date-time-field[aria-busy]":
+    "shows its value once the time zone of the browser is known",
   ".culmen-message-feed": "shows the turns that fit its measured height, scrolled to the end",
   ".culmen-comment-layer__marks, .culmen-comment-layer__picks":
     "stand on parts of the app, which it can only measure in the browser",
