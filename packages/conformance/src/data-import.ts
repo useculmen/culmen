@@ -64,6 +64,12 @@ const heard = (what: RegExp) =>
     .map(({ text }) => text)
     .filter((text) => what.test(text));
 
+const replacing = (value: string) => {
+  const select = page.getByRole("combobox", { name: `Replace ${value} with` });
+  const button = () => select.element().closest("li")!.querySelector("button")!;
+  return { select, button };
+};
+
 const csv = (rows: number) =>
   ["Name,Email", ...Array.from({ length: rows }, (_, at) => `Row ${at},row${at}@example.com`)].join(
     "\n",
@@ -383,9 +389,19 @@ export function describeDataImport(render: Render, isLive = false) {
   });
 
   describe("DataImport fixes rows", () => {
-    test("replaces every cell with the same wrong choice at once", async () => {
+    test("replaces every cell with the same wrong choice when Replace all is pressed", async () => {
       await open(mixedCustomers, ["next"]);
-      await page.getByRole("combobox", { name: "Replace Bharat with" }).selectOptions("India");
+      const { select, button } = replacing("Bharat");
+      await expect.element(select).toBeVisible();
+      expect(button().disabled).toBe(true);
+      (select.element() as HTMLSelectElement).focus();
+      await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+      expect(document.activeElement).toBe(select.element());
+      await select.selectOptions("India");
+      expect(counts()).toEqual(["2 rows are ready", "4 rows have a problem"]);
+      await userEvent.keyboard("{Tab}");
+      expect(document.activeElement).toBe(button());
+      await userEvent.keyboard("{Enter}");
       await expect
         .element(page.getByRole("combobox", { name: "Replace Bharat with" }))
         .not.toBeInTheDocument();
@@ -413,7 +429,8 @@ export function describeDataImport(render: Render, isLive = false) {
       await userEvent.dblClick(cell("omar.haddad.example")!);
       await userEvent.keyboard("{Control>}a{/Control}omar@haddad.example{Enter}");
       await expect.poll(() => cell("omar.haddad.example")).toBeUndefined();
-      await page.getByRole("combobox", { name: "Replace Bharat with" }).selectOptions("India");
+      await replacing("Bharat").select.selectOptions("India");
+      replacing("Bharat").button().click();
       await expect.poll(counts).toEqual(["4 rows are ready", "2 rows have a problem"]);
       await expect.poll(() => cell("omar@haddad.example")).toBeDefined();
       expect(cell("omar@haddad.example")!.querySelector("mark")).toBeNull();

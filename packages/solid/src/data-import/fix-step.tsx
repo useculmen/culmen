@@ -17,49 +17,42 @@ export const loadRowsSoon = () => void loadRows().catch(() => undefined);
 
 function Replace(props: { replacement: ImportReplacement }) {
   const { session, t, isDisabled } = useImport();
-  const [text, setText] = createSignal("");
+  const [next, setNext] = createSignal("");
   const label = () =>
     t("dataImport.replaceWith", { value: props.replacement.text || t("dataImport.blank") });
-  const replace = (next: string) =>
-    session.replaceAll(props.replacement.field, props.replacement.text, next);
+  const replace = () => session.replaceAll(props.replacement.field, props.replacement.text, next());
   return (
     <li class="culmen-data-import__replace">
       <Show
         when={props.replacement.options}
         fallback={
-          <>
-            <TextField
-              label={label()}
-              value={text()}
-              disabled={isDisabled()}
-              onValueChange={setText}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter" || event.isComposing || text() === "") return;
-                event.preventDefault();
-                replace(text());
-              }}
-            />
-            <Button
-              variant="outline"
-              disabled={isDisabled() || text() === ""}
-              onClick={() => replace(text())}
-            >
-              {t("dataImport.replace")}
-            </Button>
-          </>
+          <TextField
+            label={label()}
+            value={next()}
+            disabled={isDisabled()}
+            onValueChange={setNext}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || event.isComposing || next() === "") return;
+              event.preventDefault();
+              replace();
+            }}
+          />
         }
       >
         {(options) => (
           <NativeSelect
             label={label()}
-            value=""
+            value={next()}
             placeholder={t("dataImport.choose")}
             disabled={isDisabled()}
             items={options()}
-            onValueChange={replace}
+            onValueChange={setNext}
           />
         )}
       </Show>
+      <Button variant="outline" disabled={isDisabled() || next() === ""} onClick={replace}>
+        {t("dataImport.replace")}
+      </Button>
     </li>
   );
 }
