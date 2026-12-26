@@ -14,12 +14,13 @@ body {
   gap: var(--culmen-space-2);
   box-sizing: border-box;
   min-block-size: var(--culmen-space-12);
-  padding: var(--culmen-space-1) var(--culmen-space-4);
+  padding: var(--culmen-space-1) var(--culmen-space-3);
   border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
 }
 
 .grow {
   flex: 1;
+  min-inline-size: 0;
 }
 
 .one-line :is(td, th) {

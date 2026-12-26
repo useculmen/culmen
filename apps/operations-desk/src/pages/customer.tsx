@@ -69,8 +69,18 @@ export function CustomerPage(props: { customer: Customer }) {
               title="Contact"
               items={[
                 { term: "Email", details: props.customer.email },
+                { term: "Phone", details: props.customer.phone },
                 { term: "City", details: props.customer.city },
-              ]}
+                { term: "Country", details: props.customer.country },
+                {
+                  term: "Customer since",
+                  details: props.customer.joined && showDay(props.customer.joined),
+                },
+                {
+                  term: "Yearly spend",
+                  details: props.customer.spend !== undefined && showMoney(props.customer.spend),
+                },
+              ].filter(({ details }) => details)}
             />
             <Card>
               <Stat.Root>

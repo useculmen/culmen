@@ -1,5 +1,4 @@
-import type { ActivityEntry } from "@culmen/core";
-import { showDay } from "./format.ts";
+import type { HistoryActor, HistoryEntry } from "@culmen/core/engines/history";
 
 export const statuses = ["To pack", "Packed", "Shipped", "Delivered", "Cancelled"] as const;
 export const deliveries = ["Standard", "Express", "Pickup"] as const;
@@ -33,6 +32,10 @@ export interface Customer {
   name: string;
   email: string;
   city: string;
+  phone?: string;
+  country?: string;
+  spend?: number;
+  joined?: string;
 }
 
 const products = [
@@ -100,19 +103,29 @@ export const sampleOrders = (): Order[] =>
 
 const steps = ["To pack", "Packed", "Shipped", "Delivered"] as const;
 
-export const sampleHistory = ({ status, customer, packer, placed }: Order): ActivityEntry[] => {
-  const time = showDay(placed);
-  if (status === "Cancelled")
-    return [
-      { title: `${customer} placed the order`, time },
-      { title: "The order was cancelled", tone: "danger" },
-    ];
-  const reached = steps.indexOf(status);
+const carrier: HistoryActor = { kind: "app", id: "carrier", name: "Carrier" };
+
+const daysAfter = (date: string, days: number) =>
+  new Date(Date.parse(date) + days * dayLength).toISOString().slice(0, 10);
+
+export const sampleHistory = (order: Order): HistoryEntry[] => {
+  const { status, customerId, customer, packer, placed } = order;
+  const buyer: HistoryActor = { kind: "person", id: customerId, name: customer };
+  const by: Partial<Record<Status, HistoryActor>> = { Cancelled: buyer, Delivered: carrier };
+  const reached =
+    status === "Cancelled"
+      ? (["To pack", status] as const)
+      : steps.slice(0, steps.indexOf(status) + 1);
+  const moves = reached.slice(1).map((after, at) => ({
+    id: after,
+    time: daysAfter(placed, at + 1),
+    by: by[after] ?? { kind: "person" as const, id: packer, name: packer },
+    changes: [{ field: "status", before: reached[at], after }],
+    canRestore: after !== "Cancelled",
+  }));
   return [
-    { title: `${customer} placed the order`, time },
-    { title: "Payment received", time, tone: "success" as const },
-    ...(reached >= 1 ? [{ title: `${packer} packed the order` }] : []),
-    ...(reached >= 2 ? [{ title: "The parcel was shipped" }] : []),
-    ...(reached >= 3 ? [{ title: "The parcel was delivered", tone: "success" as const }] : []),
+    ...moves.toReversed(),
+    ...(status === "Cancelled" ? [] : [{ id: "paid", time: placed, summary: "Payment received" }]),
+    { id: "placed", time: placed, by: buyer, summary: "Placed the order" },
   ];
 };
