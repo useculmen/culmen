@@ -1,23 +1,39 @@
 import { attributeChange, createChange, type ChangeDetails } from "../../change.ts";
-import type { TimeCalendar } from "./calendar.ts";
-import {
-  moveEvent,
-  type EventMove,
-  type EventMoveRequest,
-  type ScheduleChangeDetails,
-  type ScheduledEvent,
+import { readTime } from "./calendar.ts";
+import type { MovedEvents } from "./move-plain.ts";
+import type { Zone } from "./repeat.ts";
+import type {
+  EventMove,
+  EventMoveRequest,
+  RepeatScope,
+  ScheduleChangeDetails,
+  ScheduledEvent,
 } from "./schedule.ts";
 
 export type EventChangeAnswer = "moved" | "same" | "refused" | "asks";
 
-export const changeEvents = <T extends ScheduledEvent>(
+export interface RepeatQuestion {
+  request: EventMoveRequest;
+  scopes: readonly RepeatScope[];
+}
+
+export interface EventsChange<T extends ScheduledEvent> {
+  answer: EventChangeAnswer;
+  events: readonly T[];
+  move?: EventMove;
+  question?: RepeatQuestion;
+}
+
+export type OnEventsChange<T extends ScheduledEvent> =
+  | ((events: T[], details: ScheduleChangeDetails) => void)
+  | undefined;
+
+export const offerMove = <T extends ScheduledEvent>(
   events: readonly T[],
-  request: EventMoveRequest | undefined,
+  result: MovedEvents<T> | undefined,
   details: ChangeDetails,
-  zone: Pick<TimeCalendar, "timeZone">,
-  onChange: ((events: T[], details: ScheduleChangeDetails) => void) | undefined,
-): { answer: EventChangeAnswer; events: readonly T[]; move?: EventMove } => {
-  const result = request && moveEvent(events, request, zone);
+  onChange: OnEventsChange<T>,
+): EventsChange<T> => {
   if (!result) return { answer: "same", events };
   let asks = false;
   const ask = () => {
@@ -35,13 +51,22 @@ export const changeEvents = <T extends ScheduledEvent>(
 };
 
 export const landedEvent = <T extends ScheduledEvent>(
-  event: T | undefined,
-  { from }: EventMove,
-): T | undefined =>
-  event &&
-  (event.start !== from.start || event.end !== from.end || event.resource !== from.resource)
-    ? event
-    : undefined;
+  events: readonly T[],
+  { event, added, scope, from, to }: EventMove,
+  zone: Zone,
+): T | undefined => {
+  const id = added ?? event;
+  const own = events.find((entry) => entry.id === id);
+  if (own)
+    return scope !== undefined ||
+      own.start !== from.start ||
+      own.end !== from.end ||
+      own.resource !== from.resource
+      ? own
+      : undefined;
+  const start = readTime(to.start, zone);
+  return events.find((entry) => entry.series === id && readTime(entry.start, zone) === start);
+};
 
 export const pressChange = (event: MouseEvent) =>
   createChange("press", { source: event.detail === 0 ? "keyboard" : "mouse", event });

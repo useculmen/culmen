@@ -81,6 +81,7 @@ import { RunTimeline, type RunTimelineProps } from "./run-timeline/run-timeline.
 import { RunTree, type RunTreeProps } from "./run-tree/run-tree.tsx";
 import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { PeriodPicker } from "./period-picker/period-picker.tsx";
+import { RepeatField } from "./repeat-field/repeat-field.tsx";
 import { Rating } from "./rating/rating.tsx";
 import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
 import { SignaturePad } from "./signature-pad/signature-pad.tsx";
@@ -521,6 +522,16 @@ start();`)}
     shown: value,
     ...view((change) => (
       <ColorPicker label="Color" defaultValue="#0ea5e9" onValueChange={change} />
+    )),
+  },
+  {
+    name: "RepeatField",
+    reason: "item-press",
+    source: "keyboard",
+    act: pickLast,
+    shown: value,
+    ...view((change) => (
+      <RepeatField label="Repeats" defaultValue="FREQ=DAILY" onValueChange={change} />
     )),
   },
   {

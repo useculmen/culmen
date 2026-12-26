@@ -17,6 +17,11 @@ export default defineSpec({
     "Times without an offset are on the clock of timeZone, which is the time zone of the browser unless it is set. On the server it is UTC, so set it when the page is drawn there. A move writes the new times the way the booking had them",
     "Every way to move a booking makes one change, which says where it was and where it goes. The app can refuse it, or call ask on the change when it has a question first, and make the change itself once that is answered. editable turns moving off, for all bookings or for some",
     "Pressing a booking opens it with its times, its row and a form to change them. Return more content, such as a link to its page, from children, which also gets a way to close it. onEventPress hears the press first, and canceling it keeps the app free to show something else",
+    "A booking with repeat, a rule of RFC 5545 such as FREQ=WEEKLY;BYDAY=TU, shows each time it happens. It keeps its clock time when summer time starts or ends, in its own timeZone or else in the one of the timeline. except leaves out occurrences by their start, and another booking with series and occurrence replaces one",
+    "Moving an occurrence asks which ones change: only this one, this and later ones, or all of them. Only the choices that keep the others in place are offered, and a single one is taken without asking. The app then gets one change, whose scope says what the person chose.",
+    "Stopping a repeat for this and later ones, or for all of them, also removes the bookings that had replaced one of those",
+    "Set repeatable to let people set, change and stop a repeat in the form",
+    "A rule it cannot read, or a timeZone it does not know, shows the booking once, at its start, says so in its details and does not move",
     "A booking with keepsLength moves without changing its length, and its form asks only for the start",
     "A finger scrolls the timeline instead of dragging a booking, so on a touch screen a booking moves with its form",
     "resourceLabel names the rows, such as Team or Rooms. Return more for a row, such as an Avatar beside the name, from resourceContent",
@@ -69,6 +74,8 @@ export default defineSpec({
     toolbar: "More controls at the end of the toolbar",
     onEventPress:
       "Runs with the event when it is pressed, before its details open; cancel the details to keep them closed",
+    repeatable:
+      "Whether people can set, change and stop a repeat in the form of a booking; default false",
   },
   spoken: {
     "Another period shows": { says: { holds: "The period" }, priority: "next", level: "quiet" },

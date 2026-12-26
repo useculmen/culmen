@@ -256,6 +256,32 @@ test("an event goes back when the app takes a move but never stores it", async (
   await expect.poll(label, { timeout: 3000 }).toContain("Mar 23");
 });
 
+test("the agenda draws only the event that changed", async () => {
+  const host = document.body.appendChild(document.createElement("div"));
+  const { dispose, set } = mountWith(
+    defaultEvents,
+    (events) => <Scheduler {...schedulerFixture} events={events} view="agenda" />,
+    host,
+  );
+  onTestFinished(() => {
+    dispose();
+    host.remove();
+  });
+  const part = (id: string) => host.querySelector(`[data-span-id="${id}"]`)!;
+  const [standup, lunch] = [part("standup"), part("lunch")];
+  const drawn = await componentsDrawn(() =>
+    set(
+      defaultEvents.map((event) =>
+        event.id === "standup" ? { ...event, title: "Daily" } : { ...event },
+      ),
+    ),
+  );
+  expect(drawn.filter((name) => name === "AgendaItem")).toHaveLength(1);
+  expect(part("standup")).toBe(standup);
+  expect(standup.textContent).toBe("9:00 – 9:30 AM Daily");
+  expect(part("lunch")).toBe(lunch);
+});
+
 const { timeZone: _, ...ownFixture } = schedulerFixture;
 
 const showFixture = (
@@ -313,4 +339,27 @@ test("the app can show an event in its own way, or close what it added", async (
   await expect.poll(dialog).toBeNull();
   await userEvent.click(part("lunch"));
   expect(dialog()).toBeNull();
+});
+const repeating: ScheduledEvent[] = [
+  { ...defaultEvents[1]!, repeat: "FREQ=WEEKLY" },
+  defaultEvents[3]!,
+];
+
+test("a change that the app took back stays out of the next one", async () => {
+  const onEventsChange = vi.fn<(next: ScheduledEvent[]) => void>((next) => setEvents(next));
+  const { host, part, setEvents } = show(repeating, onEventsChange);
+  const button = (label: string) =>
+    [...host.querySelectorAll("button")].find(({ textContent }) => textContent === label);
+  part("standup@2027-03-22T09:00").focus();
+  await userEvent.keyboard(" {ArrowDown} ");
+  await expect.poll(() => button("All of them")).toBeTruthy();
+  await userEvent.click(button("All of them")!);
+  await expect.poll(() => part("standup@2027-03-22T09:15")).not.toBeNull();
+  setEvents(repeating);
+  await expect.poll(() => part("standup@2027-03-22T09:00")).not.toBeNull();
+  part("lunch").focus();
+  await userEvent.keyboard(" {ArrowDown} ");
+  expect(onEventsChange).toHaveBeenCalledTimes(2);
+  expect(onEventsChange.mock.calls[1]![0][0]).toBe(repeating[0]);
+  expect(part("standup@2027-03-22T09:00")).not.toBeNull();
 });

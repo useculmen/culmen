@@ -1,16 +1,21 @@
 "use client";
 
-import { schedulerMessages } from "@culmen/core";
+import { repeatMessages, schedulerMessages } from "@culmen/core";
 import {
+  describeRepeat,
   eventFields,
   eventOwner,
   readEventForm,
+  readRepeat,
+  repeatClock,
+  repeatInForm,
   type EventChangeAnswer,
   type EventEdits,
   type EventField,
   type EventMoveRequest,
   type ScheduledEvent,
   type ScheduleResource,
+  type Weekday,
 } from "@culmen/core/engines/time";
 import { createPopoverController } from "@ui-sdk/core/popover";
 import { useEffect, useState, type ReactNode, type SubmitEvent } from "react";
@@ -20,15 +25,19 @@ import { useMessages } from "../locale/locale.tsx";
 import { ignoreHeldPress } from "../moving.ts";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { Content, Description, Root, Title } from "../popover/popover.tsx";
+import type { RepeatField as RepeatFieldType } from "../repeat-field/repeat-field.tsx";
 import { TimeField } from "../time-field/time-field.tsx";
 
 export interface SchedulerEditorProps {
   event: ScheduledEvent;
   when: string;
   anchor: HTMLElement;
-  returnTo: () => HTMLElement | undefined;
+  returnTo: (anchor: HTMLElement) => HTMLElement | undefined;
   timeZone: string;
   isEditable: boolean;
+  series: ScheduledEvent | undefined;
+  RepeatField: typeof RepeatFieldType | undefined;
+  weekStartsOn: Weekday;
   resources: readonly ScheduleResource[] | undefined;
   resourceLabel: string | undefined;
   onMove: (request: EventMoveRequest, event: Event) => EventChangeAnswer;
@@ -43,6 +52,9 @@ export function SchedulerEditor({
   returnTo,
   timeZone,
   isEditable,
+  series,
+  RepeatField,
+  weekStartsOn,
   resources,
   resourceLabel,
   onMove,
@@ -50,6 +62,7 @@ export function SchedulerEditor({
   children,
 }: SchedulerEditorProps) {
   const { t, locale } = useMessages(schedulerMessages);
+  const { t: words } = useMessages(repeatMessages);
   const [controller] = useState(() => createPopoverController());
   useEffect(() => {
     let isMounted = true;
@@ -69,6 +82,14 @@ export function SchedulerEditor({
     error: problem ? t(`scheduler.${problem}`) : undefined,
   };
   const language = locale === undefined ? {} : { locale };
+  const zone = { timeZone };
+  const rule = series && event.repeat === undefined ? readRepeat(series.repeat!) : undefined;
+  const said =
+    !series || (isEditable && RepeatField)
+      ? undefined
+      : rule
+        ? describeRepeat(rule, words, { ...language, ...repeatClock(series, zone) })
+        : t("scheduler.repeatUnknown");
   const set = (name: EventField) => (value: string | null) => {
     if (value === null) return;
     setProblem(null);
@@ -91,10 +112,11 @@ export function SchedulerEditor({
         className="culmen-scheduler__editor"
         onKeyDown={ignoreHeldPress}
         anchor={anchor}
-        finalFocus={() => (anchor.isConnected ? anchor : (returnTo() ?? null))}
+        finalFocus={() => returnTo(anchor) ?? null}
       >
         <Title>{event.title}</Title>
         <Description>{when}</Description>
+        {said && <p className="culmen-scheduler__rule">{said}</p>}
         {children?.(() => void controller.close())}
         {fields && (
           <form className="culmen-scheduler__form" onSubmit={submit}>
@@ -145,6 +167,20 @@ export function SchedulerEditor({
                   />
                 )}
               </>
+            )}
+            {RepeatField && (
+              <RepeatField
+                className="culmen-scheduler__repeat"
+                size="sm"
+                label={t("scheduler.repeat")}
+                {...language}
+                {...repeatInForm(event, series, edits, zone)}
+                weekStartsOn={weekStartsOn}
+                onValueChange={(repeat) => {
+                  setProblem(null);
+                  setEdits((current) => ({ ...current, repeat }));
+                }}
+              />
             )}
             <Button type="submit" size="sm">
               {t("scheduler.save")}

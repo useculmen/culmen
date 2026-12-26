@@ -20,6 +20,7 @@ import { Listbox } from "./listbox/listbox.tsx";
 import { NativeSelect } from "./native-select/native-select.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
 import { PeriodPicker } from "./period-picker/period-picker.tsx";
+import { RepeatField } from "./repeat-field/repeat-field.tsx";
 import { PasswordField } from "./password-field/password-field.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { Question } from "./question/question.tsx";
@@ -160,6 +161,13 @@ const controls = [
     "setValue",
     "August 2026",
     "December 2026",
+  ],
+  [
+    "RepeatField",
+    () => <RepeatField label="Field" start="2027-03-09" defaultValue="FREQ=WEEKLY" />,
+    "setValue",
+    "week",
+    "month",
   ],
   [
     "TimeField",

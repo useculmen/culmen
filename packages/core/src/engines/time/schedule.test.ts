@@ -38,7 +38,12 @@ const night = (start: string, end: string) =>
 
 describe("the events of a calendar", () => {
   test("the data and the actions in the specs are what the engine takes", () => {
-    const listed: DataValues<typeof scheduleData>["events"] = events;
+    const listed: DataValues<typeof scheduleData>["events"] = events.map(
+      ({ except, ...event }) => ({
+        ...event,
+        ...(except && { except: [...except] }),
+      }),
+    );
     const typed: ScheduledEvent[] = listed;
     expect(checkData(scheduleData, { events: typed })).toEqual([]);
     const inputs = { event: "call", resource: "room-2" };

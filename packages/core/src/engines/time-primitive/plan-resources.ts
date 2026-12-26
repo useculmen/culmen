@@ -6,7 +6,8 @@ import {
   timeAtMinute,
   type SchedulePart,
 } from "../time/schedule-view.ts";
-import { moveEvent, type ScheduledEvent, type ScheduleResource } from "../time/schedule.ts";
+import { movePlain } from "../time/move-plain.ts";
+import type { ScheduledEvent, ScheduleResource } from "../time/schedule.ts";
 import {
   arrangeResources,
   type ResourceArrangement,
@@ -81,7 +82,7 @@ export const planResources = <T extends ScheduledEvent>(
   const shifted: ResourcePlan<T>["shifted"] = (part, shift) => {
     const event = eventOf(part);
     const wanted = event && request(part, shift);
-    return wanted && (moveEvent([event], wanted, zone)?.events[0] ?? event);
+    return wanted && (movePlain([event], wanted, zone)?.events[0] ?? event);
   };
 
   const arrange = (

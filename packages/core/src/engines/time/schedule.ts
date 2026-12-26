@@ -1,13 +1,7 @@
 import { activityTones, type ActivityTone } from "../../agent-progress.ts";
 import type { ChangeDetails } from "../../change.ts";
 import type { ActionSpec, DataSpec } from "../../contract.ts";
-import {
-  isLocal,
-  readTime,
-  startOfNextInterval,
-  writeTime,
-  type TimeCalendar,
-} from "./calendar.ts";
+import { readTime, startOfNextInterval, type TimeCalendar } from "./calendar.ts";
 import { isDate } from "./days.ts";
 import type { TimeRange } from "./scale.ts";
 
@@ -21,7 +15,16 @@ export interface ScheduledEvent {
   resource?: string;
   tone?: ActivityTone;
   keepsLength?: boolean;
+  repeat?: string;
+  except?: readonly string[];
+  timeZone?: string;
+  series?: string;
+  occurrence?: string;
 }
+
+export const repeatScopeOptions = ["one", "following", "all"] as const;
+
+export type RepeatScope = (typeof repeatScopeOptions)[number];
 
 export interface ScheduleResource {
   id: string;
@@ -32,16 +35,23 @@ export interface EventPlace {
   start: string;
   end: string;
   resource?: string;
+  repeat?: string;
 }
 
 export interface EventMove {
   event: string;
   from: EventPlace;
   to: EventPlace;
+  occurrence?: string;
+  scope?: RepeatScope;
+  added?: string;
 }
 
-export interface EventMoveRequest extends Partial<EventPlace> {
+export interface EventMoveRequest extends Partial<Omit<EventPlace, "repeat">> {
   event: string;
+  repeat?: string | null;
+  occurrence?: string;
+  scope?: RepeatScope;
 }
 
 export interface ScheduleChangeDetails extends ChangeDetails {
@@ -79,6 +89,25 @@ export const scheduleData = {
         type: "boolean",
         holds: "Whether it can move but not change its length, such as a milestone",
       },
+      repeat: {
+        type: "string",
+        holds:
+          "How it repeats, as an RRULE of RFC 5545 without the prefix, such as FREQ=WEEKLY;BYDAY=TU",
+      },
+      except: {
+        type: "list",
+        of: "string",
+        holds: "The starts of the occurrences that do not happen, written like start",
+      },
+      timeZone: {
+        type: "string",
+        holds: "The time zone it repeats in, when that is not the one of the calendar",
+      },
+      series: {
+        type: "string",
+        holds: "The id of the repeating event, when this event replaces one of its occurrences",
+      },
+      occurrence: { type: "string", holds: "The start that the replaced occurrence had" },
     },
     holds: "The events, in any order",
   },
@@ -107,6 +136,20 @@ export const scheduleActions = {
           "Its new start. The event keeps its length when end is left out, and its clock time when this is only a date",
       },
       end: { type: "string", holds: "Its new end" },
+      repeat: {
+        type: "string",
+        holds: "How it repeats from now on, as an RRULE. Empty text stops the repeat",
+      },
+      occurrence: {
+        type: "string",
+        holds: "The start of the occurrence to move, when the event repeats",
+      },
+      scope: {
+        type: "option",
+        options: repeatScopeOptions,
+        holds:
+          "Which occurrences change: this one, this and later ones, or all. The person is asked when it is left out",
+      },
     },
     effect: "change",
   },
@@ -137,71 +180,4 @@ export const eventSpan = (
     end: allDay ? startOfNextInterval(last, { unit: "day" }, zone) : last,
     allDay,
   };
-};
-
-const lengthened = (event: ScheduledEvent, start: string, zone: Zone) => {
-  const onClock = isLocal(event.start) && isLocal(event.end);
-  const read = (value: string) => readTime(value, onClock ? {} : zone)!;
-  const end = read(start) + read(event.end) - read(event.start);
-  return writeTime(end, event.end, onClock ? {} : zone);
-};
-
-const newTimes = (
-  event: ScheduledEvent,
-  { start, end }: EventMoveRequest,
-  zone: Zone,
-): Pick<EventPlace, "start" | "end"> | undefined => {
-  const span = eventSpan(event, zone);
-  if (!span) return start === undefined || end === undefined ? undefined : { start, end };
-  const write = (value: string, like: string) => {
-    const time = readTime(value, zone);
-    return time === undefined || isDate(value) || span.allDay ? value : writeTime(time, like, zone);
-  };
-  if (end !== undefined)
-    return {
-      start: start === undefined ? event.start : write(start, event.start),
-      end: write(end, event.end),
-    };
-  if (start === undefined) return { start: event.start, end: event.end };
-  if (readTime(start, zone) === undefined || (span.allDay && !isDate(start))) return undefined;
-  const clock = span.allDay ? "" : writeTime(span.start, "", zone).slice(10);
-  const from = write(isDate(start) ? `${start}${clock}` : start, event.start);
-  return { start: from, end: lengthened(event, from, zone) };
-};
-
-const placeOf = ({ start, end, resource }: EventPlace): EventPlace => ({
-  start,
-  end,
-  ...(resource !== undefined && { resource }),
-});
-
-export const moveEvent = <T extends ScheduledEvent>(
-  events: readonly T[],
-  request: EventMoveRequest,
-  zone: Zone = {},
-): { events: T[]; move: EventMove } | undefined => {
-  const event = events.find(({ id }) => id === request.event);
-  if (!event) return undefined;
-  const times = newTimes(event, request, zone);
-  const span = times && eventSpan(times, zone);
-  if (!span) return undefined;
-  const from = placeOf(event);
-  const to = placeOf({
-    ...times,
-    ...((request.resource ?? event.resource) !== undefined && {
-      resource: request.resource ?? event.resource!,
-    }),
-  });
-  const before = eventSpan(event, zone);
-  const same =
-    before?.start === span.start &&
-    before.end === span.end &&
-    before.allDay === span.allDay &&
-    from.resource === to.resource;
-  return same
-    ? undefined
-    : {
-        events: events.map((entry) => (entry === event ? { ...entry, ...to } : entry)),
-        move: { event: event.id, from, to },
-      };
 };

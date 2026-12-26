@@ -46,6 +46,7 @@ export interface ResourceTimelineContract {
   defaultEvents?: ScheduledEvent[];
   defaultView?: ScheduleView;
   editable?: boolean;
+  repeatable?: boolean;
   onEventsChange?: (events: ScheduledEvent[], details: ScheduleChangeDetails) => void;
   onSlotSelect?: (slot: { start: string; end: string; resource: string }) => void;
 }
@@ -307,6 +308,47 @@ export function describeResourceTimeline(render: Render, { scripted = true } = {
       event("leave").focus();
       await userEvent.keyboard(" ");
       expect(root.querySelector("[data-moving], [data-span-edge]")).toBeNull();
+    });
+
+    test("a booking that repeats asks which ones go to another row", async () => {
+      const onEventsChange = watch();
+      const { root } = mount({
+        defaultView: "week",
+        onEventsChange,
+        defaultEvents: [
+          {
+            id: "shift",
+            title: "Shift",
+            start: "2027-03-02T09:00",
+            end: "2027-03-02T12:00",
+            repeat: "FREQ=WEEKLY;BYDAY=TU,TH",
+            resource: "ana",
+          },
+        ],
+      });
+      const labels = () =>
+        [...root.querySelectorAll(".culmen-scheduler__event")].map((entry) =>
+          entry.getAttribute("aria-label"),
+        );
+      expect(labels()).toHaveLength(2);
+      expect(labels()[0]).toMatch(/Tue, Mar 23.*, Ana, repeats$/);
+      root.querySelector<HTMLElement>(".culmen-scheduler__event")!.focus();
+      await userEvent.keyboard(" {ArrowDown} ");
+      const question = () => root.querySelector(".culmen-scheduler__question");
+      await expect.poll(question).not.toBeNull();
+      expect(onEventsChange).not.toHaveBeenCalled();
+      await expect.poll(() => document.activeElement).toBe(question()!.querySelector("button"));
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(question).toBeNull();
+      expect(onEventsChange).toHaveBeenCalledOnce();
+      expect(onEventsChange.mock.calls[0]![0].map(({ resource }) => resource)).toEqual([
+        "ana",
+        "ben",
+      ]);
+      await expect.poll(heard).toContain("Mar 23, 9:00 AM – 12:00 PM, Ben.");
+      await expect
+        .poll(() => document.activeElement?.getAttribute("aria-label"))
+        .toMatch(/Mar 23.*, Ben$/);
     });
   });
 }

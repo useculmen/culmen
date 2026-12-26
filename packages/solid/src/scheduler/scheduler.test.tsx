@@ -128,6 +128,41 @@ test("an event can be picked up while the app still saves another", async () => 
   expect(part("lunch").hasAttribute("data-moving")).toBe(true);
 });
 
+test("the agenda draws only the event that changed", async () => {
+  const [events, setEvents] = createSignal<readonly ScheduledEvent[]>(defaultEvents);
+  const host = document.body.appendChild(document.createElement("div"));
+  const dispose = render(
+    () => <Scheduler {...schedulerFixture} events={events()} view="agenda" />,
+    host,
+  );
+  onTestFinished(() => {
+    dispose();
+    host.remove();
+  });
+  flush();
+  const standup = host.querySelector('[data-span-id="standup"]')!;
+  const watcher = vi.fn<MutationCallback>();
+  const observer = new MutationObserver(watcher);
+  observer.observe(host, {
+    attributes: true,
+    characterData: true,
+    childList: true,
+    subtree: true,
+  });
+  onTestFinished(() => observer.disconnect());
+  setEvents(
+    defaultEvents.map((event) =>
+      event.id === "standup" ? { ...event, title: "Daily" } : { ...event },
+    ),
+  );
+  flush();
+  await Promise.resolve();
+  expect(standup.textContent).toBe("9:00 – 9:30 AM Daily");
+  const changed = watcher.mock.calls.flatMap(([records]) => records);
+  expect(changed.length).toBeGreaterThan(0);
+  expect(changed.every(({ target }) => standup.contains(target))).toBe(true);
+});
+
 const { timeZone: _, ...ownFixture } = schedulerFixture;
 
 const show = (
@@ -202,4 +237,36 @@ test("the app can show an event in its own way, or close what it added", async (
   await expect.poll(dialog).toBeNull();
   await userEvent.click(part("lunch"));
   expect(dialog()).toBeNull();
+});
+const repeating: ScheduledEvent[] = [
+  { ...defaultEvents[1]!, repeat: "FREQ=WEEKLY" },
+  defaultEvents[3]!,
+];
+
+test("a change that the app took back stays out of the next one", async () => {
+  const [events, setEvents] = createSignal<readonly ScheduledEvent[]>(repeating);
+  const onEventsChange = vi.fn<(next: ScheduledEvent[]) => void>((next) => {
+    setEvents(next);
+  });
+  const { host, part } = show({
+    get events() {
+      return events();
+    },
+    onEventsChange,
+  });
+  const button = (label: string) =>
+    [...host.querySelectorAll("button")].find(({ textContent }) => textContent === label);
+  part("standup@2027-03-22T09:00").focus();
+  await userEvent.keyboard(" {ArrowDown} ");
+  await expect.poll(() => button("All of them")).toBeTruthy();
+  await userEvent.click(button("All of them")!);
+  await expect.poll(() => part("standup@2027-03-22T09:15")).not.toBeNull();
+  setEvents(repeating);
+  flush();
+  expect(part("standup@2027-03-22T09:00")).not.toBeNull();
+  part("lunch").focus();
+  await userEvent.keyboard(" {ArrowDown} ");
+  expect(onEventsChange).toHaveBeenCalledTimes(2);
+  expect(onEventsChange.mock.calls[1]![0][0]).toBe(repeating[0]);
+  expect(part("standup@2027-03-22T09:00")).not.toBeNull();
 });

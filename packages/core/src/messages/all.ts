@@ -127,3 +127,5 @@ export * from "./record-list.ts";
 export * from "./job-tray.ts";
 export * from "./data-import.ts";
 export * from "./change-history.ts";
+export * from "./repeat.ts";
+export * from "./repeat-field.ts";

@@ -6,6 +6,14 @@ export interface KeptFocusOptions {
   target: (event: string | undefined) => HTMLElement | undefined;
 }
 
+export const spanIn = (
+  root: ParentNode | null | undefined,
+  part: string | undefined,
+): HTMLElement | undefined =>
+  [...(root?.querySelectorAll<HTMLElement>("[data-span-id]") ?? [])].find(
+    ({ dataset }) => dataset["spanId"] === part,
+  );
+
 export const createKeptFocus = ({ element, eventOf, target }: KeptFocusOptions) => {
   let last: { part: string; event: string | undefined } | undefined;
   return {

@@ -1,16 +1,21 @@
-import { schedulerMessages } from "@culmen/core";
+import { repeatMessages, schedulerMessages } from "@culmen/core";
 import {
+  describeRepeat,
   eventFields,
   eventOwner,
   readEventForm,
+  readRepeat,
+  repeatClock,
+  repeatInForm,
   type EventEdits,
   type EventField,
   type EventMoveRequest,
   type ScheduledEvent,
   type ScheduleResource,
+  type Weekday,
 } from "@culmen/core/engines/time";
 import { createPopoverController } from "@ui-sdk/core/popover";
-import type { JSX } from "@solidjs/web";
+import { Dynamic, type JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, Show } from "solid-js";
 import { Button } from "../button/button.tsx";
 import { DatePicker } from "../date-picker/date-picker.tsx";
@@ -18,15 +23,19 @@ import { useMessages } from "../locale/locale.tsx";
 import { ignoreHeldPress } from "../moving.ts";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { Popover } from "../popover/popover.tsx";
+import type { RepeatField } from "../repeat-field/repeat-field.tsx";
 import { TimeField } from "../time-field/time-field.tsx";
 
 export interface SchedulerEditorProps {
   event: ScheduledEvent;
   when: string;
   anchor: HTMLElement;
-  returnTo: () => HTMLElement | undefined;
+  returnTo: (anchor: HTMLElement) => HTMLElement | undefined;
   timeZone: string;
   editable: boolean;
+  series?: ScheduledEvent | undefined;
+  RepeatField?: typeof RepeatField | null | undefined;
+  weekStartsOn: Weekday;
   resources?: readonly ScheduleResource[] | undefined;
   resourceLabel?: string | undefined;
   onMove: (request: EventMoveRequest, event: Event) => "moved" | "same" | "refused" | "asks";
@@ -36,6 +45,7 @@ export interface SchedulerEditorProps {
 
 export function SchedulerEditor(props: SchedulerEditorProps) {
   const { t, locale } = useMessages(schedulerMessages);
+  const { t: words } = useMessages(repeatMessages);
   const controller = createPopoverController();
   createEffect(
     () => props.anchor,
@@ -44,7 +54,8 @@ export function SchedulerEditor(props: SchedulerEditorProps) {
     },
   );
   const [edited, setEdited] = createSignal<EventEdits>({});
-  const fields = createMemo(() => eventFields(props.event, edited(), { timeZone: props.timeZone }));
+  const zone = () => ({ timeZone: props.timeZone });
+  const fields = createMemo(() => eventFields(props.event, edited(), zone()));
   const language = () => {
     const known = locale();
     return known === undefined ? {} : { locale: known };
@@ -55,10 +66,18 @@ export function SchedulerEditor(props: SchedulerEditorProps) {
     setProblem(null);
     setEdited((current) => ({ ...current, [name]: value }));
   };
+  const repeat = createMemo(() => repeatInForm(props.event, props.series, edited(), zone()));
+  const rule = () => {
+    if (!props.series || (props.editable && props.RepeatField)) return undefined;
+    const read = props.event.repeat === undefined ? readRepeat(props.series.repeat!) : undefined;
+    return read
+      ? describeRepeat(read, words, { ...language(), ...repeatClock(props.series, zone()) })
+      : t("scheduler.repeatUnknown");
+  };
   const owner = () => eventOwner(props.event, edited(), props.resources);
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
-    const request = readEventForm(props.event, edited(), owner(), { timeZone: props.timeZone });
+    const request = readEventForm(props.event, edited(), owner(), zone());
     if (!request) return;
     if (request === "order") {
       setProblem("order");
@@ -79,10 +98,11 @@ export function SchedulerEditor(props: SchedulerEditorProps) {
         class="culmen-scheduler__editor"
         onKeyDown={ignoreHeldPress}
         anchor={props.anchor}
-        finalFocus={() => (props.anchor.isConnected ? props.anchor : (props.returnTo() ?? null))}
+        finalFocus={() => props.returnTo(props.anchor) ?? null}
       >
         <Popover.Title>{props.event.title}</Popover.Title>
         <Popover.Description>{props.when}</Popover.Description>
+        <Show when={rule()}>{(text) => <p class="culmen-scheduler__rule">{text()}</p>}</Show>
         {props.children?.(() => void controller.close())}
         <Show when={props.editable && fields()}>
           {(shown) => (
@@ -138,6 +158,23 @@ export function SchedulerEditor(props: SchedulerEditorProps) {
                     onValueChange={set("endTime")}
                   />
                 </Show>
+              </Show>
+              <Show when={props.RepeatField}>
+                {(Loaded) => (
+                  <Dynamic
+                    component={Loaded()}
+                    class="culmen-scheduler__repeat"
+                    size="sm"
+                    label={t("scheduler.repeat")}
+                    {...language()}
+                    {...repeat()}
+                    weekStartsOn={props.weekStartsOn}
+                    onValueChange={(value: string | null) => {
+                      setProblem(null);
+                      setEdited((current) => ({ ...current, repeat: value }));
+                    }}
+                  />
+                )}
               </Show>
               <Button type="submit" size="sm">
                 {t("scheduler.save")}

@@ -63,7 +63,11 @@ const Item = memo(function Item({
   lanes,
   ...rest
 }: ItemProps) {
-  const { time, label } = describeEvent(format, { title: rest.title, start, end }, { byHour });
+  const { time, label } = describeEvent(
+    format,
+    { title: rest.title, start, end },
+    { byHour, repeats: rest.repeats },
+  );
   return (
     <li
       className="culmen-scheduler__item"
@@ -146,6 +150,7 @@ export function Events<T extends ScheduledEvent>({
   label,
   canMove,
   opened,
+  repeatsOf,
   ...shared
 }: {
   source: SchedulerSource<T>;
@@ -153,6 +158,7 @@ export function Events<T extends ScheduledEvent>({
   label: string;
   canMove: (event: T) => boolean;
   opened: string | undefined;
+  repeatsOf: (event: T) => string | undefined;
   handle: TimeHandle;
   actions: ScheduleActions;
   format: Format;
@@ -178,6 +184,7 @@ export function Events<T extends ScheduledEvent>({
             end={event.end}
             byHour={byHour}
             isOpened={opened === event.id}
+            repeats={repeatsOf(event)}
             isResizable={
               canMove(event) && !event.keepsLength && (byHour || !event.start.includes("T"))
             }

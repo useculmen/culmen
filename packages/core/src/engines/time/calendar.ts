@@ -37,8 +37,7 @@ const clockOf = (timeZone: string) => {
 
 const modulo = (value: number, size: number) => ((value % size) + size) % size;
 
-const offsetAt = (time: number, timeZone = "UTC") => {
-  if (timeZone === "UTC") return 0;
+const readOffset = (time: number, timeZone: string) => {
   const part = Object.fromEntries(
     clockOf(timeZone)
       .formatToParts(time)
@@ -48,6 +47,24 @@ const offsetAt = (time: number, timeZone = "UTC") => {
   return shown - (time - modulo(time, 1000));
 };
 
+const offsets = new Map<string, number | null>();
+
+const offsetAllDay = (index: number, timeZone: string) => {
+  const key = `${timeZone} ${index}`;
+  const known = offsets.get(key);
+  if (known !== undefined) return known;
+  const first = readOffset(index * day, timeZone);
+  const offset = readOffset((index + 1) * day - 1000, timeZone) === first ? first : null;
+  if (offsets.size >= 10_000) offsets.clear();
+  offsets.set(key, offset);
+  return offset;
+};
+
+const offsetAt = (time: number, timeZone = "UTC") =>
+  timeZone === "UTC"
+    ? 0
+    : (offsetAllDay(Math.floor(time / day), timeZone) ?? readOffset(time, timeZone));
+
 const wallAt = (time: number, timeZone?: string) => time + offsetAt(time, timeZone);
 
 export const dateOf = (time: number, { timeZone }: Pick<TimeCalendar, "timeZone"> = {}) =>
@@ -56,6 +73,7 @@ export const dateOf = (time: number, { timeZone }: Pick<TimeCalendar, "timeZone"
 const timeAtWall = (wall: number, timeZone?: string) => {
   const before = wall - offsetAt(wall - day, timeZone);
   const after = wall - offsetAt(wall + day, timeZone);
+  if (before === after) return before;
   const real = [before, after].filter((time) => wallAt(time, timeZone) === wall);
   return real.length > 0 ? Math.min(...real) : before;
 };

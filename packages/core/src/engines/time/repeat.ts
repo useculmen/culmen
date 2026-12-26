@@ -1,0 +1,262 @@
+import { isLocal, readTime, writeTime, type TimeCalendar } from "./calendar.ts";
+import { dateOfDay, dayOf, isDate, weekdayOf, type Weekday } from "./days.ts";
+import {
+  dayOfMonth,
+  lastRepeatDay,
+  lengthOfMonth,
+  modulo,
+  monthIndex,
+  startOfMonth,
+} from "./month-days.ts";
+
+export type Zone = Pick<TimeCalendar, "timeZone">;
+
+export type RepeatEnd =
+  | { count?: never; until?: never }
+  | { count: number; until?: never }
+  | { until: string; count?: never };
+
+export const repeatPositions = [1, 2, 3, 4, -1] as const;
+
+export type RepeatPosition = (typeof repeatPositions)[number];
+
+export type MonthPlace =
+  | { monthDay?: number; nth?: never; weekday?: never }
+  | { nth: RepeatPosition; weekday: Weekday; monthDay?: never };
+
+export type YearPlace =
+  | { month?: never; monthDay?: never; nth?: never; weekday?: never }
+  | ({ month: number } & MonthPlace);
+
+export const repeatUnits = ["day", "week", "month", "year"] as const;
+
+export type RepeatUnit = (typeof repeatUnits)[number];
+
+export type RepeatRule = RepeatEnd & { every: number } & (
+    | { unit: "day" }
+    | { unit: "week"; weekdays?: readonly Weekday[]; weekStartsOn?: Weekday }
+    | ({ unit: "month" } & MonthPlace)
+    | ({ unit: "year" } & YearPlace)
+  );
+
+export interface RepeatStart {
+  start?: string | undefined;
+  timeZone?: string | undefined;
+}
+
+export const codes = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"] as const;
+
+export const frequencies: Record<string, RepeatUnit> = {
+  DAILY: "day",
+  WEEKLY: "week",
+  MONTHLY: "month",
+  YEARLY: "year",
+};
+
+const wholeNumber = (text: string | undefined) =>
+  text !== undefined && /^\d{1,15}$/.test(text) && Number(text) > 0 ? Number(text) : undefined;
+
+const weekdayAt = (code: string | undefined) => {
+  const at = codes.findIndex((known) => known === code);
+  return at < 0 ? undefined : (at as Weekday);
+};
+
+const readUntil = (text: string) => {
+  const match = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})Z)?$/.exec(text);
+  if (!match) return undefined;
+  const [, year, month, day, hours, minutes, seconds] = match;
+  const until = `${year}-${month}-${day}${hours ? `T${hours}:${minutes}:${seconds}Z` : ""}`;
+  return readTime(until) === undefined ? undefined : until;
+};
+
+const readEnd = (count: string | undefined, until: string | undefined): RepeatEnd | undefined => {
+  if (count === undefined && until === undefined) return {};
+  if (until === undefined) {
+    const times = wholeNumber(count);
+    return times === undefined ? undefined : { count: times };
+  }
+  const last = count === undefined ? readUntil(until) : undefined;
+  return last === undefined ? undefined : { until: last };
+};
+
+const readPlace = (
+  monthDay: string | undefined,
+  weekday: string | undefined,
+): MonthPlace | undefined => {
+  if (monthDay !== undefined) {
+    const day = /^(?:\+?\d{1,2}|-1)$/.test(monthDay) ? Number(monthDay) : 0;
+    return weekday === undefined && day !== 0 && day <= 31 ? { monthDay: day } : undefined;
+  }
+  if (weekday === undefined) return {};
+  const match = /^(\+?[1-4]|-1)([A-Z]{2})$/.exec(weekday);
+  const named = weekdayAt(match?.[2]);
+  return match && named !== undefined
+    ? { nth: Number(match[1]) as RepeatPosition, weekday: named }
+    : undefined;
+};
+
+const readParts = (
+  unit: RepeatUnit,
+  parts: ReadonlyMap<string, string>,
+  weekStartsOn: Weekday | undefined,
+) => {
+  const [month, monthDay, weekday] = ["BYMONTH", "BYMONTHDAY", "BYDAY"].map((name) =>
+    parts.get(name),
+  );
+  if (unit === "day")
+    return month === undefined && monthDay === undefined && weekday === undefined
+      ? { unit }
+      : undefined;
+  if (unit === "week") {
+    if (month !== undefined || monthDay !== undefined) return undefined;
+    const weekdays = weekday?.split(",").map(weekdayAt);
+    if (weekdays?.includes(undefined)) return undefined;
+    return {
+      unit,
+      ...(weekdays && { weekdays: [...new Set(weekdays as Weekday[])] }),
+      ...(weekStartsOn !== undefined && { weekStartsOn }),
+    };
+  }
+  const place = readPlace(monthDay, weekday);
+  if (!place) return undefined;
+  if (unit === "month") return month === undefined ? { unit, ...place } : undefined;
+  if (month === undefined)
+    return place.monthDay === undefined && place.nth === undefined ? { unit } : undefined;
+  const named = wholeNumber(month);
+  if (named === undefined || named > 12 || (place.monthDay ?? 1) > lengthOfMonth(named))
+    return undefined;
+  return { unit, month: named, ...place };
+};
+
+const partNames = new Set([
+  "FREQ",
+  "INTERVAL",
+  "COUNT",
+  "UNTIL",
+  "WKST",
+  "BYMONTH",
+  "BYMONTHDAY",
+  "BYDAY",
+]);
+
+export const readRepeat = (text: string): RepeatRule | undefined => {
+  const entries = text
+    .toUpperCase()
+    .split(";")
+    .map((part) => part.split("=") as [string, string]);
+  const parts = new Map(entries);
+  if (
+    parts.size !== entries.length ||
+    entries.some((entry) => entry.length !== 2 || !partNames.has(entry[0]))
+  )
+    return undefined;
+  const unit = frequencies[parts.get("FREQ") ?? ""];
+  const every = wholeNumber(parts.get("INTERVAL") ?? "1");
+  const end = readEnd(parts.get("COUNT"), parts.get("UNTIL"));
+  const weekStartsOn = weekdayAt(parts.get("WKST"));
+  if (!unit || !every || !end || (parts.has("WKST") && weekStartsOn === undefined))
+    return undefined;
+  const rest = readParts(unit, parts, weekStartsOn);
+  return rest && ({ ...rest, every, ...end } as RepeatRule);
+};
+
+export interface FirstStart {
+  day: number;
+  clock: string;
+  zone: Zone;
+}
+
+export const firstStart = (start: string, zone: Zone, clockZone: Zone): FirstStart | undefined => {
+  const time = readTime(start, zone);
+  if (time === undefined) return undefined;
+  const keepsClock = isDate(start) || (isLocal(start) && zone.timeZone === clockZone.timeZone);
+  const wall = keepsClock ? start : writeTime(time, "", clockZone);
+  return { day: dayOf(wall.slice(0, 10))!, clock: wall.slice(10), zone: clockZone };
+};
+
+export const timeOn = (day: number, { clock, zone }: FirstStart) =>
+  readTime(`${dateOfDay(day)}${clock}`, zone)!;
+
+export const lastDayUntil = (until: string, zone: Zone, first?: FirstStart): number => {
+  if (isDate(until)) return dayOf(until)!;
+  if (first?.clock === "") return dayOf(until.slice(0, 10))!;
+  const limit = readTime(until)!;
+  const day = dayOf(writeTime(limit, "", zone).slice(0, 10)) ?? lastRepeatDay;
+  return first && timeOn(day, first) > limit ? day - 1 : day;
+};
+
+interface Pattern {
+  periodOf: (day: number) => number;
+  startOf: (period: number) => number;
+  days: (period: number) => number[];
+}
+
+export const dayInMonth = (index: number, { monthDay, nth, weekday }: MonthPlace): number[] => {
+  const first = startOfMonth(index);
+  const last = startOfMonth(index + 1) - 1;
+  if (nth === -1) return [last - modulo(weekdayOf(last) - weekday, 7)];
+  if (nth !== undefined) return [first + modulo(weekday - weekdayOf(first), 7) + (nth - 1) * 7];
+  const day = monthDay === -1 ? last : first + monthDay! - 1;
+  return day > last ? [] : [day];
+};
+
+const patternOf = (rule: RepeatRule, start: number): Pattern => {
+  if (rule.unit === "day" || rule.unit === "week") {
+    const size = rule.every * (rule.unit === "week" ? 7 : 1);
+    const { weekdays, weekStartsOn = 1 } =
+      rule.unit === "week" ? rule : { weekdays: undefined, weekStartsOn: weekdayOf(start) };
+    const base = start - modulo(weekdayOf(start) - weekStartsOn, 7);
+    const offsets = (weekdays?.length ? weekdays : [weekdayOf(start)])
+      .map((weekday) => modulo(weekday - weekStartsOn, 7))
+      .toSorted((one, other) => one - other);
+    const startOf = (period: number) => base + period * size;
+    return {
+      periodOf: (day) => Math.floor((day - base) / size),
+      startOf,
+      days: (period) => offsets.map((offset) => startOf(period) + offset),
+    };
+  }
+  const months = rule.every * (rule.unit === "year" ? 12 : 1);
+  const index = monthIndex(start);
+  const base =
+    rule.unit === "year" && rule.month !== undefined
+      ? index - modulo(index, 12) + rule.month - 1
+      : index;
+  const place = rule.nth === undefined ? { monthDay: rule.monthDay ?? dayOfMonth(start) } : rule;
+  return {
+    periodOf: (day) => Math.floor((monthIndex(day) - base) / months),
+    startOf: (period) => startOfMonth(base + period * months),
+    days: (period) => dayInMonth(base + period * months, place),
+  };
+};
+
+export function* daysFrom(rule: RepeatRule, start: number, from: number): Generator<number> {
+  if (start >= from) yield start;
+  const { periodOf, startOf, days } = patternOf(rule, start);
+  const last = rule.until === undefined ? lastRepeatDay : dayOf(rule.until.slice(0, 10))!;
+  let left = (rule.count ?? Infinity) - 1;
+  const evenly = rule.unit === "day" || rule.unit === "week";
+  let period = rule.count === undefined || evenly ? Math.max(periodOf(from), 0) : 0;
+  if (rule.count !== undefined && period > 0)
+    left -= days(0).filter((day) => day > start).length + (period - 1) * days(0).length;
+  for (; startOf(period) <= last; period += 1)
+    for (const day of days(period)) {
+      if (day <= start) continue;
+      if (left <= 0 || day > last) return;
+      left -= 1;
+      if (day >= from) yield day;
+    }
+}
+
+export const repeatDays = (
+  rule: RepeatRule,
+  start: number,
+  range: { from: number; to: number },
+): number[] => {
+  const found: number[] = [];
+  for (const day of daysFrom(rule, start, range.from)) {
+    if (day > range.to) break;
+    found.push(day);
+  }
+  return found;
+};

@@ -766,6 +766,7 @@ const values: Readonly<Record<string, A2uiValue>> = {
   DatePicker: "2026-10-14",
   DateRangePicker: ["2026-10-14", "2026-10-16"],
   PeriodPicker: "2026-12",
+  RepeatField: "FREQ=WEEKLY",
   TimeField: "09:30",
   DateTimeField: "2026-10-14T09:30:00.000Z",
   ColorPicker: "#336699",

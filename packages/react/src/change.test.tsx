@@ -24,6 +24,7 @@ import { Calendar } from "./calendar/calendar.tsx";
 import { Collapsible } from "./collapsible/index.ts";
 import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { PeriodPicker } from "./period-picker/period-picker.tsx";
+import { RepeatField } from "./repeat-field/repeat-field.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
 import { createVoiceFixture } from "@culmen/conformance/voice-session-fixtures";
 import type { Annotation, PlanReviewStatus } from "@culmen/core";
@@ -1138,6 +1139,16 @@ start();`)}
     shown: value,
     ...view((change) => (
       <ColorPicker label="Color" defaultValue="#0ea5e9" onValueChange={change} />
+    )),
+  },
+  {
+    name: "RepeatField",
+    reason: "item-press",
+    source: "keyboard",
+    act: pickLast,
+    shown: value,
+    ...view((change) => (
+      <RepeatField label="Repeats" defaultValue="FREQ=DAILY" onValueChange={change} />
     )),
   },
   {

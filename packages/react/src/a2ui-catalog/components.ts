@@ -127,6 +127,10 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../date-time-field/index.ts"),
       ]),
   },
+  RepeatField: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/repeat-field"), import("../repeat-field/index.ts")]),
+  },
   TimeField: {
     load: () =>
       Promise.all([import("@culmen/core/specs/time-field"), import("../time-field/index.ts")]),
