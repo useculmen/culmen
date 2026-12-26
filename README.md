@@ -36,6 +36,8 @@ export const Save = () => <Button variant="outline">Save</Button>;
 
 ### React
 
+`@culmen/react` is not on npm yet, so this command does not work until its first release there.
+
 ```sh
 npm install @culmen/react @culmen/css @culmen/tokens @culmen/icons @culmen/core react react-dom
 ```
