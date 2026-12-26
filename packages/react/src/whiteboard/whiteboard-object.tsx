@@ -192,9 +192,30 @@ const OpenEditor = memo(function EditorPart({ canvas, board }: Omit<BoardProps, 
   return item ? <Editor key={item.id} canvas={canvas} item={item} /> : null;
 });
 
+const Picture = memo(function PictureParts({ canvas }: { canvas: WhiteboardHandle }) {
+  const isPicture = useBoardState(canvas, "isPicture");
+  return (
+    <>
+      {isPicture &&
+        (["picture", "lifted"] as const).map((slot) => (
+          <Part
+            key={slot}
+            of={canvas}
+            slot={slot}
+            keyed={{}}
+            as="canvas"
+            className="culmen-whiteboard__picture"
+            aria-hidden="true"
+          />
+        ))}
+    </>
+  );
+});
+
 export function WhiteboardObjects(props: BoardProps & { hintId: string }) {
   return (
     <>
+      <Picture canvas={props.canvas} />
       <ObjectList {...props} />
       <OpenEditor canvas={props.canvas} board={props.board} />
     </>
