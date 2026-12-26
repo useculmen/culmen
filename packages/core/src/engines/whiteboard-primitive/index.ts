@@ -156,6 +156,15 @@ export interface WhiteboardPrimitiveOptions {
 
 type Side = "from" | "to";
 
+interface Photo {
+  address: string | null;
+  image?: HTMLImageElement;
+  before?: HTMLImageElement | undefined;
+}
+
+const isLoaded = (image: HTMLImageElement | undefined) =>
+  image !== undefined && image.complete && image.naturalWidth > 0;
+
 interface Drawing {
   places: Record<string, PlacedWhiteboardItem>;
   focused: string | null;
@@ -1907,13 +1916,17 @@ export const whiteboardPrimitive = definePrimitive({
 
     const addressOf = (src: string) => options().resolveImage?.(src) || null;
 
-    let checkAddresses: (() => void) | undefined;
-    context.onOptions(() => queueMicrotask(() => checkAddresses?.()));
+    let askAgain: (() => void) | undefined;
+    let resolver = options().resolveImage;
+    context.onOptions(({ resolveImage }) => {
+      if (resolveImage === resolver) return;
+      resolver = resolveImage;
+      queueMicrotask(() => askAgain?.());
+    });
 
     const bindPicture = (inks: HTMLElement) => {
       const page = inks.ownerDocument;
-      const images = new Map<string, HTMLImageElement>();
-      const addresses = new Map<string, string | null>();
+      const photos = new Map<string, Photo>();
       let loading: ReturnType<typeof setTimeout> | undefined;
       const paintLoaded = () => {
         loading ??= setTimeout(() => {
@@ -1921,18 +1934,17 @@ export const whiteboardPrimitive = definePrimitive({
           paintAgain();
         }, 50);
       };
+      const photoAt = (address: string | null, before?: HTMLImageElement): Photo => {
+        if (address === null) return { address };
+        const image = new Image();
+        image.addEventListener("load", paintLoaded);
+        image.src = address;
+        return { address, image, before };
+      };
       const imageOf = (src: string) => {
-        const address = addressOf(src);
-        addresses.set(src, address);
-        if (address === null) return undefined;
-        let image = images.get(address);
-        if (!image) {
-          image = new Image();
-          image.addEventListener("load", paintLoaded);
-          image.src = address;
-          images.set(address, image);
-        }
-        return image.complete && image.naturalWidth > 0 ? image : undefined;
+        const photo = photos.get(src) ?? photoAt(addressOf(src));
+        photos.set(src, photo);
+        return isLoaded(photo.image) ? photo.image : photo.before;
       };
       const words: PictureWords = {
         known: new Map(),
@@ -1964,6 +1976,8 @@ export const whiteboardPrimitive = definePrimitive({
           sheet = { area, scale, inks: readInks(inks, words) };
           const pen = startSheet(canvas, area, scale, sheet.inks.direction);
           picture = { pen, inks: sheet.inks };
+          const used = new Set(stack.map((item) => item.kind === "image" && item.src));
+          for (const src of photos.keys()) if (!used.has(src)) photos.delete(src);
           for (const item of stack)
             if (!ids.has(item.id) && areasTouch(roomOf(item), area))
               paintItem(pen, item, sheet.inks, view.zoom, item.id === editing);
@@ -2018,8 +2032,13 @@ export const whiteboardPrimitive = definePrimitive({
         density.addEventListener("change", watchDensity);
         paintAgain();
       };
-      checkAddresses = () => {
-        if ([...addresses].some(([src, address]) => addressOf(src) !== address)) paintAgain();
+      askAgain = () => {
+        for (const [src, { address, image, before }] of photos) {
+          const next = addressOf(src);
+          if (next === address) continue;
+          photos.set(src, photoAt(next, isLoaded(image) ? image : before));
+          paintAgain();
+        }
       };
       const stop = store.subscribe(paintSoon);
       inks.addEventListener("transitionend", paintAgain);
@@ -2027,7 +2046,7 @@ export const whiteboardPrimitive = definePrimitive({
       watchDensity();
       return () => {
         isUnbound = true;
-        checkAddresses = undefined;
+        askAgain = undefined;
         clearTimeout(settling);
         clearTimeout(loading);
         picture = undefined;

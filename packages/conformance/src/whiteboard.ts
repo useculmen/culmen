@@ -2068,7 +2068,10 @@ export function describeWhiteboard(
       object("Image: Two hills under a low sun").focus();
       await userEvent.keyboard("i");
       await expect.poll(() => images().length).toBe(5);
-      expect(images()[3]!.x).not.toBe(images()[4]!.x);
+      const [first, second] = images()
+        .slice(3)
+        .map(({ x, y }) => `${x} ${y}`);
+      expect(second).not.toBe(first);
     });
 
     test("an upload that fails is said, tried again or dismissed", async () => {
@@ -2166,6 +2169,53 @@ export function describeWhiteboard(
       await expect.poll(color).toEqual([159, 211, 245]);
     });
 
+    test.runIf(renderGiven)("asks once for the address of a painted image", async () => {
+      const [trail] = photoBoard.objects as [WhiteboardItem];
+      const { defaultBoard, defaultView } = packed({ ...trail, x: 60, y: 200 } as WhiteboardItem);
+      const first = vi.fn((src: string) => `${src}#${first.mock.calls.length}`);
+      let given: ReturnType<RenderGiven>;
+      const { root, at } = mount({}, (host) => {
+        given = renderGiven!(defaultBoard!, host, {
+          defaultView: defaultView!,
+          resolveImage: first,
+        });
+        return given.dispose;
+      });
+      const color = () => {
+        const picture = root.querySelector("canvas");
+        return picture && colorAt(picture, at(80, 215)).slice(0, 3);
+      };
+      await expect.poll(color).toEqual([159, 211, 245]);
+      const { length } = first.mock.calls;
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(first).toHaveBeenCalledTimes(length);
+      const second = vi.fn(() => "data:image/png;base64,broken");
+      given!.set(defaultBoard!, second);
+      await expect.poll(() => second.mock.calls.length).toBeGreaterThan(0);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(color()).toEqual([159, 211, 245]);
+    });
+
+    test("an image dropped in a frame goes into it", async () => {
+      const { at, drop, onBoardChange } = mountPhotos({ defaultBoard: launchBoard });
+      drop(at(400, 240), redPixel("a.svg"));
+      await expect
+        .poll(() => onBoardChange.mock.lastCall?.[0].objects.at(-1))
+        .toMatchObject({ kind: "image", parent: "ideas" });
+    });
+
+    test("an upload that ends after the board is gone changes nothing", async () => {
+      const { promise, resolve: finish } = Promise.withResolvers<string>();
+      const uploadImage = vi.fn(() => promise);
+      const { at, drop, onBoardChange } = mountPhotos({ uploadImage });
+      drop(at(400, 400), redPixel("a.svg"));
+      await expect.poll(() => uploadImage.mock.calls.length).toBe(1);
+      for (const dispose of disposers.splice(0)) dispose();
+      finish("photo.png");
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(onBoardChange).not.toHaveBeenCalled();
+    });
+
     test("several images keep their proportions, also after many small steps", async () => {
       const { root, images } = mountPhotos({ defaultSelection: ["trail", "signups"] });
       root.querySelector<HTMLElement>('[data-side="se"]')!.focus();
@@ -2176,6 +2226,14 @@ export function describeWhiteboard(
       for (let step = 0; step < 12; step += 1) await userEvent.keyboard("{ArrowLeft}");
       await expect.poll(() => images()[0]!.width).toBeLessThan(320);
       for (const ratio of ratios()) expect(ratio).toBeCloseTo(4 / 3, 2);
+    });
+
+    test("an image does not line up with others while it is resized", async () => {
+      const { root, images } = mountPhotos({ defaultSelection: ["signups"] });
+      const { x, y } = root.querySelector('[data-side="se"]')!.getBoundingClientRect();
+      drag({ x: x + 4, y: y + 4 }, { x: x + 40, y: y + 31 });
+      await expect.poll(() => images()[1]!.width).toBe(276);
+      expect(images()[1]!.height).toBe(207);
     });
 
     test("Enter writes the description, and the menu keeps the proportions", async () => {
