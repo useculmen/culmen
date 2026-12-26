@@ -27,6 +27,7 @@
     "./sparkline": "./src/sparkline.ts",
     "./heatmap": "./src/heatmap.ts",
     "./phone": "./src/phone.ts",
+    "./text-groups": "./src/text-groups.ts",
     "./picture": "./src/picture.ts",
     "./sankey": "./src/sankey.ts",
     "./treemap": "./src/treemap.ts",
@@ -85,6 +86,10 @@
       "./phone": {
         "types": "./dist/phone.d.ts",
         "default": "./dist/phone.js"
+      },
+      "./text-groups": {
+        "types": "./dist/text-groups.d.ts",
+        "default": "./dist/text-groups.js"
       },
       "./picture": {
         "types": "./dist/picture.d.ts",

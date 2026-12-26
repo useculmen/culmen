@@ -15,6 +15,7 @@ import { Slider } from "./slider/slider.tsx";
 import { mountWith } from "./story-support/mount.tsx";
 import { Switch } from "./switch/switch.tsx";
 import { TextArea } from "./text-area/text-area.tsx";
+import { TextField } from "./text-field/text-field.tsx";
 
 let form: HTMLFormElement;
 
@@ -111,6 +112,17 @@ describe("what a person enters before React hydrates", () => {
     await hydrate(view, enter);
     expect(sent()).toEqual(["b"]);
     expect(form.checkValidity()).toBe(true);
+  });
+
+  test("is read by TextField with groups", async () => {
+    await hydrate(
+      (invalid) => <TextField {...own} groups={4} defaultValue="1" invalid={invalid} />,
+      () => {
+        form.querySelector("input")!.value = "12345678";
+      },
+    );
+    await expect.poll(() => form.querySelector("input")!.value).toBe("1234 5678");
+    expect(sent()).toEqual(["12345678"]);
   });
 
   test("is read by PhoneField", async () => {

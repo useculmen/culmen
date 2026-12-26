@@ -12,6 +12,7 @@ import { PageHeader } from "./page-header/page-header.tsx";
 import * as pageHeader from "./page-header/page-header.stories.tsx";
 import * as times from "./time/time.stories.tsx";
 import * as textArea from "./text-area/text-area.stories.tsx";
+import * as textField from "./text-field/text-field.stories.tsx";
 import * as phoneField from "./phone-field/phone-field.stories.tsx";
 import * as requestForm from "./request-form/request-form.stories.tsx";
 import * as signIn from "./sign-in/sign-in.stories.tsx";
@@ -169,6 +170,20 @@ test("a country is named in the language of the browser, not of the server", asy
   dispose = hydrate(() => <Story />, host);
   flush();
   await expect.poll(() => button.ariaLabel).toContain("United States");
+});
+
+test("a grouped number typed before the page hydrated is read", async () => {
+  const Story = composeStories(textField).Grouped as unknown as (props: {
+    onValueChange: (value: string) => void;
+  }) => JSX.Element;
+  const host = await served("./text-field/text-field.stories.tsx", "Grouped");
+  const input = host.querySelector("input")!;
+  input.value = "GB29NWBK6016";
+  const onValueChange = vi.fn();
+  dispose = hydrate(() => <Story onValueChange={onValueChange} />, host);
+  flush();
+  await expect.poll(() => input.value).toBe("GB29 NWBK 6016");
+  expect(onValueChange.mock.calls.map(([value]) => value)).toEqual(["GB29NWBK6016"]);
 });
 
 test("a hydrated page header moves no focus", async () => {

@@ -2,6 +2,7 @@
 
 import { Field } from "../field/field.tsx";
 import { useTextChange } from "../text-change.ts";
+import { GroupedInput } from "./grouped-input.tsx";
 import type { TextFieldProps } from "./types.ts";
 
 export function TextField({
@@ -15,6 +16,7 @@ export function TextField({
   className,
   value,
   defaultValue,
+  groups,
   onValueChange,
   onInput,
   ref,
@@ -32,16 +34,31 @@ export function TextField({
       disabled={disabled}
       invalid={invalid}
     >
-      {(control) => (
-        <input
-          {...rest}
-          {...control}
-          {...text}
-          {...(value === undefined ? { defaultValue } : { value })}
-          className="culmen-text-field"
-          data-size={size}
-        />
-      )}
+      {(control) =>
+        !groups ? (
+          <input
+            {...rest}
+            {...control}
+            {...text}
+            {...(value === undefined ? { defaultValue } : { value })}
+            className="culmen-text-field"
+            data-size={size}
+          />
+        ) : (
+          <GroupedInput
+            {...rest}
+            {...control}
+            ref={ref}
+            className="culmen-text-field"
+            data-size={size}
+            groups={groups}
+            value={value}
+            defaultValue={defaultValue}
+            onValueChange={onValueChange}
+            onInput={onInput}
+          />
+        )
+      }
     </Field>
   );
 }

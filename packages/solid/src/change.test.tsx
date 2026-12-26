@@ -304,6 +304,17 @@ describeChanges([
     ...view((change) => <TextField label="Name" defaultValue="Ada" onValueChange={change} />),
   },
   {
+    name: "Grouped TextField",
+    ...typed,
+    act: async (container) => {
+      await import("@culmen/core/text-groups");
+      await type(container);
+    },
+    ...view((change) => (
+      <TextField label="Name" groups={4} defaultValue="Ada" onValueChange={change} />
+    )),
+  },
+  {
     name: "Controlled TextField",
     ...typed,
     ...view((change) => <TextField label="Name" value="Ada" onValueChange={change} />),

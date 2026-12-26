@@ -1,9 +1,10 @@
-import { merge, omit } from "solid-js";
+import { merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/text-field";
 import { Field } from "../field/field.tsx";
 import { createTextChange, textChangeKeys } from "../change.ts";
+import { GroupedInput } from "./grouped-input.tsx";
 
 type TextFieldSpecProps = SpecProps<typeof spec>;
 
@@ -21,6 +22,7 @@ export interface TextFieldProps
   error?: JSX.Element;
   value?: string;
   defaultValue?: string;
+  groups?: number | readonly number[];
   onValueChange?: (value: string, details: ChangeDetails) => void;
 }
 
@@ -39,6 +41,7 @@ export function TextField(props: TextFieldProps) {
     "description",
     "error",
     "class",
+    "groups",
     ...textChangeKeys,
   );
   const text = createTextChange(merged);
@@ -54,15 +57,35 @@ export function TextField(props: TextFieldProps) {
       invalid={merged.invalid}
     >
       {(control) => (
-        <input
-          {...rest}
-          {...control}
-          {...text.given()}
-          class="culmen-text-field"
-          data-size={merged.size}
-          onBeforeInput={text.onBeforeInput}
-          onInput={text.onInput}
-        />
+        <Show
+          when={merged.groups}
+          fallback={
+            <input
+              {...rest}
+              {...control}
+              {...text.given()}
+              class="culmen-text-field"
+              data-size={merged.size}
+              onBeforeInput={text.onBeforeInput}
+              onInput={text.onInput}
+            />
+          }
+        >
+          {(groups) => (
+            <GroupedInput
+              {...rest}
+              {...control}
+              class="culmen-text-field"
+              data-size={merged.size}
+              groups={groups()}
+              value={merged.value}
+              defaultValue={merged.defaultValue}
+              onValueChange={merged.onValueChange}
+              onBeforeInput={merged.onBeforeInput}
+              onInput={merged.onInput}
+            />
+          )}
+        </Show>
       )}
     </Field>
   );

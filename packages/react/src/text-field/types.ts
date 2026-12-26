@@ -17,5 +17,6 @@ export interface TextFieldProps
     > {
   value?: string;
   defaultValue?: string;
+  groups?: number | readonly number[];
   onValueChange?: (value: string, details: ChangeDetails) => void;
 }

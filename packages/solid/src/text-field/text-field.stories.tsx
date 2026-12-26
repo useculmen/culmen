@@ -54,6 +54,17 @@ export const Invalid: Story = {
 
 export const Disabled: Story = { args: { disabled: true, defaultValue: "ada@example.com" } };
 
+export const Grouped: Story = {
+  args: {
+    label: "IBAN",
+    description: "It is on your bank card or in your banking app.",
+    type: "text",
+    autocomplete: "off",
+    groups: 4,
+    defaultValue: "DE89370400440532013000",
+  },
+};
+
 export const LongValue: Story = {
   render: (args) => (
     <div style={{ "inline-size": "16rem" }}>
