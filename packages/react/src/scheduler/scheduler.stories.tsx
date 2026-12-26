@@ -48,6 +48,41 @@ const more: ScheduledEvent[] = [
   { id: "trip", title: "Trade fair", start: "2027-03-05", end: "2027-03-09", tone: "success" },
 ];
 
+const repeating: ScheduledEvent[] = [
+  {
+    id: "standup",
+    title: "Standup",
+    start: "2027-03-01T09:00",
+    end: "2027-03-01T09:30",
+    repeat: "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR",
+    except: ["2027-03-24T09:00"],
+  },
+  {
+    id: "standup-late",
+    title: "Standup",
+    start: "2027-03-26T14:00",
+    end: "2027-03-26T14:30",
+    series: "standup",
+    occurrence: "2027-03-26T09:00",
+  },
+  {
+    id: "one-on-one",
+    title: "One-on-one",
+    start: "2027-03-09T11:00",
+    end: "2027-03-09T12:00",
+    repeat: "FREQ=WEEKLY;INTERVAL=2",
+  },
+  {
+    id: "release",
+    title: "Release day",
+    start: "2027-01-28",
+    end: "2027-01-28",
+    repeat: "FREQ=MONTHLY;BYDAY=-1TH",
+    tone: "success",
+  },
+  { id: "review", title: "Design review", start: "2027-03-24T10:00", end: "2027-03-24T11:30" },
+];
+
 const meta = {
   title: "Components/Data display/Scheduler",
   component: Scheduler,
@@ -79,6 +114,11 @@ export const Month: Story = { args: { defaultView: "month", defaultEvents: more 
 
 export const Agenda: Story = {
   args: { defaultView: "agenda", defaultEvents: events },
+  parameters: { phoneHeight: 640 },
+};
+
+export const Repeating: Story = {
+  args: { defaultEvents: repeating, repeatable: true },
   parameters: { phoneHeight: 640 },
 };
 

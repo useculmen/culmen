@@ -29,6 +29,7 @@ import { useMovingStore } from "../moving.ts";
 import {
   FollowFocus,
   ScheduleDetails,
+  ScheduleQuestion,
   ScheduleToolbar,
   useKeptFocus,
   useSchedule,
@@ -56,6 +57,7 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
   startHour = 8,
   now,
   editable,
+  repeatable,
   onEventPress,
   onSlotSelect,
   toolbar,
@@ -77,7 +79,9 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
     timeZone: givenTimeZone,
     now,
     editable,
+    repeatable,
     onEventPress,
+    daysOf: (shown, day) => resourceDays(shown, day, weekStartsOn),
   });
   const { t, locale, timeZone, clock, events, date, view, format, canMove, opened, actions } =
     calendar;
@@ -91,6 +95,8 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
   const { byHour } = plan;
   const nameOf = (resource: string = unassigned) =>
     byId.get(resource)?.label ?? t("scheduler.unassigned");
+
+  const when = (event: T) => `${format.when(event)}, ${nameOf(event.resource)}`;
 
   const viewport = useRef<HTMLDivElement>(null);
   const [guard] = useState(createDrawGuard);
@@ -110,7 +116,7 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
             }
           : undefined,
       t,
-      when: (event) => `${format.when(event)}, ${nameOf(event.resource)}`,
+      when,
     }),
   );
   const handle = useStableHandle(primitive);
@@ -127,7 +133,7 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
   }, [handle, tracks]);
 
   const focusTarget = (event: string | undefined) => {
-    const part = plan.focusPart(event);
+    const part = plan.focusPart(calendar.shownId(event));
     return part === undefined ? undefined : element(part);
   };
   const kept = useKeptFocus({
@@ -194,6 +200,7 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
               nameOf={nameOf}
               canMove={canMove}
               opened={opened?.event}
+              repeatsOf={calendar.repeatsOf}
               handle={handle}
               actions={actions}
               format={format}
@@ -207,8 +214,10 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
         element={element}
         onPartsChange={kept.restore}
       />
+      <ScheduleQuestion schedule={calendar} when={when} target={focusTarget} />
       <ScheduleDetails
         schedule={calendar}
+        weekStartsOn={weekStartsOn}
         resources={resources}
         resourceLabel={resourceLabel}
         returnTo={focusTarget}

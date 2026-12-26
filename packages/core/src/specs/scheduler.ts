@@ -7,13 +7,18 @@ export default defineSpec({
   status: "beta",
   since: "0.4",
   summary:
-    "A calendar of events by day, week or month, or as a list of the days ahead. People move an event by dragging it, with the keyboard or in a form.",
+    "A calendar of events by day, week or month, or as a list of the days ahead. Events can repeat. People move an event by dragging it, with the keyboard or in a form.",
   behavior: [
     "It fills its container and scrolls inside it, so give the container a height",
     "An event takes whole days when its start and end are dates, and its end is then the last day. Such events, and events of 24 hours or more, show above the hours",
     "Times without an offset are on the clock of timeZone, which is the time zone of the browser unless it is set. On the server it is UTC, so set it when the page is drawn there. A move writes the new times the way the event had them",
     "Every way to move an event makes one change, which says where it was and where it goes. The app can refuse it, or call ask on the change when it has a question first, and make the change itself once that is answered. editable turns moving off, for all events or for some",
     "Pressing an event opens it with its times and a form to change them. Return more content, such as a link to its page, from children, which also gets a way to close it. onEventPress hears the press first, and canceling it keeps the app free to show something else",
+    "An event with repeat, a rule of RFC 5545 such as FREQ=WEEKLY;BYDAY=TU, shows each time it happens. It keeps its clock time when summer time starts or ends, in its own timeZone or else in the one of the calendar. except leaves out occurrences by their start, and another event with series and occurrence replaces one",
+    "Moving an occurrence asks which ones change: only this one, this and later ones, or all of them. Only the choices that keep the others in place are offered, and a single one is taken without asking. The app then gets one change, whose scope says what the person chose.",
+    "Stopping a repeat for this and later ones, or for all of them, also removes the events that had replaced one of those",
+    "Set repeatable to let people set, change and stop a repeat in the form",
+    "A rule it cannot read, or a timeZone it does not know, shows the event once, at its start, says so in its details and does not move",
     "An event with keepsLength moves without changing its length, and its form asks only for the start",
     "A finger scrolls the calendar instead of dragging an event, so on a touch screen an event moves with its form",
     "The month and the week show three events above each other, and a button that opens the day with the rest",
@@ -55,6 +60,10 @@ export default defineSpec({
     day: { element: "div" },
     heading: { element: "time" },
     empty: { element: "p" },
+    repeats: { element: "svg" },
+    question: { element: "div" },
+    message: { element: "span" },
+    rule: { element: "p" },
   },
   props: {},
   data: {
@@ -122,7 +131,8 @@ export default defineSpec({
     "Home and End": "go to the first or last event of the day",
     Space: "pick up the event, or drop it",
     Enter: "open the event, or drop the one that is picked up",
-    Escape: "put the picked up event back, or close the open one",
+    Escape:
+      "put the picked up event back, close the open one, or cancel the question which occurrences change",
   },
   a11y: {
     role: "group",
@@ -141,7 +151,14 @@ export default defineSpec({
       "4.1.3",
     ],
   },
-  searchWords: ["event calendar", "week view", "appointments", "agenda", "upcoming events"],
+  searchWords: [
+    "event calendar",
+    "week view",
+    "appointments",
+    "agenda",
+    "upcoming events",
+    "recurring events",
+  ],
   useWhen: [
     "Appointments, meetings or shifts of one calendar, where people look for free time and move things around",
     "Records with a date that people plan over a month, such as posts or deliveries",

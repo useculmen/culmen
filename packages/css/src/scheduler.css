@@ -5,6 +5,7 @@
 @import "./date-picker.css";
 @import "./native-select.css";
 @import "./time-field.css";
+@import "./repeat-field.css";
 
 @layer culmen.components {
   .culmen-scheduler {
@@ -375,6 +376,11 @@
     }
   }
 
+  .culmen-icon.culmen-scheduler__repeats {
+    margin-inline-start: 0.375em;
+    vertical-align: -0.125em;
+  }
+
   .culmen-scheduler__time {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -520,6 +526,46 @@
     color: var(--culmen-color-fg-muted);
   }
 
+  .culmen-scheduler__question {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    position: absolute;
+    inset-block-end: var(--culmen-space-4);
+    inset-inline: var(--culmen-space-4);
+    z-index: 4;
+    box-sizing: border-box;
+    inline-size: fit-content;
+    max-inline-size: calc(100% - 2 * var(--culmen-space-4));
+    margin-inline: auto;
+    padding: var(--culmen-space-2) var(--culmen-space-3);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-color-bg-surface);
+    box-shadow: var(--culmen-shadow-overlay);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+
+    &:where(:not(.culmen)) {
+      --culmen-color-bg-surface: var(--culmen-color-raised-bg);
+      --culmen-color-bg-hover: var(--culmen-color-raised-bg-hover);
+      --culmen-color-bg-pressed: var(--culmen-color-raised-bg-pressed);
+      --culmen-color-border-default: var(--culmen-color-raised-border);
+    }
+  }
+
+  .culmen-scheduler__message {
+    min-inline-size: 0;
+    margin-inline-end: var(--culmen-space-1);
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-scheduler__rule {
+    margin: 0;
+    color: var(--culmen-color-fg-muted);
+  }
+
   .culmen-scheduler__form {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -531,7 +577,8 @@
       justify-self: start;
     }
 
-    > .culmen-scheduler__resource {
+    > .culmen-scheduler__resource,
+    > .culmen-scheduler__repeat {
       grid-column: 1 / -1;
     }
   }

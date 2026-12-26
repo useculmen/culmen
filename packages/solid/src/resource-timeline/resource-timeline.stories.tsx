@@ -100,6 +100,35 @@ const bookings: ScheduledEvent[] = [
   shift("studio", 23, "15:00", "17:00", "Recording"),
 ];
 
+const repeating: ScheduledEvent[] = [
+  {
+    id: "early",
+    title: "Early",
+    start: "2027-03-01T06:00",
+    end: "2027-03-01T14:00",
+    repeat: "FREQ=WEEKLY;BYDAY=MO,TU,WE",
+    resource: "ana",
+  },
+  {
+    id: "late",
+    title: "Late",
+    start: "2027-03-03T14:00",
+    end: "2027-03-03T22:00",
+    repeat: "FREQ=WEEKLY;BYDAY=WE,TH,FR",
+    except: ["2027-03-25T14:00"],
+    resource: "ben",
+  },
+  {
+    id: "training",
+    title: "Training",
+    start: "2027-02-25",
+    end: "2027-02-25",
+    repeat: "FREQ=MONTHLY;BYDAY=-1TH",
+    resource: "chi",
+    tone: "success",
+  },
+];
+
 const meta = {
   title: "Components/Data display/ResourceTimeline",
   component: ResourceTimeline,
@@ -128,6 +157,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+export const Repeating: Story = {
+  args: { defaultView: "week", defaultEvents: repeating, repeatable: true },
+};
 
 export const Shifts: Story = {
   render: () => (

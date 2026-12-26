@@ -6,29 +6,45 @@ import {
   formatEvents,
   formatPeriod,
   landedEvent,
+  occurrencesIn,
   pressChange,
   stepDate,
   type EventMove,
   type EventMoveRequest,
+  type RepeatQuestion,
+  type RepeatScope,
   type ScheduledEvent,
   type ScheduleResource,
   type SchedulerView,
+  type Weekday,
 } from "@culmen/core/engines/time";
 import {
+  announce,
   createKeptFocus,
+  keepFocus,
   type KeptFocusOptions,
   type ShownSpans,
   type SpanPlan,
   type timePrimitive,
 } from "@culmen/core/engines/time-primitive";
-import { chevronLeftIcon, chevronRightIcon } from "@culmen/icons";
+import { chevronLeftIcon, chevronRightIcon, repeatIcon } from "@culmen/icons";
 import type { PrimitiveHandle } from "@ui-sdk/react/primitive";
-import { memo, useLayoutEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
+import {
+  memo,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { Button } from "./button/button.tsx";
 import { useHydrated } from "./hydrated.ts";
+import { Icon } from "./icon/icon.tsx";
 import { IconButton } from "./icon-button/icon-button.tsx";
 import { useMessages } from "./locale/locale.tsx";
-import { useMoving, type MovingStore } from "./moving.ts";
+import { ignoreHeldPress, useMoving, type MovingStore } from "./moving.ts";
 import { Part } from "./part.tsx";
 import { todayOf, useFirstDate, useTimeZone } from "./schedule-clock.ts";
 import type { ScheduleProps } from "./schedule-types.ts";
@@ -39,13 +55,23 @@ import { Toggle } from "./toggle/toggle.tsx";
 
 const loadEditor = () => import("./scheduler/scheduler-editor.tsx");
 
+const loadRepeat = () => import("./repeat-field/repeat-field.tsx");
+
 type LoadedEditor = Awaited<ReturnType<typeof loadEditor>>;
+
+type LoadedRepeat = Awaited<ReturnType<typeof loadRepeat>>;
+
+interface ShownQuestion extends RepeatQuestion {
+  event: string;
+  title: string;
+}
 
 export type TimeHandle = PrimitiveHandle<typeof timePrimitive>;
 
 const createLanding = <T extends ScheduledEvent>() => {
   let last: EventMove | undefined;
   return {
+    last: () => last,
     note: (move: EventMove | undefined) => {
       last = move;
     },
@@ -67,8 +93,10 @@ export function useSchedule<T extends ScheduledEvent, V extends SchedulerView>({
   timeZone: givenTimeZone,
   now,
   editable = true,
+  repeatable = false,
   onEventPress,
-}: ScheduleProps<T, V>) {
+  daysOf,
+}: ScheduleProps<T, V> & { daysOf: (view: V, date: string) => readonly string[] }) {
   const { t, locale } = useMessages(schedulerMessages);
   const isHydrated = useHydrated();
   const [ownEvents, setOwnEvents] = useState<readonly T[]>(() => defaultEvents ?? []);
@@ -79,9 +107,28 @@ export function useSchedule<T extends ScheduledEvent, V extends SchedulerView>({
   const [landing] = useState(createLanding<T>);
   const [Editor, setEditor] = useState<LoadedEditor>();
   const [opened, setOpened] = useState<{ event: string; anchor: HTMLElement } | null>(null);
+  const [Repeat, setRepeat] = useState<LoadedRepeat>();
+  const [question, setQuestion] = useState<ShownQuestion | null>(null);
+  const answerRef = useRef<HTMLButtonElement>(null);
   const isWaiting = !isHydrated && (givenDate ?? defaultDate ?? now) === undefined;
-  const events = givenEvents ?? ownEvents;
+  const stored = givenEvents ?? ownEvents;
   const date = isWaiting ? "" : (givenDate ?? ownDate ?? firstDate);
+  const view = givenView ?? (ownView as V);
+  const days = daysOf(view, date);
+  const start = days[0] ?? "";
+  const end = days.at(-1) ?? "";
+  const events = useMemo(
+    () => occurrencesIn(stored, { start, end }, { timeZone }),
+    [stored, start, end, timeZone],
+  );
+  const storedById = useMemo(() => new Map(stored.map((event) => [event.id, event])), [stored]);
+  const seriesOf = (event: T) => {
+    if (event.repeat !== undefined) return event;
+    return event.series === undefined || storedById.has(event.id)
+      ? undefined
+      : storedById.get(event.series);
+  };
+  const landed = () => landing.find(events, { timeZone });
   const format = useMemo(() => formatEvents({ timeZone, locale }), [timeZone, locale]);
 
   const actions = useStableActions({
@@ -101,13 +148,31 @@ export function useSchedule<T extends ScheduledEvent, V extends SchedulerView>({
       );
       if (details.canceled) return;
       setOpened({ event, anchor });
-      if (Editor) return;
-      void loadEditor().then(setEditor, (error: unknown) => {
-        setOpened(null);
-        throw error;
-      });
+      const needsRepeat = repeatable && !Repeat;
+      if (Editor && !needsRepeat) return;
+      void Promise.all([loadEditor(), needsRepeat ? loadRepeat() : undefined]).then(
+        ([editor, repeat]) => {
+          if (repeat) setRepeat(repeat);
+          setEditor(editor);
+        },
+        (error: unknown) => {
+          setOpened(null);
+          throw error;
+        },
+      );
     },
   });
+
+  const change = (request: EventMoveRequest | undefined, details: ChangeDetails) => {
+    const result = changeEvents(stored, request, details, { timeZone }, onEventsChange);
+    landing.note(result.move);
+    const event = events.find(({ id }) => id === result.question?.request.event);
+    setQuestion(
+      result.question && event ? { ...result.question, event: event.id, title: event.title } : null,
+    );
+    if (result.answer === "moved") setOwnEvents(result.events);
+    return result.answer;
+  };
 
   return {
     t,
@@ -116,16 +181,24 @@ export function useSchedule<T extends ScheduledEvent, V extends SchedulerView>({
     clock: useMemo(() => ({ now, timeZone }), [now, timeZone]),
     events,
     date,
-    view: givenView ?? (ownView as V),
+    view,
     format,
-    canMove: (event: T) => (typeof editable === "function" ? editable(event) : editable),
-    change: (request: EventMoveRequest | undefined, details: ChangeDetails) => {
-      const result = changeEvents(events, request, details, { timeZone }, onEventsChange);
-      landing.note(result.move);
-      if (result.answer === "moved") setOwnEvents(result.events);
-      return result.answer;
-    },
-    landed: () => landing.find(events, { timeZone }),
+    canMove: (event: T) =>
+      event.repeat === undefined && (typeof editable === "function" ? editable(event) : editable),
+    canRepeat: (event: T) =>
+      repeatable && (event.series === undefined || seriesOf(event) !== undefined),
+    seriesOf,
+    repeatsOf: (event: T) => (seriesOf(event) ? t("scheduler.repeats") : undefined),
+    change,
+    landed,
+    lastMove: landing.last,
+    shownId: (event: string | undefined) =>
+      event === undefined || events.some(({ id }) => id === event)
+        ? event
+        : (landed()?.id ?? event),
+    question,
+    answerRef,
+    Repeat,
     Editor,
     opened,
     close: (event: string) => setOpened((last) => (last?.event === event ? null : last)),
@@ -212,6 +285,7 @@ export interface EventButtonProps {
   isResizable: boolean;
   startsBefore: boolean;
   endsAfter: boolean;
+  repeats: string | undefined;
 }
 
 export function EventButton({
@@ -228,6 +302,7 @@ export function EventButton({
   isResizable,
   startsBefore,
   endsAfter,
+  repeats,
 }: EventButtonProps) {
   return (
     <Part
@@ -249,7 +324,12 @@ export function EventButton({
       {isResizable && !startsBefore && (
         <span className="culmen-scheduler__edge" data-span-edge="start" />
       )}
-      <span className="culmen-scheduler__title">{title}</span>
+      <span className="culmen-scheduler__title">
+        {title}
+        {repeats && (
+          <Icon icon={repeatIcon} size="sm" className="culmen-scheduler__repeats" decorative />
+        )}
+      </span>
       {time && (
         <>
           {" "}
@@ -351,10 +431,93 @@ export function ScheduleToolbar(props: ToolbarProps) {
   return <KeptToolbar {...props} />;
 }
 
+export function ScheduleQuestion<T extends ScheduledEvent, V extends SchedulerView>({
+  schedule: { t, events, question, answerRef, change, landed, lastMove },
+  when,
+  target,
+}: {
+  schedule: Schedule<T, V>;
+  when: (event: T) => string;
+  target: (event: string) => HTMLElement | undefined;
+}) {
+  const latest = useStableActions({ when, target, landed });
+  const focusFirst = useCallback(
+    (element: HTMLButtonElement | null) => {
+      answerRef.current = element;
+      if (element) queueMicrotask(() => element.focus());
+    },
+    [answerRef],
+  );
+  if (!question) return null;
+  const text = t("scheduler.question", { event: question.title });
+  const answer = (scope: RepeatScope | null, event: Event) => {
+    const before = events.find(({ id }) => id === question.event);
+    const details = createChange("press", {
+      source: event instanceof globalThis.MouseEvent && event.detail > 0 ? "mouse" : "keyboard",
+      event,
+    });
+    const result = change(scope ? { ...question.request, scope } : undefined, details);
+    const move = lastMove();
+    const moved = result === "moved" && move && before ? { ...before, ...move.to } : undefined;
+    queueMicrotask(() => {
+      const shown = (moved && latest.landed()) ?? moved ?? before;
+      if (result === "asks" || !shown) return;
+      const said = moved ? "scheduler.drop" : "scheduler.cancel";
+      announce(t(said, { event: shown.title, when: latest.when(shown) }), {
+        priority: "assertive",
+      });
+    });
+    keepFocus(() => latest.target((moved && latest.landed()?.id) ?? question.event));
+  };
+  return (
+    <div
+      className="culmen-scheduler__question"
+      role="group"
+      aria-label={text}
+      onKeyDown={(event) => {
+        ignoreHeldPress(event);
+        if (event.key !== "Escape") return;
+        event.stopPropagation();
+        answer(null, event.nativeEvent);
+      }}
+    >
+      <span className="culmen-scheduler__message">{text}</span>
+      {question.scopes.map((scope, index) => (
+        <Button
+          key={scope}
+          size="sm"
+          variant="outline"
+          ref={index === 0 ? focusFirst : undefined}
+          onClick={({ nativeEvent }) => answer(scope, nativeEvent)}
+        >
+          {t(`scheduler.${scope}`)}
+        </Button>
+      ))}
+      <Button size="sm" variant="ghost" onClick={({ nativeEvent }) => answer(null, nativeEvent)}>
+        {t("scheduler.leave")}
+      </Button>
+    </div>
+  );
+}
+
 export function ScheduleDetails<T extends ScheduledEvent, V extends SchedulerView>({
-  schedule: { Editor, opened, close, events, format, timeZone, canMove, change },
+  schedule: {
+    Editor,
+    Repeat,
+    opened,
+    close,
+    events,
+    format,
+    timeZone,
+    canMove,
+    canRepeat,
+    seriesOf,
+    answerRef,
+    change,
+  },
   resources,
   resourceLabel,
+  weekStartsOn,
   returnTo,
   onClose,
   children,
@@ -362,6 +525,7 @@ export function ScheduleDetails<T extends ScheduledEvent, V extends SchedulerVie
   schedule: Schedule<T, V>;
   resources?: readonly ScheduleResource[];
   resourceLabel?: string | undefined;
+  weekStartsOn: Weekday;
   returnTo: (event: string) => HTMLElement | undefined;
   onClose: (cause: Event | undefined) => void;
   children: ScheduleProps<T>["children"];
@@ -374,7 +538,10 @@ export function ScheduleDetails<T extends ScheduledEvent, V extends SchedulerVie
       event={event}
       when={format.when(event)}
       anchor={opened.anchor}
-      returnTo={() => returnTo(event.id)}
+      returnTo={(anchor) => answerRef.current ?? (anchor.isConnected ? anchor : returnTo(event.id))}
+      series={seriesOf(event)}
+      RepeatField={canRepeat(event) ? Repeat?.RepeatField : undefined}
+      weekStartsOn={weekStartsOn}
       timeZone={timeZone}
       isEditable={canMove(event)}
       resources={resources}

@@ -34,6 +34,7 @@ import { useToday, type ClockProps } from "../schedule-clock.ts";
 import {
   FollowFocus,
   ScheduleDetails,
+  ScheduleQuestion,
   ScheduleToolbar,
   useKeptFocus,
   useSchedule,
@@ -129,6 +130,7 @@ export function Scheduler<T extends ScheduledEvent>({
   agendaDays,
   now,
   editable,
+  repeatable,
   onEventPress,
   onSlotSelect,
   toolbar,
@@ -152,7 +154,12 @@ export function Scheduler<T extends ScheduledEvent>({
     timeZone: givenTimeZone,
     now,
     editable,
+    repeatable,
     onEventPress,
+    daysOf: (shown, day) =>
+      shown === "agenda"
+        ? agendaDates(day, agendaDays)
+        : shownWeeks(shown, day, weekStartsOn).flat(),
   });
   const { t, locale, timeZone, clock, events, date, view, format, canMove, opened, actions } =
     calendar;
@@ -199,10 +206,11 @@ export function Scheduler<T extends ScheduledEvent>({
 
   const focusTarget = (event: string | undefined) => {
     const list = root.current?.querySelector(".culmen-scheduler__agenda");
-    const part = plan.focusPart(plan.show(store.get().moving), event);
+    const current = calendar.shownId(event);
+    const part = plan.focusPart(plan.show(store.get().moving), current);
     return (
       (part === undefined ? undefined : element(part)) ??
-      spanIn(list, event) ??
+      spanIn(list, current) ??
       list?.querySelector<HTMLElement>("[data-span-id]") ??
       root.current?.querySelector<HTMLElement>(".culmen-scheduler__steps button") ??
       undefined
@@ -222,7 +230,8 @@ export function Scheduler<T extends ScheduledEvent>({
     if (isTimed) showStart();
   }, [isTimed]);
 
-  const shared = { source, canMove, opened: opened?.event, handle, actions, format };
+  const { repeatsOf } = calendar;
+  const shared = { source, canMove, repeatsOf, opened: opened?.event, handle, actions, format };
   return (
     <div
       role="group"
@@ -306,11 +315,18 @@ export function Scheduler<T extends ScheduledEvent>({
           format={format}
           opened={opened?.event}
           actions={actions}
+          repeatsOf={repeatsOf}
           focusTarget={focusTarget}
         />
       )}
       <Follow source={source} element={element} onPartsChange={kept.restore} />
-      <ScheduleDetails schedule={calendar} returnTo={focusTarget} onClose={guard.close}>
+      <ScheduleQuestion schedule={calendar} when={format.when} target={focusTarget} />
+      <ScheduleDetails
+        schedule={calendar}
+        weekStartsOn={weekStartsOn}
+        returnTo={focusTarget}
+        onClose={guard.close}
+      >
         {children}
       </ScheduleDetails>
     </div>

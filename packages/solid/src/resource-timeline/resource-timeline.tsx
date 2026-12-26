@@ -38,6 +38,7 @@ import {
   sameFields,
   sameList,
   ScheduleDetails,
+  ScheduleQuestion,
   ScheduleToolbar,
   useKeptFocus,
   type ScheduleProps,
@@ -82,6 +83,7 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
     "startHour",
     "now",
     "editable",
+    "repeatable",
     "onEventPress",
     "onSlotSelect",
     "toolbar",
@@ -89,7 +91,9 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
     "class",
   );
   const id = createUniqueId();
-  const calendar = createSchedule(props, scheduleViews);
+  const calendar = createSchedule(props, scheduleViews, (current, day) =>
+    resourceDays(current, day, merged.weekStartsOn),
+  );
   const { now, today, date, view, events, format, canMove, change, opened } = calendar;
 
   const days = createMemo(() => resourceDays(view(), date(), merged.weekStartsOn), {
@@ -108,6 +112,8 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
   const nameOf = (track: string | undefined = unassigned) =>
     resources().get(track)?.label ?? t("scheduler.unassigned");
 
+  const when = (event: T) => `${format().when(event)}, ${nameOf(event.resource)}`;
+
   const guard = createDrawGuard();
   const timeline = usePrimitive(timePrimitive, () =>
     spanOptions({
@@ -124,7 +130,7 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
             }
           : undefined,
       t,
-      when: (event) => `${format().when(event)}, ${nameOf(event.resource)}`,
+      when,
     }),
   );
   const { slot: useSlot, api } = timeline;
@@ -156,7 +162,7 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
   );
   const focusTarget = (event: string | undefined) =>
     untrack(() => {
-      const part = plan().focusPart(event);
+      const part = plan().focusPart(calendar.shownId(event));
       return part === undefined ? undefined : api.element(part);
     });
   const { noteFocus, noteBlur } = useKeptFocus(partIds, {
@@ -174,9 +180,14 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
     const handle = useSlot("span", () => ({ value: item.part }), {
       class: "culmen-scheduler__event",
     });
+    const repeats = () => event() !== undefined && calendar.seriesOf(event()!) !== undefined;
     const text = () =>
       event() &&
-      describeEvent(format(), event()!, { byHour: byHour(), owner: nameOf(event()!.resource) });
+      describeEvent(format(), event()!, {
+        byHour: byHour(),
+        owner: nameOf(event()!.resource),
+        repeats: repeats() ? t("scheduler.repeats") : undefined,
+      });
     return (
       <Show when={event()}>
         {(current) => (
@@ -204,6 +215,7 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
                 !current().keepsLength &&
                 byHour() === current().start.includes("T")
               }
+              repeats={repeats()}
               onOpen={(target, pressed) => calendar.open(current().id, target, pressed)}
             />
           </li>
@@ -330,8 +342,10 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
           </div>
         </div>
       </div>
+      <ScheduleQuestion schedule={calendar} when={when} target={focusTarget} />
       <ScheduleDetails
         schedule={calendar}
+        weekStartsOn={merged.weekStartsOn}
         resources={props.resources}
         {...(merged.resourceLabel !== undefined && { resourceLabel: merged.resourceLabel })}
         returnTo={focusTarget}

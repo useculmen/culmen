@@ -204,12 +204,15 @@ export const formatEvents = ({
 export const describeEvent = (
   format: ReturnType<typeof formatEvents>,
   event: Pick<ScheduledEvent, "title" | "start" | "end">,
-  { byHour, owner }: { byHour: boolean; owner?: string },
+  { byHour, owner, repeats }: { byHour: boolean; owner?: string; repeats?: string | undefined },
 ) => {
   const time = format.clock(event, byHour);
   const name = [event.title, time].filter(Boolean).join(" ");
   const days = byHour ? format.day(event) : format.when(event);
-  return { time, label: [name, days, owner].filter((part) => part !== undefined).join(", ") };
+  return {
+    time,
+    label: [name, days, owner, repeats].filter((part) => part !== undefined).join(", "),
+  };
 };
 
 const startOf = (value: string) => dayOf(value)! * dayMinutes * 60_000;

@@ -238,3 +238,35 @@ test("the app can show an event in its own way, or close what it added", async (
   await userEvent.click(part("lunch"));
   expect(dialog()).toBeNull();
 });
+const repeating: ScheduledEvent[] = [
+  { ...defaultEvents[1]!, repeat: "FREQ=WEEKLY" },
+  defaultEvents[3]!,
+];
+
+test("a change that the app took back stays out of the next one", async () => {
+  const [events, setEvents] = createSignal<readonly ScheduledEvent[]>(repeating);
+  const onEventsChange = vi.fn<(next: ScheduledEvent[]) => void>((next) => {
+    setEvents(next);
+  });
+  const { host, part } = show({
+    get events() {
+      return events();
+    },
+    onEventsChange,
+  });
+  const button = (label: string) =>
+    [...host.querySelectorAll("button")].find(({ textContent }) => textContent === label);
+  part("standup@2027-03-22T09:00").focus();
+  await userEvent.keyboard(" {ArrowDown} ");
+  await expect.poll(() => button("All of them")).toBeTruthy();
+  await userEvent.click(button("All of them")!);
+  await expect.poll(() => part("standup@2027-03-22T09:15")).not.toBeNull();
+  setEvents(repeating);
+  flush();
+  expect(part("standup@2027-03-22T09:00")).not.toBeNull();
+  part("lunch").focus();
+  await userEvent.keyboard(" {ArrowDown} ");
+  expect(onEventsChange).toHaveBeenCalledTimes(2);
+  expect(onEventsChange.mock.calls[1]![0][0]).toBe(repeating[0]);
+  expect(part("standup@2027-03-22T09:00")).not.toBeNull();
+});

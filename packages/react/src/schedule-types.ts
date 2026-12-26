@@ -21,6 +21,7 @@ export interface ScheduleProps<T extends ScheduledEvent, V extends SchedulerView
   timeZone?: string | undefined;
   now?: string | undefined;
   editable?: boolean | ((event: T) => boolean) | undefined;
+  repeatable?: boolean | undefined;
   toolbar?: ReactNode;
   onEventPress?: ((event: T, details: ChangeDetails) => void) | undefined;
   children?: ((event: T, popover: { close: () => void }) => ReactNode) | undefined;

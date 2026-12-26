@@ -47,6 +47,7 @@ import {
   sameFields,
   sameList,
   ScheduleDetails,
+  ScheduleQuestion,
   ScheduleToolbar,
   useKeptFocus,
   type ScheduleProps,
@@ -91,6 +92,7 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
     "agendaDays",
     "now",
     "editable",
+    "repeatable",
     "onEventPress",
     "onSlotSelect",
     "toolbar",
@@ -98,7 +100,11 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
     "class",
   );
   const id = createUniqueId();
-  const calendar = createSchedule(props, schedulerViews);
+  const calendar = createSchedule(props, schedulerViews, (current, day) =>
+    current === "agenda"
+      ? agendaDates(day, props.agendaDays)
+      : shownWeeks(current, day, merged.weekStartsOn).flat(),
+  );
   const { now, today, date, view, events, format, canMove, change, opened } = calendar;
 
   const grid = createMemo((): ScheduleView | undefined => {
@@ -164,11 +170,12 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
 
   const focusTarget = (event: string | undefined) =>
     untrack(() => {
-      const part = plan().focusPart(shown(), event);
+      const current = calendar.shownId(event);
+      const part = plan().focusPart(shown(), current);
       const agenda = root?.querySelector(".culmen-scheduler__agenda");
       return (
         (part === undefined ? undefined : api.element(part)) ??
-        spanIn(agenda, event) ??
+        spanIn(agenda, current) ??
         agenda?.querySelector<HTMLElement>("[data-span-id]") ??
         root?.querySelector<HTMLElement>(".culmen-scheduler__steps button") ??
         undefined
@@ -189,8 +196,13 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
     const handle = useSlot("span", () => ({ value: item.part }), {
       class: "culmen-scheduler__event",
     });
+    const repeats = () => event() !== undefined && calendar.seriesOf(event()!) !== undefined;
     const text = () =>
-      event() && describeEvent(format(), event()!, { byHour: item.layer === "timed" });
+      event() &&
+      describeEvent(format(), event()!, {
+        byHour: item.layer === "timed",
+        repeats: repeats() ? t("scheduler.repeats") : undefined,
+      });
     return (
       <Show when={event()}>
         {(current) => (
@@ -218,6 +230,7 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
                 !current().keepsLength &&
                 (item.layer === "timed" || !current().start.includes("T"))
               }
+              repeats={repeats()}
               onOpen={(target, pressed) => calendar.open(current().id, target, pressed)}
             />
           </li>
@@ -320,6 +333,7 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
             today={today()}
             format={format()}
             opened={opened()}
+            repeats={(event) => calendar.seriesOf(event) !== undefined}
             focusTarget={focusTarget}
             onOpen={calendar.open}
           />
@@ -424,7 +438,17 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
           </Show>
         </div>
       </Show>
-      <ScheduleDetails schedule={calendar} returnTo={focusTarget} onClose={guard.close}>
+      <ScheduleQuestion
+        schedule={calendar}
+        when={(event) => format().when(event)}
+        target={focusTarget}
+      />
+      <ScheduleDetails
+        schedule={calendar}
+        weekStartsOn={merged.weekStartsOn}
+        returnTo={focusTarget}
+        onClose={guard.close}
+      >
         {props.children}
       </ScheduleDetails>
     </div>

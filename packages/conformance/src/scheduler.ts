@@ -31,6 +31,7 @@ export interface SchedulerContract {
   defaultDate?: string;
   agendaDays?: number;
   editable?: boolean;
+  repeatable?: boolean;
   onEventsChange?: (events: ScheduledEvent[], details: ScheduleChangeDetails) => void;
   onSlotSelect?: (slot: { start: string; end: string }) => void;
 }
@@ -90,6 +91,30 @@ const agendaOf = (root: HTMLElement) =>
   ]);
 
 const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]');
+
+const weekly = (rest: Partial<ScheduledEvent> = {}): ScheduledEvent[] => [
+  {
+    id: "sync",
+    title: "Sync",
+    start: "2027-03-08T09:00",
+    end: "2027-03-08T09:30",
+    repeat: "FREQ=WEEKLY",
+    ...rest,
+  },
+  { id: "lunch", title: "Lunch", start: "2027-03-23T12:00", end: "2027-03-23T13:00" },
+];
+
+const question = () => document.querySelector<HTMLElement>(".culmen-scheduler__question");
+
+const answers = () => [...question()!.querySelectorAll("button")];
+
+const answer = (label: string) =>
+  userEvent.click(answers().find(({ textContent }) => textContent === label)!);
+
+const names = (entries: HTMLElement[]) => entries.map((entry) => entry.getAttribute("aria-label"));
+
+const saveForm = () =>
+  userEvent.click([...dialog()!.querySelectorAll('button[type="submit"]')].at(-1)!);
 
 export function describeScheduler(render: Render, { scripted = true } = {}) {
   const disposers: (() => void)[] = [];
@@ -609,6 +634,226 @@ export function describeScheduler(render: Render, { scripted = true } = {}) {
       event("Lunch").focus();
       await userEvent.keyboard(" {ArrowLeft} ");
       expect(onEventsChange.mock.calls[0]![1].move.to.start).toBe("2027-03-24T12:00Z");
+    });
+
+    test("a move of one occurrence asks which ones change, and Escape puts it back", async () => {
+      const onEventsChange = watch();
+      const { event, events } = mount({ defaultEvents: weekly(), onEventsChange });
+      expect(names(events())).toEqual([
+        "Sync 9:00 – 9:30 AM, Mon, Mar 22, repeats",
+        "Lunch 12:00 – 1:00 PM, Tue, Mar 23",
+      ]);
+      event("Sync").focus();
+      await userEvent.keyboard(" {ArrowDown} ");
+      await expect.poll(question).not.toBeNull();
+      expect(question()!.getAttribute("role")).toBe("group");
+      expect(question()!.getAttribute("aria-label")).toBe("Sync repeats. Which events change?");
+      expect(answers().map(({ textContent }) => textContent)).toEqual([
+        "Only this one",
+        "This and later ones",
+        "All of them",
+        "Cancel",
+      ]);
+      await expect.poll(() => document.activeElement).toBe(answers()[0]);
+      expect(names(events())[0]).toContain("9:00 – 9:30 AM");
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(question).toBeNull();
+      await expect.poll(focused).toBe("Sync");
+      await expect.poll(heard).toContain("Put Sync back, Mon, Mar 22, 9:00 – 9:30 AM.");
+      expect(onEventsChange).not.toHaveBeenCalled();
+    });
+
+    test("only this one moves, in one change, and has the focus", async () => {
+      const onEventsChange = watch();
+      const defaultEvents = weekly();
+      const { event, events, press } = mount({ defaultEvents, onEventsChange });
+      event("Sync").focus();
+      await userEvent.keyboard(" {ArrowRight} ");
+      await expect.poll(question).not.toBeNull();
+      expect(answers().map(({ textContent }) => textContent)).not.toContain("All of them");
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => onEventsChange.mock.calls.length).toBe(1);
+      const [next, details] = onEventsChange.mock.calls[0]!;
+      expect(next[0]).toBe(defaultEvents[0]);
+      expect(details).toMatchObject({
+        reason: "press",
+        source: "keyboard",
+        move: {
+          event: "sync",
+          occurrence: "2027-03-22T09:00",
+          scope: "one",
+          added: next[1]!.id,
+          to: { start: "2027-03-23T09:00", end: "2027-03-23T09:30" },
+        },
+      });
+      await expect.poll(question).toBeNull();
+      expect(names(events())[0]).toBe("Sync 9:00 – 9:30 AM, Tue, Mar 23");
+      await expect.poll(focused).toBe("Sync");
+      await expect.poll(heard).toContain("Sync, Tue, Mar 23, 9:00 – 9:30 AM.");
+      await press("Next");
+      expect(names(events())).toEqual(["Sync 9:00 – 9:30 AM, Mon, Mar 29, repeats"]);
+      await press("Today");
+      event("Sync").focus();
+      await userEvent.keyboard(" {ArrowDown} ");
+      expect(question()).toBeNull();
+      expect(onEventsChange).toHaveBeenCalledTimes(2);
+    });
+
+    test("later ones and all of them follow the one that moved", async () => {
+      const { root, event, events, press } = mount({ defaultEvents: weekly() });
+      const day = root.querySelector(".culmen-scheduler__times .culmen-scheduler__track")!;
+      const { width, height } = day.getBoundingClientRect();
+      await dragBy(event("Sync"), width, height / 24);
+      await expect.poll(question).not.toBeNull();
+      await answer("This and later ones");
+      await expect
+        .poll(() => names(events())[0])
+        .toBe("Sync 10:00 – 10:30 AM, Tue, Mar 23, repeats");
+      await expect.poll(focused).toBe("Sync");
+      await press("Next");
+      expect(names(events())).toEqual(["Sync 10:00 – 10:30 AM, Tue, Mar 30, repeats"]);
+      event("Sync").focus();
+      await userEvent.keyboard(" {ArrowDown} ");
+      await expect.poll(question).not.toBeNull();
+      await answer("All of them");
+      await expect
+        .poll(() => names(events()))
+        .toEqual(["Sync 10:15 – 10:45 AM, Tue, Mar 30, repeats"]);
+      await press("Previous");
+      expect(names(events())[0]).toBe("Sync 10:15 – 10:45 AM, Tue, Mar 23, repeats");
+      await press("Previous");
+      expect(names(events())).toEqual(["Sync 9:00 – 9:30 AM, Mon, Mar 15, repeats"]);
+    });
+
+    test("the app can refuse the answer, or ask in turn", async () => {
+      const onEventsChange = watch().mockImplementationOnce((_events, details) => details.cancel());
+      onEventsChange.mockImplementationOnce((_events, details) => details.ask());
+      const { event, events } = mount({ defaultEvents: weekly(), onEventsChange });
+      for (const calls of [1, 2]) {
+        event("Sync").focus();
+        await userEvent.keyboard(" {ArrowDown} ");
+        await expect.poll(question).not.toBeNull();
+        await answer("All of them");
+        await expect.poll(question).toBeNull();
+        expect(onEventsChange).toHaveBeenCalledTimes(calls);
+        await expect.poll(focused).toBe("Sync");
+        expect(names(events())[0]).toBe("Sync 9:00 – 9:30 AM, Mon, Mar 22, repeats");
+      }
+    });
+
+    test("another move takes the place of the question", async () => {
+      const onEventsChange = watch();
+      const { event } = mount({ defaultEvents: weekly(), onEventsChange });
+      event("Sync").focus();
+      await userEvent.keyboard(" {ArrowDown} ");
+      await expect.poll(question).not.toBeNull();
+      event("Lunch").focus();
+      await userEvent.keyboard(" {ArrowDown} ");
+      await expect.poll(question).toBeNull();
+      expect(onEventsChange).toHaveBeenCalledOnce();
+      expect(onEventsChange.mock.calls[0]![1].move.event).toBe("lunch");
+    });
+
+    test.each([
+      ["a rule", { repeat: "FREQ=HOURLY" }],
+      ["a zone", { repeat: "FREQ=WEEKLY", timeZone: "W. Europe Standard Time" }],
+    ])("%s that cannot be read shows once, says so and does not move", async (_, repeating) => {
+      const onEventsChange = watch();
+      const { event, events, press } = mount({
+        defaultEvents: weekly({
+          start: "2027-03-22T09:00",
+          end: "2027-03-22T09:30",
+          ...repeating,
+        }),
+        repeatable: true,
+        onEventsChange,
+      });
+      event("Sync").focus();
+      expect(names(events())[0]).toContain("repeats");
+      await userEvent.keyboard(" ");
+      expect(event("Sync").hasAttribute("data-moving")).toBe(false);
+      await expect.poll(dialog).not.toBeNull();
+      expect(dialog()!.textContent).toContain("It repeats by a rule that cannot be shown here.");
+      expect(dialog()!.querySelector("form")).toBeNull();
+      await userEvent.keyboard("{Escape}");
+      await press("Next");
+      expect(events()).toHaveLength(0);
+    });
+
+    test("a form that changes one occurrence closes, and the question has the focus", async () => {
+      const onEventsChange = watch();
+      const { event } = mount({ defaultEvents: weekly(), onEventsChange });
+      await userEvent.click(event("Sync"));
+      await expect.poll(dialog).not.toBeNull();
+      expect(dialog()!.textContent).toContain("Every week on Monday");
+      expect(dialog()!.querySelector("select")).toBeNull();
+      const end = dialog()!.querySelectorAll<HTMLInputElement>(".culmen-date-picker__input")[1]!;
+      await userEvent.fill(end, "3/23/2027");
+      await userEvent.keyboard("{Tab}");
+      await saveForm();
+      await expect.poll(dialog).toBeNull();
+      await expect.poll(() => document.activeElement).toBe(answers()[0]);
+      expect(onEventsChange).not.toHaveBeenCalled();
+      await answer("Only this one");
+      expect(onEventsChange.mock.calls[0]![1].move.to.end).toBe("2027-03-23T09:30");
+      await expect.poll(focused).toBe("Sync");
+    });
+
+    test("the form sets, changes and stops a repeat when the app allows it", async () => {
+      const onEventsChange = watch();
+      const { event, events } = mount({
+        defaultEvents: weekly(),
+        repeatable: true,
+        onEventsChange,
+      });
+      const pick = async (title: string, unit: string) => {
+        await userEvent.click(event(title));
+        await expect.poll(dialog).not.toBeNull();
+        await userEvent.selectOptions(dialog()!.querySelector("select")!, unit);
+        await saveForm();
+        await expect.poll(dialog).toBeNull();
+      };
+      await pick("Lunch", "day");
+      expect(onEventsChange.mock.calls[0]![0][1]).toMatchObject({ repeat: "FREQ=DAILY" });
+      expect(question()).toBeNull();
+      expect(events()).toHaveLength(7);
+      await pick("Sync", "month");
+      expect(answers().map(({ textContent }) => textContent)).toEqual([
+        "This and later ones",
+        "All of them",
+        "Cancel",
+      ]);
+      await answer("This and later ones");
+      const next = onEventsChange.mock.calls[1]![0];
+      expect(next.map(({ repeat }) => repeat)).toEqual([
+        "FREQ=WEEKLY;UNTIL=20270321",
+        "FREQ=MONTHLY",
+        "FREQ=DAILY",
+      ]);
+      await pick("Sync", "");
+      expect(question()).toBeNull();
+      expect(onEventsChange.mock.calls[2]![0][1]).not.toHaveProperty("repeat");
+    });
+
+    test("the agenda shows each occurrence and says that it repeats", () => {
+      const { root } = mount({ defaultView: "agenda", agendaDays: 14, defaultEvents: weekly() });
+      expect(agendaOf(root).map(([, first]) => first)).toEqual([
+        "9:00 – 9:30 AM Sync ",
+        "12:00 – 1:00 PM Lunch",
+        "9:00 – 9:30 AM Sync ",
+      ]);
+      const mark = root.querySelector('.culmen-scheduler__event [role="img"]')!;
+      expect(mark.getAttribute("aria-label")).toBe("repeats");
+    });
+
+    test.each(["light", "dark"])("the question passes axe in %s mode", async (mode) => {
+      document.body.dataset.mode = mode;
+      const { event } = mount({ defaultEvents: weekly() });
+      event("Sync").focus();
+      await userEvent.keyboard(" {ArrowDown} ");
+      await expect.poll(question).not.toBeNull();
+      const { violations } = await axe.run(document.body);
+      expect(violations.map((violation) => violation.id)).toEqual([]);
     });
   });
 }

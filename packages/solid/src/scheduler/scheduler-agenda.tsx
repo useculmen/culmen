@@ -8,7 +8,9 @@ import {
   type ScheduledEvent,
 } from "@culmen/core/engines/time";
 import { spanIn } from "@culmen/core/engines/time-primitive";
+import { repeatIcon } from "@culmen/icons";
 import { createMemo, createUniqueId, For, Show, untrack } from "solid-js";
+import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { sameList, useKeptFocus } from "../schedule.tsx";
 
@@ -19,6 +21,7 @@ export function SchedulerAgenda<T extends ScheduledEvent>(props: {
   today: string | undefined;
   format: ReturnType<typeof formatEvents>;
   opened: string | null;
+  repeats: (event: T) => boolean;
   focusTarget: (event: string | undefined) => HTMLElement | undefined;
   onOpen: (event: string, target: HTMLElement, pressed: MouseEvent) => void;
 }) {
@@ -88,7 +91,18 @@ export function SchedulerAgenda<T extends ScheduledEvent>(props: {
                           <span class="culmen-scheduler__time">
                             {describeAgendaTime(props.format, row().event, row(), t)}
                           </span>{" "}
-                          <span class="culmen-scheduler__title">{row().event.title}</span>
+                          <span class="culmen-scheduler__title">
+                            {row().event.title}
+                            <Show when={props.repeats(row().event)}>
+                              {" "}
+                              <Icon
+                                icon={repeatIcon}
+                                size="sm"
+                                class="culmen-scheduler__repeats"
+                                label={t("scheduler.repeats")}
+                              />
+                            </Show>
+                          </span>
                         </button>
                       </li>
                     )}

@@ -10,7 +10,9 @@ import {
   type ScheduledEvent,
 } from "@culmen/core/engines/time";
 import { spanIn } from "@culmen/core/engines/time-primitive";
+import { repeatIcon } from "@culmen/icons";
 import { memo, useId, useLayoutEffect, useRef } from "react";
+import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { useToday, type ClockProps } from "../schedule-clock.ts";
 import { useKeptFocus, type ScheduleActions } from "../schedule.tsx";
@@ -24,6 +26,7 @@ interface AgendaItemProps extends Pick<ScheduledEvent, "title" | "start" | "end"
   startsBefore: boolean;
   endsAfter: boolean;
   isOpened: boolean;
+  repeats: string | undefined;
   format: Format;
   actions: ScheduleActions;
 }
@@ -38,6 +41,7 @@ const AgendaItem = memo(function AgendaItem({
   startsBefore,
   endsAfter,
   isOpened,
+  repeats,
   format,
   actions,
 }: AgendaItemProps) {
@@ -58,7 +62,20 @@ const AgendaItem = memo(function AgendaItem({
         <span className="culmen-scheduler__time">
           {describeAgendaTime(format, { start, end }, { startsBefore, endsAfter }, t)}
         </span>{" "}
-        <span className="culmen-scheduler__title">{title}</span>
+        <span className="culmen-scheduler__title">
+          {title}
+          {repeats && (
+            <>
+              {" "}
+              <Icon
+                icon={repeatIcon}
+                size="sm"
+                className="culmen-scheduler__repeats"
+                label={repeats}
+              />
+            </>
+          )}
+        </span>
       </button>
     </li>
   );
@@ -71,6 +88,7 @@ export function SchedulerAgenda<T extends ScheduledEvent>({
   format,
   opened,
   actions,
+  repeatsOf,
   focusTarget,
 }: {
   events: readonly T[];
@@ -79,6 +97,7 @@ export function SchedulerAgenda<T extends ScheduledEvent>({
   format: Format;
   opened: string | undefined;
   actions: ScheduleActions;
+  repeatsOf: (event: T) => string | undefined;
   focusTarget: (event: string | undefined) => HTMLElement | undefined;
 }) {
   const { t, locale } = useMessages(schedulerMessages);
@@ -134,6 +153,7 @@ export function SchedulerAgenda<T extends ScheduledEvent>({
                     startsBefore={startsBefore}
                     endsAfter={endsAfter}
                     isOpened={opened === event.id}
+                    repeats={repeatsOf(event)}
                     format={format}
                     actions={actions}
                   />

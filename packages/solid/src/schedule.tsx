@@ -6,19 +6,28 @@ import {
   formatEvents,
   formatPeriod,
   landedEvent,
+  occurrencesIn,
   pressChange,
   readTime,
   stepDate,
   type EventMove,
   type EventMoveRequest,
+  type RepeatQuestion,
+  type RepeatScope,
   type ScheduleChangeDetails,
   type ScheduledEvent,
   type ScheduleResource,
   type SchedulerView,
   type ScheduleView,
+  type Weekday,
 } from "@culmen/core/engines/time";
-import { createKeptFocus, type KeptFocusOptions } from "@culmen/core/engines/time-primitive";
-import { chevronLeftIcon, chevronRightIcon } from "@culmen/icons";
+import {
+  announce,
+  createKeptFocus,
+  keepFocus,
+  type KeptFocusOptions,
+} from "@culmen/core/engines/time-primitive";
+import { chevronLeftIcon, chevronRightIcon, repeatIcon } from "@culmen/icons";
 import {
   createEffect,
   createMemo,
@@ -31,8 +40,11 @@ import {
   type Component,
 } from "solid-js";
 import { Button } from "./button/button.tsx";
+import { Icon } from "./icon/icon.tsx";
 import { IconButton } from "./icon-button/icon-button.tsx";
 import { useMessages } from "./locale/locale.tsx";
+import { ignoreHeldPress } from "./moving.ts";
+import type { RepeatField } from "./repeat-field/repeat-field.tsx";
 import type { SchedulerEditorProps } from "./scheduler/scheduler-editor.tsx";
 import { ToggleGroup } from "./toggle-group/toggle-group.tsx";
 import { Toggle } from "./toggle/toggle.tsx";
@@ -53,9 +65,15 @@ export interface ScheduleProps<T extends ScheduledEvent, V extends SchedulerView
   timeZone?: string;
   now?: string;
   editable?: boolean | ((event: T) => boolean);
+  repeatable?: boolean;
   toolbar?: JSX.Element;
   onEventPress?: (event: T, details: ChangeDetails) => void;
   children?: (event: T, popover: { close: () => void }) => JSX.Element;
+}
+
+interface ShownQuestion extends RepeatQuestion {
+  event: string;
+  title: string;
 }
 
 export const sameFields = <T extends object>(one: T | undefined, other: T | undefined) =>
@@ -70,8 +88,9 @@ export const sameList = (one: readonly unknown[], other: readonly unknown[]) =>
 export const createSchedule = <T extends ScheduledEvent, V extends SchedulerView>(
   props: ScheduleProps<T, V>,
   views: readonly V[],
+  daysOf: (view: V, date: string) => readonly string[],
 ) => {
-  const { locale } = useMessages(schedulerMessages);
+  const { t, locale } = useMessages(schedulerMessages);
   const timeZone = createTimeZone(() => props.timeZone);
   const zone = () => ({ timeZone: timeZone() });
 
@@ -92,7 +111,7 @@ export const createSchedule = <T extends ScheduledEvent, V extends SchedulerView
   const [ownEvents, setOwnEvents] = createSignal<readonly T[]>(
     untrack(() => props.defaultEvents ?? []),
   );
-  const events = () => props.events ?? ownEvents();
+  const stored = () => props.events ?? ownEvents();
   onSettled(() => {
     if (props.now !== undefined) return;
     setClock(Date.now());
@@ -100,13 +119,49 @@ export const createSchedule = <T extends ScheduledEvent, V extends SchedulerView
     return () => clearInterval(timer);
   });
 
+  const date = () => props.date ?? ownDate() ?? firstDate();
+  const view = () => props.view ?? (ownView() as V);
+  const range = createMemo(
+    () => {
+      const days = daysOf(view(), date());
+      return { start: days[0] ?? "", end: days.at(-1) ?? "" };
+    },
+    { equals: sameFields },
+  );
+  const events = createMemo(() => occurrencesIn(stored(), range(), zone()));
+
   const [opened, setOpened] = createSignal<string | null>(null);
   const [anchor, setAnchor] = createSignal<HTMLElement | undefined>(undefined);
   const [Editor, setEditor] = createSignal<Component<SchedulerEditorProps> | null>(null);
+  const [Repeat, setRepeat] = createSignal<typeof RepeatField | null>(null);
+  const [question, setQuestion] = createSignal<ShownQuestion | null>(null);
+  let firstAnswer: HTMLButtonElement | undefined;
 
   let last: EventMove | undefined;
   const byId = createMemo(() => new Map(events().map((event) => [event.id, event])));
+  const storedById = createMemo(() => new Map(stored().map((event) => [event.id, event])));
+  const seriesOf = (event: T) => {
+    if (event.repeat !== undefined) return event;
+    return event.series === undefined || storedById().has(event.id)
+      ? undefined
+      : storedById().get(event.series);
+  };
+  const landed = () => last && landedEvent(events(), last, zone());
   const format = createMemo(() => formatEvents({ ...zone(), locale: locale() }));
+
+  const canMove = (event: T) =>
+    event.repeat === undefined &&
+    (typeof props.editable === "function" ? props.editable(event) : (props.editable ?? true));
+  const change = (request: EventMoveRequest | undefined, details: ChangeDetails) => {
+    const result = changeEvents(stored(), request, details, zone(), props.onEventsChange);
+    last = result.move;
+    const event = result.question && byId().get(result.question.request.event);
+    setQuestion(
+      result.question && event ? { ...result.question, event: event.id, title: event.title } : null,
+    );
+    if (result.answer === "moved") setOwnEvents(result.events);
+    return result.answer;
+  };
 
   return {
     timeZone,
@@ -114,20 +169,58 @@ export const createSchedule = <T extends ScheduledEvent, V extends SchedulerView
     now,
     today,
     events,
-    date: () => props.date ?? ownDate() ?? firstDate(),
-    view: () => props.view ?? (ownView() as V),
+    date,
+    view,
     views: () => props.views ?? views,
     byId,
     format,
-    canMove: (event: T) =>
-      typeof props.editable === "function" ? props.editable(event) : (props.editable ?? true),
-    change: (request: EventMoveRequest | undefined, details: ChangeDetails) => {
-      const result = changeEvents(events(), request, details, zone(), props.onEventsChange);
-      last = result.move;
-      if (result.answer === "moved") setOwnEvents(result.events);
-      return result.answer;
+    seriesOf,
+    canMove,
+    canRepeat: (event: T) =>
+      props.repeatable === true && (event.series === undefined || seriesOf(event) !== undefined),
+    change,
+    landed,
+    shownId: (event: string | undefined) =>
+      event === undefined || byId().has(event) ? event : (landed()?.id ?? event),
+    question,
+    firstAnswer: () => (question() ? firstAnswer : undefined),
+    bindFirstAnswer: (element: HTMLButtonElement) => {
+      firstAnswer = element;
+      queueMicrotask(() => element.focus());
     },
-    landed: () => last && landedEvent(events(), last, zone()),
+    answer: (
+      scope: RepeatScope | null,
+      event: Event,
+      when: (event: T) => string,
+      target: (event: string) => HTMLElement | undefined,
+    ) => {
+      const asked = question();
+      if (!asked) return;
+      const before = byId().get(asked.event);
+      setQuestion(null);
+      const answer =
+        scope &&
+        change(
+          { ...asked.request, scope },
+          createChange("press", {
+            source: event instanceof MouseEvent && event.detail > 0 ? "mouse" : "keyboard",
+            event,
+          }),
+        );
+      const moved = answer === "moved" && last && before ? { ...before, ...last.to } : undefined;
+      queueMicrotask(() => {
+        const shown = untrack(() => (moved && landed()) ?? moved ?? before);
+        if (answer === "asks" || !shown) return;
+        announce(
+          t(moved ? "scheduler.drop" : "scheduler.cancel", {
+            event: shown.title,
+            when: when(shown),
+          }),
+          { priority: "assertive" },
+        );
+      });
+      keepFocus(() => untrack(() => target((moved && landed()?.id) ?? asked.event)));
+    },
     setDate: (next: string, details: ChangeDetails) => {
       props.onDateChange?.(next, details);
       if (!details.canceled) setOwnDate(next);
@@ -140,15 +233,23 @@ export const createSchedule = <T extends ScheduledEvent, V extends SchedulerView
     setOpened,
     anchor,
     Editor,
+    Repeat,
     open: (event: string, from: HTMLElement, pressed: MouseEvent) => {
       const details = pressChange(pressed);
       props.onEventPress?.(byId().get(event)!, details);
       if (details.canceled) return;
       setAnchor(from);
       setOpened(event);
-      if (untrack(Editor)) return;
-      void import("./scheduler/scheduler-editor.tsx").then(
-        ({ SchedulerEditor }) => setEditor(() => SchedulerEditor),
+      const needsRepeat = props.repeatable === true && !untrack(Repeat);
+      if (untrack(Editor) && !needsRepeat) return;
+      void Promise.all([
+        import("./scheduler/scheduler-editor.tsx"),
+        needsRepeat ? import("./repeat-field/repeat-field.tsx") : undefined,
+      ]).then(
+        ([{ SchedulerEditor }, repeat]) => {
+          if (repeat) setRepeat(() => repeat.RepeatField);
+          setEditor(() => SchedulerEditor);
+        },
         (error: unknown) => {
           setOpened(null);
           throw error;
@@ -178,6 +279,7 @@ export function EventButton(props: {
   startsBefore: boolean | undefined;
   endsAfter: boolean | undefined;
   resizable: boolean;
+  repeats: boolean;
   onOpen: (target: HTMLElement, pressed: MouseEvent) => void;
 }) {
   return (
@@ -196,7 +298,12 @@ export function EventButton(props: {
       <Show when={props.resizable && !props.startsBefore}>
         <span class="culmen-scheduler__edge" data-span-edge="start" />
       </Show>
-      <span class="culmen-scheduler__title">{props.event.title}</span>
+      <span class="culmen-scheduler__title">
+        {props.event.title}
+        <Show when={props.repeats}>
+          <Icon icon={repeatIcon} size="sm" class="culmen-scheduler__repeats" decorative />
+        </Show>
+      </span>
       <Show when={props.time}>
         {(time) => (
           <>
@@ -276,10 +383,60 @@ export function ScheduleToolbar<T extends ScheduledEvent, V extends SchedulerVie
   );
 }
 
+export function ScheduleQuestion<T extends ScheduledEvent, V extends SchedulerView>(props: {
+  schedule: Schedule<T, V>;
+  when: (event: T) => string;
+  target: (event: string) => HTMLElement | undefined;
+}) {
+  const { t } = useMessages(schedulerMessages);
+  const answer = (scope: RepeatScope | null, event: Event) =>
+    props.schedule.answer(scope, event, props.when, props.target);
+  return (
+    <Show when={props.schedule.question()} keyed>
+      {(question) => {
+        const text = () => t("scheduler.question", { event: question.title });
+        return (
+          <div
+            class="culmen-scheduler__question"
+            role="group"
+            aria-label={text()}
+            onKeyDown={(event) => {
+              ignoreHeldPress(event);
+              if (event.key !== "Escape") return;
+              event.stopPropagation();
+              answer(null, event);
+            }}
+          >
+            <span class="culmen-scheduler__message">{text()}</span>
+            <For each={question.scopes}>
+              {(scope, index) => (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  ref={(element: HTMLButtonElement) => {
+                    if (untrack(index) === 0) props.schedule.bindFirstAnswer(element);
+                  }}
+                  onClick={(event) => answer(scope, event)}
+                >
+                  {t(`scheduler.${scope}`)}
+                </Button>
+              )}
+            </For>
+            <Button size="sm" variant="ghost" onClick={(event) => answer(null, event)}>
+              {t("scheduler.leave")}
+            </Button>
+          </div>
+        );
+      }}
+    </Show>
+  );
+}
+
 export function ScheduleDetails<T extends ScheduledEvent, V extends SchedulerView>(props: {
   schedule: Schedule<T, V>;
   resources?: readonly ScheduleResource[];
   resourceLabel?: string;
+  weekStartsOn: Weekday;
   returnTo: (event: string) => HTMLElement | undefined;
   onClose?: (cause: Event | undefined) => void;
   children: ScheduleProps<T>["children"];
@@ -300,7 +457,15 @@ export function ScheduleDetails<T extends ScheduledEvent, V extends SchedulerVie
                   event={event()}
                   when={props.schedule.format().when(event())}
                   anchor={props.schedule.anchor()!}
-                  returnTo={() => props.returnTo(opened)}
+                  returnTo={(anchor: HTMLElement) =>
+                    props.schedule.firstAnswer() ??
+                    (anchor.isConnected ? anchor : props.returnTo(opened))
+                  }
+                  series={props.schedule.seriesOf(event())}
+                  RepeatField={
+                    props.schedule.canRepeat(event()) ? props.schedule.Repeat() : undefined
+                  }
+                  weekStartsOn={props.weekStartsOn}
                   timeZone={props.schedule.timeZone()}
                   editable={props.schedule.canMove(event())}
                   resources={props.resources}

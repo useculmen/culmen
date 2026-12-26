@@ -67,7 +67,7 @@ const Item = memo(function Item({
   const { time, label } = describeEvent(
     format,
     { title: rest.title, start, end },
-    { byHour, owner },
+    { byHour, owner, repeats: rest.repeats },
   );
   return (
     <li
@@ -93,6 +93,7 @@ export function Events<T extends ScheduledEvent>({
   nameOf,
   canMove,
   opened,
+  repeatsOf,
   ...shared
 }: {
   source: ResourceSource<T>;
@@ -100,6 +101,7 @@ export function Events<T extends ScheduledEvent>({
   nameOf: (resource: string | undefined) => string;
   canMove: (event: T) => boolean;
   opened: string | undefined;
+  repeatsOf: (event: T) => string | undefined;
   handle: TimeHandle;
   actions: ScheduleActions;
   format: Format;
@@ -126,6 +128,7 @@ export function Events<T extends ScheduledEvent>({
             owner={nameOf(event.resource)}
             byHour={byHour}
             isOpened={opened === event.id}
+            repeats={repeatsOf(event)}
             isResizable={
               canMove(event) && !event.keepsLength && byHour === event.start.includes("T")
             }
