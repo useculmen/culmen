@@ -1,10 +1,13 @@
 import { sourceOf } from "@ui-sdk/core";
+import { announce, readableText } from "./announce.ts";
 import { attributeChange, createChange, type ChangeDetails } from "./change.ts";
 import { forgetRefusedPicks } from "./refused-pick.ts";
+import { isWritingText } from "./typed-text.ts";
 
 export { drawerFocus, drawerHeights, pressesDrawerGap } from "./drawer-panel.ts";
 export { watchNarrow } from "./narrow.ts";
 export { watchScrollBody } from "./scroll-body.ts";
+export { canFormatTyped, createComposition, isWritingText, writeTyped } from "./typed-text.ts";
 export { ignoreEarlierEnter } from "./earlier-enter.ts";
 export { createDateReset, watchDateProblem } from "./date-problem.ts";
 export {
@@ -45,6 +48,11 @@ export const attributed =
   (value: V, details: ChangeDetails) =>
     callback?.(value, attributeChange(details));
 
+export const announceFieldError = (control: Element) => {
+  const error = control.closest(".culmen-field")?.querySelector(":scope > .culmen-field__error");
+  if (error) announce(readableText(error), { from: control });
+};
+
 export const isFocusLost = () => {
   const active = document.activeElement;
   return !active || active === document.body || !active.checkVisibility();
@@ -55,8 +63,9 @@ export type TextControl = HTMLInputElement | HTMLTextAreaElement;
 export function createTextRestore() {
   let shown: { value: string; start: number | null; end: number | null } | undefined;
   return {
+    last: () => shown?.value,
     remember: ({ value, selectionStart: start, selectionEnd: end }: TextControl) => {
-      shown = { value, start, end };
+      if (!isWritingText()) shown = { value, start, end };
     },
     forget: () => {
       shown = undefined;

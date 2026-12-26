@@ -294,6 +294,9 @@ catalogs:
     fractional-indexing:
       specifier: 4.0.0
       version: 4.0.0
+    libphonenumber-js:
+      specifier: 1.13.19
+      version: 1.13.19
     marked:
       specifier: 18.4.2
       version: 18.4.2
@@ -711,6 +714,9 @@ importers:
       axe-core:
         specifier: 'catalog:'
         version: 4.14.1
+      libphonenumber-js:
+        specifier: 'catalog:'
+        version: 1.13.19
       qr:
         specifier: 'catalog:'
         version: 0.7.2
@@ -788,6 +794,9 @@ importers:
       emojibase-data:
         specifier: 'catalog:'
         version: 18.0.0(emojibase@18.0.0)
+      libphonenumber-js:
+        specifier: 'catalog:'
+        version: 1.13.19
 
   packages/css:
     dependencies:
@@ -905,6 +914,9 @@ importers:
       babel-plugin-react-compiler:
         specifier: 'catalog:'
         version: 1.0.0
+      libphonenumber-js:
+        specifier: 'catalog:'
+        version: 1.13.19
       mermaid:
         specifier: 'catalog:'
         version: 13.0.0
@@ -960,6 +972,9 @@ importers:
       '@tanstack/form-core':
         specifier: 'catalog:'
         version: 1.33.6
+      libphonenumber-js:
+        specifier: 'catalog:'
+        version: 1.13.19
       mermaid:
         specifier: 'catalog:'
         version: 13.0.0
@@ -3611,6 +3626,9 @@ packages:
 
   launch-editor@2.14.2:
     resolution: {integrity: sha512-NHJEb30MGBCkmZXLZwz25t37QR4aY03ZzPYUJXOJaOa92uWwExI9SBQUuIznBYc1xkD7cJNGX7oc3Nl3sq2kQQ==}
+
+  libphonenumber-js@1.13.19:
+    resolution: {integrity: sha512-8M4x3urCocM+QsOy5jX4GQkWFBMCBQEw9GUO8ydnWmeiZhRV9cRLFAnDR/dkwEnlJWNGfe8sBL2/xaAiOf4yNw==}
 
   lightningcss-android-arm64@1.33.0:
     resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
@@ -6671,6 +6689,8 @@ snapshots:
     dependencies:
       picocolors: 1.1.1
       shell-quote: 1.12.0
+
+  libphonenumber-js@1.13.19: {}
 
   lightningcss-android-arm64@1.33.0:
     optional: true

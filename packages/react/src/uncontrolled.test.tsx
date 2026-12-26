@@ -7,6 +7,7 @@ import { userEvent } from "vitest/browser";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
 import { NativeSelect } from "./native-select/native-select.tsx";
+import { PhoneField } from "./phone-field/phone-field.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
 import { RangeSlider } from "./range-slider/range-slider.tsx";
@@ -112,6 +113,24 @@ describe("what a person enters before React hydrates", () => {
     expect(form.checkValidity()).toBe(true);
   });
 
+  test("is read by PhoneField", async () => {
+    await hydrate(
+      (invalid) => (
+        <PhoneField
+          {...own}
+          defaultCountry="US"
+          numbers={() => import("libphonenumber-js/min")}
+          invalid={invalid}
+        />
+      ),
+      () => {
+        form.querySelector("input")!.value = "4155552671";
+      },
+    );
+    await expect.poll(sent).toEqual(["+14155552671"]);
+    expect(form.querySelector("input")!.value).toBe("(415) 555-2671");
+  });
+
   test("counts in TextArea", async () => {
     await hydrate(
       (invalid) => <TextArea {...own} characterLimit={5} invalid={invalid} />,
@@ -123,6 +142,16 @@ describe("what a person enters before React hydrates", () => {
     expect(form.checkValidity()).toBe(false);
     expect(form.textContent).toContain("3 characters too many");
   });
+});
+
+const countryField = () => (
+  <PhoneField {...own} numbers={() => import("libphonenumber-js/min")} defaultCountry="US" />
+);
+
+test("a country is named in the language of the browser, not of the server", async () => {
+  expect(renderToString(countryField())).toContain('aria-label="Country: US, US"');
+  await hydrate(countryField, () => {});
+  expect(form.querySelector("button")!.ariaLabel).toBe("Country: United States, US");
 });
 
 test("a Slider and a RangeSlider show what a person set before React hydrates", async () => {

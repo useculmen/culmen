@@ -57,6 +57,7 @@
     "@storybook/addon-a11y": "catalog:",
     "@storybook/addon-docs": "catalog:",
     "@tanstack/form-core": "catalog:",
+    "libphonenumber-js": "catalog:",
     "mermaid": "catalog:",
     "solid-js": "catalog:",
     "storybook": "catalog:",
@@ -66,12 +67,16 @@
   "peerDependencies": {
     "@solidjs/web": "catalog:peers",
     "@tanstack/form-core": "catalog:peers",
+    "libphonenumber-js": "catalog:peers",
     "mermaid": "catalog:peers",
     "solid-js": "catalog:peers",
     "temml": "catalog:peers"
   },
   "peerDependenciesMeta": {
     "@tanstack/form-core": {
+      "optional": true
+    },
+    "libphonenumber-js": {
       "optional": true
     },
     "mermaid": {

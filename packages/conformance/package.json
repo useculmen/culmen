@@ -18,6 +18,7 @@
     "@culmen/icons": "workspace:*",
     "@culmen/tokens": "workspace:*",
     "axe-core": "catalog:",
+    "libphonenumber-js": "catalog:",
     "qr": "catalog:",
     "vitest": "catalog:"
   },

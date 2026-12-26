@@ -50,6 +50,7 @@ catalog:
   "eslint-plugin-solid": 0.20.1
   "fit-curve": 0.2.0
   "fractional-indexing": 4.0.0
+  "libphonenumber-js": 1.13.19
   "marked": 18.4.2
   "material-icon-theme": 5.41.0
   "mermaid": 13.0.0
@@ -87,6 +88,7 @@ catalogs:
   peers:
     "@solidjs/web": "^2.0.0"
     "@tanstack/form-core": "^1.33.6"
+    "libphonenumber-js": "^1.13.0"
     "mermaid": "^13.0.0"
     "react": "^19.3.0"
     "react-dom": "^19.3.0"

@@ -23,6 +23,7 @@ import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
 import { Calendar } from "./calendar/calendar.tsx";
 import { Collapsible } from "./collapsible/index.ts";
 import { ColorPicker } from "./color-picker/color-picker.tsx";
+import { PhoneField } from "./phone-field/phone-field.tsx";
 import { PeriodPicker } from "./period-picker/period-picker.tsx";
 import { RepeatField } from "./repeat-field/repeat-field.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
@@ -1149,6 +1150,23 @@ start();`)}
     shown: value,
     ...view((change) => (
       <RepeatField label="Repeats" defaultValue="FREQ=DAILY" onValueChange={change} />
+    )),
+  },
+  {
+    name: "PhoneField",
+    ...typed,
+    act: async (container) => {
+      await userEvent.click(container.querySelector("input")!);
+      await expect.poll(() => container.querySelector("button")!.textContent).toBe("+1");
+      await userEvent.keyboard("4");
+    },
+    ...view((change) => (
+      <PhoneField
+        label="Phone"
+        defaultCountry="US"
+        numbers={() => import("libphonenumber-js/min")}
+        onValueChange={change}
+      />
     )),
   },
   {

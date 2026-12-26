@@ -5,6 +5,7 @@ import { TextArea } from "./text-area/index.ts";
 import { InputGroup } from "./input-group/index.ts";
 import { NumberField } from "./number-field/index.ts";
 import { PasswordField } from "./password-field/index.ts";
+import { PhoneField } from "./phone-field/index.ts";
 import { OtpField } from "./otp-field/index.ts";
 import { DatePicker } from "./date-picker/index.ts";
 import { DateRangePicker } from "./date-range-picker/index.ts";
@@ -42,6 +43,7 @@ describeAppIds({
   InputGroup: show(<InputGroup {...appIdProps} />),
   NumberField: show(<NumberField {...appIdProps} />),
   PasswordField: show(<PasswordField {...appIdProps} />),
+  PhoneField: show(<PhoneField {...appIdProps} numbers={() => import("libphonenumber-js/min")} />),
   OtpField: show(<OtpField {...appIdProps} length={4} />),
   DatePicker: show(<DatePicker {...appIdProps} />),
   DateRangePicker: show(<DateRangePicker {...appIdProps} />),

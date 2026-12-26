@@ -60,6 +60,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "babel-plugin-react-compiler": "catalog:",
+    "libphonenumber-js": "catalog:",
     "mermaid": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
@@ -67,12 +68,16 @@
     "temml": "catalog:"
   },
   "peerDependencies": {
+    "libphonenumber-js": "catalog:peers",
     "mermaid": "catalog:peers",
     "react": "catalog:peers",
     "react-dom": "catalog:peers",
     "temml": "catalog:peers"
   },
   "peerDependenciesMeta": {
+    "libphonenumber-js": {
+      "optional": true
+    },
     "mermaid": {
       "optional": true
     },

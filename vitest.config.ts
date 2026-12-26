@@ -272,6 +272,7 @@ const sharedModules = [
   "@culmen/core > prosemirror-state",
   "@culmen/core > prosemirror-tables",
   "@culmen/core > prosemirror-view",
+  "libphonenumber-js/min",
   "mermaid",
   "temml",
   ...storyModules,

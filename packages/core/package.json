@@ -26,6 +26,7 @@
     "./controls": "./src/controls.ts",
     "./sparkline": "./src/sparkline.ts",
     "./heatmap": "./src/heatmap.ts",
+    "./phone": "./src/phone.ts",
     "./picture": "./src/picture.ts",
     "./sankey": "./src/sankey.ts",
     "./treemap": "./src/treemap.ts",
@@ -80,6 +81,10 @@
       "./heatmap": {
         "types": "./dist/heatmap.d.ts",
         "default": "./dist/heatmap.js"
+      },
+      "./phone": {
+        "types": "./dist/phone.d.ts",
+        "default": "./dist/phone.js"
       },
       "./picture": {
         "types": "./dist/picture.d.ts",
@@ -143,6 +148,7 @@
   "devDependencies": {
     "@tanstack/form-core": "catalog:",
     "@types/d3-shape": "catalog:",
-    "emojibase-data": "catalog:"
+    "emojibase-data": "catalog:",
+    "libphonenumber-js": "catalog:"
   }
 }
