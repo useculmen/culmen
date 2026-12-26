@@ -11,7 +11,7 @@ import {
   withRole,
 } from "@culmen/conformance/samples/access-list";
 import spec from "@culmen/core/specs/access-list";
-import { createSignal, untrack } from "solid-js";
+import { createSignal, onSettled, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AccessList, type AccessListProps } from "./access-list.tsx";
 
@@ -39,6 +39,25 @@ function Editable(props: AccessListProps) {
         }}
         onResend={() => {}}
       />
+    </div>
+  );
+}
+
+const changeFirstRole = (root: HTMLElement) => {
+  const select = root.querySelector<HTMLSelectElement>(".culmen-access-list__role select")!;
+  select.value = "viewer";
+  select.dispatchEvent(new Event("change", { bubbles: true }));
+};
+
+function Refused(props: AccessListProps) {
+  let root!: HTMLDivElement;
+  onSettled(() => {
+    const timer = setTimeout(() => changeFirstRole(root));
+    return () => clearTimeout(timer);
+  });
+  return (
+    <div ref={root}>
+      <Editable {...props} />
     </div>
   );
 }
@@ -81,12 +100,11 @@ export const InviteProblems: Story = {
 };
 
 export const ChangeRefused: Story = {
+  parameters: { ready: ".culmen-access-list__problem" },
   args: {
-    onRoleChange: async () => {
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      return { error: "Only an owner can change roles." };
-    },
+    onRoleChange: () => ({ error: "Only an owner can change roles." }),
   },
+  render: (args) => <Refused {...args} />,
 };
 
 const width = { "inline-size": "min(36rem, 100vw - 2rem)" };
