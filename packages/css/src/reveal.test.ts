@@ -57,6 +57,7 @@ const revealed: Record<string, readonly [string, string, Revealed?]> = {
   "field-list": [".culmen-field-list__row", ".culmen-field-list__menu"],
   "flow-canvas": [".culmen-flow-canvas__node", ".culmen-flow-canvas__menu"],
   "inline-edit": [".culmen-inline-edit__value", ".culmen-inline-edit__icon"],
+  "job-tray": [".culmen-job-tray__item:last-child", ".culmen-job-tray__dismiss"],
   "memory-panel": [".culmen-memory-panel__item", ".culmen-memory-panel__forget"],
   "access-list": [
     ".culmen-access-list__item:has(.culmen-access-list__remove)",

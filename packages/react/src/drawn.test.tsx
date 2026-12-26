@@ -8,6 +8,7 @@ import type {
   RunRow,
   RunTimelineRow,
 } from "@culmen/core";
+import { createJobList } from "@culmen/core/engines/jobs";
 import { createMemoryRows } from "@culmen/core/engines/grid";
 import { createMemoryPivot, type PivotLayout } from "@culmen/core/engines/pivot";
 import { useState, type ReactNode } from "react";
@@ -21,6 +22,7 @@ import { FileChanges } from "./file-changes/file-changes.tsx";
 import { PeriodPicker } from "./period-picker/period-picker.tsx";
 import { loadPanel as loadPeriodPanel } from "./period-picker/load-panel.ts";
 import { Form } from "./form/index.ts";
+import { List as JobTrayList } from "./job-tray/job-tray.tsx";
 import { Listbox } from "./listbox/listbox.tsx";
 import { DataGrid } from "./data-grid/data-grid.tsx";
 import type { DataGridColumnProps } from "./data-grid/types.ts";
@@ -486,6 +488,15 @@ test("MemoryPanel draws only the memory that changes", async () => {
     />
   ));
   expect(timesDrawn(await set("Second"), "Row")).toEqual([1]);
+});
+
+test("JobTray.List draws only the job whose progress moves", async () => {
+  const list = createJobList();
+  const jobs = ten.map((id) => list.add({ title: `Job ${id}`, total: 100, done: 1 }));
+  await show(null, () => <JobTrayList list={list} />);
+  const drawn = await componentsDrawn(() => jobs[3]!.update({ done: 2 }));
+  expect(timesDrawn(drawn, "Row")).toEqual([1]);
+  expect(timesDrawn(drawn, "Panel")).toEqual([0]);
 });
 
 test("TerminalOutput draws only the text that arrives", async () => {
