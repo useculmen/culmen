@@ -1,9 +1,18 @@
 "use client";
 
-import { formatHours, readTime, shownWeeks, type ScheduledEvent } from "@culmen/core/engines/time";
+import {
+  agendaDates,
+  formatHours,
+  readTime,
+  schedulerViews,
+  shownWeeks,
+  type ScheduledEvent,
+  type SchedulerView,
+} from "@culmen/core/engines/time";
 import {
   createDrawGuard,
   planSchedule,
+  spanIn,
   spanOptions,
   timePrimitive,
 } from "@culmen/core/engines/time-primitive";
@@ -20,6 +29,7 @@ import {
 } from "react";
 import { classes } from "../classes.ts";
 import { useMovingStore } from "../moving.ts";
+import { mergeRefs } from "../refs.ts";
 import { useToday, type ClockProps } from "../schedule-clock.ts";
 import {
   FollowFocus,
@@ -40,9 +50,11 @@ import {
   Week,
   type SchedulerSource,
 } from "./scheduler-events.tsx";
+import { SchedulerAgenda } from "./scheduler-agenda.tsx";
 import type { SchedulerProps } from "./types.ts";
 
 const noDays: readonly string[] = [];
+const noWeeks: readonly string[][] = [];
 
 const Head = memo(function Head({
   days,
@@ -110,10 +122,11 @@ export function Scheduler<T extends ScheduledEvent>({
   date: givenDate,
   defaultDate,
   onDateChange,
-  views,
+  views = schedulerViews,
   timeZone: givenTimeZone,
   weekStartsOn = 1,
   startHour = 8,
+  agendaDays,
   now,
   editable,
   onEventPress,
@@ -122,10 +135,11 @@ export function Scheduler<T extends ScheduledEvent>({
   children,
   className,
   style,
+  ref,
   ...rest
 }: SchedulerProps<T>) {
   const hintId = useId();
-  const calendar = useSchedule({
+  const calendar = useSchedule<T, SchedulerView>({
     events: givenEvents,
     defaultEvents,
     onEventsChange,
@@ -143,12 +157,20 @@ export function Scheduler<T extends ScheduledEvent>({
   const { t, locale, timeZone, clock, events, date, view, format, canMove, opened, actions } =
     calendar;
   const isMonth = view === "month";
-  const weeks = useMemo(() => shownWeeks(view, date, weekStartsOn), [view, date, weekStartsOn]);
+  const isTimed = view === "day" || view === "week";
+  const grid = view === "agenda" ? undefined : view;
+  const weeks = useMemo(
+    () => (grid ? shownWeeks(grid, date, weekStartsOn) : noWeeks),
+    [grid, date, weekStartsOn],
+  );
+  const agenda = useMemo(() => agendaDates(date, agendaDays), [date, agendaDays]);
   const plan = useMemo(
-    () => planSchedule(events, { view, weeks, timeZone }),
-    [events, view, weeks, timeZone],
+    () => planSchedule(events, { view: grid ?? "day", weeks, timeZone }),
+    [events, grid, weeks, timeZone],
   );
 
+  const root = useRef<HTMLDivElement>(null);
+  const attach = useMemo(() => mergeRefs(root, ref), [ref]);
   const viewport = useRef<HTMLDivElement>(null);
   const [guard] = useState(createDrawGuard);
   const primitive = usePrimitive(
@@ -176,12 +198,13 @@ export function Scheduler<T extends ScheduledEvent>({
   const { element } = handle.api;
 
   const focusTarget = (event: string | undefined) => {
+    const list = root.current?.querySelector(".culmen-scheduler__agenda");
     const part = plan.focusPart(plan.show(store.get().moving), event);
     return (
       (part === undefined ? undefined : element(part)) ??
-      viewport.current?.parentElement?.querySelector<HTMLElement>(
-        ".culmen-scheduler__steps button",
-      ) ??
+      spanIn(list, event) ??
+      list?.querySelector<HTMLElement>("[data-span-id]") ??
+      root.current?.querySelector<HTMLElement>(".culmen-scheduler__steps button") ??
       undefined
     );
   };
@@ -196,81 +219,96 @@ export function Scheduler<T extends ScheduledEvent>({
     if (times) viewport.current!.scrollTop = times.offsetHeight * (startHour / 24);
   });
   useLayoutEffect(() => {
-    if (!isMonth) showStart();
-  }, [isMonth]);
+    if (isTimed) showStart();
+  }, [isTimed]);
 
   const shared = { source, canMove, opened: opened?.event, handle, actions, format };
   return (
     <div
       role="group"
       {...rest}
+      ref={attach}
       className={classes("culmen-scheduler", className)}
       data-view={view}
       style={{ ...style, "--culmen-scheduler-days": weeks[0]?.length } as typeof style}
     >
-      <span className="culmen-scheduler__hint" id={hintId}>
-        {t("scheduler.hint")}
-      </span>
+      {grid && (
+        <span className="culmen-scheduler__hint" id={hintId}>
+          {t("scheduler.hint")}
+        </span>
+      )}
       <ScheduleToolbar
         {...clock}
         view={view}
         views={views}
         date={date}
-        days={weeks[0] ?? noDays}
+        days={grid ? (weeks[0] ?? noDays) : agenda}
         actions={actions}
       >
         {toolbar}
       </ScheduleToolbar>
-      <Viewport
-        source={source}
-        pinsBars={!isMonth}
-        role="application"
-        aria-label={t("scheduler.events")}
-        aria-describedby={events.some(canMove) ? hintId : undefined}
-        ref={viewport}
-        onPointerDown={({ nativeEvent }) => guard.press(nativeEvent)}
-        onFocus={({ nativeEvent }) => kept.noteFocus(nativeEvent)}
-        onBlur={({ nativeEvent }) => kept.noteBlur(nativeEvent)}
-      >
-        <Head days={weeks[0]} locale={locale} isMonth={isMonth} clock={clock} />
-        <Bars source={source} isMonth={isMonth}>
-          {!isMonth && (
-            <span className="culmen-scheduler__label" aria-hidden="true">
-              {t("scheduler.allDay")}
-            </span>
-          )}
-          <div className="culmen-scheduler__days">
-            {weeks.map((days) => (
-              <Week
-                key={days[0]}
-                handle={handle}
-                days={days}
-                month={isMonth ? date.slice(0, 7) : undefined}
-                clock={clock}
-              />
-            ))}
-            <Drawn store={store} plan={plan} layer="bars" />
-            <Events
-              {...shared}
-              layer="bars"
-              label={t(isMonth ? "scheduler.events" : "scheduler.allDay")}
-            />
-          </div>
-        </Bars>
-        {!isMonth && (
-          <div className="culmen-scheduler__times">
-            <Hours locale={locale} />
+      {grid ? (
+        <Viewport
+          source={source}
+          pinsBars={!isMonth}
+          role="application"
+          aria-label={t("scheduler.events")}
+          aria-describedby={events.some(canMove) ? hintId : undefined}
+          ref={viewport}
+          onPointerDown={({ nativeEvent }) => guard.press(nativeEvent)}
+          onFocus={({ nativeEvent }) => kept.noteFocus(nativeEvent)}
+          onBlur={({ nativeEvent }) => kept.noteBlur(nativeEvent)}
+        >
+          <Head days={weeks[0]} locale={locale} isMonth={isMonth} clock={clock} />
+          <Bars source={source} isMonth={isMonth}>
+            {!isMonth && (
+              <span className="culmen-scheduler__label" aria-hidden="true">
+                {t("scheduler.allDay")}
+              </span>
+            )}
             <div className="culmen-scheduler__days">
-              {plan.dates.map((day) => (
-                <Day key={day} handle={handle} date={day} />
+              {weeks.map((days) => (
+                <Week
+                  key={days[0]}
+                  handle={handle}
+                  days={days}
+                  month={isMonth ? date.slice(0, 7) : undefined}
+                  clock={clock}
+                />
               ))}
-              <Now clock={clock} plan={plan} />
-              <Drawn store={store} plan={plan} layer="timed" />
-              <Events {...shared} layer="timed" label={t("scheduler.events")} />
+              <Drawn store={store} plan={plan} layer="bars" />
+              <Events
+                {...shared}
+                layer="bars"
+                label={t(isMonth ? "scheduler.events" : "scheduler.allDay")}
+              />
             </div>
-          </div>
-        )}
-      </Viewport>
+          </Bars>
+          {!isMonth && (
+            <div className="culmen-scheduler__times">
+              <Hours locale={locale} />
+              <div className="culmen-scheduler__days">
+                {plan.dates.map((day) => (
+                  <Day key={day} handle={handle} date={day} />
+                ))}
+                <Now clock={clock} plan={plan} />
+                <Drawn store={store} plan={plan} layer="timed" />
+                <Events {...shared} layer="timed" label={t("scheduler.events")} />
+              </div>
+            </div>
+          )}
+        </Viewport>
+      ) : (
+        <SchedulerAgenda
+          events={events}
+          dates={agenda}
+          clock={clock}
+          format={format}
+          opened={opened?.event}
+          actions={actions}
+          focusTarget={focusTarget}
+        />
+      )}
       <Follow source={source} element={element} onPartsChange={kept.restore} />
       <ScheduleDetails schedule={calendar} returnTo={focusTarget} onClose={guard.close}>
         {children}

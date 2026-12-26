@@ -10,6 +10,7 @@ export * from "./tasks.ts";
 export * from "./task-plan.ts";
 export * from "./task-moves.ts";
 export * from "./schedule-view.ts";
+export * from "./agenda.ts";
 export * from "./gantt.ts";
 export * from "./gantt-text.ts";
 export * from "./gantt-view.ts";

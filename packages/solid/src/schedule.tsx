@@ -8,13 +8,13 @@ import {
   landedEvent,
   pressChange,
   readTime,
-  scheduleViews,
   stepDate,
   type EventMove,
   type EventMoveRequest,
   type ScheduleChangeDetails,
   type ScheduledEvent,
   type ScheduleResource,
+  type SchedulerView,
   type ScheduleView,
 } from "@culmen/core/engines/time";
 import { createKeptFocus, type KeptFocusOptions } from "@culmen/core/engines/time-primitive";
@@ -39,17 +39,17 @@ import { Toggle } from "./toggle/toggle.tsx";
 import { createSpeaker } from "./speaker.ts";
 import { createTimeZone } from "./time-zone.ts";
 
-export interface ScheduleProps<T extends ScheduledEvent> {
+export interface ScheduleProps<T extends ScheduledEvent, V extends SchedulerView = ScheduleView> {
   events?: readonly T[];
   defaultEvents?: readonly T[];
   onEventsChange?: (events: T[], details: ScheduleChangeDetails) => void;
-  view?: ScheduleView;
-  defaultView?: ScheduleView;
-  onViewChange?: (view: ScheduleView, details: ChangeDetails) => void;
+  view?: V;
+  defaultView?: V;
+  onViewChange?: (view: V, details: ChangeDetails) => void;
   date?: string;
   defaultDate?: string;
   onDateChange?: (date: string, details: ChangeDetails) => void;
-  views?: readonly ScheduleView[];
+  views?: readonly V[];
   timeZone?: string;
   now?: string;
   editable?: boolean | ((event: T) => boolean);
@@ -67,7 +67,10 @@ export const sameFields = <T extends object>(one: T | undefined, other: T | unde
 export const sameList = (one: readonly unknown[], other: readonly unknown[]) =>
   one.length === other.length && one.every((entry, index) => entry === other[index]);
 
-export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>) => {
+export const createSchedule = <T extends ScheduledEvent, V extends SchedulerView>(
+  props: ScheduleProps<T, V>,
+  views: readonly V[],
+) => {
   const { locale } = useMessages(schedulerMessages);
   const timeZone = createTimeZone(() => props.timeZone);
   const zone = () => ({ timeZone: timeZone() });
@@ -83,7 +86,7 @@ export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>
     const time = untrack(() => (props.now === undefined ? undefined : readTime(props.now, zone())));
     return clockOf(time ?? Date.now(), zone()).date;
   });
-  const [ownView, setOwnView] = createSignal<ScheduleView>(
+  const [ownView, setOwnView] = createSignal<SchedulerView>(
     untrack(() => props.defaultView ?? "week"),
   );
   const [ownEvents, setOwnEvents] = createSignal<readonly T[]>(
@@ -112,8 +115,8 @@ export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>
     today,
     events,
     date: () => props.date ?? ownDate() ?? firstDate(),
-    view: () => props.view ?? ownView(),
-    views: () => props.views ?? scheduleViews,
+    view: () => props.view ?? (ownView() as V),
+    views: () => props.views ?? views,
     byId,
     format,
     canMove: (event: T) =>
@@ -129,9 +132,9 @@ export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>
       props.onDateChange?.(next, details);
       if (!details.canceled) setOwnDate(next);
     },
-    setView: (next: ScheduleView, details: ChangeDetails) => {
+    setView: (next: V, details: ChangeDetails) => {
       props.onViewChange?.(next, details);
-      if (!details.canceled) setOwnView(next);
+      if (!details.canceled) setOwnView(() => next);
     },
     opened,
     setOpened,
@@ -155,7 +158,9 @@ export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>
   };
 };
 
-export type Schedule<T extends ScheduledEvent> = ReturnType<typeof createSchedule<T>>;
+export type Schedule<T extends ScheduledEvent, V extends SchedulerView> = ReturnType<
+  typeof createSchedule<T, V>
+>;
 
 export const useKeptFocus = (ids: () => unknown, options: KeptFocusOptions) => {
   const kept = createKeptFocus(options);
@@ -207,8 +212,8 @@ export function EventButton(props: {
   );
 }
 
-export function ScheduleToolbar<T extends ScheduledEvent>(props: {
-  schedule: Schedule<T>;
+export function ScheduleToolbar<T extends ScheduledEvent, V extends SchedulerView>(props: {
+  schedule: Schedule<T, V>;
   days: readonly string[];
   children: JSX.Element;
 }) {
@@ -236,14 +241,14 @@ export function ScheduleToolbar<T extends ScheduledEvent>(props: {
           icon={chevronLeftIcon}
           aria-label={t("scheduler.previous")}
           tooltip={false}
-          onClick={(event) => goTo(stepDate(view(), date(), -1), event)}
+          onClick={(event) => goTo(stepDate(view(), date(), -1, props.days.length), event)}
         />
         <IconButton
           size="sm"
           icon={chevronRightIcon}
           aria-label={t("scheduler.next")}
           tooltip={false}
-          onClick={(event) => goTo(stepDate(view(), date(), 1), event)}
+          onClick={(event) => goTo(stepDate(view(), date(), 1, props.days.length), event)}
         />
       </div>
       <Show when={props.schedule.views().length > 1 || !props.schedule.views().includes(view())}>
@@ -253,14 +258,14 @@ export function ScheduleToolbar<T extends ScheduledEvent>(props: {
           value={[view()]}
           onValueChange={(value, details) => {
             const next = value.find((entry) => entry !== view());
-            if (next) props.schedule.setView(next as ScheduleView, details);
+            if (next) props.schedule.setView(next as V, details);
             else details.cancel();
           }}
         >
           <For each={props.schedule.views()}>
             {(entry) => (
               <Toggle value={entry} variant="outline" size="sm">
-                {t(`scheduler.${entry}`)}
+                {t(`scheduler.${entry as SchedulerView}`)}
               </Toggle>
             )}
           </For>
@@ -271,8 +276,8 @@ export function ScheduleToolbar<T extends ScheduledEvent>(props: {
   );
 }
 
-export function ScheduleDetails<T extends ScheduledEvent>(props: {
-  schedule: Schedule<T>;
+export function ScheduleDetails<T extends ScheduledEvent, V extends SchedulerView>(props: {
+  schedule: Schedule<T, V>;
   resources?: readonly ScheduleResource[];
   resourceLabel?: string;
   returnTo: (event: string) => HTMLElement | undefined;

@@ -7,6 +7,10 @@ export const scheduleViews = ["day", "week", "month"] as const;
 
 export type ScheduleView = (typeof scheduleViews)[number];
 
+export const schedulerViews = [...scheduleViews, "agenda"] as const;
+
+export type SchedulerView = (typeof schedulerViews)[number];
+
 export const dayMinutes = 1440;
 
 export interface SchedulePart {
@@ -53,8 +57,8 @@ export const shownWeeks = (
   return weeks;
 };
 
-export const stepDate = (view: ScheduleView, date: string, by: -1 | 1): string => {
-  if (view !== "month") return dateOfDay(dayOf(date)! + by * (view === "week" ? 7 : 1));
+export const stepDate = (view: SchedulerView, date: string, by: -1 | 1, shownDays = 7): string => {
+  if (view !== "month") return dateOfDay(dayOf(date)! + by * (view === "day" ? 1 : shownDays));
   const first = dayOf(monthOf(date, by))!;
   const days = dayOf(monthOf(date, by + 1))! - first;
   return dateOfDay(first + Math.min(Number(date.slice(8)), days) - 1);
@@ -216,9 +220,9 @@ export const formatHours = (locale?: string): string[] => {
 };
 
 export const formatPeriod = (
-  view: ScheduleView,
+  view: SchedulerView,
   date: string,
-  week: readonly string[],
+  days: readonly string[],
   locale?: string,
 ) => {
   const format = (options: Intl.DateTimeFormatOptions) =>
@@ -226,7 +230,7 @@ export const formatPeriod = (
   if (view === "month") return format({ month: "long", year: "numeric" }).format(startOf(date));
   if (view === "day") return format({ dateStyle: "full" }).format(startOf(date));
   return format({ day: "numeric", month: "long", year: "numeric" }).formatRange(
-    startOf(week[0]!),
-    startOf(week.at(-1)!),
+    startOf(days[0]!),
+    startOf(days.at(-1)!),
   );
 };

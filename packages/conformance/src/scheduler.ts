@@ -3,7 +3,7 @@ import { changedBy, type ComponentSpec } from "@culmen/core";
 import type {
   ScheduleChangeDetails,
   ScheduledEvent,
-  ScheduleView,
+  SchedulerView,
 } from "@culmen/core/engines/time";
 import spec from "@culmen/core/specs/scheduler";
 import axe from "axe-core";
@@ -27,7 +27,9 @@ export const schedulerFixture = {
 export interface SchedulerContract {
   class?: string;
   defaultEvents?: ScheduledEvent[];
-  defaultView?: ScheduleView;
+  defaultView?: SchedulerView;
+  defaultDate?: string;
+  agendaDays?: number;
   editable?: boolean;
   onEventsChange?: (events: ScheduledEvent[], details: ScheduleChangeDetails) => void;
   onSlotSelect?: (slot: { start: string; end: string }) => void;
@@ -80,6 +82,12 @@ const dragBy = async (target: HTMLElement, x: number, y: number, touch = false) 
   for (const part of [0.25, 0.5, 1]) send("pointermove", part);
   send("pointerup", 1);
 };
+
+const agendaOf = (root: HTMLElement) =>
+  [...root.querySelectorAll(".culmen-scheduler__day")].map((day) => [
+    day.querySelector("time")!.textContent,
+    ...[...day.querySelectorAll("button, p")].map(({ textContent }) => textContent),
+  ]);
 
 const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]');
 
@@ -413,6 +421,110 @@ export function describeScheduler(render: Render, { scripted = true } = {}) {
       await userEvent.click(more);
       expect(period()).toBe("Wednesday, March 10, 2027");
       expect(events()).toHaveLength(5);
+    });
+
+    test("the agenda lists the days that have events, each under its heading", () => {
+      const { root, period } = mount({ defaultView: "agenda" });
+      expect(period()).toBe("March 22 – 28, 2027");
+      expect(agendaOf(root)).toEqual([
+        ["Monday, March 22", "9:00 – 9:30 AM Standup", "9:15 – 11:00 AM Review"],
+        ["Today, Tuesday, March 23", "12:00 – 1:00 PM Lunch"],
+        ["Thursday, March 25", "All day Offsite"],
+        ["Friday, March 26", "All day Offsite"],
+      ]);
+      for (const list of root.querySelectorAll("ul"))
+        expect(document.getElementById(list.getAttribute("aria-labelledby")!)).toBe(
+          list.previousElementSibling,
+        );
+      expect(root.querySelector('[role="application"]')).toBeNull();
+      expect(root.textContent).not.toContain("Press Space");
+    });
+
+    test("the agenda shows today when it is empty, and one line when all of it is", async () => {
+      const { root, press, period } = mount({
+        defaultView: "agenda",
+        agendaDays: 3,
+        defaultEvents: [schedulerFixture.defaultEvents[1]!],
+      });
+      expect(agendaOf(root)).toEqual([
+        ["Monday, March 22", "9:00 – 9:30 AM Standup"],
+        ["Today, Tuesday, March 23", "Nothing is planned."],
+      ]);
+      await press("Next");
+      expect(period()).toBe("March 25 – 27, 2027");
+      expect(agendaOf(root)).toEqual([]);
+      expect(root.querySelector(".culmen-scheduler__agenda")!.textContent).toBe(
+        "Nothing is planned.",
+      );
+      await press("Previous");
+      expect(period()).toBe("March 22 – 24, 2027");
+      await press("Today");
+      expect(period()).toBe("March 23 – 25, 2027");
+      await press("Week");
+      expect(period()).toBe("March 22 – 28, 2027");
+    });
+
+    test.each(["light", "dark"])("the agenda passes axe in %s mode", async (mode) => {
+      document.body.dataset.mode = mode;
+      const tones = ["neutral", "success", "danger"] as const;
+      mount({
+        defaultView: "agenda",
+        defaultEvents: schedulerFixture.defaultEvents.map((event, index) => ({
+          ...event,
+          tone: tones[index % 3]!,
+        })),
+      });
+      const { violations } = await axe.run(document.body);
+      expect(violations.map((violation) => violation.id)).toEqual([]);
+    });
+
+    test("Tab and Enter open an event of the agenda, and its form moves it to another day", async () => {
+      const onEventsChange = watch();
+      const { root, event, events } = mount({ defaultView: "agenda", onEventsChange });
+      event("Standup").focus();
+      await userEvent.keyboard("{Tab}");
+      expect(focused()).toBe("Review");
+      await userEvent.keyboard("{Shift>}{Tab}{/Shift} ");
+      await expect.poll(dialog).not.toBeNull();
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(dialog).toBeNull();
+      await expect.poll(focused).toBe("Standup");
+      expect(onEventsChange).not.toHaveBeenCalled();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(dialog).not.toBeNull();
+      const dates = dialog()!.querySelectorAll<HTMLInputElement>(".culmen-date-picker__input");
+      for (const date of [dates[1]!, dates[0]!]) {
+        await userEvent.fill(date, "3/24/2027");
+        await userEvent.keyboard("{Tab}");
+      }
+      await userEvent.click([...dialog()!.querySelectorAll("button")].at(-1)!);
+      await expect.poll(dialog).toBeNull();
+      expect(onEventsChange).toHaveBeenCalledOnce();
+      expect(agendaOf(root)[2]).toEqual(["Wednesday, March 24", "9:00 – 9:30 AM Standup"]);
+      await expect.poll(focused).toBe("Standup");
+      expect(events()).toHaveLength(5);
+    });
+
+    test("the agenda does not scroll sideways on a phone", () => {
+      const { root } = mount({
+        defaultView: "agenda",
+        defaultEvents: [
+          { id: "a", title: "a".repeat(80), start: "2027-03-22T11:00", end: "2027-03-22T12:30" },
+          { id: "b", title: "Trip", start: "2027-03-23T22:30", end: "2027-03-25T10:30" },
+        ],
+      });
+      root.parentElement!.style.inlineSize = "18rem";
+      const agenda = root.querySelector(".culmen-scheduler__agenda")!;
+      expect(agenda.scrollWidth).toBeLessThanOrEqual(agenda.clientWidth);
+      for (const part of agenda.querySelectorAll("button, button > span"))
+        expect(part.scrollWidth).toBeLessThanOrEqual(part.clientWidth || part.scrollWidth);
+      expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+    });
+
+    test("a week that follows the agenda starts at the working day", async () => {
+      const { root, press } = mount({ defaultView: "agenda" });
+      await press("Week");
+      expect(root.querySelector(".culmen-scheduler__viewport")!.scrollTop).toBeGreaterThan(0);
     });
 
     test("a refused change leaves the event where it was", async () => {

@@ -77,6 +77,11 @@ export const Day: Story = { args: { defaultView: "day", defaultEvents: events } 
 
 export const Month: Story = { args: { defaultView: "month", defaultEvents: more } };
 
+export const Agenda: Story = {
+  args: { defaultView: "agenda", defaultEvents: events },
+  parameters: { phoneHeight: 640 },
+};
+
 export const EventDetails: Story = {
   render: () => (
     <div style={{ "inline-size": "min(58rem, 100vi - 2rem)", "block-size": "36rem" }}>

@@ -256,6 +256,32 @@ test("an event goes back when the app takes a move but never stores it", async (
   await expect.poll(label, { timeout: 3000 }).toContain("Mar 23");
 });
 
+test("the agenda draws only the event that changed", async () => {
+  const host = document.body.appendChild(document.createElement("div"));
+  const { dispose, set } = mountWith(
+    defaultEvents,
+    (events) => <Scheduler {...schedulerFixture} events={events} view="agenda" />,
+    host,
+  );
+  onTestFinished(() => {
+    dispose();
+    host.remove();
+  });
+  const part = (id: string) => host.querySelector(`[data-span-id="${id}"]`)!;
+  const [standup, lunch] = [part("standup"), part("lunch")];
+  const drawn = await componentsDrawn(() =>
+    set(
+      defaultEvents.map((event) =>
+        event.id === "standup" ? { ...event, title: "Daily" } : { ...event },
+      ),
+    ),
+  );
+  expect(drawn.filter((name) => name === "AgendaItem")).toHaveLength(1);
+  expect(part("standup")).toBe(standup);
+  expect(standup.textContent).toBe("9:00 – 9:30 AM Daily");
+  expect(part("lunch")).toBe(lunch);
+});
+
 const { timeZone: _, ...ownFixture } = schedulerFixture;
 
 const showFixture = (

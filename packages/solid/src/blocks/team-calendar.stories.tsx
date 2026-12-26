@@ -35,9 +35,10 @@ import { Dialog } from "../dialog/dialog.tsx";
 import { Heading } from "../heading/heading.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { ResourceTimeline } from "../resource-timeline/resource-timeline.tsx";
-import { Scheduler, type ScheduleView } from "../scheduler/scheduler.tsx";
+import { Scheduler, type SchedulerView } from "../scheduler/scheduler.tsx";
 import { SegmentedControl } from "../segmented-control/segmented-control.tsx";
 import { Stack } from "../stack/stack.tsx";
+import { createNarrow } from "../story-support/narrow.ts";
 import { TextField } from "../text-field/text-field.tsx";
 import { Text } from "../text/text.tsx";
 import { TimeField } from "../time-field/time-field.tsx";
@@ -49,7 +50,13 @@ function TeamCalendar(props: { layout: Layout }) {
   const toaster = createToaster();
   const [events, setEvents] = createSignal(firstEvents);
   const [layout, setLayout] = createSignal<Layout>(untrack(() => props.layout));
-  const [view, setView] = createSignal<ScheduleView>("week");
+  const narrow = createNarrow("40rem");
+  const [chosenView, setChosenView] = createSignal<SchedulerView | null>(null);
+  const view = () => chosenView() ?? (narrow() ? "agenda" : "week");
+  const peopleView = () => {
+    const current = view();
+    return current === "agenda" ? "week" : current;
+  };
   const [date, setDate] = createSignal("2027-03-23");
   const [person, setPerson] = createSignal("");
   const [draft, setDraft] = createSignal<Draft | null>(null);
@@ -115,10 +122,6 @@ function TeamCalendar(props: { layout: Layout }) {
   };
 
   const shared = {
-    get view() {
-      return view();
-    },
-    onViewChange: setView,
     get date() {
       return date();
     },
@@ -179,7 +182,13 @@ function TeamCalendar(props: { layout: Layout }) {
           <Show
             when={layout() === "People"}
             fallback={
-              <Scheduler aria-label="Events" {...shared} events={shown()}>
+              <Scheduler
+                aria-label="Events"
+                {...shared}
+                view={view()}
+                onViewChange={(next) => setChosenView(next)}
+                events={shown()}
+              >
                 {(event) => nameOf(event.resource)}
               </Scheduler>
             }
@@ -187,6 +196,8 @@ function TeamCalendar(props: { layout: Layout }) {
             <ResourceTimeline
               aria-label="Events by person"
               {...shared}
+              view={peopleView()}
+              onViewChange={(next) => setChosenView(next)}
               events={shown()}
               resources={person() === "" ? team : team.filter(({ id }) => id === person())}
               resourceLabel="Team"
@@ -274,7 +285,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const TeamCalendarWeek: Story = {
-  parameters: { phoneHeight: 720, screenshot: { width: 1280, height: 812 } },
+  parameters: { phoneHeight: 720, screenshot: { width: 1280, height: 892 } },
   render: () => <TeamCalendar layout="Calendar" />,
 };
 

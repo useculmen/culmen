@@ -27,9 +27,9 @@ import {
 import type {
   ScheduleChangeDetails,
   ScheduledEvent,
-  ScheduleView,
+  SchedulerView,
 } from "@culmen/core/engines/time";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AppShell } from "../app-shell/index.ts";
 import { Avatar } from "../avatar/index.ts";
@@ -52,7 +52,7 @@ import { createScreenStore, useScreen } from "./screen-store.ts";
 interface CalendarState {
   events: ScheduledEvent[];
   layout: Layout;
-  view: ScheduleView;
+  view: SchedulerView | null;
   date: string;
   person: string;
   draft: Draft | null;
@@ -66,7 +66,7 @@ const createCalendar = (layout: Layout) => {
   const { get, set, subscribe } = createScreenStore<CalendarState>({
     events: firstEvents,
     layout,
-    view: "week",
+    view: null,
     date: "2027-03-23",
     person: "",
     draft: null,
@@ -97,7 +97,7 @@ const createCalendar = (layout: Layout) => {
       start({ start: `${date}T09:00`, end: `${date}T10:00` });
     },
     setLayout: (next: Layout) => set({ layout: next }),
-    setView: (view: ScheduleView) => set({ view }),
+    setView: (view: SchedulerView) => set({ view }),
     setDate: (date: string) => set({ date }),
     setPerson: (person: string) => set({ person }),
     setAdding: (adding: boolean) => set({ adding }),
@@ -178,13 +178,29 @@ function LayoutChoice({ calendar }: CalendarProps) {
   );
 }
 
+const narrowQuery = "(width < 40rem)";
+
+const watchNarrow = (listener: () => void) => {
+  const query = matchMedia(narrowQuery);
+  query.addEventListener("change", listener);
+  return () => query.removeEventListener("change", listener);
+};
+
+const isNarrow = () => matchMedia(narrowQuery).matches;
+
+const isNarrowOnServer = () => false;
+
+function useView({ calendar }: CalendarProps): SchedulerView {
+  const narrow = useSyncExternalStore(watchNarrow, isNarrow, isNarrowOnServer);
+  const chosen = useScreen(calendar, () => calendar.get().view);
+  return chosen ?? (narrow ? "agenda" : "week");
+}
+
 function useShownEvents({ calendar }: CalendarProps) {
   const events = useScreen(calendar, () => calendar.get().events);
   const person = useScreen(calendar, () => calendar.get().person);
-  const view = useScreen(calendar, () => calendar.get().view);
   const date = useScreen(calendar, () => calendar.get().date);
   return {
-    view,
     onViewChange: calendar.setView,
     date,
     onDateChange: calendar.setDate,
@@ -200,7 +216,7 @@ const personOf = ({ resource }: ScheduledEvent) => nameOf(resource);
 
 function EventsByDay({ calendar }: CalendarProps) {
   return (
-    <Scheduler aria-label="Events" {...useShownEvents({ calendar })}>
+    <Scheduler aria-label="Events" {...useShownEvents({ calendar })} view={useView({ calendar })}>
       {personOf}
     </Scheduler>
   );
@@ -215,10 +231,12 @@ const personRow = ({ label }: (typeof team)[number]) => (
 
 function EventsByPerson({ calendar }: CalendarProps) {
   const person = useScreen(calendar, () => calendar.get().person);
+  const view = useView({ calendar });
   return (
     <ResourceTimeline
       aria-label="Events by person"
       {...useShownEvents({ calendar })}
+      view={view === "agenda" ? "week" : view}
       resources={person === "" ? team : team.filter(({ id }) => id === person)}
       resourceLabel="Team"
       resourceContent={personRow}
@@ -355,7 +373,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const TeamCalendarWeek: Story = {
-  parameters: { phoneHeight: 720, screenshot: { width: 1280, height: 812 } },
+  parameters: { phoneHeight: 720, screenshot: { width: 1280, height: 892 } },
   render: () => <TeamCalendar layout="Calendar" />,
 };
 

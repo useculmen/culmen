@@ -7,13 +7,12 @@ import {
   formatPeriod,
   landedEvent,
   pressChange,
-  scheduleViews,
   stepDate,
   type EventMove,
   type EventMoveRequest,
   type ScheduledEvent,
   type ScheduleResource,
-  type ScheduleView,
+  type SchedulerView,
 } from "@culmen/core/engines/time";
 import {
   createKeptFocus,
@@ -59,12 +58,12 @@ const createLanding = <T extends ScheduledEvent>() => {
   };
 };
 
-export function useSchedule<T extends ScheduledEvent>({
+export function useSchedule<T extends ScheduledEvent, V extends SchedulerView>({
   events: givenEvents,
   defaultEvents,
   onEventsChange,
   view: givenView,
-  defaultView = "week",
+  defaultView = "week" as V,
   onViewChange,
   date: givenDate,
   defaultDate,
@@ -73,11 +72,11 @@ export function useSchedule<T extends ScheduledEvent>({
   now,
   editable = true,
   onEventPress,
-}: ScheduleProps<T>) {
+}: ScheduleProps<T, V>) {
   const { t, locale } = useMessages(schedulerMessages);
   const isHydrated = useHydrated();
   const [ownEvents, setOwnEvents] = useState<readonly T[]>(() => defaultEvents ?? []);
-  const [ownView, setOwnView] = useState(defaultView);
+  const [ownView, setOwnView] = useState<SchedulerView>(defaultView);
   const timeZone = useTimeZone(givenTimeZone);
   const firstDate = useFirstDate({ now, timeZone });
   const [ownDate, setOwnDate] = useState(defaultDate);
@@ -94,8 +93,8 @@ export function useSchedule<T extends ScheduledEvent>({
       onDateChange?.(next, details);
       if (!details.canceled) setOwnDate(next);
     },
-    setView: (next: ScheduleView, details: ChangeDetails) => {
-      onViewChange?.(next, details);
+    setView: (next: SchedulerView, details: ChangeDetails) => {
+      onViewChange?.(next as V, details);
       if (!details.canceled) setOwnView(next);
     },
     open: (event: string, anchor: HTMLElement, pressed: globalThis.MouseEvent) => {
@@ -121,7 +120,7 @@ export function useSchedule<T extends ScheduledEvent>({
     clock: useMemo(() => ({ now, timeZone }), [now, timeZone]),
     events,
     date,
-    view: givenView ?? ownView,
+    view: givenView ?? (ownView as V),
     format,
     canMove: (event: T) => (typeof editable === "function" ? editable(event) : editable),
     change: (request: EventMoveRequest | undefined, details: ChangeDetails) => {
@@ -138,7 +137,10 @@ export function useSchedule<T extends ScheduledEvent>({
   };
 }
 
-export type Schedule<T extends ScheduledEvent> = ReturnType<typeof useSchedule<T>>;
+export type Schedule<
+  T extends ScheduledEvent,
+  V extends SchedulerView = SchedulerView,
+> = ReturnType<typeof useSchedule<T, V>>;
 
 export type ScheduleActions = Schedule<ScheduledEvent>["actions"];
 
@@ -275,8 +277,8 @@ function Period({ children }: { children: string }) {
 }
 
 interface ToolbarProps {
-  view: ScheduleView;
-  views: readonly ScheduleView[] | undefined;
+  view: SchedulerView;
+  views: readonly SchedulerView[];
   date: string;
   days: readonly string[];
   now: string | undefined;
@@ -287,7 +289,7 @@ interface ToolbarProps {
 
 const KeptToolbar = memo(function ToolbarParts({
   view,
-  views = scheduleViews,
+  views,
   date,
   days,
   now,
@@ -316,14 +318,14 @@ const KeptToolbar = memo(function ToolbarParts({
           icon={chevronLeftIcon}
           aria-label={t("scheduler.previous")}
           tooltip={false}
-          onClick={(event) => goTo(stepDate(view, date, -1), event)}
+          onClick={(event) => goTo(stepDate(view, date, -1, days.length), event)}
         />
         <IconButton
           size="sm"
           icon={chevronRightIcon}
           aria-label={t("scheduler.next")}
           tooltip={false}
-          onClick={(event) => goTo(stepDate(view, date, 1), event)}
+          onClick={(event) => goTo(stepDate(view, date, 1, days.length), event)}
         />
       </div>
       {(views.length > 1 || !views.includes(view)) && (
@@ -333,7 +335,7 @@ const KeptToolbar = memo(function ToolbarParts({
           value={[view]}
           onValueChange={(value, details) => {
             const next = value.find((entry) => entry !== view);
-            if (next) actions.setView(next as ScheduleView, details);
+            if (next) actions.setView(next as SchedulerView, details);
             else details.cancel();
           }}
         >
@@ -353,7 +355,7 @@ export function ScheduleToolbar(props: ToolbarProps) {
   return <KeptToolbar {...props} />;
 }
 
-export function ScheduleDetails<T extends ScheduledEvent>({
+export function ScheduleDetails<T extends ScheduledEvent, V extends SchedulerView>({
   schedule: { Editor, opened, close, events, format, timeZone, canMove, change },
   resources,
   resourceLabel,
@@ -361,7 +363,7 @@ export function ScheduleDetails<T extends ScheduledEvent>({
   onClose,
   children,
 }: {
-  schedule: Schedule<T>;
+  schedule: Schedule<T, V>;
   resources?: readonly ScheduleResource[];
   resourceLabel?: string | undefined;
   returnTo: (event: string) => HTMLElement | undefined;

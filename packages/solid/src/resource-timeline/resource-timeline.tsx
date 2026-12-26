@@ -13,6 +13,7 @@ import { schedulerMessages, type ChangeDetails } from "@culmen/core";
 import {
   describeEvent,
   resourceDays,
+  scheduleViews,
   timelineTicks,
   unassigned,
   type ScheduledEvent,
@@ -88,7 +89,7 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
     "class",
   );
   const id = createUniqueId();
-  const calendar = createSchedule(props);
+  const calendar = createSchedule(props, scheduleViews);
   const { now, today, date, view, events, format, canMove, change, opened } = calendar;
 
   const days = createMemo(() => resourceDays(view(), date(), merged.weekStartsOn), {

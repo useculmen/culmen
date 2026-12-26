@@ -2,9 +2,11 @@
 
 import {
   resourceDays,
+  scheduleViews,
   unassigned,
   type ScheduledEvent,
   type ScheduleResource,
+  type ScheduleView,
 } from "@culmen/core/engines/time";
 import {
   createDrawGuard,
@@ -48,7 +50,7 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
   date: givenDate,
   defaultDate,
   onDateChange,
-  views,
+  views = scheduleViews,
   timeZone: givenTimeZone,
   weekStartsOn = 1,
   startHour = 8,
@@ -62,7 +64,7 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
   ...rest
 }: ResourceTimelineProps<T, R>) {
   const hintId = useId();
-  const calendar = useSchedule({
+  const calendar = useSchedule<T, ScheduleView>({
     events: givenEvents,
     defaultEvents,
     onEventsChange,

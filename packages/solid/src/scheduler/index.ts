@@ -4,5 +4,6 @@ export type {
   ScheduledEvent,
   SchedulerProps,
   SchedulerSlot,
+  SchedulerView,
   ScheduleView,
 } from "./scheduler.tsx";

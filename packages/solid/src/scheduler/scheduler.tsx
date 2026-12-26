@@ -11,14 +11,17 @@ import {
 import type { JSX } from "@solidjs/web";
 import { schedulerMessages, type ChangeDetails } from "@culmen/core";
 import {
+  agendaDates,
   dayMinutes,
   describeEvent,
   formatHours,
   pressChange,
   readTime,
+  schedulerViews,
   shownWeeks,
   type ScheduleChangeDetails,
   type ScheduledEvent,
+  type SchedulerView,
   type ScheduleView,
   type Weekday,
 } from "@culmen/core/engines/time";
@@ -27,6 +30,7 @@ import {
   moreId,
   planSchedule,
   shortestEvent,
+  spanIn,
   spanOptions,
   timePrimitive,
   trackKey,
@@ -36,6 +40,7 @@ import {
 import { usePrimitive } from "@ui-sdk/solid/primitive";
 import { useMessages } from "../locale/locale.tsx";
 import { createMoving } from "../moving.ts";
+import { SchedulerAgenda } from "./scheduler-agenda.tsx";
 import {
   createSchedule,
   EventButton,
@@ -47,14 +52,15 @@ import {
   type ScheduleProps,
 } from "../schedule.tsx";
 
-export type { ScheduleChangeDetails, ScheduledEvent, ScheduleView };
+export type { ScheduleChangeDetails, ScheduledEvent, SchedulerView, ScheduleView };
 
 export type SchedulerSlot = ScheduleSlot;
 
 export interface SchedulerProps<T extends ScheduledEvent>
-  extends ScheduleProps<T>, Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
+  extends ScheduleProps<T, SchedulerView>, Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
   weekStartsOn?: Weekday;
   startHour?: number;
+  agendaDays?: number;
   onSlotSelect?: (slot: SchedulerSlot, details: ChangeDetails) => void;
 }
 
@@ -82,6 +88,7 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
     "timeZone",
     "weekStartsOn",
     "startHour",
+    "agendaDays",
     "now",
     "editable",
     "onEventPress",
@@ -91,12 +98,24 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
     "class",
   );
   const id = createUniqueId();
-  const calendar = createSchedule(props);
+  const calendar = createSchedule(props, schedulerViews);
   const { now, today, date, view, events, format, canMove, change, opened } = calendar;
 
-  const weeks = createMemo(() => shownWeeks(view(), date(), merged.weekStartsOn));
+  const grid = createMemo((): ScheduleView | undefined => {
+    const current = view();
+    return current === "agenda" ? undefined : current;
+  });
+  const weeks = createMemo(() => {
+    const current = grid();
+    return current ? shownWeeks(current, date(), merged.weekStartsOn) : [];
+  });
+  const agendaDays = createMemo(() => agendaDates(date(), props.agendaDays), { equals: sameList });
   const plan = createMemo(() =>
-    planSchedule(events(), { view: view(), weeks: weeks(), timeZone: calendar.timeZone() }),
+    planSchedule(events(), {
+      view: grid() ?? "day",
+      weeks: weeks(),
+      timeZone: calendar.timeZone(),
+    }),
   );
 
   const guard = createDrawGuard();
@@ -129,7 +148,7 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
   let root: HTMLDivElement | undefined;
   let viewport: HTMLDivElement | undefined;
   createEffect(
-    () => view() !== "month",
+    () => grid() === "day" || grid() === "week",
     (timed) => {
       const times = viewport?.querySelector<HTMLElement>(".culmen-scheduler__times");
       if (timed && times) viewport!.scrollTop = times.offsetHeight * (merged.startHour / 24);
@@ -146,8 +165,11 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
   const focusTarget = (event: string | undefined) =>
     untrack(() => {
       const part = plan().focusPart(shown(), event);
+      const agenda = root?.querySelector(".culmen-scheduler__agenda");
       return (
         (part === undefined ? undefined : api.element(part)) ??
+        spanIn(agenda, event) ??
+        agenda?.querySelector<HTMLElement>("[data-span-id]") ??
         root?.querySelector<HTMLElement>(".culmen-scheduler__steps button") ??
         undefined
       );
@@ -280,110 +302,128 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
       data-view={view()}
       style={{ "--culmen-scheduler-days": weeks()[0]?.length }}
     >
-      <span class="culmen-scheduler__hint" id={`${id}-hint`}>
-        {t("scheduler.hint")}
-      </span>
-      <ScheduleToolbar schedule={calendar} days={weeks()[0] ?? [date()]}>
+      <Show when={grid()}>
+        <span class="culmen-scheduler__hint" id={`${id}-hint`}>
+          {t("scheduler.hint")}
+        </span>
+      </Show>
+      <ScheduleToolbar schedule={calendar} days={grid() ? (weeks()[0] ?? [date()]) : agendaDays()}>
         {props.toolbar}
       </ScheduleToolbar>
-      <div
-        class="culmen-scheduler__viewport"
-        role="application"
-        aria-label={t("scheduler.events")}
-        aria-describedby={events().some(canMove) ? `${id}-hint` : undefined}
-        style={{ "--culmen-scheduler-pinned-rows": view() === "month" ? 0 : arrangement().lanes }}
-        onPointerDown={guard.press}
-        onFocusIn={noteFocus}
-        onFocusOut={noteBlur}
-        ref={(element) => {
-          viewport = element;
-        }}
+      <Show
+        when={grid()}
+        fallback={
+          <SchedulerAgenda
+            events={events()}
+            dates={agendaDays()}
+            timeZone={calendar.timeZone()}
+            today={today()}
+            format={format()}
+            opened={opened()}
+            focusTarget={focusTarget}
+            onOpen={calendar.open}
+          />
+        }
       >
-        <div class="culmen-scheduler__head" aria-hidden="true">
-          <For each={weeks()[0]}>
-            {(day) => (
-              <span
-                class="culmen-scheduler__weekday"
-                data-today={day === today() && view() !== "month" ? "" : undefined}
-              >
-                {weekday().format(readTime(day))}
-                <Show when={view() !== "month"}>
-                  {" "}
-                  <span class="culmen-scheduler__date">{Number(day.slice(8))}</span>
-                </Show>
-              </span>
-            )}
-          </For>
-        </div>
-        <Show when={view() === "month" || barIds().length > 0}>
-          <div
-            class="culmen-scheduler__bars"
-            style={{ "--lanes": arrangement().lanes + (moreDates().length > 0 ? 1 : 0) }}
-          >
-            <Show when={view() !== "month"}>
-              <span class="culmen-scheduler__label" aria-hidden="true">
-                {t("scheduler.allDay")}
-              </span>
-            </Show>
-            <div class="culmen-scheduler__days">
-              <For each={weeks()} keyed={(week) => week[0]!}>
-                {(week) => (
-                  <Track layer="bars" value={week()[0]!}>
-                    <Show when={view() === "month"}>
-                      <For each={week()}>
-                        {(day) => (
-                          <span
-                            class="culmen-scheduler__date"
-                            aria-hidden="true"
-                            data-today={day === today() ? "" : undefined}
-                            data-outside={day.slice(0, 7) === date().slice(0, 7) ? undefined : ""}
-                          >
-                            {Number(day.slice(8))}
-                          </span>
-                        )}
-                      </For>
-                    </Show>
-                  </Track>
-                )}
-              </For>
-              <Drawn layer="bars" />
-              <ul
-                class="culmen-scheduler__events"
-                role="list"
-                aria-label={t(view() === "month" ? "scheduler.events" : "scheduler.allDay")}
-              >
-                <For each={barIds()}>{(part) => <Item part={part} layer="bars" />}</For>
-                <For each={moreDates()}>{(day) => <More date={day} />}</For>
-              </ul>
-            </div>
+        <div
+          class="culmen-scheduler__viewport"
+          role="application"
+          aria-label={t("scheduler.events")}
+          aria-describedby={events().some(canMove) ? `${id}-hint` : undefined}
+          style={{ "--culmen-scheduler-pinned-rows": view() === "month" ? 0 : arrangement().lanes }}
+          onPointerDown={guard.press}
+          onFocusIn={noteFocus}
+          onFocusOut={noteBlur}
+          ref={(element) => {
+            viewport = element;
+          }}
+        >
+          <div class="culmen-scheduler__head" aria-hidden="true">
+            <For each={weeks()[0]}>
+              {(day) => (
+                <span
+                  class="culmen-scheduler__weekday"
+                  data-today={day === today() && view() !== "month" ? "" : undefined}
+                >
+                  {weekday().format(readTime(day))}
+                  <Show when={view() !== "month"}>
+                    {" "}
+                    <span class="culmen-scheduler__date">{Number(day.slice(8))}</span>
+                  </Show>
+                </span>
+              )}
+            </For>
           </div>
-        </Show>
-        <Show when={view() !== "month"}>
-          <div class="culmen-scheduler__times">
-            <div class="culmen-scheduler__hours" aria-hidden="true">
-              <For each={hours()}>
-                {(hour) => <span class="culmen-scheduler__hour">{hour}</span>}
-              </For>
-            </div>
-            <div class="culmen-scheduler__days">
-              <For each={plan().dates}>{(day) => <Track layer="timed" value={day} />}</For>
-              <Show when={nowPlace()}>
-                {(place) => (
-                  <span
-                    class="culmen-scheduler__now"
-                    aria-hidden="true"
-                    style={{ "--track": place().track, "--start": place().start }}
-                  />
-                )}
+          <Show when={view() === "month" || barIds().length > 0}>
+            <div
+              class="culmen-scheduler__bars"
+              style={{ "--lanes": arrangement().lanes + (moreDates().length > 0 ? 1 : 0) }}
+            >
+              <Show when={view() !== "month"}>
+                <span class="culmen-scheduler__label" aria-hidden="true">
+                  {t("scheduler.allDay")}
+                </span>
               </Show>
-              <Drawn layer="timed" />
-              <ul class="culmen-scheduler__events" role="list" aria-label={t("scheduler.events")}>
-                <For each={timedIds()}>{(part) => <Item part={part} layer="timed" />}</For>
-              </ul>
+              <div class="culmen-scheduler__days">
+                <For each={weeks()} keyed={(week) => week[0]!}>
+                  {(week) => (
+                    <Track layer="bars" value={week()[0]!}>
+                      <Show when={view() === "month"}>
+                        <For each={week()}>
+                          {(day) => (
+                            <span
+                              class="culmen-scheduler__date"
+                              aria-hidden="true"
+                              data-today={day === today() ? "" : undefined}
+                              data-outside={day.slice(0, 7) === date().slice(0, 7) ? undefined : ""}
+                            >
+                              {Number(day.slice(8))}
+                            </span>
+                          )}
+                        </For>
+                      </Show>
+                    </Track>
+                  )}
+                </For>
+                <Drawn layer="bars" />
+                <ul
+                  class="culmen-scheduler__events"
+                  role="list"
+                  aria-label={t(view() === "month" ? "scheduler.events" : "scheduler.allDay")}
+                >
+                  <For each={barIds()}>{(part) => <Item part={part} layer="bars" />}</For>
+                  <For each={moreDates()}>{(day) => <More date={day} />}</For>
+                </ul>
+              </div>
             </div>
-          </div>
-        </Show>
-      </div>
+          </Show>
+          <Show when={view() !== "month"}>
+            <div class="culmen-scheduler__times">
+              <div class="culmen-scheduler__hours" aria-hidden="true">
+                <For each={hours()}>
+                  {(hour) => <span class="culmen-scheduler__hour">{hour}</span>}
+                </For>
+              </div>
+              <div class="culmen-scheduler__days">
+                <For each={plan().dates}>{(day) => <Track layer="timed" value={day} />}</For>
+                <Show when={nowPlace()}>
+                  {(place) => (
+                    <span
+                      class="culmen-scheduler__now"
+                      aria-hidden="true"
+                      style={{ "--track": place().track, "--start": place().start }}
+                    />
+                  )}
+                </Show>
+                <Drawn layer="timed" />
+                <ul class="culmen-scheduler__events" role="list" aria-label={t("scheduler.events")}>
+                  <For each={timedIds()}>{(part) => <Item part={part} layer="timed" />}</For>
+                </ul>
+              </div>
+            </div>
+          </Show>
+        </div>
+      </Show>
       <ScheduleDetails schedule={calendar} returnTo={focusTarget} onClose={guard.close}>
         {props.children}
       </ScheduleDetails>

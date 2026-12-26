@@ -128,6 +128,41 @@ test("an event can be picked up while the app still saves another", async () => 
   expect(part("lunch").hasAttribute("data-moving")).toBe(true);
 });
 
+test("the agenda draws only the event that changed", async () => {
+  const [events, setEvents] = createSignal<readonly ScheduledEvent[]>(defaultEvents);
+  const host = document.body.appendChild(document.createElement("div"));
+  const dispose = render(
+    () => <Scheduler {...schedulerFixture} events={events()} view="agenda" />,
+    host,
+  );
+  onTestFinished(() => {
+    dispose();
+    host.remove();
+  });
+  flush();
+  const standup = host.querySelector('[data-span-id="standup"]')!;
+  const watcher = vi.fn<MutationCallback>();
+  const observer = new MutationObserver(watcher);
+  observer.observe(host, {
+    attributes: true,
+    characterData: true,
+    childList: true,
+    subtree: true,
+  });
+  onTestFinished(() => observer.disconnect());
+  setEvents(
+    defaultEvents.map((event) =>
+      event.id === "standup" ? { ...event, title: "Daily" } : { ...event },
+    ),
+  );
+  flush();
+  await Promise.resolve();
+  expect(standup.textContent).toBe("9:00 – 9:30 AM Daily");
+  const changed = watcher.mock.calls.flatMap(([records]) => records);
+  expect(changed.length).toBeGreaterThan(0);
+  expect(changed.every(({ target }) => standup.contains(target))).toBe(true);
+});
+
 const { timeZone: _, ...ownFixture } = schedulerFixture;
 
 const show = (
