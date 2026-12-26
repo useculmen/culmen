@@ -129,3 +129,4 @@ export * from "./data-import.ts";
 export * from "./change-history.ts";
 export * from "./repeat.ts";
 export * from "./repeat-field.ts";
+export * from "./treemap.ts";

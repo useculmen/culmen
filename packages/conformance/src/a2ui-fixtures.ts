@@ -707,6 +707,12 @@ export const culmenSamples: Readonly<Record<string, Record<string, unknown>>> = 
     x: "month",
     series: [{ key: "seats", label: "Seat" }],
   },
+  Treemap: {
+    "@accessibility": { label: "Seats" },
+    data: [{ row: "Seat", seats: 3 }, { row: "Row" }],
+    x: "row",
+    value: "seats",
+  },
   Time: { value: "2026-10-14" },
   CopyButton: { value: "sk-4f9a", children: "Seat" },
   Table: { caption: "Seats", columns: sampleColumns, rows },

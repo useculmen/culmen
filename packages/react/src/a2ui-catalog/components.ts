@@ -231,6 +231,9 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
   Chart: {
     load: () => Promise.all([import("@culmen/core/specs/chart"), import("../chart/index.ts")]),
   },
+  Treemap: {
+    load: () => Promise.all([import("@culmen/core/specs/treemap"), import("../treemap/index.ts")]),
+  },
   DataTable: {
     load: () =>
       Promise.all([import("@culmen/core/specs/data-table"), import("../data-table/index.ts")]),

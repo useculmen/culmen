@@ -27,6 +27,7 @@
     "./sparkline": "./src/sparkline.ts",
     "./heatmap": "./src/heatmap.ts",
     "./picture": "./src/picture.ts",
+    "./treemap": "./src/treemap.ts",
     "./qr-code": "./src/qr-code.ts",
     "./url-state": "./src/url-state.ts",
     "./adapters/*": "./src/adapters/*.ts",
@@ -82,6 +83,10 @@
       "./picture": {
         "types": "./dist/picture.d.ts",
         "default": "./dist/picture.js"
+      },
+      "./treemap": {
+        "types": "./dist/treemap.d.ts",
+        "default": "./dist/treemap.js"
       },
       "./qr-code": {
         "types": "./dist/qr-code.d.ts",

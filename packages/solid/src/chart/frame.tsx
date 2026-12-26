@@ -63,11 +63,16 @@ const moves: Record<string, (index: number, last: number) => number> = {
 };
 
 export function createPlot() {
-  const [size, setSize] = createSignal({ width: 0, height: 0 });
+  const [size, setSize] = createSignal({ width: 0, height: 0, fontSize: 12 });
   let element!: HTMLDivElement;
 
   onSettled(() => {
-    const measure = () => setSize({ width: element.clientWidth, height: element.clientHeight });
+    const measure = () =>
+      setSize({
+        width: element.clientWidth,
+        height: element.clientHeight,
+        fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
+      });
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
