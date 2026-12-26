@@ -41,7 +41,7 @@ type Messages = typeof whiteboardMessages;
 type MessageName = {
   [Name in keyof Messages]: ValuesOf<Messages[Name]> extends [] ? Name : never;
 }[keyof Messages];
-type Translate = TranslateGroup<Messages>;
+export type Translate = TranslateGroup<Messages>;
 
 const toolNames = {
   select: "whiteboard.toolSelect",

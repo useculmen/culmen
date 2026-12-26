@@ -81,6 +81,8 @@
   .culmen-whiteboard__editor,
   .culmen-whiteboard__ink,
   .culmen-whiteboard__new-stroke,
+  .culmen-whiteboard__outline,
+  .culmen-whiteboard__person,
   .culmen-whiteboard__pen-choice {
     --culmen-whiteboard-hue: var(--culmen-color-fg-muted);
     --culmen-whiteboard-fill: color-mix(
@@ -792,6 +794,88 @@
 
     to {
       opacity: 0.6;
+    }
+  }
+
+  .culmen-whiteboard__people {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 2147483647;
+    pointer-events: none;
+  }
+
+  .culmen-whiteboard__outlines {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: visible;
+    fill: none;
+  }
+
+  .culmen-whiteboard__outline {
+    stroke: var(--culmen-whiteboard-hue);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .culmen-whiteboard__person {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+
+    &[data-pointing] {
+      @media (prefers-reduced-motion: no-preference) {
+        transition: transform var(--culmen-duration-fast) linear;
+      }
+    }
+  }
+
+  .culmen-whiteboard__arrow {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    fill: var(--culmen-whiteboard-hue);
+    stroke: var(--culmen-color-bg-surface);
+    stroke-linejoin: round;
+    scale: calc(1 / var(--canvas-zoom, 1));
+    transform-origin: 0 0;
+
+    :not([data-pointing]) > & {
+      display: none;
+    }
+  }
+
+  .culmen-whiteboard__person-name {
+    box-sizing: border-box;
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    inline-size: max-content;
+    max-inline-size: 10rem;
+    padding-inline: var(--culmen-space-1);
+    overflow: hidden;
+    border: 1px solid var(--culmen-whiteboard-hue);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-whiteboard-fill);
+    color: var(--culmen-color-fg-default);
+    font-size: var(--culmen-font-size-100);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    unicode-bidi: plaintext;
+    scale: calc(1 / var(--canvas-zoom, 1));
+    translate: 0 calc(-1.375rem * var(--names-below, 0) / var(--canvas-zoom, 1));
+    transform-origin: 0 100%;
+
+    [data-pointing] > & {
+      inset-block: 0 auto;
+      translate: calc(0.875rem / var(--canvas-zoom, 1)) calc(0.875rem / var(--canvas-zoom, 1));
+      transform-origin: 0 0;
     }
   }
 

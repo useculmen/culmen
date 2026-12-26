@@ -26,6 +26,7 @@ export const whiteboardMessages = {
   "whiteboard.joined": "{kind} from {from} to {to}",
   "whiteboard.nothing": "nothing",
   "whiteboard.inGroup": "{label}, in a group of {count}",
+  "whiteboard.selectedBy": "{label}, selected by {names}",
   "whiteboard.edit": "{kind} text",
   "whiteboard.description": "Image description",
   "whiteboard.actions": "Actions",

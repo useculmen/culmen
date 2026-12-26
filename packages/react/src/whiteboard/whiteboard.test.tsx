@@ -24,12 +24,12 @@ describeWhiteboard(
   {
     renderGiven: (first, container, { class: className, kinds, ...props } = {}) => {
       const { set, dispose } = mountWith(
-        { resolveImage: props.resolveImage, board: first },
-        (given) => <Whiteboard {...props} {...given} className={className} kinds={drawn(kinds)} />,
+        { ...props, board: first },
+        (given) => <Whiteboard {...given} className={className} kinds={drawn(kinds)} />,
         container,
       );
       return {
-        set: (board, resolveImage = props.resolveImage) => set({ board, resolveImage }),
+        set: (board, more) => set({ ...props, ...more, board }),
         dispose,
       };
     },

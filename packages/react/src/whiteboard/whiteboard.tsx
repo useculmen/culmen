@@ -4,9 +4,11 @@ import { attributeChange, whiteboardMessages } from "@culmen/core";
 import {
   itemLabel,
   kindNameOf,
+  namesBySelected,
   toolNameOf,
   type WhiteboardContent,
   type WhiteboardItem,
+  type WhiteboardPerson,
   type WhiteboardPoint,
 } from "@culmen/core/engines/whiteboard";
 import { readWhiteboard, whiteboardPrimitive } from "@culmen/core/engines/whiteboard-primitive";
@@ -19,6 +21,7 @@ import { useMessages } from "../locale/locale.tsx";
 import { Part } from "../part.tsx";
 import { useStableActions } from "../stable-actions.ts";
 import { useStableHandle } from "../stable-handle.ts";
+import { useKept } from "../use-kept.ts";
 import type { WhiteboardKind, WhiteboardProps } from "./types.ts";
 import {
   WhiteboardControls,
@@ -34,6 +37,8 @@ type LoadedMenu = Awaited<ReturnType<typeof loadMenu>>;
 const emptyBoard: WhiteboardContent<WhiteboardItem> = { version: 1, objects: [] };
 
 const noKinds: readonly WhiteboardKind[] = [];
+
+const noPeople: readonly WhiteboardPerson[] = [];
 
 export function Whiteboard({
   readOnly = false,
@@ -52,6 +57,8 @@ export function Whiteboard({
   onToolChange,
   resolveImage,
   uploadImage,
+  people: givenPeople = noPeople,
+  onPointerChange,
   className,
   ref,
   ...rest
@@ -60,6 +67,8 @@ export function Whiteboard({
   const hintId = useId();
   const [own, setOwn] = useState(defaultBoard);
   const board = given ?? own;
+  const people = useKept(givenPeople);
+  const names = useKept(namesBySelected(people));
 
   const [Menu, setMenu] = useState<LoadedMenu>();
   const [anchor, setAnchor] = useState<HTMLElement | WhiteboardPoint | null>(null);
@@ -94,6 +103,8 @@ export function Whiteboard({
     onToolChange: (next, details) => onToolChange?.(next, attributeChange(details)),
     resolveImage,
     uploadImage,
+    people,
+    onPointerChange,
     onMenu: ({ clientX: x, clientY: y }) => openMenu({ x, y }, "popup"),
     label: (item, itemOf) => itemLabel(item, t, kinds, itemOf),
     name: (item) => kindNameOf(item, t),
@@ -142,6 +153,8 @@ export function Whiteboard({
               board={board}
               kinds={kinds}
               resolveImage={resolveImage}
+              people={people}
+              names={names}
               hintId={hintId}
             />
           </Part>

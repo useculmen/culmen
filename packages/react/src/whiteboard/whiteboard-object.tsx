@@ -2,12 +2,17 @@
 
 import { whiteboardMessages } from "@culmen/core";
 import {
+  colorOfPerson,
   customKindOf,
   itemLabel,
   kindNameOf,
+  labelWithNames,
+  personArrow,
+  pointerOf,
   sameValue,
   type WhiteboardContent,
   type WhiteboardItem,
+  type WhiteboardPerson,
 } from "@culmen/core/engines/whiteboard";
 import {
   readWhiteboard,
@@ -133,6 +138,7 @@ interface BoardProps {
 
 interface ObjectsProps extends BoardProps {
   resolveImage: ((src: string) => string | null) | undefined;
+  names: Record<string, string[]>;
   hintId: string;
 }
 
@@ -141,9 +147,10 @@ const ObjectList = memo(function ObjectParts({
   board,
   kinds,
   resolveImage,
+  names,
   hintId,
 }: ObjectsProps) {
-  const { t } = useMessages(whiteboardMessages);
+  const { t, locale } = useMessages(whiteboardMessages);
   const drawn = useBoardState(canvas, "drawn");
   const { places, reading, groups } = readWhiteboard(board);
   const positions = new Map(reading.map(({ id }, index) => [id, index + 1]));
@@ -169,12 +176,12 @@ const ObjectList = memo(function ObjectParts({
               item={item}
               component={item.kind === "custom" ? customKindOf(kinds, item)?.component : undefined}
               address={item.kind === "image" ? resolveImage?.(item.src) : undefined}
-              label={itemLabel(
-                item,
+              label={labelWithNames(
+                itemLabel(item, t, kinds, (other) => places[other], groups.get(item.group ?? "")),
+                id,
+                names,
                 t,
-                kinds,
-                (other) => places[other],
-                groups.get(item.group ?? ""),
+                locale,
               )}
               position={positions.get(id)!}
               count={reading.length}
@@ -269,12 +276,78 @@ const Coming = memo(function ComingParts({ canvas }: { canvas: WhiteboardHandle 
   );
 });
 
-export function WhiteboardObjects(props: ObjectsProps) {
+interface PersonProps {
+  canvas: WhiteboardHandle;
+  person: WhiteboardPerson;
+}
+
+const Outline = memo(function OutlinePart({ canvas, person }: PersonProps) {
+  return (
+    <Part
+      of={canvas}
+      slot="outline"
+      keyed={{ value: person.id }}
+      as="path"
+      className="culmen-whiteboard__outline"
+      data-color={colorOfPerson(person)}
+    />
+  );
+});
+
+const Person = memo(function PersonPart({ canvas, person }: PersonProps) {
+  return (
+    <Part
+      of={canvas}
+      slot="person"
+      keyed={{ value: person.id }}
+      as="div"
+      className="culmen-whiteboard__person"
+      data-color={colorOfPerson(person)}
+      data-pointing={pointerOf(person) ? "" : undefined}
+    >
+      <svg className="culmen-whiteboard__arrow" viewBox="0 0 16 16">
+        <path d={personArrow} />
+      </svg>
+      <span className="culmen-whiteboard__person-name">{person.name}</span>
+    </Part>
+  );
+});
+
+const People = memo(function PeopleParts({
+  canvas,
+  people,
+}: {
+  canvas: WhiteboardHandle;
+  people: readonly WhiteboardPerson[];
+}) {
+  return (
+    <>
+      {people.length > 0 && (
+        <div className="culmen-whiteboard__people" aria-hidden="true">
+          <svg className="culmen-whiteboard__outlines">
+            {people.map((person) => (
+              <Outline key={person.id} canvas={canvas} person={person} />
+            ))}
+          </svg>
+          {people.map((person) => (
+            <Person key={person.id} canvas={canvas} person={person} />
+          ))}
+        </div>
+      )}
+    </>
+  );
+});
+
+export function WhiteboardObjects({
+  people,
+  ...props
+}: ObjectsProps & { people: readonly WhiteboardPerson[] }) {
   return (
     <>
       <Picture canvas={props.canvas} />
       <ObjectList {...props} />
       <Coming canvas={props.canvas} />
+      <People canvas={props.canvas} people={people} />
       <OpenEditor canvas={props.canvas} board={props.board} />
     </>
   );

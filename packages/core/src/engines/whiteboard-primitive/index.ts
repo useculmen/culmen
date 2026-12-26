@@ -39,6 +39,7 @@ import {
   middleOf,
   nextItem,
   placeConnector,
+  pointerOf,
   placeWhiteboardItems,
   sameValue,
   scaledArea,
@@ -78,6 +79,7 @@ import {
   type WhiteboardLayer,
   type WhiteboardMenuAction,
   type WhiteboardPen,
+  type WhiteboardPerson,
   type WhiteboardPoint,
   type WhiteboardSize,
   type WhiteboardTool,
@@ -146,6 +148,8 @@ export interface WhiteboardPrimitiveOptions {
   tool?: WhiteboardTool | undefined;
   defaultTool?: WhiteboardTool | undefined;
   onToolChange?: (tool: WhiteboardTool, details: ChangeDetails) => void;
+  people?: readonly WhiteboardPerson[] | undefined;
+  onPointerChange?: ((pointer: WhiteboardPoint | null) => void) | undefined;
   onMenu?: (event: MouseEvent) => void;
   resolveImage?: ((src: string) => string | null) | undefined;
   uploadImage?: ((file: File) => Promise<string>) | undefined;
@@ -199,6 +203,7 @@ export interface WhiteboardPrimitiveState {
   pen: WhiteboardPen;
   stroke: readonly WhiteboardPoint[] | null;
   coming: readonly ComingImage[];
+  people: Record<string, WhiteboardPerson>;
   undoable: boolean;
   redoable: boolean;
   zoom: number;
@@ -456,6 +461,16 @@ const boardState = (board: Board) => {
   return { board, places, layers };
 };
 
+const noPeople: readonly WhiteboardPerson[] = [];
+const readPeople = new WeakMap<readonly WhiteboardPerson[], Record<string, WhiteboardPerson>>();
+
+const peopleById = (people: readonly WhiteboardPerson[]) => {
+  const known =
+    readPeople.get(people) ?? Object.fromEntries(people.map((person) => [person.id, person]));
+  readPeople.set(people, known);
+  return known;
+};
+
 const nothing = () => [];
 
 const unread = {
@@ -484,6 +499,7 @@ const unread = {
   pen: nothing,
   stroke: nothing,
   coming: nothing,
+  people: nothing,
   undoable: nothing,
   redoable: nothing,
   zoom: nothing,
@@ -533,8 +549,14 @@ const ofConnector = {
   pulling: ownPulling,
 };
 
+const mostOutlines = 100;
 const clipboardType = "application/x-culmen-whiteboard";
 const copyOffset = 24;
+
+const ofPerson = {
+  ...omitted("people", "places", "selection", "moving", "resizing", "pulling", "ends"),
+  people: ({ key }: { key: string }) => [key],
+};
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -562,6 +584,8 @@ export const whiteboardPrimitive = definePrimitive({
     tool: "value",
     defaultTool: "value",
     onToolChange: "callback",
+    people: "value",
+    onPointerChange: "callback",
     onMenu: "callback",
     resolveImage: "value",
     uploadImage: "value",
@@ -597,6 +621,7 @@ export const whiteboardPrimitive = definePrimitive({
       pen: { thickness: "medium" as const },
       stroke: null,
       coming: [],
+      people: peopleById(options.people ?? noPeople),
       undoable: false,
       redoable: false,
       zoom: view.zoom,
@@ -608,6 +633,7 @@ export const whiteboardPrimitive = definePrimitive({
     ...(options.selection && { selection: [...options.selection] }),
     ...(options.view && { view: options.view, zoom: options.view.zoom }),
     ...(options.tool && { tool: options.tool }),
+    people: peopleById(options.people ?? noPeople),
   }),
   api: (context) => {
     const change = createChange(context);
@@ -1531,6 +1557,22 @@ export const whiteboardPrimitive = definePrimitive({
         (id) => draftArea(state, id),
       );
 
+    const heldArea = (state: WhiteboardPrimitiveState, id: string): WhiteboardArea => {
+      const item = state.places[id]!;
+      return item.kind === "connector" ? draftConnector(state, item) : draftArea(state, id)!;
+    };
+
+    const heldBy = (state: WhiteboardPrimitiveState, id: string) =>
+      (state.people[id]?.selection ?? []).filter((held) => Object.hasOwn(state.places, held));
+
+    const nameSpot = (state: WhiteboardPrimitiveState, person: WhiteboardPerson) => {
+      if (pointerOf(person)) return undefined;
+      const first = person.selection?.find((held) => Object.hasOwn(state.places, held));
+      return first === undefined
+        ? undefined
+        : { ...heldArea(state, first), isFrame: state.places[first]!.kind === "frame" };
+    };
+
     const addInView = (tool: Exclude<WhiteboardAddTool, "pen">, event?: Event) => {
       if (tool === "connector") return connectInView(event);
       const { width, height } = templateOf(tool) ?? smallestSize;
@@ -2326,6 +2368,82 @@ export const whiteboardPrimitive = definePrimitive({
         const { x, y, zoom } = state.view;
         return `transform:translate(${x + area.x * zoom}px,${y + area.y * zoom}px);width:${area.width * zoom}px;height:${area.height * zoom}px`;
       },
+      personStyle: (state: WhiteboardPrimitiveState, id: string) => {
+        const person = state.people[id];
+        if (!person) return "display:none";
+        const pointer = pointerOf(person);
+        if (pointer) return `transform:translate(${pointer.x}px,${pointer.y}px)`;
+        const spot = nameSpot(state, person);
+        if (!spot) return "display:none";
+        const everyone = Object.values(state.people);
+        const below = everyone.slice(0, everyone.indexOf(person)).filter((other) => {
+          const place = nameSpot(state, other);
+          return place?.x === spot.x && place.y === spot.y;
+        });
+        const lines = below.length + (spot.isFrame ? 1 : 0);
+        return `transform:translate(${spot.x - 4}px,${spot.y - 4}px);--names-below:${lines}`;
+      },
+      outlinePath: (state: WhiteboardPrimitiveState, id: string) => {
+        const areas = heldBy(state, id).map((held) => heldArea(state, held));
+        const shown = areas.length > mostOutlines ? [areaAround(areas)!] : areas;
+        return shown
+          .map(
+            ({ x, y, width, height }) =>
+              `M${x - 4} ${y - 4}h${width + 8}v${height + 8}h${-width - 8}z`,
+          )
+          .join("");
+      },
+      watchPointer: (el: HTMLElement) => {
+        let last: PointerEvent | null = null;
+        let said: WhiteboardPoint | null = null;
+        let frame = 0;
+        const tell = () => {
+          frame = 0;
+          const place = last && viewport.toCanvas(last.clientX, last.clientY);
+          const next = place && { x: Math.round(place.x), y: Math.round(place.y) };
+          if (sameValue(next, said)) return;
+          said = next;
+          options().onPointerChange?.(next);
+        };
+        const tellSoon = () => {
+          if (options().onPointerChange) frame ||= requestAnimationFrame(tell);
+        };
+        const take = (event: PointerEvent) => {
+          if (!event.isPrimary) return;
+          last = event;
+          tellSoon();
+        };
+        const leave = (event: PointerEvent) => {
+          if (!event.isPrimary) return;
+          last = null;
+          tellSoon();
+        };
+        const lift = (event: PointerEvent) => {
+          if (event.pointerType === "touch") leave(event);
+        };
+        const page = el.ownerDocument;
+        page.addEventListener("pointerup", lift);
+        page.addEventListener("pointercancel", lift);
+        el.addEventListener("pointermove", take);
+        el.addEventListener("pointerdown", take);
+        el.addEventListener("pointerleave", leave);
+        let { view } = store.get();
+        const stop = store.subscribe(() => {
+          if (store.get().view === view) return;
+          ({ view } = store.get());
+          if (last) tellSoon();
+        });
+        return () => {
+          cancelAnimationFrame(frame);
+          stop();
+          if (said) options().onPointerChange?.(null);
+          page.removeEventListener("pointerup", lift);
+          page.removeEventListener("pointercancel", lift);
+          el.removeEventListener("pointermove", take);
+          el.removeEventListener("pointerdown", take);
+          el.removeEventListener("pointerleave", leave);
+        };
+      },
       guidesPath: (state: WhiteboardPrimitiveState) => {
         const { x, y, zoom } = state.view;
         return ((state.moving ?? state.resizing)?.guides ?? [])
@@ -2457,7 +2575,12 @@ export const whiteboardPrimitive = definePrimitive({
         },
       },
       bind: (el, { api }) => {
-        const stops = [api.viewport.bindPan(el), api.watchFocus(el), api.watchClipboard(el)];
+        const stops = [
+          api.viewport.bindPan(el),
+          api.watchFocus(el),
+          api.watchClipboard(el),
+          api.watchPointer(el),
+        ];
         const stop = () => stops.forEach((each) => each());
         api.measure(el);
         if (typeof ResizeObserver === "undefined") return stop;
@@ -2713,6 +2836,18 @@ export const whiteboardPrimitive = definePrimitive({
     lasso: slot({
       attrs: () => ({ "aria-hidden": "true" }),
       live: live((state, { api }) => ({ style: api.lassoStyle(state) })),
+    }),
+    person: slot<Keyed>({
+      props: keyed,
+      selects: selects(
+        omitted("people", "places", "selection", "moving", "resizing", "pulling", "ends"),
+      ),
+      live: live((state, { api, key }) => ({ style: api.personStyle(state, key) })),
+    }),
+    outline: slot<Keyed>({
+      props: keyed,
+      selects: selects(ofPerson),
+      live: live((state, { api, key }) => ({ d: api.outlinePath(state, key) })),
     }),
     guides: slot({
       selects: selects(omitted("view", "moving", "resizing")),

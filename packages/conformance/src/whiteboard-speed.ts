@@ -1,4 +1,9 @@
-import type { WhiteboardContent, WhiteboardItem } from "@culmen/core/engines/whiteboard";
+import {
+  whiteboardColors,
+  type WhiteboardContent,
+  type WhiteboardItem,
+  type WhiteboardPerson,
+} from "@culmen/core/engines/whiteboard";
 import { expect, test } from "vitest";
 import { commands, page } from "vitest/browser";
 
@@ -20,9 +25,19 @@ const notes = (count: number): WhiteboardContent<WhiteboardItem> => ({
   })),
 });
 
+const crowdAt = (step: number) =>
+  Array.from({ length: 20 }, (_, index) => ({
+    id: `person-${index}`,
+    name: `Person ${index}`,
+    color: whiteboardColors[index % 7]!,
+    pointer: { x: 60 * index + 10 * step, y: 40 * index + 5 * step },
+    selection: [index + Math.floor(step / 5), index + 40, index + 80].map((at) => `note-${at}`),
+  }));
+
 export interface WhiteboardSpeedProps {
   defaultBoard: WhiteboardContent<WhiteboardItem>;
   defaultView: { x: number; y: number; zoom: number };
+  people?: readonly WhiteboardPerson[];
 }
 
 const middle = (values: readonly number[]) =>
@@ -44,14 +59,20 @@ const measure = async (act: (step: number) => void) => {
 };
 
 export function describeWhiteboardSpeed(
-  render: (props: WhiteboardSpeedProps, container: HTMLElement) => () => void,
+  render: (
+    props: WhiteboardSpeedProps,
+    container: HTMLElement,
+  ) => {
+    set: (props: WhiteboardSpeedProps) => void;
+    dispose: () => void;
+  },
 ) {
   test("moving about and dragging stay quick on a board of 1,000 notes", async ({ annotate }) => {
     await page.viewport(1280, 800);
     document.body.classList.add("culmen");
     const host = document.body.appendChild(document.createElement("div"));
     host.style.blockSize = "50rem";
-    const dispose = render(
+    const { dispose } = render(
       { defaultBoard: notes(1000), defaultView: { x: 0, y: 0, zoom: 0.6 } },
       host,
     );
@@ -109,6 +130,36 @@ export function describeWhiteboardSpeed(
     expect(drag).toBeLessThan(100);
   });
 
+  test("20 people who move and select at once stay quick", async ({ annotate }) => {
+    await page.viewport(1280, 800);
+    document.body.classList.add("culmen");
+    const host = document.body.appendChild(document.createElement("div"));
+    host.style.blockSize = "50rem";
+    const board = notes(1000);
+    const given = { defaultBoard: board, defaultView: { x: 0, y: 0, zoom: 0.6 } };
+    const { set, dispose } = render({ ...given, people: crowdAt(0) }, host);
+    await expect.poll(() => host.querySelectorAll("[data-object]").length).toBeGreaterThan(150);
+    await commands.throttleCPU(4);
+    const idle = await measure(() => undefined);
+    const move = await measure((step) => set({ ...given, people: crowdAt(step) }));
+    const surface = host.querySelector(".culmen-whiteboard__surface")!;
+    const pan = await measure((step) => {
+      set({ ...given, people: crowdAt(step) });
+      surface.dispatchEvent(
+        new WheelEvent("wheel", { deltaY: 40, bubbles: true, cancelable: true }),
+      );
+    });
+    await commands.throttleCPU(1);
+    expect(host.querySelectorAll(".culmen-whiteboard__person")).toHaveLength(20);
+    dispose();
+    host.remove();
+    await annotate(
+      `20 people on 1,000 notes, CPU slowed 4 times: people move ${move.toFixed(1)} ms, and pan with it ${pan.toFixed(1)} ms, idle ${idle.toFixed(1)} ms`,
+    );
+    expect(move).toBeLessThan(100);
+    expect(pan).toBeLessThan(100);
+  });
+
   test.for([1000, 5000])(
     "a board with %i notes in view stays quick",
     async (count, { annotate }) => {
@@ -117,7 +168,7 @@ export function describeWhiteboardSpeed(
       const host = document.body.appendChild(document.createElement("div"));
       host.style.blockSize = "50rem";
       const zoom = 0.03 * (count === 1000 ? 4 : 1);
-      const dispose = render(
+      const { dispose } = render(
         { defaultBoard: notes(count), defaultView: { x: 100, y: 10, zoom } },
         host,
       );

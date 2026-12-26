@@ -819,6 +819,33 @@ test("a Whiteboard draws only the object that moved", async () => {
   expect(timesDrawn(drawn, "ObjectPart")).toEqual([1]);
 });
 
+const boardPeople = (x: number, selection: string[]) => [
+  { id: "mira", name: "Mira", pointer: { x, y: 40 }, selection },
+  { id: "tom", name: "Tom", pointer: { x: 0, y: 0 }, selection: ["c"] },
+];
+
+test("a Whiteboard draws only the person who moved and what they selected", async () => {
+  const board = {
+    version: 1 as const,
+    objects: ["a", "b", "c"].map((id, index) => ({
+      id,
+      kind: "note" as const,
+      order: `a${index}`,
+      x: 100 * index,
+      y: 0,
+      width: 80,
+      height: 80,
+    })),
+  };
+  const set = await show(boardPeople(20, ["a"]), (given) => (
+    <Whiteboard board={board} people={given} />
+  ));
+  const pointed = await set(boardPeople(60, ["a"]));
+  expect(timesDrawn(pointed, "PersonPart", "ObjectParts", "ObjectPart")).toEqual([1, 0, 0]);
+  const chosen = await set(boardPeople(60, ["b"]));
+  expect(timesDrawn(chosen, "PersonPart", "ObjectPart")).toEqual([1, 2]);
+});
+
 const steps = Array.from({ length: 100 }, (_, index) => ({
   id: `${index}`,
   label: `Step ${index}`,

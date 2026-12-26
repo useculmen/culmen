@@ -166,6 +166,8 @@ export default defineSpec({
     "On the picture, an object of the app's own kind is a box with its text, because its component is not drawn there.",
     "Dragging the empty board pans it, and with Shift selects objects. The wheel pans, and zooms with Control or Command.",
     "The board starts by showing everything, or its first objects when everything would be too small to read. Pass view or defaultView to choose another start.",
+    "Given people, the board shows where each of them points and what they have selected, with their name. A person who points nowhere has the name at the first object they selected. A screen reader hears who selected an object as part of its name, and not where people point.",
+    "onPointerChange tells the app where the pointer is on the board, at most once a frame, and null when it leaves. Send it on with the selection, about 20 times a second. An agent can be one of the people too.",
     "The menu loads when it is first opened. The undo and zoom controls show while the pointer or the focus is in the board, and always on a touch screen.",
   ],
   parts: {
@@ -188,6 +190,12 @@ export default defineSpec({
     image: { element: "img" },
     coming: { element: "img" },
     notice: { element: "div" },
+    people: { element: "div" },
+    outlines: { element: "svg" },
+    outline: { element: "path" },
+    person: { element: "div" },
+    arrow: { element: "svg" },
+    "person-name": { element: "span" },
     text: { element: "span" },
     custom: { element: "div" },
     name: { element: "span" },
@@ -234,6 +242,10 @@ export default defineSpec({
       "Returns the address to load an image from, or null to show only its description; without it no image loads",
     uploadImage:
       "Stores an image file that a person chooses, pastes or drops and returns its address; without it people cannot add images",
+    people:
+      "The other people on the board, without the one who looks at it. Each has a name, an id that no other has, such as one for each open tab, and perhaps a color, the place of the pointer and the ids of the selected objects. Without a color, the id gives one",
+    onPointerChange:
+      "Called with the place of the pointer on the board when it changes, and null when it leaves, a finger lifts or the board goes away",
     kinds:
       "The app's own kinds of objects. Each has a name, a size, a component that draws the object, and an icon for its tool",
   },
@@ -250,6 +262,7 @@ export default defineSpec({
     "data-color",
     "data-thickness",
     "data-pen",
+    "data-pointing",
     "data-dropping",
     "data-title",
     "data-tool",
@@ -311,7 +324,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
-  searchWords: ["canvas", "sticky notes", "drawing board"],
+  searchWords: ["canvas", "live cursors", "multiplayer", "sticky notes", "drawing board"],
   useWhen: [
     "Work that has no fixed layout, such as collecting ideas, a retrospective or a sketch of a system",
     "Several people or agents arranging things together in one space",
