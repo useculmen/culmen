@@ -194,6 +194,8 @@ import type { CommentsProps } from "./comments/comments.tsx";
 import type { VoiceInputProps } from "./voice-input/voice-input.tsx";
 import type { MemoryPanelProps } from "./memory-panel/memory-panel.tsx";
 import type { SignInProps } from "./sign-in/sign-in.tsx";
+import type accessList from "@culmen/core/specs/access-list";
+import type { AccessListProps } from "./access-list/access-list.tsx";
 import type { PermissionRulesProps } from "./permission-rules/permission-rules.tsx";
 import type { LiveViewProps } from "./live-view/live-view.tsx";
 import type { HandoffProps } from "./handoff/handoff.tsx";
@@ -385,6 +387,7 @@ export type SpecDataMatchesProps = AllMatch<{
   VoiceInput: Matches<typeof voiceInput, VoiceInputProps>;
   MemoryPanel: Matches<typeof memoryPanel, MemoryPanelProps>;
   SignIn: Matches<typeof signIn, SignInProps>;
+  AccessList: Matches<typeof accessList, AccessListProps>;
   PermissionRules: Matches<typeof permissionRules, PermissionRulesProps>;
   LiveView: Matches<typeof liveView, LiveViewProps>;
   Handoff: Matches<typeof handoff, HandoffProps>;
