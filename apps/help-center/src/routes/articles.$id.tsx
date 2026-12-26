@@ -1,17 +1,17 @@
 import "@culmen/css/code-block.css";
 import "@culmen/css/heading.css";
 import "@culmen/css/markdown.css";
+import "@culmen/css/page-header.css";
 import "@culmen/css/stack.css";
-import "@culmen/css/text.css";
+import "@culmen/css/time.css";
 import { Heading } from "@culmen/react/heading";
 import { Markdown } from "@culmen/react/markdown";
+import { PageHeader } from "@culmen/react/page-header";
 import { Stack } from "@culmen/react/stack";
-import { Text } from "@culmen/react/text";
+import { Time } from "@culmen/react/time";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { readArticle } from "../help/articles.functions.ts";
 import { PageLink } from "../links.tsx";
-
-const day = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
 
 export const Route = createFileRoute("/articles/$id")({
   loader: async ({ params: { id } }) => {
@@ -29,14 +29,14 @@ function ArticlePage() {
   const { title, topic, updatedAt, body, related } = Route.useLoaderData();
   return (
     <Stack gap="6">
-      <Stack gap="2">
-        <Heading level={1} size="xl">
-          {title}
-        </Heading>
-        <Text tone="muted">
-          {topic}, updated on <time dateTime={updatedAt}>{day.format(new Date(updatedAt))}</time>
-        </Text>
-      </Stack>
+      <PageHeader
+        title={title}
+        description={
+          <>
+            {topic}, updated on <Time value={updatedAt} format="date-long" timeZone="UTC" />
+          </>
+        }
+      />
       <Markdown>{body}</Markdown>
       {related.length > 0 && (
         <Stack as="section" gap="2" aria-labelledby="related">

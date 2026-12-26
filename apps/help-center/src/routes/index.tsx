@@ -1,14 +1,14 @@
 import "@culmen/css/button.css";
 import "@culmen/css/card.css";
 import "@culmen/css/empty.css";
-import "@culmen/css/heading.css";
+import "@culmen/css/page-header.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/text.css";
 import "@culmen/css/text-field.css";
 import { Button } from "@culmen/react/button";
 import { Card } from "@culmen/react/card";
 import { Empty } from "@culmen/react/empty";
-import { Heading } from "@culmen/react/heading";
+import { PageHeader } from "@culmen/react/page-header";
 import { Stack } from "@culmen/react/stack";
 import { Text } from "@culmen/react/text";
 import { TextField } from "@culmen/react/text-field";
@@ -30,9 +30,7 @@ function Articles() {
   const navigate = useNavigate();
   return (
     <Stack gap="6">
-      <Heading level={1} size="xl">
-        How can we help?
-      </Heading>
+      <PageHeader title="How can we help?" />
       <form
         role="search"
         className="search"
