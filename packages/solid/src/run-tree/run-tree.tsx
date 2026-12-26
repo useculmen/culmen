@@ -17,18 +17,21 @@ import { Tree, type TreeItemData, type TreeRootProps } from "../tree/tree.tsx";
 
 export interface RunTreeProps extends Omit<
   TreeRootProps,
+  | "accepts"
   | "activation"
   | "checkable"
   | "checked"
   | "checkStrategy"
   | "children"
   | "defaultChecked"
+  | "defaultItems"
   | "expandOnPress"
   | "items"
   | "loadChildren"
   | "mode"
   | "onCheckedChange"
   | "onExpandedChange"
+  | "onItemsChange"
   | "onValueChange"
   | "paths"
   | "renderLabel"

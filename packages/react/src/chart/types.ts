@@ -1,5 +1,5 @@
 import type { ChangeDetails, SpecProps } from "@culmen/core";
-import type { ChartRow, ChartSeries, ChartTarget } from "@culmen/core/chart";
+import type { ChartRange, ChartRow, ChartSeries, ChartTarget } from "@culmen/core/chart";
 import type spec from "@culmen/core/specs/chart";
 import type { ComponentPropsWithRef } from "react";
 
@@ -26,6 +26,12 @@ export interface ChartProps
   onPointPress?: ((point: ChartPress, details: ChangeDetails) => void) | undefined;
   xLabel?: string | undefined;
   format?: ((value: number) => string) | undefined;
+  zoomable?: boolean | undefined;
+  range?: ChartRange | null | undefined;
+  defaultRange?: ChartRange | null | undefined;
+  onRangeChange?: ((range: ChartRange | null, details: ChangeDetails) => void) | undefined;
+  savable?: boolean | undefined;
+  fileName?: string | undefined;
   dataLabel?: string | undefined;
   className?: string | undefined;
 }

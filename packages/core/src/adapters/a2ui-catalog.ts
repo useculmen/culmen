@@ -158,7 +158,7 @@ const stateSchema = ({ type }: StateSpec) =>
   stateSchemas[type.replace("readonly ", "").replace(" | null", "")];
 
 const losesInput = (spec: ComponentSpec) => {
-  const states = Object.values(spec.state ?? {});
+  const states = Object.values(spec.state ?? {}).filter(({ view }) => !view);
   const bindable = states.filter(stateSchema).length;
   return Object.hasOwn(spec.props, "invalid")
     ? bindable === 0 || bindable < states.length

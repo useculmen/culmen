@@ -61,6 +61,7 @@ export interface Markup {
 export interface StateSpec {
   type: string;
   holds: string;
+  view?: true;
 }
 
 export interface SpokenSpec {

@@ -1,4 +1,3 @@
-import { scaleLinear } from "d3-scale";
 import type { ChartLayoutFor, ChartSeriesLayout } from "./chart.ts";
 import {
   chartRows,
@@ -9,6 +8,7 @@ import {
   plainLayout,
   targetLines,
 } from "./chart-base.ts";
+import { linearScale, niceSpan, ticksIn } from "./chart-scale.ts";
 
 const pointRadius = 4;
 const smallestBubble = 3;
@@ -63,15 +63,12 @@ export const scatterLayout: ChartLayoutFor = (options) => {
     values.filter(({ slot, text }) => slot && text).map(({ value }) => value),
   );
   const count = Math.min(Math.max(Math.floor((plot.right - plot.left) / 64), 2), 8);
-  const x = scaleLinear()
-    .domain(extent(placed.map(({ row }) => numeric(data[row]!, field))))
-    .nice(count)
-    .range([plot.left + inset, plot.right - inset]);
-  const y = scaleLinear()
-    .domain(extent([...shown, ...targets.map(({ value }) => value)]))
-    .nice(5)
-    .range([plot.bottom - inset, plot.top + inset]);
-  const most = bubble ? extent(data.map((row) => numeric(row, bubble)))[1] : 0;
+  const across = niceSpan(extent(placed.map(({ row }) => numeric(data[row]!, field))), count);
+  const x = linearScale(across, [plot.left + inset, plot.right - inset]);
+  const up = niceSpan(extent([...shown, ...targets.map(({ value }) => value)]), 5);
+  const y = linearScale(up, [plot.bottom - inset, plot.top + inset]);
+  const { bubbleMax: most = bubble ? extent(data.map((row) => numeric(row, bubble)))[1] : 0 } =
+    options;
   const radiusOf = (row: number) => {
     if (!bubble) return pointRadius;
     const share = most > 0 ? Math.max(numeric(data[row]!, bubble), 0) / most : 0;
@@ -98,9 +95,9 @@ export const scatterLayout: ChartLayoutFor = (options) => {
   });
   const given = options.series[0]?.format ?? options.format;
   const formatOf = given ?? defaultChartFormat;
-  const xValues = x.ticks(count);
+  const xValues = ticksIn(across, count);
   const xLabels = tickLabels(xValues, 10_000);
-  const yValues = y.ticks(5);
+  const yValues = ticksIn(up, 5);
   const yLabels = given ? yValues.map(given) : tickLabels(yValues, 0);
   const plain = plainLayout(options, rows);
   return {

@@ -144,6 +144,30 @@ test("Tree draws the item that changed and the folder around it", async () => {
   expect(timesDrawn(await set(treeItems("Notes")), "Item")).toEqual([2]);
 });
 
+const moved = (value: string) => host.querySelector<HTMLElement>(`[data-item="${value}"]`)!;
+
+test("Tree draws the folders that a move changes and the item that comes in", async () => {
+  await show(treeItems("Plan"), (items) => (
+    <Tree
+      aria-label="Files"
+      defaultItems={items}
+      defaultExpanded={["0", "1"]}
+      onItemsChange={() => {}}
+    />
+  ));
+  const press = (value: string, key: string) =>
+    componentsDrawn(() =>
+      moved(value).dispatchEvent(
+        new KeyboardEvent("keydown", { key, altKey: true, bubbles: true }),
+      ),
+    );
+  await expect.poll(() => host.querySelector("[style*='--hold-delay']")).not.toBeNull();
+  moved("1-5").focus();
+  await settle();
+  expect(timesDrawn(await press("1-5", "ArrowUp"), "Item")).toEqual([1]);
+  expect(timesDrawn(await press("1-5", "ArrowLeft"), "Item")).toEqual([2]);
+});
+
 test("RunTree draws the run that changed and the group around it", async () => {
   const set = await show(runs("running"), (items) => <RunTree items={items} />);
   expect(timesDrawn(await set(runs("done")), "Tree", "TreeItem")).toEqual([0, 11]);

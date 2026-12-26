@@ -78,6 +78,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["sortable list", "drag and drop list", "rearrange", "ranking"],
   useWhen: [
     "Things whose order matters and that people arrange, such as the steps of a plan, the stops of a trip or a list of priorities",
     "Rows of form fields that people put in order",

@@ -1,6 +1,18 @@
-import { For, omit, Show, type ComponentProps } from "solid-js";
-import type { JSX } from "@solidjs/web";
+import { holdTreeKeys } from "@culmen/core";
+import type { TreeChangeDetails, TreeMove } from "@culmen/core/engines/tree-move";
 import {
+  createEffect,
+  createSignal,
+  For,
+  omit,
+  Show,
+  untrack,
+  type Component,
+  type ComponentProps,
+} from "solid-js";
+import { Dynamic, type JSX } from "@solidjs/web";
+import {
+  createTreeController,
   Tree as UiTree,
   TreeGroup as UiTreeGroup,
   TreeItem as UiTreeItem,
@@ -10,19 +22,25 @@ import {
   type TreeItemData,
 } from "@ui-sdk/solid/tree";
 import { attributeChanges } from "../change.ts";
+import type { TreeMovesProps } from "./tree-moves.tsx";
 
 type Classed<P> = Omit<P, "class"> & { class?: string };
 
 export type TreeMode = "single" | "multiple" | "none";
 export type TreeRootProps<Mode extends TreeMode = "single"> = Classed<
   ComponentProps<typeof UiTree<Mode>>
-> & { renderLabel?: (item: TreeItemData) => JSX.Element };
+> & {
+  defaultItems?: TreeItemData[];
+  onItemsChange?: (items: TreeItemData[], details: TreeChangeDetails) => void;
+  accepts?: (item: TreeItemData, parent: TreeItemData | null) => boolean;
+  renderLabel?: (item: TreeItemData) => JSX.Element;
+};
 export type TreeItemProps = Classed<ComponentProps<typeof UiTreeItem>>;
 export type TreeLabelProps = Classed<ComponentProps<typeof UiTreeItemLabel>>;
 export type TreeIndicatorProps = Classed<ComponentProps<typeof UiTreeItemIndicator>>;
 export type TreeCheckboxProps = Classed<ComponentProps<typeof UiTreeItemCheckbox>>;
 export type TreeGroupProps = Classed<ComponentProps<typeof UiTreeGroup>>;
-export type { TreeItemData };
+export type { TreeChangeDetails, TreeItemData, TreeMove };
 
 function Item(props: TreeItemProps) {
   const rest = omit(props, "class");
@@ -51,6 +69,7 @@ function Group(props: TreeGroupProps) {
 
 function Rows(props: {
   items: readonly TreeItemData[];
+  movable: boolean;
   checkable: boolean;
   renderLabel: ((item: TreeItemData) => JSX.Element) | undefined;
 }) {
@@ -61,6 +80,7 @@ function Rows(props: {
           value={item().value}
           branch={item().children !== undefined}
           disabled={item().disabled ?? false}
+          data-item={props.movable ? item().value : undefined}
         >
           <Label>
             <Show when={item().children}>
@@ -76,6 +96,7 @@ function Rows(props: {
               <Group>
                 <Rows
                   items={children()}
+                  movable={props.movable}
                   checkable={props.checkable}
                   renderLabel={props.renderLabel}
                 />
@@ -88,23 +109,91 @@ function Rows(props: {
   );
 }
 
+function Moves(props: Omit<TreeMovesProps, "heldKeys">) {
+  const [loaded, setLoaded] = createSignal<{
+    Moves: Component<TreeMovesProps>;
+    heldKeys: () => Event[];
+  }>();
+  createEffect(
+    () => props.root,
+    (root) => {
+      const heldKeys = holdTreeKeys(root);
+      let isLive = true;
+      import("./tree-moves.tsx").then(
+        ({ TreeMoves }) => {
+          if (isLive) setLoaded({ Moves: TreeMoves, heldKeys });
+        },
+        (error: unknown) => {
+          heldKeys();
+          throw error;
+        },
+      );
+      return () => {
+        isLive = false;
+        heldKeys();
+      };
+    },
+  );
+  return (
+    <Show when={loaded()}>
+      {(part) => <Dynamic component={part().Moves} {...props} heldKeys={part().heldKeys} />}
+    </Show>
+  );
+}
+
 function Root<Mode extends TreeMode = "single">(props: TreeRootProps<Mode>) {
   const rest = omit(
     attributeChanges(props, "onValueChange", "onCheckedChange", "onExpandedChange"),
     "class",
     "children",
     "renderLabel",
+    "items",
+    "defaultItems",
+    "onItemsChange",
+    "accepts",
+    "controller",
+    "ref",
   );
+  const [own, setOwn] = createSignal(untrack(() => props.defaultItems));
+  const [root, setRoot] = createSignal<HTMLElement>();
+  const items = () => props.items ?? own();
+  const isMovable = () => props.onItemsChange !== undefined && items() !== undefined;
+  const ownBranches = createTreeController();
+  const branches = () => props.controller ?? (isMovable() ? ownBranches : undefined);
   return (
-    <UiTree {...(rest as ComponentProps<typeof UiTree<Mode>>)} class={["culmen-tree", props.class]}>
-      {props.children ?? (
-        <Rows
-          items={props.items ?? []}
-          checkable={props.checkable ?? false}
-          renderLabel={props.renderLabel}
-        />
-      )}
-    </UiTree>
+    <>
+      <UiTree
+        {...(rest as ComponentProps<typeof UiTree<Mode>>)}
+        items={items()!}
+        controller={branches()!}
+        ref={[props.ref, setRoot]}
+        class={["culmen-tree", props.class]}
+      >
+        {props.children ?? (
+          <Rows
+            items={items() ?? []}
+            movable={isMovable()}
+            checkable={props.checkable ?? false}
+            renderLabel={props.renderLabel}
+          />
+        )}
+      </UiTree>
+      <Show when={isMovable() && root()}>
+        {(element) => (
+          <Moves
+            root={element()}
+            branches={branches()!}
+            items={items()!}
+            loads={props.loadChildren !== undefined}
+            accepts={props.accepts}
+            onItemsChange={(next, details) => {
+              props.onItemsChange!(next, details);
+              if (!details.canceled) setOwn(next);
+            }}
+          />
+        )}
+      </Show>
+    </>
   );
 }
 

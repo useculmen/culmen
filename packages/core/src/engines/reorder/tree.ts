@@ -1,27 +1,6 @@
 import type { DropZone, Nested, TreeMove, TreeMoveRequest, TreeStep } from "./contract.ts";
+import { find, parentOf, type Found } from "./find.ts";
 import { neighborsAt, placeAmong } from "./place.ts";
-
-interface Found<T> {
-  item: T;
-  index: number;
-  siblings: readonly T[];
-  parents: readonly T[];
-}
-
-const find = <T extends Nested<T>>(
-  items: readonly T[],
-  value: string,
-  parents: readonly T[] = [],
-): Found<T> | undefined => {
-  for (const [index, item] of items.entries()) {
-    if (item.value === value) return { item, index, siblings: items, parents };
-    const found = item.children && find(item.children, value, [...parents, item]);
-    if (found) return found;
-  }
-  return undefined;
-};
-
-const parentOf = ({ parents }: Found<{ value: string }>) => parents.at(-1)?.value ?? null;
 
 const isWithin = ({ item, parents }: Found<{ value: string }>, value: string) =>
   item.value === value || parents.some((parent) => parent.value === value);

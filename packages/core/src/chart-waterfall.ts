@@ -1,4 +1,3 @@
-import { scaleBand, scaleLinear } from "d3-scale";
 import type { ChartBar, ChartLayoutFor, ChartTone } from "./chart.ts";
 import {
   characterWidth,
@@ -10,6 +9,7 @@ import {
   plainLayout,
   radius,
 } from "./chart-base.ts";
+import { bandScale, linearScale, niceSpan, ticksIn } from "./chart-scale.ts";
 
 const barBetween = (x: number, width: number, from: number, to: number): ChartBar => {
   const height = Math.abs(from - to);
@@ -56,27 +56,24 @@ export const waterfallLayout: ChartLayoutFor = (options) => {
     bottom: Math.max(options.height - margin.bottom, margin.top + 1),
   };
   const ends = steps.map(({ to }) => to);
-  const y = scaleLinear()
-    .domain([ends.reduce((a, b) => Math.min(a, b), 0), ends.reduce((a, b) => Math.max(a, b), 0)])
-    .nice(5)
-    .range([plot.bottom, plot.top]);
-  const band = scaleBand<number>()
-    .domain(steps.keys())
-    .range([plot.left, plot.right])
-    .paddingInner(0.2)
-    .paddingOuter(0.1);
-  const width = band.bandwidth();
+  const span = niceSpan(
+    [ends.reduce((a, b) => Math.min(a, b), 0), ends.reduce((a, b) => Math.max(a, b), 0)],
+    5,
+  );
+  const y = linearScale(span, [plot.bottom, plot.top]);
+  const band = bandScale(steps.keys(), [plot.left, plot.right], { inner: 0.2, outer: 0.1 });
+  const { width } = band;
   const bars = steps.map(({ from, to, tone }, index) => ({
-    ...barBetween(band(index)!, width, y(from), y(to)),
+    ...barBetween(band.at(index), width, y(from), y(to)),
     tone,
   }));
   const rows = steps.map(({ row }) => row);
   const categories = rows.map((row, index) => {
-    const start = band(index)!;
+    const start = band.at(index);
     return { ...row, x: start + width / 2, y: 0, start, end: start + width };
   });
   const longest = Math.max(0, ...rows.map(({ label }) => label.length)) * characterWidth + 8;
-  const every = Math.max(1, Math.ceil(longest / band.step()));
+  const every = Math.max(1, Math.ceil(longest / band.step));
   const plain = plainLayout(options, rows);
   return {
     ...plain,
@@ -86,7 +83,7 @@ export const waterfallLayout: ChartLayoutFor = (options) => {
     xTicks: categories
       .filter((_, index) => index % every === 0)
       .map(({ label, x }) => ({ label, position: x })),
-    yTicks: y.ticks(5).map((value) => ({ label: format(value), position: y(value) })),
+    yTicks: ticksIn(span, 5).map((value) => ({ label: format(value), position: y(value) })),
     links: bars.slice(1).map(({ x }, index) => {
       const before = bars[index]!;
       return { x1: before.x + (before.height ? width : 0), x2: x, y: y(steps[index]!.to) };

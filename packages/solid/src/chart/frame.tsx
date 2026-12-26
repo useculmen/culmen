@@ -1,4 +1,4 @@
-import { createSignal, For, onSettled, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   describeCategory,
@@ -25,6 +25,11 @@ export interface ChartMarks {
   press: (index: number, event: Event) => void;
 }
 
+export interface ChartDesk {
+  activeRow: () => number | null;
+  say: (text: string) => void;
+}
+
 interface FrameProps {
   "aria-label": string;
   attributes: JSX.HTMLAttributes<HTMLElement>;
@@ -42,6 +47,9 @@ interface FrameProps {
   legend: readonly ChartLegendEntry[];
   lines: readonly number[];
   dataLabel: string | undefined;
+  savable: boolean | undefined;
+  fileName: string | undefined;
+  tools?: ((desk: ChartDesk) => JSX.Element) | undefined;
   locate: (x: number, y: number) => ChartSpot | undefined;
   onPress: ((row: number, series: string, event: Event) => void) | undefined;
   children: (marks: ChartMarks) => JSX.Element;
@@ -66,17 +74,36 @@ export function createPlot() {
     return () => observer.disconnect();
   });
 
-  return { size, ref: (plot: HTMLDivElement) => (element = plot) };
+  return { size, element: () => element, ref: (plot: HTMLDivElement) => (element = plot) };
 }
 
 export function ChartFrame(props: FrameProps) {
   const { t } = useMessages(chartMessages);
   const speaker = createSpeaker(() => ({ level: "quiet" }));
-  const [active, setActive] = createSignal<number | null>(null);
+  const [activeRow, setActiveRow] = createSignal<number | null>(null);
   const [aimed, setAimed] = createSignal(0);
   const [status, setStatus] = createSignal("");
 
+  const [saving, setSaving] = createSignal<typeof import("./save-menu.tsx")>();
+  createEffect(
+    () => props.savable,
+    (savable) => {
+      if (savable)
+        import("./save-menu.tsx").then(
+          (part) => setSaving(() => part),
+          () => {},
+        );
+    },
+  );
+
   const pressable = () => props.onPress !== undefined;
+  const active = createMemo(() => {
+    const row = activeRow();
+    const index = row === null ? -1 : props.stops.findIndex((stop) => stop.row === row);
+    return index < 0 ? null : index;
+  });
+  const setActive = (index: number | null) =>
+    setActiveRow(index === null ? null : (props.stops[index]?.row ?? null));
   const current = () => {
     const index = active();
     return index === null ? undefined : props.stops[index];
@@ -140,6 +167,14 @@ export function ChartFrame(props: FrameProps) {
       data-kind={props.kind}
       data-stacked={props.stacked ? "" : undefined}
     >
+      <Show when={props.tools || props.savable}>
+        <div class="culmen-chart__tools">
+          {props.tools?.({ activeRow, say: setStatus })}
+          <Show when={props.savable && saving()} keyed>
+            {({ SaveMenu }) => <SaveMenu name={props.fileName ?? props["aria-label"]} />}
+          </Show>
+        </div>
+      </Show>
       <div
         ref={props.plot.ref}
         class="culmen-chart__plot"

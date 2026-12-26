@@ -10,6 +10,8 @@ import {
 } from "@culmen/core/chart";
 import {
   memo,
+  useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
@@ -17,6 +19,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
+  type Ref,
   type RefObject,
 } from "react";
 import { flushSync } from "react-dom";
@@ -37,6 +40,11 @@ export interface ChartMarks {
   isAimed: (slot: number) => boolean;
   activate: (index: number) => void;
   press: (index: number, event: Event) => void;
+}
+
+export interface ChartDesk {
+  activeRow: () => number | null;
+  say: (text: string) => void;
 }
 
 const moves: Record<string, (index: number, last: number) => number> = {
@@ -74,6 +82,8 @@ interface PlotProps {
   lines: readonly number[];
   locate: (x: number, y: number) => ChartSpot | undefined;
   onPress: ChartReport | undefined;
+  desk?: Ref<ChartDesk> | undefined;
+  tools?: ReactNode;
   draw: (marks: ChartMarks) => ReactNode;
   children: ReactNode;
 }
@@ -87,18 +97,25 @@ function Plot({
   lines,
   locate,
   onPress,
+  desk,
+  tools,
   draw,
   children,
 }: PlotProps) {
-  const [active, setActive] = useState<number | null>(null);
+  const [activeRow, setActiveRow] = useState<number | null>(null);
   const [aimed, setAimed] = useState(0);
   const [status, setStatus] = useState("");
   const speaker = useSpeaker<HTMLDivElement>(() => ({ level: "quiet" }));
-  const current = active === null ? undefined : stops[active];
+  const place = activeRow === null ? -1 : stops.findIndex(({ row }) => row === activeRow);
+  const active = place < 0 ? null : place;
+  const current = stops[place];
   const isAimed = (slot: number) => onPress !== undefined && aimed === slot - 1;
 
+  useImperativeHandle(desk, () => ({ activeRow: () => activeRow, say: setStatus }), [activeRow]);
+
   const activate = (index: number | null) => {
-    if (index !== active) setActive(index);
+    const row = index === null ? null : (stops[index]?.row ?? null);
+    if (row !== activeRow) setActiveRow(row);
   };
 
   const aim = (event: MouseEvent<HTMLElement>) => {
@@ -151,6 +168,7 @@ function Plot({
 
   return (
     <>
+      {tools && <div className="culmen-chart__tools">{tools}</div>}
       <div
         ref={plot}
         className="culmen-chart__plot"
@@ -273,6 +291,8 @@ const DataTable = memo(function DataTable({ rows, columns, rowLabel, onPress }: 
 });
 
 interface FrameProps extends Omit<PlotProps, "plot" | "children" | "draw"> {
+  savable: boolean;
+  fileName: string | undefined;
   "aria-label": string;
   attributes: ComponentPropsWithRef<"figure">;
   className: string | undefined;
@@ -286,6 +306,20 @@ interface FrameProps extends Omit<PlotProps, "plot" | "children" | "draw"> {
   dataLabel: string | undefined;
   children: PlotProps["draw"];
 }
+
+const loadSaving = () => import("./save-menu.tsx");
+
+const useSaving = (isWanted: boolean) => {
+  const [saving, setSaving] = useState<Awaited<ReturnType<typeof loadSaving>>>();
+  useEffect(() => {
+    if (isWanted)
+      loadSaving().then(
+        (part) => setSaving(part),
+        () => {},
+      );
+  }, [isWanted]);
+  return saving;
+};
 
 export function ChartFrame({
   "aria-label": label,
@@ -306,9 +340,14 @@ export function ChartFrame({
   dataLabel,
   locate,
   onPress,
+  desk,
+  savable,
+  fileName,
+  tools,
   children,
 }: FrameProps) {
   const { t } = useMessages(chartMessages);
+  const saving = useSaving(savable);
   return (
     <figure
       {...attributes}
@@ -326,6 +365,15 @@ export function ChartFrame({
         lines={lines}
         locate={locate}
         onPress={onPress}
+        desk={desk}
+        tools={
+          (tools || savable) && (
+            <>
+              {tools}
+              {savable && saving && <saving.SaveMenu name={fileName ?? label} />}
+            </>
+          )
+        }
         draw={children}
       >
         {legend.length > 0 && (

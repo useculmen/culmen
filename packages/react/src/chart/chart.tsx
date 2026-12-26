@@ -1,11 +1,12 @@
 "use client";
 
-import { chartMessages } from "@culmen/core";
+import { chartMessages, type ChangeDetails } from "@culmen/core";
 import {
   chartLayout,
   chartSpot,
   chartSummary,
   isRoundChart,
+  isZoomableChart,
   loadChartLayout,
   type ChartBar,
   type ChartBubble,
@@ -13,12 +14,19 @@ import {
   type ChartLayoutFor,
   type ChartOptions,
   type ChartPoint,
+  type ChartRange,
 } from "@culmen/core/chart";
 import { changeFrom } from "@culmen/core/controls";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useMessages } from "../locale/locale.tsx";
 import { useKept } from "../use-kept.ts";
-import { ChartFrame, usePlot, type ChartMarks, type ChartReport } from "./frame.tsx";
+import {
+  ChartFrame,
+  usePlot,
+  type ChartDesk,
+  type ChartMarks,
+  type ChartReport,
+} from "./frame.tsx";
 import type { ChartKind, ChartProps } from "./types.ts";
 
 const tones = ["up", "down", "total"] as const;
@@ -193,6 +201,7 @@ const drawMarks = (
           {line !== null && stop?.values[slot - 1]?.text && (
             <circle
               className="culmen-chart__marker"
+              data-active=""
               cx={points[active!]?.x}
               cy={points[active!]?.y}
               r={isAimed(slot) ? 6 : 4}
@@ -243,6 +252,16 @@ const useLayoutFor = (options: ChartOptions) => {
   return isLoaded ? loaded.layoutFor : chartLayout;
 };
 
+const loadZoom = () => import("./zoom-controls.tsx");
+
+const useZoom = (isWanted: boolean) => {
+  const [zoom, setZoom] = useState<Awaited<ReturnType<typeof loadZoom>> | "failed">();
+  useEffect(() => {
+    if (isWanted) loadZoom().then(setZoom, () => setZoom("failed"));
+  }, [isWanted]);
+  return zoom;
+};
+
 export function Chart({
   "aria-label": label,
   kind = "bar",
@@ -257,6 +276,12 @@ export function Chart({
   onPointPress,
   xLabel = x,
   format,
+  zoomable = false,
+  range,
+  defaultRange = null,
+  onRangeChange,
+  savable = false,
+  fileName,
   dataLabel,
   className,
   ...rest
@@ -280,7 +305,25 @@ export function Chart({
     ...(format ? { format } : {}),
   });
   const layoutFor = useLayoutFor(options);
-  const layout = useKept(useMemo(() => layoutFor(options), [layoutFor, options]));
+  const everything = useMemo(() => layoutFor(options), [layoutFor, options]);
+  const [ownRange, setOwnRange] = useState(defaultRange);
+  const isZoomable = isZoomableChart(kind);
+  const part = useKept(isZoomable ? (range === undefined ? ownRange : range) : null);
+  const zooms = isZoomable && (zoomable || part !== null);
+  const loaded = useZoom(zooms);
+  const zoom = zooms && loaded !== "failed" ? loaded : undefined;
+  const zoomLayout = zoom?.zoomLayout;
+  const layout = useKept(
+    useMemo(
+      () => zoomLayout?.(layoutFor, options, everything, part) ?? everything,
+      [zoomLayout, layoutFor, options, everything, part],
+    ),
+  );
+  const desk = useRef<ChartDesk>(null);
+  const changeRange = (next: ChartRange | null, details: ChangeDetails) => {
+    onRangeChange?.(next, details);
+    if (!details.canceled) setOwnRange(next);
+  };
   const lines = useMemo(() => lineSlots(kind, layout), [kind, layout]);
   const summary = useMemo(() => {
     const labels = layout.categories.map((category) => category.label);
@@ -320,7 +363,7 @@ export function Chart({
       kind={kind}
       stacked={stacked}
       plot={plot.ref}
-      width={layout.width}
+      width={part !== null && loaded === undefined ? 0 : layout.width}
       height={layout.height}
       summary={summary}
       stops={layout.categories}
@@ -330,6 +373,27 @@ export function Chart({
       legend={legend}
       lines={lines}
       dataLabel={dataLabel}
+      savable={savable}
+      fileName={fileName}
+      desk={desk}
+      tools={
+        zooms && (
+          <>
+            {zoom && (
+              <zoom.ZoomControls
+                plot={plot.ref}
+                desk={desk}
+                zoomable={zoomable}
+                options={options}
+                layout={layout}
+                range={part}
+                count={everything.categories.length}
+                onRangeChange={changeRange}
+              />
+            )}
+          </>
+        )
+      }
       locate={(left, top) => chartSpot(layout, left, top)}
       onPress={onPointPress && press}
     >

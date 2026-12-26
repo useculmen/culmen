@@ -183,3 +183,35 @@ export const Waterfall: Story = {
   },
   parameters: { ready: ".culmen-chart__bar" },
 };
+
+const uploads = [
+  42, 45, 51, 48, 55, 61, 58, 66, 72, 69, 75, 81, 78, 84, 96, 91, 99, 104, 97, 88, 93, 101, 112,
+  108, 119, 126, 121, 133, 128, 140,
+].map((count, index) => ({
+  day: `${index + 1} June`,
+  uploads: count,
+  failed: Math.round(count / (index % 7 === 3 ? 4 : 11)),
+}));
+
+export const Zoom: Story = {
+  args: {
+    "aria-label": "Uploads by day",
+    kind: "line",
+    data: uploads,
+    x: "day",
+    xLabel: "Day",
+    series: [
+      { key: "uploads", label: "Uploads" },
+      { key: "failed", label: "Failed" },
+    ],
+    zoomable: true,
+    savable: true,
+    defaultRange: { from: "12 June", to: "21 June" },
+  },
+  parameters: { ready: ".culmen-chart__window ~ .culmen-chart__saving" },
+};
+
+export const Savable: Story = {
+  args: { savable: true, fileName: "visitors-by-month" },
+  parameters: { ready: ".culmen-chart__saving" },
+};

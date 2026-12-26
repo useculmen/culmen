@@ -9,13 +9,15 @@
     "directory": "packages/core"
   },
   "files": [
-    "dist"
+    "dist",
+    "NOTICE"
   ],
   "type": "module",
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
     "./chart": "./src/chart.ts",
+    "./chart-zoom": "./src/chart-zoom.ts",
     "./emoji": "./src/emoji.ts",
     "./markdown": "./src/markdown.ts",
     "./data-table": "./src/data-table.ts",
@@ -24,6 +26,7 @@
     "./controls": "./src/controls.ts",
     "./sparkline": "./src/sparkline.ts",
     "./heatmap": "./src/heatmap.ts",
+    "./picture": "./src/picture.ts",
     "./qr-code": "./src/qr-code.ts",
     "./url-state": "./src/url-state.ts",
     "./adapters/*": "./src/adapters/*.ts",
@@ -39,6 +42,10 @@
       "./chart": {
         "types": "./dist/chart.d.ts",
         "default": "./dist/chart.js"
+      },
+      "./chart-zoom": {
+        "types": "./dist/chart-zoom.d.ts",
+        "default": "./dist/chart-zoom.js"
       },
       "./emoji": {
         "types": "./dist/emoji.d.ts",
@@ -72,6 +79,10 @@
         "types": "./dist/heatmap.d.ts",
         "default": "./dist/heatmap.js"
       },
+      "./picture": {
+        "types": "./dist/picture.d.ts",
+        "default": "./dist/picture.js"
+      },
       "./qr-code": {
         "types": "./dist/qr-code.d.ts",
         "default": "./dist/qr-code.js"
@@ -104,7 +115,6 @@
     "@culmen/icons": "workspace:*",
     "@tanstack/table-core": "catalog:",
     "@ui-sdk/core": "catalog:",
-    "d3-scale": "catalog:",
     "d3-shape": "catalog:",
     "fractional-indexing": "catalog:",
     "marked": "catalog:",
@@ -122,7 +132,6 @@
   },
   "devDependencies": {
     "@tanstack/form-core": "catalog:",
-    "@types/d3-scale": "catalog:",
     "@types/d3-shape": "catalog:",
     "emojibase-data": "catalog:"
   }

@@ -1,13 +1,16 @@
-import { createEffect, createMemo, createSignal, For, omit, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, flush, For, omit, Show, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   chartLayout,
   chartSpot,
   chartSummary,
   isRoundChart,
+  isZoomableChart,
   loadChartLayout,
   type ChartLayout,
   type ChartLayoutFor,
+  type ChartOptions,
+  type ChartRange,
   type ChartRow,
   type ChartSeries,
   type ChartTarget,
@@ -41,6 +44,12 @@ export interface ChartProps
   onPointPress?: (point: ChartPress, details: ChangeDetails) => void;
   xLabel?: string;
   format?: (value: number) => string;
+  zoomable?: boolean;
+  range?: ChartRange | null;
+  defaultRange?: ChartRange | null;
+  onRangeChange?: (range: ChartRange | null, details: ChangeDetails) => void;
+  savable?: boolean;
+  fileName?: string;
   dataLabel?: string;
   class?: string;
 }
@@ -76,6 +85,12 @@ export function Chart(props: ChartProps) {
     "xLabel",
     "format",
     "dataLabel",
+    "zoomable",
+    "range",
+    "defaultRange",
+    "onRangeChange",
+    "savable",
+    "fileName",
     "class",
   );
   const plot = createPlot();
@@ -87,24 +102,52 @@ export function Chart(props: ChartProps) {
     const given = loaded();
     return given?.kind === kind() ? given.layoutFor : chartLayout;
   };
-  const layout = createMemo(() =>
-    layoutFor()({
-      kind: kind(),
-      data: props.data,
-      x: props.x,
-      series: props.series,
-      bubble: props.bubble,
-      bubbleLabel: props.bubbleLabel,
-      total: props.total,
-      totalLabel: t("chart.runningTotal"),
-      targets: props.targets ?? [],
-      stacked: props.stacked ?? false,
-      width: plot.size().width,
-      height: plot.size().height,
-      ...(props.xLabel ? { xLabel: props.xLabel } : {}),
-      ...(props.format ? { format: props.format } : {}),
-    }),
+  const options = createMemo((): ChartOptions => ({
+    kind: kind(),
+    data: props.data,
+    x: props.x,
+    series: props.series,
+    bubble: props.bubble,
+    bubbleLabel: props.bubbleLabel,
+    total: props.total,
+    totalLabel: t("chart.runningTotal"),
+    targets: props.targets ?? [],
+    stacked: props.stacked ?? false,
+    width: plot.size().width,
+    height: plot.size().height,
+    ...(props.xLabel ? { xLabel: props.xLabel } : {}),
+    ...(props.format ? { format: props.format } : {}),
+  }));
+  const everything = createMemo(() => layoutFor()(options()));
+
+  const [ownRange, setOwnRange] = createSignal(untrack(() => props.defaultRange ?? null));
+  const range = () => {
+    if (!isZoomableChart(kind())) return null;
+    return props.range === undefined ? ownRange() : props.range;
+  };
+  const zooms = createMemo(() => isZoomableChart(kind()) && (!!props.zoomable || range() !== null));
+  const [zoom, setZoom] = createSignal<typeof import("./zoom-controls.tsx") | "failed">();
+  createEffect(zooms, (wanted) => {
+    if (wanted)
+      import("./zoom-controls.tsx").then(
+        (part) => setZoom(() => part),
+        () => setZoom("failed"),
+      );
+  });
+  const zoomPart = () => {
+    const part = zoom();
+    return zooms() && part !== "failed" ? part : undefined;
+  };
+  const layout = createMemo(
+    () => zoomPart()?.zoomLayout(layoutFor(), options(), everything(), range()) ?? everything(),
   );
+  const isWaiting = () => range() !== null && zoom() === undefined;
+  const changeRange = (next: ChartRange | null, details: ChangeDetails) => {
+    props.onRangeChange?.(next, details);
+    if (!details.canceled) setOwnRange(next);
+    flush();
+  };
+
   createEffect(
     () => {
       const wanted = kind();
@@ -159,7 +202,7 @@ export function Chart(props: ChartProps) {
       kind={kind()}
       stacked={props.stacked}
       plot={plot}
-      width={layout().width}
+      width={isWaiting() ? 0 : layout().width}
       height={layout().height}
       summary={summary()}
       stops={layout().categories}
@@ -169,6 +212,28 @@ export function Chart(props: ChartProps) {
       legend={legend()}
       lines={lines()}
       dataLabel={props.dataLabel}
+      savable={props.savable}
+      fileName={props.fileName}
+      tools={
+        zooms()
+          ? (desk) => (
+              <Show when={zoomPart()} keyed>
+                {({ ZoomControls }) => (
+                  <ZoomControls
+                    plot={plot.element()}
+                    desk={desk}
+                    zoomable={props.zoomable ?? false}
+                    options={options()}
+                    layout={layout()}
+                    range={range()}
+                    count={everything().categories.length}
+                    onRangeChange={changeRange}
+                  />
+                )}
+              </Show>
+            )
+          : undefined
+      }
       locate={(x, y) => chartSpot(layout(), x, y)}
       onPress={props.onPointPress && press}
     >
@@ -312,6 +377,7 @@ export function Chart(props: ChartProps) {
                 >
                   <circle
                     class="culmen-chart__marker"
+                    data-active=""
                     cx={series().points[active()!]?.x}
                     cy={series().points[active()!]?.y}
                     r={isAimed(series().slot) ? 6 : 4}
