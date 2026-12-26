@@ -80,7 +80,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const TeamMembers: Story = { parameters: { phoneHeight: 896 } };
+export const TeamMembers: Story = {};
 
 export const ShareOneItem: Story = {
   args: {
