@@ -2,7 +2,7 @@ import type { TimeCalendar } from "./calendar.ts";
 import { readTime, writeTime } from "./calendar.ts";
 import { isDate } from "./days.ts";
 import { followDay } from "./repeat-shift.ts";
-import { writeRepeat } from "./repeat.ts";
+import { writeRepeat } from "./repeat-text.ts";
 import { clockOf, timeAtMinute } from "./schedule-view.ts";
 import {
   eventSpan,

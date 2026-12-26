@@ -4,15 +4,12 @@ export * from "./events.ts";
 export * from "./timeline.ts";
 export * from "./days.ts";
 export * from "./schedule.ts";
+export { describeRepeat, firstDayOf, repeatUntil, writeRepeat } from "./repeat-text.ts";
 export {
-  describeRepeat,
-  firstDayOf,
   readRepeat,
   repeatDays,
   repeatPositions,
   repeatUnits,
-  repeatUntil,
-  writeRepeat,
   type MonthPlace,
   type RepeatEnd,
   type RepeatPosition,
@@ -24,6 +21,8 @@ export {
 export { nextStarts, type RepeatingEvent } from "./series.ts";
 export { occurrenceId, occurrencesIn } from "./occurrences.ts";
 export * from "./move-event.ts";
+export { isPlainMove, movePlain, type MovedEvents } from "./move-plain.ts";
+export * from "./change-events.ts";
 export * from "./repeat-field.ts";
 export * from "./tasks.ts";
 export * from "./task-plan.ts";

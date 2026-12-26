@@ -1,6 +1,6 @@
 import { attributeChange, createChange, type ChangeDetails } from "../../change.ts";
 import { readTime } from "./calendar.ts";
-import { moveEvent, repeatScopes } from "./move-event.ts";
+import type { MovedEvents } from "./move-plain.ts";
 import type { Zone } from "./repeat.ts";
 import type {
   EventMove,
@@ -17,22 +17,23 @@ export interface RepeatQuestion {
   scopes: readonly RepeatScope[];
 }
 
-export const changeEvents = <T extends ScheduledEvent>(
-  events: readonly T[],
-  request: EventMoveRequest | undefined,
-  details: ChangeDetails,
-  zone: Zone,
-  onChange: ((events: T[], details: ScheduleChangeDetails) => void) | undefined,
-): {
+export interface EventsChange<T extends ScheduledEvent> {
   answer: EventChangeAnswer;
   events: readonly T[];
   move?: EventMove;
   question?: RepeatQuestion;
-} => {
-  if (!request) return { answer: "same", events };
-  const scopes = request.scope === undefined ? repeatScopes(events, request, zone) : [];
-  if (scopes.length > 1) return { answer: "asks", events, question: { request, scopes } };
-  const result = moveEvent(events, request, zone);
+}
+
+export type OnEventsChange<T extends ScheduledEvent> =
+  | ((events: T[], details: ScheduleChangeDetails) => void)
+  | undefined;
+
+export const offerMove = <T extends ScheduledEvent>(
+  events: readonly T[],
+  result: MovedEvents<T> | undefined,
+  details: ChangeDetails,
+  onChange: OnEventsChange<T>,
+): EventsChange<T> => {
   if (!result) return { answer: "same", events };
   let asks = false;
   const ask = () => {

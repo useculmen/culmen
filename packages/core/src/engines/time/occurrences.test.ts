@@ -43,6 +43,12 @@ const at = (start: string, rest: Partial<EventMoveRequest> = {}): EventMoveReque
   ...rest,
 });
 
+const occurrenceAt = (
+  series: string,
+  start: string,
+  rest: Partial<EventMoveRequest>,
+): EventMoveRequest => ({ event: occurrenceId(series, start), ...rest });
+
 const move = (events: readonly ScheduledEvent[], request: EventMoveRequest, zone = berlin) => {
   const moved = moveEvent(events, request, zone);
   if (!moved) throw new Error("Nothing moved");
@@ -79,6 +85,16 @@ const replacing = (id: string, occurrence: string) =>
   event({ id, start: "2027-05-07", end: "2027-05-07", series: "a", occurrence });
 
 const idsOf = (list: readonly ScheduledEvent[]) => list.map(({ id }) => id);
+
+const skippingNight = (rest: Partial<ScheduledEvent> = {}) => [
+  event({
+    start: "2027-03-26T02:30",
+    end: "2027-03-26T03:00",
+    repeat: "FREQ=DAILY",
+    resource: "ana",
+    ...rest,
+  }),
+];
 
 describe("the occurrences that show", () => {
   test("events that do not repeat pass through as they are", () => {
@@ -307,9 +323,43 @@ describe("which occurrences a change can mean", () => {
     const list = [monday(repeat, { start: `${from}T09:00`, end: `${from}T09:30` })];
     expect(offered(at(`${from}T09:00`, { start: to }), list)).toEqual(["one"]);
   });
+
+  test("a rule written another way is the same rule", () => {
+    const list = [monday("FREQ=WEEKLY;UNTIL=20270531", { start: "2027-03-23T09:00" })].map(
+      (entry) => ({ ...entry, end: "2027-03-23T09:30" }),
+    );
+    const request = at("2027-03-30T09:00", { start: "2027-03-30T10:00" });
+    for (const repeat of [
+      "FREQ=WEEKLY;BYDAY=TU;UNTIL=20270531",
+      "FREQ=WEEKLY;UNTIL=20270531T215959Z",
+    ]) {
+      expect(offered({ ...request, repeat }, list)).toEqual(["one", "following", "all"]);
+      expect(moveEvent(list, at("2027-03-30T09:00", { repeat }), berlin)).toBeUndefined();
+    }
+    const fortnight = [
+      monday("FREQ=WEEKLY;INTERVAL=2;BYDAY=TU;WKST=SU", {
+        start: "2027-03-23T09:00",
+        end: "2027-03-23T09:30",
+      }),
+    ];
+    const same = { repeat: "FREQ=WEEKLY;INTERVAL=2" };
+    expect(moveEvent(fortnight, at("2027-04-06T09:00", same), berlin)).toBeUndefined();
+  });
 });
 
 describe("an event that cannot be expanded in full", () => {
+  test.each(["UNTIL=99991231T235959Z", "UNTIL=99991231"])("%s runs to the last day", (end) => {
+    const events = [monday(`FREQ=WEEKLY;${end}`)];
+    expect(starts(events, "2027-03-22", "2027-03-30")).toEqual(["03-22T09:00", "03-29T09:00"]);
+    expect(nextStarts(events[0]!, "2027-03-23", 1, berlin)).toEqual(["2027-03-29T09:00"]);
+    const zoned = [monday(`FREQ=WEEKLY;${end}`, berlin)];
+    const moved = move(zoned, all(at("2027-03-29T09:00", { start: "2027-03-29T10:00" })));
+    expect(starts(moved.events, "2027-03-22", "2027-03-30")).toEqual([
+      "03-22T10:00",
+      "03-29T10:00",
+    ]);
+  });
+
   test("a zone that is not known shows the event once, and it does not move", () => {
     const events = [monday("FREQ=WEEKLY", { timeZone: "W. Europe Standard Time" })];
     const range = { start: "2027-03-22", end: "2027-04-30" };
@@ -319,6 +369,52 @@ describe("an event that cannot be expanded in full", () => {
     expect(moveEvent(events, at("2027-03-29T09:00", { start: "2027-03-30" }), berlin)).toBe(
       undefined,
     );
+  });
+});
+
+describe("a clock time that summer time skips", () => {
+  const skipped = at("2027-03-28T03:30", { resource: "ben" });
+  const week = ["2027-03-27", "2027-03-30"] as const;
+
+  test("stays the time of the event when the start does not change", () => {
+    const split = move(skippingNight(), following(skipped));
+    expect(split.events[1]).toMatchObject({ start: "2027-03-28T02:30", end: "2027-03-28T03:00" });
+    expect(shown(split.events, ...week)).toEqual([
+      "03-27T02:30 – 03:00",
+      "03-28T03:30 – 04:00",
+      "03-29T02:30 – 03:00",
+      "03-30T02:30 – 03:00",
+    ]);
+    expect(move(skippingNight(), all(skipped)).events).toEqual([
+      { ...skippingNight()[0], resource: "ben" },
+    ]);
+    const again = all(occurrenceAt(split.events[1]!.id, "2027-03-28T03:30", { resource: "cy" }));
+    expect(move(split.events, again).events[1]).toMatchObject({
+      start: "2027-03-28T02:30",
+      end: "2027-03-28T03:00",
+      resource: "cy",
+    });
+    const longer = all(at("2027-03-28T03:30", { end: "2027-03-28T04:30" }));
+    expect(move(skippingNight(), longer).events[0]).toMatchObject({
+      start: "2027-03-26T02:30",
+      end: "2027-03-26T03:30",
+    });
+    expect(
+      move(skippingNight(), following(at("2027-03-28T03:30", { end: "2027-03-28T04:30" })))
+        .events[1],
+    ).toMatchObject({ start: "2027-03-28T02:30", end: "2027-03-28T03:30" });
+  });
+
+  test("cannot start a split when the event cannot write it", () => {
+    const events = skippingNight({
+      start: "2027-03-26T01:30Z",
+      end: "2027-03-26T02:00Z",
+      timeZone: "Europe/Berlin",
+    });
+    expect(repeatScopes(events, at("2027-03-28T01:30Z", { resource: "ben" }), berlin)).toEqual([
+      "one",
+      "all",
+    ]);
   });
 });
 
@@ -429,12 +525,12 @@ describe("a change to this and later ones", () => {
     expect(result.events).toEqual([
       expect.objectContaining({
         id: "a",
-        repeat: "FREQ=WEEKLY;UNTIL=20270411T215959Z",
+        repeat: "FREQ=WEEKLY;UNTIL=20270411",
         except: ["2027-03-29T09:00"],
       }),
       expect.objectContaining({
         id,
-        repeat: "FREQ=WEEKLY;UNTIL=20270601T215959Z",
+        repeat: "FREQ=WEEKLY;UNTIL=20270601",
         except: ["2027-04-27T10:00"],
       }),
       expect.objectContaining({ id: "m1", series: "a", occurrence: "2027-04-05T09:00" }),
@@ -468,6 +564,28 @@ describe("a change to this and later ones", () => {
   ])("%s follows its day from %s to %s", (repeat, from, to, expected) => {
     const result = move([monday(repeat)], following(at(`${from}T09:00`, { start: to })));
     expect(result.events[1]).toMatchObject({ start: `${to}T09:00`, repeat: expected });
+  });
+
+  test("a split without a zone of its own ends on a date for every viewer", () => {
+    const events = [monday("FREQ=DAILY", { start: "2027-03-22T07:00", end: "2027-03-22T08:00" })];
+    const result = move(events, following(at("2027-03-25T07:00", { start: "2027-03-25T23:00" })));
+    for (const timeZone of ["Asia/Tokyo", "Europe/Berlin", "America/New_York"])
+      expect(
+        shown(result.events, "2027-03-23", "2027-03-26", { timeZone }).map((line) =>
+          line.slice(0, 11),
+        ),
+      ).toEqual(["03-23T07:00", "03-24T07:00", "03-25T23:00", "03-26T23:00"]);
+  });
+
+  test("a rule from the form ends on a date when the event has no zone", () => {
+    const events = [monday("FREQ=WEEKLY")];
+    const repeat = "FREQ=DAILY;UNTIL=20270402T215959Z";
+    const result = move(events, following(at("2027-03-29T09:00", { repeat })));
+    expect(result.events[1]).toMatchObject({ repeat: "FREQ=DAILY;UNTIL=20270402" });
+    const zoned = [monday("FREQ=WEEKLY", berlin)];
+    expect(move(zoned, following(at("2027-03-29T09:00", { repeat }))).events[1]).toMatchObject({
+      repeat,
+    });
   });
 
   test("stopping the repeat removes what had replaced the ones it stops", () => {
@@ -521,7 +639,7 @@ describe("a change to all of them", () => {
         title: "Standup",
         start: "2027-03-22T14:00",
         end: "2027-03-22T15:00",
-        repeat: "FREQ=WEEKLY;UNTIL=20270419T215959Z",
+        repeat: "FREQ=WEEKLY;UNTIL=20270419",
         except: ["2027-04-05T14:00"],
       },
       expect.objectContaining({ series: "a", occurrence: "2027-04-12T14:00", start: "2027-04-14" }),

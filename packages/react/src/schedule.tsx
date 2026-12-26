@@ -2,15 +2,18 @@
 
 import { createChange, schedulerMessages, type ChangeDetails } from "@culmen/core";
 import {
-  changeEvents,
   formatEvents,
   formatPeriod,
+  isPlainMove,
   landedEvent,
+  movePlain,
   occurrencesIn,
+  offerMove,
   pressChange,
   stepDate,
   type EventMove,
   type EventMoveRequest,
+  type EventsChange,
   type RepeatQuestion,
   type RepeatScope,
   type ScheduledEvent,
@@ -32,6 +35,7 @@ import type { PrimitiveHandle } from "@ui-sdk/react/primitive";
 import {
   memo,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -44,7 +48,7 @@ import { useHydrated } from "./hydrated.ts";
 import { Icon } from "./icon/icon.tsx";
 import { IconButton } from "./icon-button/icon-button.tsx";
 import { useMessages } from "./locale/locale.tsx";
-import { ignoreHeldPress, useMoving, type MovingStore } from "./moving.ts";
+import { useMoving, type MovingStore } from "./moving.ts";
 import { Part } from "./part.tsx";
 import { todayOf, useFirstDate, useTimeZone } from "./schedule-clock.ts";
 import type { ScheduleProps } from "./schedule-types.ts";
@@ -55,9 +59,13 @@ import { Toggle } from "./toggle/toggle.tsx";
 
 const loadEditor = () => import("./scheduler/scheduler-editor.tsx");
 
+const loadRepeats = () => import("./schedule-repeats.tsx");
+
 const loadRepeat = () => import("./repeat-field/repeat-field.tsx");
 
 type LoadedEditor = Awaited<ReturnType<typeof loadEditor>>;
+
+type LoadedRepeats = Awaited<ReturnType<typeof loadRepeats>>;
 
 type LoadedRepeat = Awaited<ReturnType<typeof loadRepeat>>;
 
@@ -108,6 +116,7 @@ export function useSchedule<T extends ScheduledEvent, V extends SchedulerView>({
   const [Editor, setEditor] = useState<LoadedEditor>();
   const [opened, setOpened] = useState<{ event: string; anchor: HTMLElement } | null>(null);
   const [Repeat, setRepeat] = useState<LoadedRepeat>();
+  const [Repeats, setRepeats] = useState<LoadedRepeats>();
   const [question, setQuestion] = useState<ShownQuestion | null>(null);
   const answerRef = useRef<HTMLButtonElement>(null);
   const isWaiting = !isHydrated && (givenDate ?? defaultDate ?? now) === undefined;
@@ -163,8 +172,12 @@ export function useSchedule<T extends ScheduledEvent, V extends SchedulerView>({
     },
   });
 
-  const change = (request: EventMoveRequest | undefined, details: ChangeDetails) => {
-    const result = changeEvents(stored, request, details, { timeZone }, onEventsChange);
+  const mayRepeat = repeatable || stored.some(({ repeat }) => repeat !== undefined);
+  useEffect(() => {
+    if (mayRepeat) void loadRepeats().then(setRepeats);
+  }, [mayRepeat]);
+
+  const settle = (result: EventsChange<T>) => {
     landing.note(result.move);
     const event = events.find(({ id }) => id === result.question?.request.event);
     setQuestion(
@@ -172,6 +185,30 @@ export function useSchedule<T extends ScheduledEvent, V extends SchedulerView>({
     );
     if (result.answer === "moved") setOwnEvents(result.events);
     return result.answer;
+  };
+  const late = useStableActions({
+    changeRepeat: (
+      { changeEvents }: LoadedRepeats,
+      request: EventMoveRequest,
+      details: ChangeDetails,
+    ) => settle(changeEvents(stored, request, details, { timeZone }, onEventsChange)),
+  });
+  const change = (request: EventMoveRequest | undefined, details: ChangeDetails) => {
+    if (!request || isPlainMove(stored, request))
+      return settle(
+        offerMove(
+          stored,
+          request && movePlain(stored, request, { timeZone }),
+          details,
+          onEventsChange,
+        ),
+      );
+    if (Repeats) return late.changeRepeat(Repeats, request, details);
+    void loadRepeats().then((loaded) => {
+      setRepeats(loaded);
+      late.changeRepeat(loaded, request, details);
+    });
+    return "asks";
   };
 
   return {
@@ -199,6 +236,7 @@ export function useSchedule<T extends ScheduledEvent, V extends SchedulerView>({
     question,
     answerRef,
     Repeat,
+    Repeats,
     Editor,
     opened,
     close: (event: string) => setOpened((last) => (last?.event === event ? null : last)),
@@ -432,7 +470,7 @@ export function ScheduleToolbar(props: ToolbarProps) {
 }
 
 export function ScheduleQuestion<T extends ScheduledEvent, V extends SchedulerView>({
-  schedule: { t, events, question, answerRef, change, landed, lastMove },
+  schedule: { t, events, question, answerRef, Repeats, change, landed, lastMove },
   when,
   target,
 }: {
@@ -448,8 +486,7 @@ export function ScheduleQuestion<T extends ScheduledEvent, V extends SchedulerVi
     },
     [answerRef],
   );
-  if (!question) return null;
-  const text = t("scheduler.question", { event: question.title });
+  if (!question || !Repeats) return null;
   const answer = (scope: RepeatScope | null, event: Event) => {
     const before = events.find(({ id }) => id === question.event);
     const details = createChange("press", {
@@ -470,33 +507,12 @@ export function ScheduleQuestion<T extends ScheduledEvent, V extends SchedulerVi
     keepFocus(() => latest.target((moved && latest.landed()?.id) ?? question.event));
   };
   return (
-    <div
-      className="culmen-scheduler__question"
-      role="group"
-      aria-label={text}
-      onKeyDown={(event) => {
-        ignoreHeldPress(event);
-        if (event.key !== "Escape") return;
-        event.stopPropagation();
-        answer(null, event.nativeEvent);
-      }}
-    >
-      <span className="culmen-scheduler__message">{text}</span>
-      {question.scopes.map((scope, index) => (
-        <Button
-          key={scope}
-          size="sm"
-          variant="outline"
-          ref={index === 0 ? focusFirst : undefined}
-          onClick={({ nativeEvent }) => answer(scope, nativeEvent)}
-        >
-          {t(`scheduler.${scope}`)}
-        </Button>
-      ))}
-      <Button size="sm" variant="ghost" onClick={({ nativeEvent }) => answer(null, nativeEvent)}>
-        {t("scheduler.leave")}
-      </Button>
-    </div>
+    <Repeats.RepeatBar
+      title={question.title}
+      scopes={question.scopes}
+      bindFirst={focusFirst}
+      onAnswer={answer}
+    />
   );
 }
 

@@ -1,5 +1,6 @@
 import { isLocal, readTime, writeTime } from "./calendar.ts";
-import { dateOfDay, isDate } from "./days.ts";
+import { dateOfDay, dayOf, isDate, weekdayOf } from "./days.ts";
+import { lengthened, placesOf, type MovedEvents } from "./move-plain.ts";
 import { occurrenceOf } from "./occurrences.ts";
 import {
   dayAfter,
@@ -10,52 +11,15 @@ import {
   spellOut,
   untilAfterShift,
 } from "./repeat-shift.ts";
-import { firstStart, readRepeat, writeRepeat, type RepeatRule, type Zone } from "./repeat.ts";
+import { repeatUntil, writeRepeat } from "./repeat-text.ts";
+import { firstStart, lastDayUntil, readRepeat, type RepeatRule, type Zone } from "./repeat.ts";
 import {
-  eventSpan,
   type EventMove,
   type EventMoveRequest,
-  type EventPlace,
   type RepeatScope,
   type ScheduledEvent,
 } from "./schedule.ts";
 import { readSeries, type Series } from "./series.ts";
-
-const lengthened = (event: ScheduledEvent, start: string, zone: Zone) => {
-  const onClock = isLocal(event.start) && isLocal(event.end);
-  const read = (value: string) => readTime(value, onClock ? {} : zone)!;
-  const end = read(start) + read(event.end) - read(event.start);
-  return writeTime(end, event.end, onClock ? {} : zone);
-};
-
-const newTimes = (
-  event: ScheduledEvent,
-  { start, end }: EventMoveRequest,
-  zone: Zone,
-): Pick<EventPlace, "start" | "end"> | undefined => {
-  const span = eventSpan(event, zone);
-  if (!span) return start === undefined || end === undefined ? undefined : { start, end };
-  const write = (value: string, like: string) => {
-    const time = readTime(value, zone);
-    return time === undefined || isDate(value) || span.allDay ? value : writeTime(time, like, zone);
-  };
-  if (end !== undefined)
-    return {
-      start: start === undefined ? event.start : write(start, event.start),
-      end: write(end, event.end),
-    };
-  if (start === undefined) return { start: event.start, end: event.end };
-  if (readTime(start, zone) === undefined || (span.allDay && !isDate(start))) return undefined;
-  const clock = span.allDay ? "" : writeTime(span.start, "", zone).slice(10);
-  const from = write(isDate(start) ? `${start}${clock}` : start, event.start);
-  return { start: from, end: lengthened(event, from, zone) };
-};
-
-const placeOf = ({ start, end, resource }: EventPlace): EventPlace => ({
-  start,
-  end,
-  ...(resource !== undefined && { resource }),
-});
 
 interface Aim<T> {
   event: T;
@@ -96,18 +60,41 @@ const aimAt = <T extends ScheduledEvent>(
   return isReal && !isLeftOut ? { event: owner, series, day } : undefined;
 };
 
-const isSamePlace = (one: EventPlace, other: EventPlace, zone: Zone) => {
-  const [before, after] = [eventSpan(one, zone), eventSpan(other, zone)];
-  return (
-    before?.start === after?.start &&
-    before?.end === after?.end &&
-    before?.allDay === after?.allDay &&
-    one.resource === other.resource
-  );
+const meaningOf = (rule: RepeatRule, day: number, { clock, time }: Series) => {
+  const spelled = spellOut(rule, day);
+  const until =
+    rule.until === undefined
+      ? undefined
+      : dateOfDay(lastDayUntil(rule.until, clock, { day, clock: time, zone: clock }));
+  const weekdays = spelled.unit === "week" ? spelled.weekdays!.toSorted() : [];
+  const isOwnDay = weekdays.length === 1 && weekdays[0] === weekdayOf(day);
+  return writeRepeat({
+    ...spelled,
+    ...(spelled.unit === "week" && {
+      weekdays,
+      weekStartsOn: isOwnDay ? 1 : (spelled.weekStartsOn ?? 1),
+    }),
+    ...(until !== undefined && { until }),
+  } as RepeatRule);
 };
 
-const isSameRule = (one: RepeatRule | undefined, other: RepeatRule | undefined) =>
-  (one && writeRepeat(one)) === (other && writeRepeat(other));
+const floating = (text: string, start: string, zone: Zone) => {
+  const rule = readRepeat(text)!;
+  if (rule.until === undefined || isDate(rule.until)) return text;
+  const until = repeatUntil(rule, { start, timeZone: zone.timeZone })!;
+  return writeRepeat({ ...rule, until } as RepeatRule, { start });
+};
+
+const endFor = (event: ScheduledEvent, from: string, to: string, zone: Zone) => {
+  if (from === to) return event.end;
+  return isDate(event.end)
+    ? dateOfDay(dayOf(event.end)! + dayOf(to)! - dayOf(from)!)
+    : writeTime(
+        readTime(event.end, zone)! + readTime(to, zone)! - readTime(from, zone)!,
+        event.end,
+        zone,
+      );
+};
 
 const newId = (events: readonly ScheduledEvent[], series: string, start: string) => {
   const ids = new Set(events.map(({ id }) => id));
@@ -131,19 +118,28 @@ const planMove = <T extends ScheduledEvent>(
   if (!aim) return undefined;
   const { event, series } = aim;
   const day = aim.day ?? series?.first;
-  const at = aim.day === undefined ? event : { ...event, ...series!.placeOn(aim.day) };
-  const times = newTimes(at, request, zone);
-  if (!times || !eventSpan(times, zone)) return undefined;
+  const at = series ? { ...event, ...series.placeOn(day!) } : event;
+  const places = placesOf(at, request, zone);
+  if (!places) return undefined;
+  const { from, to } = places;
 
   const wanted = request.repeat === undefined ? event.repeat : request.repeat || undefined;
   const wantedRule = wanted === undefined ? undefined : readRepeat(wanted);
   if (wanted !== undefined && !wantedRule) return undefined;
-  const changesRule = !isSameRule(wantedRule, series?.rule);
-  const newRule = changesRule ? wanted : undefined;
-  const resource = request.resource ?? event.resource;
-  const from = placeOf(at);
-  const to = placeOf({ ...times, ...(resource !== undefined && { resource }) });
-  if (!changesRule && isSamePlace(from, to, zone)) return undefined;
+  const changesRule =
+    wanted !== event.repeat &&
+    !(
+      series &&
+      wantedRule &&
+      meaningOf(series.rule, series.first, series) === meaningOf(wantedRule, day!, series)
+    );
+  const newRule =
+    changesRule && wanted !== undefined && isLocal(to.start) && event.timeZone === undefined
+      ? floating(wanted, to.start, zone)
+      : changesRule
+        ? wanted
+        : undefined;
+  if (!changesRule && places.isSame) return undefined;
 
   const move: EventMove = {
     event: event.id,
@@ -163,6 +159,15 @@ const planMove = <T extends ScheduledEvent>(
   const isFirst = day === first;
   const fits = changesRule || keepsOthers(rule, first, day, newDay);
   const stops = changesRule && newRule === undefined;
+  const keepsStart = aim.day !== undefined && to.start === at.start;
+  const source = keepsStart
+    ? { ...event, end: endFor(event, at.end, to.end, zone) }
+    : { ...event, ...to };
+  const isShifted =
+    keepsStart && !stops && firstStart(at.start, zone, clock)!.clock !== series.time;
+  const wall = `${dateOfDay(day)}${series.time}`;
+  const canSplit =
+    !isShifted || (isLocal(event.start) && firstStart(wall, zone, clock)!.clock === series.time);
   const [earliest] = series.days(newDay);
   const isClear = newDay >= day || earliest === day;
   const scopes: RepeatScope[] =
@@ -172,7 +177,7 @@ const planMove = <T extends ScheduledEvent>(
         : []
       : [
           ...(changesRule ? [] : ["one" as const]),
-          ...(!isFirst && fits && isClear ? ["following" as const] : []),
+          ...(!isFirst && fits && isClear && canSplit ? ["following" as const] : []),
           ...((isFirst && fits) || day === newDay ? ["all" as const] : []),
         ];
   if (scopes.length === 0) return undefined;
@@ -180,7 +185,7 @@ const planMove = <T extends ScheduledEvent>(
   const shift = changesRule ? (shown: number) => shown : shiftDay(rule, first, day, newDay);
 
   const ruleFrom = (start: string, made: number) => {
-    const like = { start, timeZone: clock.timeZone };
+    const like = { start, timeZone: event.timeZone };
     if (changesRule) {
       if (newRule === undefined) return undefined;
       const given = readRepeat(newRule)!;
@@ -261,16 +266,17 @@ const planMove = <T extends ScheduledEvent>(
         (rule.count === undefined
           ? { ...rule, until: dateOfDay(day - 1) }
           : { ...rule, count: made }) as RepeatRule,
-        { start: event.start, timeZone: clock.timeZone },
+        { start: event.start, timeZone: event.timeZone },
       ),
       event.except?.filter((start) => !isLater(start)) ?? [],
     );
     const bare = {
       ...event,
       ...to,
+      ...(isShifted && { start: wall, end: lengthened(source, wall, zone) }),
       id: newId(events, event.id, at.start),
     };
-    const repeat = ruleFrom(to.start, made);
+    const repeat = ruleFrom(bare.start, made);
     const plain = withRule(bare, repeat, []);
     const later = event.except?.filter(isLater).map((start) => shiftStart(plain)(start) ?? start);
     const next = withRule(bare, repeat, later ?? []);
@@ -281,20 +287,19 @@ const planMove = <T extends ScheduledEvent>(
   };
 
   const changeAll = () => {
-    const isMoved = to.start !== at.start || to.end !== at.end;
     const place = (on: number) =>
-      isMoved || on !== first
-        ? readSeries({ ...event, ...to, repeat: "FREQ=DAILY" }, zone)!.placeOn(on)
-        : { start: event.start, end: event.end };
+      keepsStart && on === first
+        ? { start: source.start, end: source.end }
+        : readSeries({ ...source, repeat: "FREQ=DAILY" }, zone)!.placeOn(on);
     let repeat = newRule;
     let begin = isFirst ? newDay : first;
     if (newRule !== undefined && !isFirst) {
       const spelled = spellOut(readRepeat(newRule)!, day);
-      repeat = writeRepeat(spelled, { start: event.start, timeZone: clock.timeZone });
+      repeat = writeRepeat(spelled, { start: event.start, timeZone: event.timeZone });
       if (matches(spelled, day, day) && !matches(spelled, first, first))
         begin = dayAfter(spelled, first, first) ?? first;
     }
-    const base = { ...event, ...to, ...(!isFirst && !stops && place(begin)) };
+    const base = { ...event, ...to, ...((!isFirst || keepsStart) && !stops && place(begin)) };
     if (!changesRule) repeat = ruleFrom(base.start, 0);
     const plain = withRule(base, repeat, []);
     const next = withRule(
@@ -336,7 +341,7 @@ export const moveEvent = <T extends ScheduledEvent>(
   events: readonly T[],
   request: EventMoveRequest,
   zone: Zone = {},
-): { events: T[]; move: EventMove } | undefined => {
+): MovedEvents<T> | undefined => {
   const plan = planMove(events, request, zone);
   if (!plan) return undefined;
   const { scopes, run } = plan;
