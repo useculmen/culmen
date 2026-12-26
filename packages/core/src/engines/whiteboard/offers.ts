@@ -329,6 +329,7 @@ export const offerWhiteboard = ({
     for (const item of whiteboardStack(after)) {
       const { id } = item;
       const earlier = known.get(id);
+      if (item === earlier) continue;
       const label = labelIn(after, item);
       if (!earlier) {
         away.set(id, { item, place: placeIn(after, item) });

@@ -450,8 +450,65 @@ test("finds room beside a very large object at once", () => {
   expect(area).toMatchObject({ x: 0, y: 9_000_032 });
 });
 
+test("an image keeps its shape, and a text grows for longer text", async () => {
+  const { run, find, board, set } = setUp();
+  set({
+    ...board(),
+    objects: [
+      ...board().objects,
+      {
+        id: "photo",
+        kind: "image",
+        src: "a.png",
+        order: "a3",
+        x: 0,
+        y: 900,
+        width: 400,
+        height: 200,
+      },
+      { id: "title", kind: "text", order: "a4", x: 0, y: 600, width: 192, height: 32, text: "Go" },
+    ],
+  });
+  await run("changeObjects", {
+    objects: [
+      { id: "photo", width: 100 },
+      { id: "title", text: "A title that is much longer than before" },
+    ],
+  });
+  expect(find("photo")).toMatchObject({ width: 100, height: 50 });
+  expect((find("title") as { width: number }).width).toBeGreaterThan(192);
+  await run("changeObjects", { objects: [{ id: "photo", height: 100 }] });
+  expect(find("photo")).toMatchObject({ width: 200, height: 100 });
+});
+
+test("a frame grows for an object that moves into it", async () => {
+  const { run, find } = setUp();
+  await run("changeObjects", { objects: [{ id: "ready", height: 400, frame: "plan" }] });
+  expect(find("plan")).toMatchObject({ height: 24 + 400 + 24 });
+});
+
+test("only agents whose changes wait are on the board", () => {
+  const staged = createStagedChanges({ write: async () => [] });
+  const change = { target: "app", label: "Color", before: "blue", after: "pink" };
+  staged.stage([
+    { ...change, key: "whiteboard.color.ready", by: { kind: "person", id: "mira" } },
+    { ...change, key: "whiteboard.color.ship", by: { kind: "agent", id: "planner" } },
+  ]);
+  expect(agentsOnBoard(staged)).toEqual([{ id: "planner", name: "planner", selection: ["ship"] }]);
+});
+
 test("reads no more than it may, and says when a frame is not one", async () => {
-  const { run } = setUp();
+  const { run, board, set } = setUp();
+  const [, ship] = start.objects;
+  set({
+    ...board(),
+    objects: [
+      ...board().objects,
+      ...Array.from({ length: 300 }, (_, index) => ({ ...ship!, id: `note-${index}` })),
+    ],
+  });
+  const { result } = await run("readBoard", { limit: 1000 });
+  expect((result as { objects: object[] }).objects).toHaveLength(200);
   expect(await run("readBoard", { limit: -1 })).toMatchObject({ result: { objects: [] } });
   expect(await run("readBoard", { limit: 5, frame: "gone" })).toMatchObject({
     ok: false,

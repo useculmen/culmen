@@ -270,11 +270,12 @@ export const planChanges = (board: Board, wanted: readonly Change[]): Edit[] => 
       }
       const size = newSize(item, change);
       edit({ type: "change", ids: [id], fields: { ...fields, ...size } as never });
-      const placed = placedIn(next);
-      const holder = frame ? placed.get(frame) : undefined;
+      const placed = frame ? placedIn(next) : undefined;
+      const holder = frame ? placed?.get(frame) : undefined;
       const isNew = holder && known.get(id)!.parent !== frame && x === undefined && y === undefined;
       const isOutside = isNew && !isPointInside(middleOf({ ...item, ...size }), holder);
-      const to = isOutside ? freeIn(placed, holder, id, size) : { x: x ?? item.x, y: y ?? item.y };
+      const to =
+        placed && isOutside ? freeIn(placed, holder, id, size) : { x: x ?? item.x, y: y ?? item.y };
       const by = { x: to.x - item.x, y: to.y - item.y };
       if (by.x !== 0 || by.y !== 0) edit({ type: "move", ids: [id], by });
       if (isOutside)
