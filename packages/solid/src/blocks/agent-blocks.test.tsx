@@ -101,8 +101,7 @@ test("an agent fills in every step, and only the person's answer sends the reque
     name: "Mona Reed",
     email: "mona@example.com",
     team: "Design",
-    firstDay: "2026-11-02",
-    lastDay: "2026-11-06",
+    leave: ["2026-11-02", "2026-11-06"],
     cover: "Omar",
   });
   const denied = call("sendRequest");
