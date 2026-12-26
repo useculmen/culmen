@@ -2308,13 +2308,13 @@ export function describeWhiteboard(
 
     test("outlines what each person selected, and names a person who points nowhere", async () => {
       const { tag, outline, box } = mountPeople();
-      const { x, y, width, height } = outline(1).getBoundingClientRect();
-      expect([x + 4, y + 4, width - 8, height - 8].map(Math.round)).toEqual(
-        box("Diamond: Ready?, selected by Tom"),
+      const [x = 0, y = 0, width = 0, height = 0] = box("Diamond: Ready?, selected by Tom");
+      expect(outline(1).getAttribute("d")).toBe(
+        `M${704 - 4} ${24 - 4}h${width + 8}v${height + 8}h${-width - 8}z`,
       );
       const name = tag("Tom").querySelector("span")!.getBoundingClientRect();
-      expect(Math.round(name.x)).toBe(Math.round(x));
-      expect(Math.round(name.bottom)).toBe(Math.round(y));
+      expect(Math.round(name.x)).toBe(x - 4);
+      expect(Math.round(name.bottom)).toBe(y - 4);
       expect(getComputedStyle(tag("Tom").querySelector("svg")!).display).toBe("none");
       expect(tag("Mira").dataset["color"]).not.toBe(tag("Tom").dataset["color"]);
     });
@@ -2371,6 +2371,30 @@ export function describeWhiteboard(
       });
       expect(labels()).toEqual(["Frame: What went well"]);
       expect(outline(0).getAttribute("d")).toBeFalsy();
+    });
+
+    test("a pointer that is not two numbers is left out", () => {
+      const { tag } = mountPeople({
+        people: [
+          { id: "a", name: "Mira", pointer: { x: "0px);color:red;(" as unknown as number, y: 1 } },
+          { id: "b", name: "Tom", pointer: { x: Number.NaN, y: 1 }, selection: ["ship"] },
+        ],
+      });
+      expect(tag("Mira").getAttribute("style")).toMatch(/^display: ?none;?$/);
+      expect(tag("Tom").dataset["pointing"]).toBeUndefined();
+      expect(tag("Tom").getAttribute("style")).toContain("translate(700px");
+    });
+
+    test("a second finger does not move the pointer", async () => {
+      const onPointerChange = vi.fn<NonNullable<WhiteboardContract["onPointerChange"]>>();
+      const { root, at } = mountPeople({ onPointerChange });
+      const surface = root.querySelector(".culmen-whiteboard__surface")!;
+      press("pointermove", surface, at(300, 300), { pointerType: "touch" });
+      await expect.poll(() => onPointerChange.mock.calls).toHaveLength(1);
+      const second = { pointerType: "touch", pointerId: 4322, isPrimary: false };
+      press("pointermove", surface, at(100, 100), second);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      expect(onPointerChange).toHaveBeenCalledTimes(1);
     });
 
     test("a lifted finger and a board that goes away end the pointer", async () => {

@@ -9,6 +9,9 @@ export interface WhiteboardPerson {
   selection?: readonly string[];
 }
 
+export const pointerOf = ({ pointer }: WhiteboardPerson) =>
+  pointer && Number.isFinite(pointer.x) && Number.isFinite(pointer.y) ? pointer : undefined;
+
 export const personArrow = "M1 1l4.5 13 2.6-5.4 5.4-2.6z";
 
 const colorsOfPeople = whiteboardColors.filter((color) => color !== "gray");

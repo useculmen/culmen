@@ -8,6 +8,7 @@ import {
   kindNameOf,
   labelWithNames,
   personArrow,
+  pointerOf,
   sameValue,
   type WhiteboardContent,
   type WhiteboardItem,
@@ -302,7 +303,7 @@ const Person = memo(function PersonPart({ canvas, person }: PersonProps) {
       as="div"
       className="culmen-whiteboard__person"
       data-color={colorOfPerson(person)}
-      data-pointing={person.pointer ? "" : undefined}
+      data-pointing={pointerOf(person) ? "" : undefined}
     >
       <svg className="culmen-whiteboard__arrow" viewBox="0 0 16 16">
         <path d={personArrow} />

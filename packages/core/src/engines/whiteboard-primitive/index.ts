@@ -39,6 +39,7 @@ import {
   middleOf,
   nextItem,
   placeConnector,
+  pointerOf,
   placeWhiteboardItems,
   sameValue,
   scaledArea,
@@ -1556,12 +1557,21 @@ export const whiteboardPrimitive = definePrimitive({
         (id) => draftArea(state, id),
       );
 
-    const heldAreas = (state: WhiteboardPrimitiveState, id: string): WhiteboardArea[] =>
-      (state.people[id]?.selection ?? []).flatMap((held) => {
-        if (!Object.hasOwn(state.places, held)) return [];
-        const item = state.places[held]!;
-        return item.kind === "connector" ? draftConnector(state, item) : draftArea(state, held)!;
-      });
+    const heldArea = (state: WhiteboardPrimitiveState, id: string): WhiteboardArea => {
+      const item = state.places[id]!;
+      return item.kind === "connector" ? draftConnector(state, item) : draftArea(state, id)!;
+    };
+
+    const heldBy = (state: WhiteboardPrimitiveState, id: string) =>
+      (state.people[id]?.selection ?? []).filter((held) => Object.hasOwn(state.places, held));
+
+    const nameSpot = (state: WhiteboardPrimitiveState, person: WhiteboardPerson) => {
+      if (pointerOf(person)) return undefined;
+      const first = person.selection?.find((held) => Object.hasOwn(state.places, held));
+      return first === undefined
+        ? undefined
+        : { ...heldArea(state, first), isFrame: state.places[first]!.kind === "frame" };
+    };
 
     const addInView = (tool: Exclude<WhiteboardAddTool, "pen">, event?: Event) => {
       if (tool === "connector") return connectInView(event);
@@ -2359,23 +2369,22 @@ export const whiteboardPrimitive = definePrimitive({
         return `transform:translate(${x + area.x * zoom}px,${y + area.y * zoom}px);width:${area.width * zoom}px;height:${area.height * zoom}px`;
       },
       personStyle: (state: WhiteboardPrimitiveState, id: string) => {
-        const pointer = state.people[id]?.pointer;
+        const person = state.people[id];
+        if (!person) return "display:none";
+        const pointer = pointerOf(person);
         if (pointer) return `transform:translate(${pointer.x}px,${pointer.y}px)`;
-        const [area] = heldAreas(state, id);
-        if (!area) return "display:none";
+        const spot = nameSpot(state, person);
+        if (!spot) return "display:none";
         const everyone = Object.values(state.people);
-        const below = everyone.slice(0, everyone.indexOf(state.people[id]!)).filter((other) => {
-          const place = other.pointer ? undefined : heldAreas(state, other.id)[0];
-          return place?.x === area.x && place.y === area.y;
+        const below = everyone.slice(0, everyone.indexOf(person)).filter((other) => {
+          const place = nameSpot(state, other);
+          return place?.x === spot.x && place.y === spot.y;
         });
-        const first = state.people[id]!.selection!.find((held) =>
-          Object.hasOwn(state.places, held),
-        )!;
-        const lines = below.length + (state.places[first]!.kind === "frame" ? 1 : 0);
-        return `transform:translate(${area.x - 4}px,${area.y - 4}px);--names-below:${lines}`;
+        const lines = below.length + (spot.isFrame ? 1 : 0);
+        return `transform:translate(${spot.x - 4}px,${spot.y - 4}px);--names-below:${lines}`;
       },
       outlinePath: (state: WhiteboardPrimitiveState, id: string) => {
-        const areas = heldAreas(state, id);
+        const areas = heldBy(state, id).map((held) => heldArea(state, held));
         const shown = areas.length > mostOutlines ? [areaAround(areas)!] : areas;
         return shown
           .map(

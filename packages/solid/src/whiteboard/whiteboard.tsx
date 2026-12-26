@@ -9,6 +9,7 @@ import {
   labelWithNames,
   namesBySelected,
   personArrow,
+  pointerOf,
   sameValue,
   thicknessIn,
   toolNameOf,
@@ -534,7 +535,7 @@ export function Whiteboard(props: WhiteboardProps) {
       <div
         {...person}
         data-color={colorOfPerson(personProps.person)}
-        data-pointing={personProps.person.pointer ? "" : undefined}
+        data-pointing={pointerOf(personProps.person) ? "" : undefined}
       >
         <svg class="culmen-whiteboard__arrow" viewBox="0 0 16 16">
           <path d={personArrow} />
