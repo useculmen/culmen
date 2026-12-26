@@ -649,6 +649,93 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     });
   });
 
+  describe("PromptEditor caret", () => {
+    const quoted: PromptValue = ["> Three attempts\n\nWhy?"];
+
+    test("stays after the draft when the app puts a quote before it", async () => {
+      const onValueChange = vi.fn();
+      const { field, update } = live({ onValueChange });
+      await typeInto(field, "Why?");
+      update({ value: quoted });
+      await frame();
+      await typeInto(field, "!");
+      expect(onValueChange.mock.lastCall![0]).toEqual(["> Three attempts\n\nWhy?!"]);
+    });
+
+    test("goes after the draft when the app puts a quote before it and then the focus in it", async () => {
+      const onValueChange = vi.fn();
+      const { field, update } = live({ onValueChange });
+      await typeInto(field, "Why?");
+      field.blur();
+      update({ value: quoted });
+      field.focus();
+      await frame();
+      await typeInto(field, "!");
+      expect(onValueChange.mock.lastCall![0]).toEqual(["> Three attempts\n\nWhy?!"]);
+    });
+  });
+
+  describe("PromptEditor caret after the app changes the value", () => {
+    test("moves the selection along with the draft", async () => {
+      const onValueChange = vi.fn();
+      const { field, update } = live({ onValueChange });
+      await typeInto(field, "Why not?{ArrowLeft>1/}{Shift>}{ArrowLeft>3/}{/Shift}");
+      expect(String(getSelection())).toBe("not");
+      update({ value: ["> One\n\nWhy not?"] });
+      await frame();
+      expect(String(getSelection())).toBe("not");
+      await typeInto(field, "x");
+      expect(onValueChange.mock.lastCall![0]).toEqual(["> One\n\nWhy x?"]);
+    });
+
+    test("goes back to its place in the draft with the focus, also after two quotes", async () => {
+      const onValueChange = vi.fn();
+      const { field, update } = live({ onValueChange });
+      await typeInto(field, "Why?{ArrowLeft>1/}");
+      field.blur();
+      getSelection()!.removeAllRanges();
+      update({ value: ["> One\n\nWhy?"] });
+      await frame();
+      update({ value: ["> Two\n\n> One\n\nWhy?"] });
+      await frame();
+      field.focus();
+      await frame();
+      await typeInto(field, "x");
+      expect(onValueChange.mock.lastCall![0]).toEqual(["> Two\n\n> One\n\nWhyx?"]);
+    });
+
+    test("stays after a quote that starts the prompt", async () => {
+      const onValueChange = vi.fn();
+      const { field, update } = live({ onValueChange });
+      await userEvent.click(field);
+      update({ value: ["> One\n\n"] });
+      await frame();
+      await typeInto(field, "x");
+      expect(onValueChange.mock.lastCall![0]).toEqual(["> One\n\nx"]);
+    });
+
+    test("is left alone after another change, and in a field that was empty", async () => {
+      const { field, update } = live();
+      const caretAfter = async (...values: PromptValue[]) => {
+        field.blur();
+        getSelection()!.removeAllRanges();
+        for (const value of values) {
+          update({ value });
+          await frame();
+        }
+        field.focus();
+        await frame();
+        const { focusNode, focusOffset } = getSelection()!;
+        const before = document.createRange();
+        before.setStart(field, 0);
+        before.setEnd(focusNode!, focusOffset);
+        return before.toString().replaceAll("\u200b", "");
+      };
+      expect(await caretAfter(["A saved draft"])).toBe("");
+      expect(await caretAfter(["More: A saved draft"], ["Another draft"])).toBe("");
+    });
+  });
+
   describe("PromptEditor history", () => {
     const sent: PromptValue[] = [
       ["First question"],

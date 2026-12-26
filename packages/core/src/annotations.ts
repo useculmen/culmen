@@ -360,24 +360,41 @@ const viewEdges = (): Edges => {
   };
 };
 
+const viewIn = (log: Element, page: Edges, isTouched: boolean): Edges => {
+  const { left, top, right, bottom } = log.getBoundingClientRect();
+  return {
+    left: Math.max(left, page.left),
+    top: Math.max(top, page.top),
+    right: Math.min(right, page.right),
+    bottom: isTouched ? page.bottom : Math.min(bottom, page.bottom),
+  };
+};
+
 export const placePassageControl = (
   control: HTMLElement,
   content: HTMLElement,
   origin: HTMLElement,
   passage: Passage,
+  { log }: { log?: Element } = {},
 ): void => {
-  const rects = passageRanges(content, passage).flatMap((range) => [...range.getClientRects()]);
+  const isTouched = matchMedia("(any-pointer: coarse)").matches;
+  const area = log?.getBoundingClientRect();
+  const rects = passageRanges(content, passage)
+    .flatMap((range) => [...range.getClientRects()])
+    .filter(({ top, bottom }) => !area || (bottom > area.top && top < area.bottom));
   const { width, height } = control.getBoundingClientRect();
-  const place =
-    rects.length > 0 &&
+  const placeIn = (view: Edges) =>
     placeByPassage({
       first: rects[0]!,
       last: rects.at(-1)!,
-      view: viewEdges(),
+      view,
       width,
       height,
-      gap: matchMedia("(any-pointer: coarse)").matches ? handleGap : mouseGap,
+      gap: isTouched ? handleGap : mouseGap,
     });
+  const page = viewEdges();
+  const place =
+    rects.length > 0 && ((log && placeIn(viewIn(log, page, isTouched))) ?? placeIn(page));
   const from = origin.getBoundingClientRect();
   control.style.visibility = place ? "visible" : "hidden";
   if (!place) return;
@@ -467,11 +484,17 @@ export function watchPassages(
   const select = () => {
     if (!isHeld && !isPressing) onSelection();
   };
-  const changes = new MutationObserver(() => {
-    onText();
+  const changes = new MutationObserver((records) => {
+    if (records.some(({ type }) => type !== "attributes")) onText();
+    if (records.some(({ type }) => type === "attributes")) select();
     measureSoon();
   });
-  changes.observe(content, { characterData: true, childList: true, subtree: true });
+  changes.observe(content, {
+    characterData: true,
+    childList: true,
+    subtree: true,
+    attributeFilter: ["data-streaming"],
+  });
   const sizes = new ResizeObserver(measureSoon);
   sizes.observe(content);
   const listening = new AbortController();
@@ -488,11 +511,14 @@ export function watchPassages(
     },
     { signal, capture: true },
   );
-  for (const type of ["pointerup", "pointercancel"])
+  for (const type of ["pointerup", "pointercancel"] as const)
     document.addEventListener(
       type,
-      () => {
-        if (!isPressing) return;
+      ({ clientX, clientY }) => {
+        const under = document.elementFromPoint(clientX, clientY);
+        if (isHeld && type === "pointerup" && under && isControl(under)) return;
+        if (!isHeld && !isPressing) return;
+        isHeld = false;
         isPressing = false;
         select();
       },

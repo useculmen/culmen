@@ -197,17 +197,17 @@ const codeText = (node: Node): string =>
       ? node.nodeValue!
       : [...node.childNodes].map(codeText).join("");
 
-const fenced = (text: string) => {
+const fenced = (text: string, language = "") => {
   const longest = Math.max(2, ...(text.match(/`+/g) ?? []).map((run) => run.length));
   const fence = "`".repeat(longest + 1);
-  return `${fence}\n${text.replace(/\n$/, "")}\n${fence}`;
+  return `${fence}${language}\n${text.replace(/\n$/, "")}\n${fence}`;
 };
 
 const elementText = (element: HTMLElement, style: Style): string => {
   const tag = element.tagName;
   if (skipped.has(tag)) return "";
   if (tag === "HR") return "---";
-  if (tag === "PRE") return fenced(codeText(element));
+  if (tag === "PRE") return fenced(codeText(element), element.dataset["language"]);
   if (tag === "UL" || tag === "OL") return listText(element, style);
   if (element instanceof HTMLTableElement) return tableText(element);
   if (tag === "A") {

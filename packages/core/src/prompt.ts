@@ -167,6 +167,14 @@ export const promptLength = (value: PromptValue): number =>
 export const isPromptEmpty = (value: PromptValue): boolean =>
   value.every((segment) => typeof segment === "string" && segment.trim() === "");
 
+export const quotePrompt = (value: PromptValue, text: string): PromptValue => {
+  const lines = text.trim().split(/\r\n?|\n/);
+  const quote = `${lines.map((line) => (line === "" ? ">" : `> ${line}`)).join("\n")}\n\n`;
+  if (isPromptEmpty(value)) return [quote];
+  const [first, ...rest] = value;
+  return typeof first === "string" ? [quote + first, ...rest] : [quote, ...value];
+};
+
 export interface PromptChoices {
   attachments: readonly Attachment[];
   tools: readonly string[];

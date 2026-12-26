@@ -11,12 +11,15 @@ export default defineSpec({
     "The messages sit in a centered column of at most `--culmen-conversation-max`, 48rem by default, so lines stay short enough to read. The log itself fills the space it gets, so it scrolls from anywhere in it. Set the variable to 100% to use the full width. It can sit on the conversation or on anything around it, so a prompt box can share it.",
     "The button that goes back to the newest message shows only an arrow. `jumpLabel` is its accessible name and its tooltip.",
     "Give `connection` the state of a connected run log: `live`, `catching-up` or `offline`. A line says so once it has lasted a second, so a short break shows nothing. It moves no focus and no message, and only going offline and coming back are announced.",
+    "Given `onQuote`, selecting text inside one message shows a Quote button beside it, with the mouse, by touch or with the keyboard. It never shows for a selection over several messages, in a message that still streams or outside the messages, and it goes when the selection does or its message changes. Pressing it passes the text as Markdown, with each formula whole and as its TeX, which `quotePrompt` from `@culmen/core` puts in front of the draft of a PromptEditor. Its code loads when `onQuote` is given.",
+    "Selecting text needs a pointer in most browsers, so also give MessageActions a Quote action that quotes the whole message.",
   ],
   parts: {
     root: { element: "div" },
     viewport: { element: "div" },
     content: { element: "div" },
     jump: { element: "button" },
+    quote: { element: "button" },
   },
   props: {
     virtual: { type: "boolean", default: false },
@@ -26,6 +29,9 @@ export default defineSpec({
     children: { type: "components", holds: "The messages, oldest first" },
   },
   other: {
+    onQuote:
+      "Shows a Quote button beside text selected inside one message and runs when it is pressed, with the text as Markdown; details.cancel() keeps the selection",
+    quoteLabel: "Text of the button that quotes the selection, Quote by default",
     jumpLabel:
       "Accessible name of the button that jumps to the newest message, Jump to latest by default",
     connection:
@@ -59,9 +65,11 @@ export default defineSpec({
     ArrowUp: "scroll the log when it has focus",
     PageDown: "scroll the log by a page",
     End: "scroll to the newest message",
+    "Shift+Arrow keys":
+      "extend a selection in a message where the browser allows it; the Quote button follows it given onQuote",
   },
   a11y: { role: "log", wcag: ["1.3.1", "2.1.1", "2.2.2", "2.4.3", "4.1.3"] },
-  searchWords: ["chat", "chat window", "chat log", "chat transcript"],
+  searchWords: ["chat", "chat window", "chat log", "chat transcript", "quote reply"],
   useWhen: [
     "Showing the messages of a chat between a person and an agent, newest at the end",
     "Set virtual for long chats: the browser skips layout and paint of messages out of view, which stay in the page for search and screen readers",

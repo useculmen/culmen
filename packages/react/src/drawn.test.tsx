@@ -237,6 +237,24 @@ test("Conversation draws no text of the messages above the one that streams", as
   expect(timesDrawn(await set("Hello there"), "Block", "Time")).toEqual([1, 0]);
 });
 
+const quoteButton = () => host.querySelector<HTMLElement>(".culmen-conversation__quote");
+
+test("Conversation draws no message again to quote from one", async () => {
+  await show("Hello", (text) => (
+    <Conversation aria-label="Chat" onQuote={() => {}}>
+      <Message author="Ada">
+        <Markdown>{text}</Markdown>
+      </Message>
+    </Conversation>
+  ));
+  await expect.poll(quoteButton).not.toBeNull();
+  const drawn = await componentsDrawn(() =>
+    getSelection()!.selectAllChildren(host.querySelector("p")!),
+  );
+  expect(quoteButton()!.hidden).toBe(false);
+  expect(timesDrawn(drawn, "Message", "Markdown")).toEqual([0, 0]);
+});
+
 const partsOf = (said: string, output: string): MessagePart[] => [
   ...["read", "search"].map((id): MessagePart => ({
     type: "tool-call",

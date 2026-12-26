@@ -8,6 +8,7 @@ import {
   merge,
   omit,
   onCleanup,
+  onSettled,
   Show,
   type Component,
   type ComponentProps,
@@ -330,17 +331,7 @@ export function PromptEditor(props: PromptEditorProps) {
   const [barOpen, setBarOpen] = createSignal(untrack(() => merged.formatting === "open"));
   const [Bar, setBar] = createSignal<Component<FormattingBarProps>>();
   const barId = createUniqueId();
-  createEffect(
-    () =>
-      Boolean(
-        merged.formatting ||
-        merged.emoji ||
-        merged.transcribe ||
-        merged.dictate ||
-        merged.maxPasteLength !== undefined,
-      ),
-    (inserting) => (inserting ? session.watchSelection() : undefined),
-  );
+  onSettled(session.watchSelection);
   createEffect(barOpen, (open) => {
     if (open)
       void import("./formatting-bar.tsx").then(({ FormattingBar }) => setBar(() => FormattingBar));

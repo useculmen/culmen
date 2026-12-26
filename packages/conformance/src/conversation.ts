@@ -1,15 +1,17 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/conversation";
-import { propCases, type SpecProps } from "@culmen/core";
+import { propCases, type ChangeDetails, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { drawnIcon, renderMarkup, structure } from "./markup.ts";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 export interface ConversationContract extends SpecProps<typeof spec> {
   "aria-label": string;
   jumpLabel: string;
   class?: string;
+  onQuote?: (text: string, details: ChangeDetails) => void;
+  quoteLabel?: string;
   children: readonly string[];
 }
 
@@ -48,6 +50,19 @@ const props = (overrides: Partial<ConversationContract> = {}): ConversationContr
   children: turns,
   ...overrides,
 });
+
+const quoteButton = (root: HTMLElement) =>
+  root.querySelector<HTMLButtonElement>(".culmen-conversation__quote");
+
+const shows = (button: HTMLElement, isShown = true) =>
+  expect.poll(() => button.checkVisibility({ visibilityProperty: true })).toBe(isShown);
+
+const expectNoOverlap = async (button: HTMLElement) => {
+  await frame();
+  const { top, bottom } = button.getBoundingClientRect();
+  for (const rect of getSelection()!.getRangeAt(0).getClientRects())
+    expect(bottom <= rect.top || top >= rect.bottom).toBe(true);
+};
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
 
@@ -205,4 +220,159 @@ export function describeConversation(render: Render, renderLive?: RenderLive) {
       });
     },
   );
+
+  const quotable = async (renderer: RenderLive, overrides: Partial<ConversationContract> = {}) => {
+    const onQuote = vi.fn<NonNullable<ConversationContract["onQuote"]>>();
+    const found = await live(renderer, { children: [], onQuote, ...overrides });
+    found.root.querySelector(".culmen-conversation__content")!.innerHTML = [
+      "<p>Wait longer</p><ul><li>One</li><li>Two</li></ul>",
+      "<p>Send it again</p>",
+    ]
+      .map(
+        (html) =>
+          `<article class="culmen-message"><span class="culmen-message__author">Ada</span><div class="culmen-message__content">${html}</div></article>`,
+      )
+      .join("");
+    await vi.waitFor(() => expect(quoteButton(found.root)).not.toBeNull(), { timeout: 5000 });
+    await frame();
+    await frame();
+    const texts = [...found.root.querySelectorAll("p, li")].map((element) => element.firstChild!);
+    const select = (from: number, to = from) => {
+      texts[from]!.parentElement!.scrollIntoView({ block: "nearest" });
+      getSelection()!.setBaseAndExtent(texts[from]!, 0, texts[to]!, texts[to]!.nodeValue!.length);
+    };
+    return { ...found, onQuote, button: quoteButton(found.root)!, texts, select };
+  };
+
+  describe.runIf(renderLive !== undefined)("Conversation quoting", () => {
+    afterEach(() => getSelection()!.removeAllRanges());
+
+    test("offers no button without onQuote", async () => {
+      const { root } = await live(renderLive!);
+      await frame();
+      expect(quoteButton(root)).toBeNull();
+    });
+
+    test("quotes a selection as Markdown and clears it", async () => {
+      const { root, button, select, onQuote } = await quotable(renderLive!);
+      await shows(button, false);
+      select(0, 2);
+      await shows(button);
+      expect(button.textContent).toBe("Quote");
+      await expectNoOverlap(button);
+      const { violations } = await axe.run(root);
+      expect(violations.map(({ id }) => id)).toEqual([]);
+      await userEvent.click(button);
+      expect(onQuote).toHaveBeenCalledExactlyOnceWith(
+        "Wait longer\n\n- One\n- Two",
+        expect.objectContaining({ reason: "quote-press", source: "mouse" }),
+      );
+      expect(getSelection()!.isCollapsed).toBe(true);
+      await shows(button, false);
+    });
+
+    test("shows while the keyboard selects, and gives focus back to the log", async () => {
+      const { viewport, button, texts, onQuote } = await quotable(renderLive!, {
+        quoteLabel: "Reply to this",
+      });
+      viewport.focus();
+      getSelection()!.setBaseAndExtent(texts[3]!, 0, texts[3]!, 1);
+      await userEvent.keyboard("{Shift>}{ArrowRight>3/}{/Shift}");
+      await shows(button);
+      expect(button.textContent).toBe("Reply to this");
+      button.focus();
+      await userEvent.keyboard("{Enter}");
+      expect(onQuote.mock.calls.map(([text]) => text)).toEqual(["Send"]);
+      expect(document.activeElement).toBe(viewport);
+    });
+
+    test("waits until the mouse lets go of the selection", async () => {
+      const { root, button, select } = await quotable(renderLive!);
+      const press = (type: string) =>
+        root
+          .querySelector("p")!
+          .dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "mouse" }));
+      press("pointerdown");
+      select(0);
+      await frame();
+      await shows(button, false);
+      press("pointerup");
+      await shows(button);
+    });
+
+    test("follows whether the message with the selection still streams", async () => {
+      const { root, button, select } = await quotable(renderLive!);
+      const [message] = root.querySelectorAll(".culmen-message");
+      const text = root.querySelector("p")!;
+      const press = (type: string) =>
+        text.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "mouse" }));
+      message!.setAttribute("data-streaming", "");
+      select(0);
+      await frame();
+      await shows(button, false);
+      message!.removeAttribute("data-streaming");
+      await shows(button);
+      message!.setAttribute("data-streaming", "");
+      await shows(button, false);
+      press("pointerdown");
+      message!.removeAttribute("data-streaming");
+      await frame();
+      await shows(button, false);
+      press("pointerup");
+      await shows(button);
+    });
+
+    test.each(["pointercancel", "pointerup"])(
+      "quotes the new selection after a press on it that ends in %s outside",
+      async (type) => {
+        const { button, select, onQuote } = await quotable(renderLive!);
+        select(0);
+        await shows(button);
+        const { x, y } = button.getBoundingClientRect();
+        const end = {
+          bubbles: true,
+          clientX: type === "pointerup" ? x - 40 : x + 4,
+          clientY: y + 4,
+        };
+        button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        select(1);
+        button.dispatchEvent(new PointerEvent(type, end));
+        await frame();
+        select(3);
+        await frame();
+        button.click();
+        expect(onQuote.mock.calls.map(([text]) => text)).toEqual(["Send it again"]);
+      },
+    );
+
+    test("goes when the selection does, spans messages or its message changes", async () => {
+      const { button, select, texts } = await quotable(renderLive!);
+      select(0);
+      await shows(button);
+      getSelection()!.removeAllRanges();
+      await shows(button, false);
+      select(0);
+      await shows(button);
+      select(0, 3);
+      await shows(button, false);
+      select(0);
+      await shows(button);
+      texts[3]!.nodeValue = "Another message goes on";
+      await frame();
+      await shows(button);
+      texts[2]!.nodeValue = "Two and more";
+      await shows(button, false);
+    });
+
+    test("keeps the selection when the app refuses the quote", async () => {
+      const { button, select, onQuote } = await quotable(renderLive!);
+      onQuote.mockImplementation((_, details) => details.cancel());
+      select(3);
+      await shows(button);
+      await userEvent.click(button);
+      expect(onQuote).toHaveBeenCalledOnce();
+      expect(String(getSelection())).toBe("Send it again");
+      await shows(button);
+    });
+  });
 }
