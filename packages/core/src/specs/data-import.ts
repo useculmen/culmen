@@ -1,0 +1,190 @@
+import { defineSpec } from "../spec.ts";
+
+const upcoming = (label: string) =>
+  `<li class="culmen-stepper__step" data-state="upcoming"><span class="culmen-stepper__marker" aria-hidden="true"></span><span class="culmen-stepper__label">${label}</span></li>`;
+
+export default defineSpec({
+  name: "DataImport",
+  category: "forms",
+  status: "beta",
+  since: "0.7",
+  summary:
+    "Takes the rows of a CSV or TSV file into the app: the person chooses the file, matches its columns to your fields, fixes wrong cells and sees what was imported.",
+  behavior: [
+    "Name the `fields` with `defineFields` from `@culmen/core/engines/form`. A field takes `aliases` for other names of its column, and `unique` when no two rows may share a value. `onImport` gets typed rows, 500 at a time or `batch` at a time, and returns the rows the server `refused`, counted from 0 in that batch, and how many it `updated`.",
+    "The file is read in the browser and never sent. A file over `limits` is refused before it is read. The encoding and the separator are found by themselves, and the person can change both. A spreadsheet file is refused with a hint to save it as CSV.",
+    "A column is matched by its name, by an alias, as last time, or by what is in it when only one field fits. `onMatchChange` gives the match to keep, and `savedMatch` takes it back. Two columns never fill one field: a field that is chosen again moves.",
+    "Text stays as it is in the file, so `0012` keeps its zeros. Numbers, dates and choices are read as the column writes them. When a column leaves open whether the day or the month comes first, or what a comma means, the person is asked.",
+    "A cell that starts like a formula is imported as text, and its number is shown. Store it as text too, and quote it when you write it to a spreadsheet file.",
+    "`check` asks the server about rows before they are sent, for example whether an address is taken. A row with a problem has to be fixed or skipped first. The fix step also shows when nothing is wrong. A row that was just fixed stays in its place, and leaves the list of wrong rows when the person shows that list again.",
+    "Once sending starts, the rows are locked. When a batch fails, sending stops there. Try again goes on with that batch and never sends a finished one twice. The batch that failed may have arrived, and the person reads so. Let the server ignore a row that it already has.",
+    "Without `list`, the browser asks before the page is closed while rows are sent, and the import stops when the component goes away. With the `list` of a JobTray it goes on after the person leaves the page, and the tray announces how it ended.",
+    "Give `table` when the app has read the file itself. The first step is left out then, and `table` is read once.",
+    "With `operator`, an agent can match columns, fix cells, skip rows and start the import, but not choose a file. It reads only what these actions tell it, and cannot see or press the controls of the import. What it changes applies at once and waits in the changes of the operator. The import does not start for an agent while one is open.",
+    "Each step moves focus to its title. Continue moves focus to the message when a required field has no column.",
+  ],
+  parts: {
+    root: { element: "section" },
+    steps: { element: "nav" },
+    stepTitle: { element: "h2" },
+    file: { element: "p" },
+    fileName: { element: "span" },
+    fileSize: { element: "span" },
+    failed: { element: "div" },
+    missing: { element: "div" },
+    summary: { element: "p" },
+    options: { element: "div" },
+    option: { element: "div" },
+    columns: { element: "ul" },
+    column: { element: "li" },
+    field: { element: "div" },
+    sample: { element: "span" },
+    matched: { element: "span" },
+    format: { element: "div" },
+    counts: { element: "ul" },
+    count: { element: "li" },
+    problems: { element: "ul" },
+    problem: { element: "li" },
+    reason: { element: "span" },
+    amount: { element: "span" },
+    replacements: { element: "ul" },
+    replace: { element: "li" },
+    tools: { element: "div" },
+    skip: { element: "button" },
+    rows: { element: "div" },
+    wrong: { element: "mark" },
+    progress: { element: "div" },
+    line: { element: "p" },
+    refused: { element: "ul" },
+    actions: { element: "div" },
+    back: { element: "button" },
+    next: { element: "button" },
+    start: { element: "button" },
+    cancel: { element: "button" },
+    retry: { element: "button" },
+    again: { element: "button" },
+  },
+  props: {
+    disabled: { type: "boolean", default: false },
+  },
+  needsApp: true,
+  data: {
+    label: { type: "string", required: true, holds: "What is imported, such as Import customers" },
+    fields: {
+      type: "list",
+      of: {
+        name: { type: "string", required: true, holds: "The key of the value in each row" },
+        label: { type: "string", required: true, holds: "The name of the field" },
+        type: {
+          type: "option",
+          options: ["text", "email", "url", "number", "integer", "date", "boolean"],
+          required: true,
+          holds: "What the field takes. A choice also needs `options`.",
+        },
+        required: { type: "boolean", holds: "Whether each row needs a value" },
+        unique: { type: "boolean", holds: "Whether no two rows may share a value" },
+      },
+      required: true,
+      holds: "The fields that a row can fill",
+    },
+    batch: { type: "number", holds: "How many rows are sent at a time, 500 by default" },
+    timeZone: { type: "string", holds: "The zone of times that name none, such as Europe/Berlin" },
+  },
+  state: {
+    step: {
+      type: "string",
+      holds: "The step that is open: `file`, `match`, `fix` or `result`",
+    },
+  },
+  other: {
+    onImport:
+      "Sends rows to the server, a batch at a time. It gets the typed rows and an abort signal, and can return the rows that the server refused and how many it updated",
+    check:
+      "Asks the server about rows before they are sent. It gets the rows and an abort signal, and returns a message for each wrong row, counted from 0",
+    onDone:
+      "Runs once when the import ends or is canceled, with the counts and the rows that the server refused",
+    table: "The header and the rows, when the app has read the file itself; read once",
+    limits:
+      "The most bytes, rows, columns and characters in a cell that a file may have; default 20 MB, 100,000 rows, 200 columns and 32,767 characters",
+    savedMatch: "The match of an earlier import, as `onMatchChange` gave it",
+    onMatchChange:
+      "Runs with the field of each column when a person or an agent matches one, so the app can keep it for next time. `cancel` on the details undoes the change",
+    list: "The list of a JobTray, in which the import goes on after the person leaves the page",
+    headingLevel: "The heading level of the title of each step; default 2",
+    operator: "The operator that offers the import to agents",
+    actionNoun:
+      "What is imported, as it reads in the names of the agent's tools, such as Customers; default Import",
+  },
+  spoken: {
+    "A file was read, or a column is matched": {
+      says: "dataImport.read",
+      priority: "next",
+      level: "brief",
+    },
+    "The rows were checked": {
+      says: { holds: "How many rows have a problem and how many are ready" },
+      priority: "next",
+      level: "brief",
+    },
+    "The import ended": {
+      says: { holds: "How many rows were imported, updated, refused, skipped and not sent" },
+      priority: "next",
+      level: "brief",
+    },
+    "The file could not be read, or a batch failed": {
+      says: { holds: "What went wrong, and that rows without an answer may have arrived" },
+      priority: "now",
+      level: "brief",
+    },
+  },
+  markup: {
+    html: `<section class="culmen-data-import" aria-label="Import customers" data-step="file"><nav class="culmen-stepper culmen-data-import__steps" aria-label="Progress" data-orientation="horizontal"><ol class="culmen-stepper__list"><li class="culmen-stepper__step" data-state="current" aria-current="step"><span class="culmen-stepper__marker" aria-hidden="true"></span><button class="culmen-stepper__label" type="button" aria-disabled="true">Choose a file</button></li>${upcoming("Match columns")}${upcoming("Fix problems")}${upcoming("Import")}</ol></nav><h2 class="culmen-heading culmen-data-import__step-title" data-size="md" tabindex="-1">Choose a file</h2><div class="culmen-field"><label class="culmen-field__label" id="file-label" for="file">CSV or TSV file</label><div class="culmen-file-upload"><div class="culmen-file-upload__dropzone"><svg class="culmen-icon culmen-file-upload__icon" data-size="md" aria-hidden="true"><use href="#upload"></use></svg><p class="culmen-file-upload__prompt">Drag and drop a file here</p><button class="culmen-button culmen-file-upload__trigger" id="file" type="button" data-variant="outline" data-size="sm" aria-labelledby="file-label file" aria-describedby="file-description">Browse for a file</button></div><div class="culmen-file-upload__list" role="list" aria-label="Files"></div><input type="file" accept=".csv,.tsv,.tab,.txt,text/csv" tabindex="-1" aria-hidden="true" style="position: absolute; inset: 0px; width: 1px; height: 1px; margin: 0px; padding: 0px; border: 0px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none;"></div><p class="culmen-field__description" id="file-description">The file needs a column for Name and Email. At most 100,000 rows and 20 MB.</p></div></section>`,
+    slots: {},
+    attributes: {
+      disabled: [
+        { on: ".culmen-field", name: "data-disabled" },
+        { on: ".culmen-file-upload", name: "data-disabled" },
+        { on: ".culmen-file-upload__dropzone", name: "data-disabled" },
+        { on: ".culmen-file-upload__trigger", name: "data-disabled" },
+        { on: ".culmen-file-upload__trigger", name: "disabled" },
+        { on: ".culmen-file-upload__list", name: "data-disabled" },
+        { on: "input", name: "disabled" },
+      ],
+    },
+  },
+  dataAttributes: ["data-step", "data-status", "data-matched"],
+  cssVars: ["--culmen-data-import-gap", "--culmen-data-import-rows"],
+  keyboard: {
+    Tab: "move through the steps, the controls and the buttons",
+    Enter: "press the focused button, or replace every cell with the typed value",
+    Arrows: "move between the cells of the rows, as in DataGrid",
+  },
+  a11y: {
+    role: "region",
+    wcag: [
+      "1.3.1",
+      "1.4.1",
+      "1.4.3",
+      "1.4.10",
+      "2.1.1",
+      "2.4.3",
+      "2.4.6",
+      "3.3.1",
+      "3.3.2",
+      "3.3.3",
+      "4.1.2",
+      "4.1.3",
+    ],
+  },
+  searchWords: ["csv import", "spreadsheet upload", "column mapping", "bulk upload"],
+  useWhen: [
+    "People bring many records from a file, such as customers, products or contacts",
+    "The columns of the file differ from the fields of the app, or cells have to be checked first",
+  ],
+  doNotUseWhen: [
+    "The file is kept as it is, such as an attachment: use FileUpload",
+    "The person enters one record: use Form",
+    "Changing records that are already in the app: use DataGrid",
+    "Showing the content of a file: use FileViewer",
+  ],
+});

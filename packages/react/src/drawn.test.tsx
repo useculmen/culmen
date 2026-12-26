@@ -8,11 +8,13 @@ import type {
   RunRow,
   RunTimelineRow,
 } from "@culmen/core";
+import { defineFields } from "@culmen/core/engines/form";
+import { createOperator } from "@culmen/core/engines/bridge";
 import { createJobList } from "@culmen/core/engines/jobs";
 import { createMemoryRows } from "@culmen/core/engines/grid";
 import { createMemoryPivot, type PivotLayout } from "@culmen/core/engines/pivot";
 import { useState, type ReactNode } from "react";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, onTestFinished, test } from "vitest";
 import { AccessList } from "./access-list/access-list.tsx";
 import { ActivityLog } from "./activity-log/activity-log.tsx";
 import { ColorPicker } from "./color-picker/color-picker.tsx";
@@ -22,6 +24,7 @@ import { FileChanges } from "./file-changes/file-changes.tsx";
 import { PeriodPicker } from "./period-picker/period-picker.tsx";
 import { loadPanel as loadPeriodPanel } from "./period-picker/load-panel.ts";
 import { Form } from "./form/index.ts";
+import { DataImport } from "./data-import/data-import.tsx";
 import { List as JobTrayList } from "./job-tray/job-tray.tsx";
 import { Listbox } from "./listbox/listbox.tsx";
 import { DataGrid } from "./data-grid/data-grid.tsx";
@@ -497,6 +500,93 @@ test("JobTray.List draws only the job whose progress moves", async () => {
   const drawn = await componentsDrawn(() => jobs[3]!.update({ done: 2 }));
   expect(timesDrawn(drawn, "Row")).toEqual([1]);
   expect(timesDrawn(drawn, "Panel")).toEqual([0]);
+});
+
+test("DataImport draws only the column that is matched and the value that is typed", async () => {
+  const fields = defineFields([
+    { name: "name", label: "Name", type: "text" },
+    { name: "city", label: "City", type: "text" },
+    ...ten.map((at) => ({ name: `f${at}`, label: `Field ${at}`, type: "number" }) as const),
+  ]);
+  const cells = ["Ada", ...ten.map((at) => (at === 0 ? "none" : at === 1 ? "few" : "1"))];
+  const table = {
+    header: ["Name", "Field 0", "Field 1", ...ten.slice(2).map((at) => `Extra ${at}`)],
+    rows: [cells, cells],
+  };
+  await show(null, () => (
+    <DataImport label="Import" fields={fields} table={table} onImport={() => {}} />
+  ));
+  const matched = await componentsDrawn(() => {
+    const select = host.querySelectorAll<HTMLSelectElement>(
+      ".culmen-data-import__columns select",
+    )[3]!;
+    select.value = "city";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  expect(timesDrawn(matched, "Column", "MatchStep", "DataImport")).toEqual([1, 0, 0]);
+  host.querySelector<HTMLElement>(".culmen-data-import__next")!.click();
+  await expect
+    .poll(() => host.querySelectorAll(".culmen-data-import__replace input").length)
+    .toBe(2);
+  await expect.poll(() => host.querySelector(".culmen-data-grid__cell")).not.toBeNull();
+  await expect.poll(isQuiet).toBe(true);
+  const typed = await componentsDrawn(() => {
+    const input = host.querySelector<HTMLInputElement>(".culmen-data-import__replace input")!;
+    input.focus();
+    document.execCommand("insertText", false, "4");
+  });
+  expect(timesDrawn(typed, "Replace", "Problem", "FixStep", "Rows")).toEqual([1, 0, 0, 0]);
+});
+
+test("DataImport draws only the row that is skipped, and the row that a check finds wrong", async () => {
+  const fields = defineFields([
+    { name: "name", label: "Name", type: "text" },
+    { name: "seats", label: "Seats", type: "integer" },
+  ]);
+  const table = {
+    header: ["Name", "Seats"],
+    rows: ten.map((at) => [`Team ${at}`, at === 9 ? "many" : "1"]),
+  };
+  const operator = createOperator({ allow: () => true });
+  onTestFinished(operator.destroy);
+  let answer: ((found: { row: number; message: string }[]) => void) | undefined;
+  const check = (rows: readonly { name?: string }[]) =>
+    rows.length > 1
+      ? []
+      : new Promise<{ row: number; message: string }[]>((resolve) => {
+          answer = resolve;
+        });
+  await show(null, () => (
+    <DataImport
+      label="Import"
+      fields={fields}
+      table={table}
+      onImport={() => {}}
+      check={check}
+      defaultStep="fix"
+      operator={operator}
+    />
+  ));
+  const rows = () => host.querySelectorAll(".culmen-data-grid__row").length;
+  await expect.poll(rows).toBe(2);
+  host.querySelector<HTMLElement>(".culmen-data-import__tools input")!.click();
+  await expect.poll(rows).toBe(11);
+  await expect.poll(isQuiet).toBe(true);
+  const agent = operator.agent({ id: "helper" });
+  const run = async (name: string, input: Record<string, unknown>) => {
+    await expect.poll(() => agent.tools().some((tool) => tool.name === name)).toBe(true);
+    await agent
+      .tools()
+      .find((tool) => tool.name === name)!
+      .run(input);
+  };
+  const skipped = await componentsDrawn(() => run("skipRows", { rows: [4] }));
+  expect(timesDrawn(skipped, "Line", "Rows")).toEqual([1, 0]);
+  await run("fixCells", { cells: [{ row: 6, field: "seats", text: "2" }] });
+  await expect.poll(() => answer).toBeDefined();
+  await expect.poll(isQuiet).toBe(true);
+  const checked = await componentsDrawn(() => answer!([{ row: 0, message: "Taken." }]));
+  expect(timesDrawn(checked, "Line", "Rows")).toEqual([1, 0]);
 });
 
 test("TerminalOutput draws only the text that arrives", async () => {

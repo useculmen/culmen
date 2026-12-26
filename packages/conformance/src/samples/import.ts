@@ -1,6 +1,7 @@
 import { defineFields } from "@culmen/core/engines/form";
 import type { Operator } from "@culmen/core/engines/bridge";
 import type { ImportStep } from "@culmen/core/engines/import";
+import { waitFor } from "./wait-for.ts";
 
 export const customerFields = defineFields([
   { name: "number", label: "Customer number", type: "text", aliases: ["ID", "Kundennummer"] },
@@ -153,14 +154,6 @@ export const importSamples = {
 
 export const sampleFile = ({ name, content }: Pick<ImportSample, "name" | "content">): File =>
   new File([content], name);
-
-const waitFor = async <T>(find: () => T | null | undefined, isWanted: () => boolean) => {
-  for (;;) {
-    const found = find();
-    if (found || !isWanted()) return found;
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  }
-};
 
 export const walkImport = async (
   root: HTMLElement,
