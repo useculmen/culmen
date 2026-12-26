@@ -377,10 +377,12 @@ export function Whiteboard(props: WhiteboardProps) {
   const Picture = () => {
     const picture = useSlot("picture", () => ({}), { class: "culmen-whiteboard__picture" });
     const lifted = useSlot("lifted", () => ({}), { class: "culmen-whiteboard__picture" });
+    const inks = useSlot("inks", () => ({}), { class: "culmen-whiteboard__inks" });
     return (
       <>
         <canvas {...picture} aria-hidden="true" />
         <canvas {...lifted} aria-hidden="true" />
+        <span {...inks} aria-hidden="true" />
       </>
     );
   };

@@ -1444,9 +1444,8 @@ export const whiteboardPrimitive = definePrimitive({
       return item && { ...item, ...draftArea(state, id) };
     };
 
-    const bindPicture = (el: HTMLElement) => {
-      const canvas = el as unknown as HTMLCanvasElement;
-      const page = canvas.ownerDocument;
+    const bindPicture = (inks: HTMLElement) => {
+      const page = inks.ownerDocument;
       const words: PictureWords = { known: new Map(), nameOf: (item) => options().name(item) };
       let sheet: { area: WhiteboardArea; scale: number; inks: ReturnType<typeof readInks> };
       let painted: readonly unknown[] = [];
@@ -1457,7 +1456,8 @@ export const whiteboardPrimitive = definePrimitive({
       const paint = (isSettled = false) => {
         const state = store.get();
         const { drawing, places, view, editing } = state;
-        if (isGone || !drawing) return;
+        const canvas = context.element("picture") as unknown as HTMLCanvasElement | undefined;
+        if (isGone || !drawing || !canvas) return;
         const area = drawing.near;
         const { stack } = readWhiteboard(state.board);
         const scale = sheetScale(area, view.zoom, page.defaultView?.devicePixelRatio ?? 1);
@@ -1469,7 +1469,7 @@ export const whiteboardPrimitive = definePrimitive({
           settling = undefined;
           painted = now;
           lifted = [];
-          sheet = { area, scale, inks: readInks(canvas, words) };
+          sheet = { area, scale, inks: readInks(inks, words) };
           const pen = startSheet(canvas, area, scale, sheet.inks.direction);
           picture = { pen, inks: sheet.inks };
           for (const item of stack)
@@ -1527,14 +1527,14 @@ export const whiteboardPrimitive = definePrimitive({
         paintAgain();
       };
       const stop = store.subscribe(paintSoon);
-      canvas.addEventListener("transitionend", paintAgain);
+      inks.addEventListener("transitionend", paintAgain);
       page.fonts.addEventListener("loadingdone", typeAgain);
       watchDensity();
       return () => {
         isGone = true;
         clearTimeout(settling);
         picture = undefined;
-        canvas.removeEventListener("transitionend", paintAgain);
+        inks.removeEventListener("transitionend", paintAgain);
         page.fonts.removeEventListener("loadingdone", typeAgain);
         density?.removeEventListener("change", watchDensity);
         stop();
@@ -1866,11 +1866,12 @@ export const whiteboardPrimitive = definePrimitive({
       },
     }),
     pane: slot({ bind: (el, { api }) => api.viewport.bindFindable(el) }),
-    picture: slot({
+    picture: slot({ selects: selects(unread) }),
+    lifted: slot({ selects: selects(unread) }),
+    inks: slot({
       selects: selects(unread),
       bind: (el, { api }) => api.bindPicture(el),
     }),
-    lifted: slot({ selects: selects(unread) }),
     world: slot({ live: live((state, { api }) => ({ style: api.viewport.style(state) })) }),
     objects: slot({
       selects: selects(unread),

@@ -211,6 +211,10 @@
     position: absolute;
     inset-block-start: 0;
     inset-inline-start: 0;
+  }
+
+  .culmen-whiteboard__inks {
+    position: absolute;
     border-radius: var(--culmen-radius-control);
     transition: color 1ms;
   }

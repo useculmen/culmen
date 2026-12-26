@@ -47,20 +47,20 @@ const mostPixels = 16_000_000;
 
 const roomFor: Record<WhiteboardForm, number> = { rectangle: 1, ellipse: 0.7, diamond: 0.5 };
 
-export const readInks = (canvas: HTMLCanvasElement, words: PictureWords): Inks => {
-  if (canvas.childElementCount === 0)
-    canvas.append(
+export const readInks = (el: HTMLElement, words: PictureWords): Inks => {
+  if (el.childElementCount === 0)
+    el.append(
       ...inkNames.map((name) => {
-        const ink = canvas.ownerDocument.createElement("span");
+        const ink = el.ownerDocument.createElement("span");
         ink.className = "culmen-whiteboard__ink";
         ink.dataset["ink"] = name;
         if ((whiteboardColors as readonly string[]).includes(name)) ink.dataset["color"] = name;
         return ink;
       }),
     );
-  const own = getComputedStyle(canvas);
+  const own = getComputedStyle(el);
   const of = Object.fromEntries(
-    [...canvas.children].map((ink) => {
+    [...el.children].map((ink) => {
       const { color, backgroundColor } = getComputedStyle(ink);
       return [(ink as HTMLElement).dataset["ink"], { line: color, fill: backgroundColor }];
     }),
@@ -70,7 +70,7 @@ export const readInks = (canvas: HTMLCanvasElement, words: PictureWords): Inks =
     text: own.color,
     font: own.fontFamily,
     radius: Number.parseFloat(own.borderRadius) || 0,
-    direction: getComputedStyle(canvas.firstElementChild!).direction as CanvasDirection,
+    direction: getComputedStyle(el.firstElementChild!).direction as CanvasDirection,
     of,
   };
 };

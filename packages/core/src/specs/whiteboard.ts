@@ -165,6 +165,7 @@ export default defineSpec({
     pane: { element: "div" },
     world: { element: "div" },
     picture: { element: "canvas" },
+    inks: { element: "span" },
     ink: { element: "span" },
     objects: { element: "div" },
     object: { element: "div" },

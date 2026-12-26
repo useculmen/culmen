@@ -197,14 +197,14 @@ const Picture = memo(function PictureParts({ canvas }: { canvas: WhiteboardHandl
   return (
     <>
       {isPicture &&
-        (["picture", "lifted"] as const).map((slot) => (
+        (["picture", "lifted", "inks"] as const).map((slot) => (
           <Part
             key={slot}
             of={canvas}
             slot={slot}
             keyed={{}}
-            as="canvas"
-            className="culmen-whiteboard__picture"
+            as={slot === "inks" ? "span" : "canvas"}
+            className={slot === "inks" ? "culmen-whiteboard__inks" : "culmen-whiteboard__picture"}
             aria-hidden="true"
           />
         ))}
