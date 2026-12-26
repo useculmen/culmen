@@ -33,7 +33,7 @@ import { Heading, type HeadingLevel } from "../heading/heading.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { Stepper } from "../stepper/stepper.tsx";
 import { createStoreSignal } from "../store-signal/store-signal.ts";
-import { View } from "./context.ts";
+import { View, type RereadControl } from "./context.ts";
 import { FileStep } from "./file-step.tsx";
 import { FixStep, loadRowsSoon } from "./fix-step.tsx";
 import { MatchStep } from "./match-step.tsx";
@@ -113,6 +113,7 @@ export function DataImport<const F extends readonly ImportField[]>(props: DataIm
   const list = () => props.list;
   let root!: HTMLElement;
   let heading: HTMLElement | undefined;
+  let used: RereadControl | undefined;
 
   const step = createMemo(() => state().step);
   const shownSteps = hasTable ? steps.slice(1) : steps;
@@ -155,7 +156,13 @@ export function DataImport<const F extends readonly ImportField[]>(props: DataIm
       last = next;
       if (next.step === "match") loadRowsSoon();
       if (next.attempt !== attempt) alert()?.focus();
-      else if (next.step !== lastStep) heading?.focus();
+      else if (next.step !== lastStep) {
+        const control =
+          next.step === "match" && used
+            ? root.querySelector<HTMLElement>(`.culmen-data-import__${used} select`)
+            : undefined;
+        (control ?? heading)?.focus();
+      }
     },
   );
 
@@ -208,6 +215,7 @@ export function DataImport<const F extends readonly ImportField[]>(props: DataIm
       data-step={step()}
       onFocusIn={(event) => {
         enter(event);
+        if (event.target !== heading) used = undefined;
         callHandler(merged.onFocusIn, event);
       }}
       onFocusOut={(event) => {
@@ -226,6 +234,7 @@ export function DataImport<const F extends readonly ImportField[]>(props: DataIm
           isDisabled: () => merged.disabled,
           hasTable: () => hasTable,
           hasList: () => list() !== undefined,
+          returnTo: (control) => (used = control),
         }}
       >
         <Stepper

@@ -25,7 +25,7 @@ import { Heading } from "../heading/heading.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { mergeRefs } from "../refs.ts";
 import { Stepper } from "../stepper/stepper.tsx";
-import { createOwnImport, useImportPart, ViewProvider } from "./context.ts";
+import { createOwnImport, useImportPart, ViewProvider, type RereadControl } from "./context.ts";
 import { FileStep } from "./file-step.tsx";
 import { FixStep, loadRowsSoon } from "./fix-step.tsx";
 import { MatchStep } from "./match-step.tsx";
@@ -112,13 +112,20 @@ export function DataImport<const F extends readonly ImportField[]>({
   );
 
   const shown = useRef({ step, attempt });
+  const used = useRef<RereadControl>(undefined);
+  const [returnTo] = useState(() => (control: RereadControl) => {
+    used.current = control;
+  });
   const moveFocus = useEffectEvent((next: { step: ImportStep; attempt: number }) => {
     const last = shown.current;
     shown.current = next;
     const find = (part: string) =>
       root.current!.querySelector<HTMLElement>(`.culmen-data-import__${part}`);
     if (next.attempt !== last.attempt) find("missing")?.focus();
-    else if (next.step !== last.step) find("step-title")?.focus();
+    else if (next.step !== last.step) {
+      const control = next.step === "match" && used.current && find(`${used.current} select`);
+      (control || find("step-title"))?.focus();
+    }
   });
   useLayoutEffect(() => moveFocus({ step, attempt }), [step, attempt]);
   useEffect(() => {
@@ -188,6 +195,7 @@ export function DataImport<const F extends readonly ImportField[]>({
       data-step={step}
       onFocus={(event: FocusEvent<HTMLElement>) => {
         enter(event);
+        if (!event.target.matches(".culmen-data-import__step-title")) used.current = undefined;
         onFocus?.(event);
       }}
       onBlur={(event) => {
@@ -205,6 +213,7 @@ export function DataImport<const F extends readonly ImportField[]>({
           isDisabled: disabled,
           hasTable,
           hasList: list !== undefined,
+          returnTo,
         }}
       >
         <Stepper

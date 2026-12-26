@@ -7,6 +7,8 @@ import type {
   ImportTranslate,
 } from "@culmen/core/engines/import";
 
+export type RereadControl = "sheet" | "separator" | "encoding";
+
 export interface ImportView {
   session: ImportSession;
   state: Accessor<ImportState>;
@@ -17,6 +19,7 @@ export interface ImportView {
   isDisabled: () => boolean;
   hasTable: () => boolean;
   hasList: () => boolean;
+  returnTo: (control: RereadControl) => void;
 }
 
 export const View = createContext<ImportView>();

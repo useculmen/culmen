@@ -388,6 +388,25 @@ export function describeDataImport(render: Render, isLive = false) {
     });
   });
 
+  describe("DataImport reads a file again", () => {
+    test.each([
+      ["Sheet", () => openSpreadsheet(customerSheets)],
+      ["Columns are separated by", () => open(importSamples.unclear)],
+    ])("the focus comes back to %s, so an arrow key can go on", async (name, openFile) => {
+      await openFile();
+      const list = page.getByRole("combobox", { name, exact: true });
+      await expect.element(list).toBeVisible();
+      const first = list.element() as HTMLSelectElement;
+      const before = first.selectedIndex;
+      first.focus();
+      await userEvent.keyboard("{ArrowDown}");
+      await expect.poll(() => first.isConnected).toBe(false);
+      await expect.element(list).toBeVisible();
+      await expect.poll(() => document.activeElement).toBe(list.element());
+      expect((list.element() as HTMLSelectElement).selectedIndex).toBe(before + 1);
+    });
+  });
+
   describe("DataImport fixes rows", () => {
     test("replaces every cell with the same wrong choice when Replace all is pressed", async () => {
       await open(mixedCustomers, ["next"]);
