@@ -63,11 +63,16 @@ const moves: Record<string, (index: number, last: number) => number> = {
 };
 
 export function createPlot() {
-  const [size, setSize] = createSignal({ width: 0, height: 0 });
+  const [size, setSize] = createSignal({ width: 0, height: 0, fontSize: 12 });
   let element!: HTMLDivElement;
 
   onSettled(() => {
-    const measure = () => setSize({ width: element.clientWidth, height: element.clientHeight });
+    const measure = () =>
+      setSize({
+        width: element.clientWidth,
+        height: element.clientHeight,
+        fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
+      });
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
@@ -212,7 +217,7 @@ export function ChartFrame(props: FrameProps) {
               class="culmen-chart__tooltip"
               data-side={category().x > props.width / 2 ? "start" : "end"}
               style={{
-                "inset-inline-start": `${category().x}px`,
+                left: `${category().x}px`,
                 "inset-block-start": `${category().y}px`,
               }}
             >

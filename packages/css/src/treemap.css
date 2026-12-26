@@ -1,0 +1,73 @@
+@import "./chart.css";
+
+@layer culmen.components {
+  .culmen-treemap__cell {
+    fill: color-mix(in oklab, var(--culmen-chart-series) 28%, var(--culmen-color-bg-surface));
+
+    &[data-active] {
+      fill: color-mix(in oklab, var(--culmen-chart-series) 44%, var(--culmen-color-bg-surface));
+      stroke: var(--culmen-color-fg-default);
+      stroke-width: 2px;
+    }
+  }
+
+  .culmen-treemap__label,
+  .culmen-treemap__value {
+    direction: ltr;
+    fill: var(--culmen-color-fg-default);
+    pointer-events: none;
+  }
+
+  .culmen-treemap__label {
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-treemap .culmen-chart__plot {
+    font-size: var(--culmen-font-size-100);
+  }
+
+  .culmen-treemap .culmen-chart__tooltip {
+    box-sizing: border-box;
+    margin-inline-end: var(--culmen-space-3);
+
+    &:dir(rtl) {
+      margin-inline: var(--culmen-space-3) 0;
+    }
+  }
+
+  .culmen-treemap
+    :is(
+      .culmen-chart__legend-item,
+      .culmen-chart__tooltip-label,
+      .culmen-chart__tooltip-row,
+      tbody th,
+      td:nth-child(4)
+    ) {
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-treemap .culmen-chart__legend-item::before {
+    background: color-mix(in oklab, var(--culmen-chart-series) 28%, var(--culmen-color-bg-surface));
+    border: 1px solid var(--culmen-chart-series);
+    box-sizing: border-box;
+  }
+
+  @media (forced-colors: active) {
+    .culmen-treemap__cell {
+      fill: Canvas;
+      stroke: CanvasText;
+      stroke-width: 1px;
+
+      &[data-active] {
+        fill: Canvas;
+        stroke: Highlight;
+        stroke-width: 2px;
+      }
+    }
+
+    .culmen-treemap__label,
+    .culmen-treemap__value {
+      fill: CanvasText;
+    }
+  }
+}

@@ -17,8 +17,10 @@ import type {
   ProgressValueProps,
 } from "./types.ts";
 
-export function Root({ className, ...rest }: ProgressRootProps) {
-  return <ProgressRoot {...rest} className={classes("culmen-progress", className)} />;
+export function Root({ shape = "bar", className, ...rest }: ProgressRootProps) {
+  return (
+    <ProgressRoot {...rest} className={classes("culmen-progress", className)} data-shape={shape} />
+  );
 }
 
 export function Label({ className, ...rest }: ProgressLabelProps) {

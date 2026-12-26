@@ -1,0 +1,103 @@
+@import "./input-group.css";
+@import "./select.css";
+
+@layer culmen.components {
+  .culmen-phone-field__country {
+    -webkit-tap-highlight-color: transparent;
+
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--culmen-space-1-5);
+    box-sizing: border-box;
+    align-self: stretch;
+    min-inline-size: 4.75em;
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--culmen-space-3) var(--culmen-space-2);
+    border: 0;
+    border-inline-end: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+    border-start-start-radius: calc(
+      var(--culmen-radius-control) - var(--culmen-border-width-hairline)
+    );
+    border-end-start-radius: calc(
+      var(--culmen-radius-control) - var(--culmen-border-width-hairline)
+    );
+    background: transparent;
+    color: var(--culmen-color-fg-default);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+
+    &::after {
+      content: "";
+      flex: none;
+      inline-size: 0.4em;
+      block-size: 0.4em;
+      border-block-end: var(--culmen-border-width-hairline) solid currentColor;
+      border-inline-end: var(--culmen-border-width-hairline) solid currentColor;
+      translate: 0 -25%;
+      rotate: 45deg;
+    }
+
+    &:dir(rtl)::after {
+      rotate: -45deg;
+    }
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: var(--culmen-color-bg-hover);
+      }
+    }
+
+    &:active:not(:disabled) {
+      background: var(--culmen-color-bg-pressed);
+    }
+
+    &[aria-expanded="true"] {
+      background: var(--culmen-color-bg-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: calc(-1 * var(--culmen-focus-ring-width));
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+
+    .culmen-phone-field[data-size="sm"] > & {
+      padding-inline: var(--culmen-space-2) var(--culmen-space-1-5);
+    }
+  }
+
+  .culmen-phone-field > .culmen-input-group__input {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .culmen-phone-field:dir(rtl) > .culmen-input-group__input {
+    text-align: end;
+  }
+
+  .culmen-select__content.culmen-phone-field__content {
+    inline-size: min(20rem, var(--available-width, 100vi));
+    max-inline-size: calc(100vi - 2 * var(--culmen-space-2));
+  }
+
+  .culmen-phone-field__name {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-phone-field__item .culmen-phone-field__code {
+    color: var(--culmen-color-fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .culmen-select__item.culmen-phone-field__item::after {
+    margin-inline-start: 0;
+  }
+}

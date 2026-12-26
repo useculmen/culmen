@@ -80,6 +80,7 @@ import { Reasoning } from "./reasoning/reasoning.tsx";
 import { RunTimeline, type RunTimelineProps } from "./run-timeline/run-timeline.tsx";
 import { RunTree, type RunTreeProps } from "./run-tree/run-tree.tsx";
 import { ColorPicker } from "./color-picker/color-picker.tsx";
+import { PhoneField } from "./phone-field/phone-field.tsx";
 import { PeriodPicker } from "./period-picker/period-picker.tsx";
 import { RepeatField } from "./repeat-field/repeat-field.tsx";
 import { Rating } from "./rating/rating.tsx";
@@ -301,6 +302,17 @@ describeChanges([
     name: "TextField",
     ...typed,
     ...view((change) => <TextField label="Name" defaultValue="Ada" onValueChange={change} />),
+  },
+  {
+    name: "Grouped TextField",
+    ...typed,
+    act: async (container) => {
+      await import("@culmen/core/text-groups");
+      await type(container);
+    },
+    ...view((change) => (
+      <TextField label="Name" groups={4} defaultValue="Ada" onValueChange={change} />
+    )),
   },
   {
     name: "Controlled TextField",
@@ -532,6 +544,23 @@ start();`)}
     shown: value,
     ...view((change) => (
       <RepeatField label="Repeats" defaultValue="FREQ=DAILY" onValueChange={change} />
+    )),
+  },
+  {
+    name: "PhoneField",
+    ...typed,
+    act: async (container) => {
+      await userEvent.click(container.querySelector("input")!);
+      await expect.poll(() => container.querySelector("button")!.textContent).toBe("+1");
+      await userEvent.keyboard("4");
+    },
+    ...view((change) => (
+      <PhoneField
+        label="Phone"
+        defaultCountry="US"
+        numbers={() => import("libphonenumber-js/min")}
+        onValueChange={change}
+      />
     )),
   },
   {

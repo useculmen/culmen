@@ -20,9 +20,16 @@ export type MeterTrackProps = Classed<ComponentProps<typeof UiMeterTrack>>;
 export type MeterIndicatorProps = Classed<ComponentProps<typeof UiMeterIndicator>>;
 
 function Root(props: MeterRootProps) {
-  const merged = merge({ tone: "neutral" } as const, props);
-  const rest = omit(merged, "tone", "class");
-  return <UiMeter {...rest} class={["culmen-meter", merged.class]} data-tone={merged.tone} />;
+  const merged = merge({ tone: "neutral", shape: "bar" } as const, props);
+  const rest = omit(merged, "tone", "shape", "class");
+  return (
+    <UiMeter
+      {...rest}
+      class={["culmen-meter", merged.class]}
+      data-tone={merged.tone}
+      data-shape={merged.shape}
+    />
+  );
 }
 
 function Label(props: MeterLabelProps) {

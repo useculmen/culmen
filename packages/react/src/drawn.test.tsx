@@ -23,6 +23,8 @@ import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { loadPanel } from "./color-picker/load-panel.ts";
 import { Conversation } from "./conversation/conversation.tsx";
 import { FileChanges } from "./file-changes/file-changes.tsx";
+import { PhoneField } from "./phone-field/phone-field.tsx";
+import { TextField } from "./text-field/text-field.tsx";
 import { PeriodPicker } from "./period-picker/period-picker.tsx";
 import { loadPanel as loadPeriodPanel } from "./period-picker/load-panel.ts";
 import { Form } from "./form/index.ts";
@@ -74,6 +76,7 @@ import "@culmen/css/message.css";
 import "@culmen/css/period-picker.css";
 import "@culmen/css/record-list.css";
 import "@culmen/css/repeat-field.css";
+import "@culmen/css/phone-field.css";
 import "@culmen/css/virtual-list.css";
 import "@culmen/css/whiteboard.css";
 import "@culmen/tokens/theme.css";
@@ -420,6 +423,43 @@ test("ColorPicker draws its open panel for a new color and not the popup around 
   await expect.poll(isQuiet).toBe(true);
   const drawn = await set("#16a34a");
   expect(timesDrawn(drawn, "ColorPopup", "Picker")).toEqual([0, 1]);
+});
+
+test("PhoneField draws itself for a typed digit and not its list of countries", async () => {
+  await show("+1415555", (value) => (
+    <PhoneField
+      label="Phone"
+      defaultValue={value}
+      numbers={() => import("libphonenumber-js/min")}
+      onValueChange={() => {}}
+    />
+  ));
+  const input = host.querySelector("input")!;
+  await expect.poll(() => input.value).toBe("(415) 555");
+  host.querySelector("button")!.click();
+  await expect.poll(() => document.querySelector('[role="option"]')).not.toBeNull();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => document.querySelector('[role="option"]')).toBeNull();
+  input.focus();
+  await expect.poll(isQuiet).toBe(true);
+  const drawn = await componentsDrawn(() => {
+    input.value = "4155552";
+    input.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  });
+  expect(timesDrawn(drawn, "PhoneField", "Field", "CountryList")).toEqual([1, 1, 0]);
+});
+
+test("a grouped TextField draws nothing for a typed digit", async () => {
+  await show("1234", (value) => <TextField label="Card" groups={4} defaultValue={`${value}5`} />);
+  const input = host.querySelector("input")!;
+  await expect.poll(() => input.value).toBe("1234 5");
+  await expect.poll(isQuiet).toBe(true);
+  const drawn = await componentsDrawn(() => {
+    input.value = "123456";
+    input.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  });
+  expect(input.value).toBe("1234 56");
+  expect(timesDrawn(drawn, "TextField", "GroupedInput")).toEqual([0, 0]);
 });
 
 test("PeriodPicker draws nothing for a typed letter and two options for an arrow key", async () => {

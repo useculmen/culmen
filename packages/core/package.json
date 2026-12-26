@@ -26,7 +26,11 @@
     "./controls": "./src/controls.ts",
     "./sparkline": "./src/sparkline.ts",
     "./heatmap": "./src/heatmap.ts",
+    "./phone": "./src/phone.ts",
+    "./text-groups": "./src/text-groups.ts",
     "./picture": "./src/picture.ts",
+    "./sankey": "./src/sankey.ts",
+    "./treemap": "./src/treemap.ts",
     "./qr-code": "./src/qr-code.ts",
     "./url-state": "./src/url-state.ts",
     "./adapters/*": "./src/adapters/*.ts",
@@ -79,9 +83,25 @@
         "types": "./dist/heatmap.d.ts",
         "default": "./dist/heatmap.js"
       },
+      "./phone": {
+        "types": "./dist/phone.d.ts",
+        "default": "./dist/phone.js"
+      },
+      "./text-groups": {
+        "types": "./dist/text-groups.d.ts",
+        "default": "./dist/text-groups.js"
+      },
       "./picture": {
         "types": "./dist/picture.d.ts",
         "default": "./dist/picture.js"
+      },
+      "./sankey": {
+        "types": "./dist/sankey.d.ts",
+        "default": "./dist/sankey.js"
+      },
+      "./treemap": {
+        "types": "./dist/treemap.d.ts",
+        "default": "./dist/treemap.js"
       },
       "./qr-code": {
         "types": "./dist/qr-code.d.ts",
@@ -133,6 +153,7 @@
   "devDependencies": {
     "@tanstack/form-core": "catalog:",
     "@types/d3-shape": "catalog:",
-    "emojibase-data": "catalog:"
+    "emojibase-data": "catalog:",
+    "libphonenumber-js": "catalog:"
   }
 }

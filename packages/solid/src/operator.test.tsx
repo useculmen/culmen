@@ -200,6 +200,23 @@ test.each(controls)(
   },
 );
 
+test("an agent sets a grouped TextField with or without its spaces", async () => {
+  const onValueChange = vi.fn();
+  const { set, undoAll } = mount(() => (
+    <TextField label="Card" groups={4} defaultValue="12345" onValueChange={onValueChange} />
+  ));
+  const card = page.getByLabelText("Card");
+  await expect.element(card).toHaveValue("1234 5");
+  expect((await set("Card", "setValue", "1234567890")).error).toBeUndefined();
+  expect(onValueChange.mock.lastCall![0]).toBe("1234567890");
+  await expect.element(card).toHaveValue("1234 5678 90");
+  expect((await set("Card", "setValue", "4242 4242")).error).toBeUndefined();
+  expect(onValueChange.mock.lastCall![0]).toBe("42424242");
+  await undoAll();
+  await expect.element(card).toHaveValue("1234 5");
+  expect(onValueChange.mock.lastCall![0]).toBe("12345");
+});
+
 const refuse = (_: unknown, details: ChangeDetails) => {
   if (details.source === "agent") details.cancel();
 };

@@ -56,13 +56,17 @@ const moves: Record<string, (index: number, last: number) => number> = {
 
 export function usePlot() {
   const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [size, setSize] = useState({ width: 0, height: 0, fontSize: 12 });
 
   useLayoutEffect(() => {
     const element = ref.current!;
     const measure = () =>
       setSize((last) =>
-        keepEqual(last, { width: element.clientWidth, height: element.clientHeight }),
+        keepEqual(last, {
+          width: element.clientWidth,
+          height: element.clientHeight,
+          fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
+        }),
       );
     measure();
     const observer = new ResizeObserver(() => flushSync(measure));
@@ -198,7 +202,7 @@ function Plot({
           <div
             className="culmen-chart__tooltip"
             data-side={current.x > width / 2 ? "start" : "end"}
-            style={{ insetInlineStart: current.x, insetBlockStart: current.y }}
+            style={{ left: current.x, insetBlockStart: current.y }}
           >
             <div className="culmen-chart__tooltip-label">{current.label}</div>
             {current.values.map(({ slot, label, text, tone }, index) => (

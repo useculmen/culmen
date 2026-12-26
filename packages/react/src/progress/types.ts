@@ -1,3 +1,5 @@
+import type { SpecProps } from "@culmen/core";
+import type spec from "@culmen/core/specs/progress";
 import type {
   Progress,
   ProgressIndicator,
@@ -8,7 +10,7 @@ import type {
 import type { ComponentProps, ReactNode } from "react";
 import type { Classed } from "../classes.ts";
 
-export type ProgressRootProps = Classed<ComponentProps<typeof Progress>>;
+export type ProgressRootProps = Classed<ComponentProps<typeof Progress>> & SpecProps<typeof spec>;
 export type ProgressLabelProps = Classed<ComponentProps<typeof ProgressLabel>>;
 export type ProgressValueProps = Classed<ComponentProps<typeof ProgressValue>>;
 export type ProgressTrackProps = Classed<ComponentProps<typeof ProgressTrack>>;

@@ -1,0 +1,143 @@
+import { fieldData, nameData, placeholderData } from "../field-data.ts";
+import { defineSpec } from "../spec.ts";
+
+export default defineSpec({
+  name: "PhoneField",
+  category: "forms",
+  status: "beta",
+  since: "0.7",
+  summary:
+    "A field for a phone number from any country, typed, pasted or filled in by the browser. The app gets it as +14155552671.",
+  behavior: [
+    'Install `libphonenumber-js` and pass `numbers={() => import("libphonenumber-js/min")}`. `/mobile` and `/max` work too. It loads when the field first takes focus, when the country button is pointed at, or at once when the field starts with a value. Until then the field is a plain phone input, and a number typed in the meantime is read once it has loaded.',
+    "The value is the number typed so far in the E.164 form, such as +14155552671, and an empty string when there is none. It is complete when `onProblemChange` last gave null. Give `value` and `defaultValue` in that form too. One that cannot be read, such as a number with an extension, stays as it is, also in the form, until the person edits it.",
+    "With `noValidate` on the form, a number that a person types before the library has loaded is submitted as an empty string.",
+    "The country button shows the calling code. A number that starts with + or 00 picks its country itself. A number without them belongs to the picked country, and picking another one keeps its digits.",
+    "The text is grouped as people write it in the country while they type at its end, and when they leave the field. An edit in the middle keeps the caret where it is, and undo works. Nothing that a person types is refused.",
+    "A number is checked by its length, not by whether it exists. The field says what is wrong once the person leaves it, presses Enter or submits, and stops as soon as the number can be right. An error from the app is shown instead when it has one.",
+    "`countries` shortens the list. A number of another country can still be typed with its code, so the app decides whether to take it.",
+  ],
+  parts: {
+    root: { element: "div" },
+    label: { element: "label" },
+    group: { element: "div" },
+    country: { element: "button" },
+    code: { element: "span" },
+    input: { element: "input" },
+    content: { element: "div" },
+    search: { element: "input" },
+    list: { element: "div" },
+    item: { element: "div" },
+    name: { element: "span" },
+    empty: { element: "div" },
+    description: { element: "p" },
+    error: { element: "p" },
+  },
+  props: {
+    size: { type: ["sm", "md", "lg"], default: "md" },
+    required: { type: "boolean", default: false },
+    disabled: { type: "boolean", default: false },
+    invalid: { type: "boolean", default: false },
+  },
+  data: {
+    ...fieldData,
+    ...nameData,
+    ...placeholderData,
+    countries: {
+      type: "list",
+      of: "string",
+      holds: "The countries to choose from, as codes such as GB. All of them by default",
+    },
+  },
+  state: {
+    value: { type: "string", holds: "The number so far in the E.164 form, such as +14155552671" },
+    country: {
+      type: "string | null",
+      holds: "The country of a number without a code, as a code such as GB",
+    },
+  },
+  needsApp: true,
+  other: {
+    numbers: 'Loads the phone number library, such as () => import("libphonenumber-js/min")',
+    onProblemChange:
+      "Runs when what is wrong with the number changes, with null once it can be right",
+    countryLabel: 'The name of the button that picks the country; default "Country"',
+  },
+  markup: {
+    html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-input-group culmen-phone-field"><button class="culmen-phone-field__country" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Country: not chosen"><span class="culmen-phone-field__code" dir="ltr">+</span></button><input class="culmen-input-group__input" type="tel" id="input" autocomplete="tel" inputmode="tel" dir="ltr" aria-labelledby="label" aria-describedby="description error"></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
+    slots: {
+      label: ".culmen-field__label",
+      description: ".culmen-field__description",
+      error: ".culmen-field__error",
+    },
+    attributes: {
+      size: { on: ".culmen-input-group", name: "data-size" },
+      required: ["data-required", { on: "input", name: "required" }],
+      disabled: [
+        "data-disabled",
+        { on: "input", name: "disabled" },
+        { on: "button", name: "disabled" },
+      ],
+      invalid: ["data-invalid", { on: "input", name: "aria-invalid" }],
+    },
+    forward: "input",
+  },
+  dataAttributes: [
+    "data-size",
+    "data-required",
+    "data-disabled",
+    "data-invalid",
+    "data-highlighted",
+    "data-selected",
+  ],
+  cssVars: [
+    "--culmen-input-group-bg",
+    "--culmen-input-group-border",
+    "--culmen-input-group-height",
+    "--culmen-field-gap",
+    "--culmen-field-error-fg",
+  ],
+  keyboard: {
+    "Enter or Space on the country": "open the list",
+    "ArrowDown or ArrowUp on the country": "open the list",
+    "a letter or a digit in the list": "search by name, code or calling code",
+    "ArrowUp or ArrowDown in the list": "move between the countries",
+    "Enter in the list": "pick the country and go to the number",
+    Escape: "close the list and return to the country",
+  },
+  a11y: {
+    role: "textbox",
+    wcag: [
+      "1.3.1",
+      "1.3.5",
+      "1.4.3",
+      "1.4.11",
+      "2.1.1",
+      "2.4.3",
+      "2.4.7",
+      "2.5.8",
+      "3.3.1",
+      "3.3.2",
+      "3.3.3",
+      "4.1.2",
+      "4.1.3",
+    ],
+  },
+  searchWords: [
+    "phone number",
+    "telephone",
+    "mobile number",
+    "cell phone",
+    "country code",
+    "international number",
+    "tel input",
+  ],
+  useWhen: [
+    "A person gives a phone number that the app calls, texts or saves, from one country or from many",
+  ],
+  doNotUseWhen: [
+    "A short internal extension or any other number that is not a phone number: use TextField",
+    "Typing the code that a text message brought: use OtpField",
+    "Showing a phone number to call: use Link with a tel address",
+  ],
+});

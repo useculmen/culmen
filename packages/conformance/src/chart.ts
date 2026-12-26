@@ -153,6 +153,21 @@ export function describeChart(render: Render, { scripted = true } = {}) {
     return host.querySelector<HTMLElement>(".culmen-chart")!;
   };
 
+  const tooltipPlaces = async (direction: string) => {
+    document.body.dir = direction;
+    const root = await mount();
+    const places = [];
+    for (const key of ["{Home}", "{End}"]) {
+      part(root, "plot")!.focus();
+      await userEvent.keyboard(key);
+      await settle();
+      const { left } = part(root, "plot")!.getBoundingClientRect();
+      places.push(Math.round(part(root, "tooltip")!.getBoundingClientRect().left - left));
+    }
+    root.parentElement!.remove();
+    return places;
+  };
+
   afterEach(() => {
     for (const dispose of disposers.splice(0)) dispose();
     document.body.replaceChildren();
@@ -209,6 +224,14 @@ export function describeChart(render: Render, { scripted = true } = {}) {
   });
 
   describe.runIf(scripted)("Chart behavior", () => {
+    test("keeps the tooltip at its mark on a page that reads from the right", async () => {
+      try {
+        expect(await tooltipPlaces("rtl")).toEqual(await tooltipPlaces("ltr"));
+      } finally {
+        document.body.removeAttribute("dir");
+      }
+    });
+
     test("draws one bar per value, side by side", async () => {
       const bars = all(await mount(), "bar");
       expect(bars).toHaveLength(6);

@@ -12,6 +12,8 @@ import { PageHeader } from "./page-header/page-header.tsx";
 import * as pageHeader from "./page-header/page-header.stories.tsx";
 import * as times from "./time/time.stories.tsx";
 import * as textArea from "./text-area/text-area.stories.tsx";
+import * as textField from "./text-field/text-field.stories.tsx";
+import * as phoneField from "./phone-field/phone-field.stories.tsx";
 import * as requestForm from "./request-form/request-form.stories.tsx";
 import * as signIn from "./sign-in/sign-in.stories.tsx";
 import * as tracker from "./blocks/tracker.stories.tsx";
@@ -144,6 +146,44 @@ test.each([
   await expect.poll(() => host.querySelector("input")!.value).toBe(typed ?? shown);
   await expect.poll(() => host.querySelectorAll("input")[1]!.value).not.toBe("");
   await expect.poll(() => new FormData(parent).get("start")).toBe(sent ?? local.toISOString());
+});
+
+test("a phone number typed before the page hydrated is read", async () => {
+  const Story = composeStories(phoneField).Playground as (props: {
+    onValueChange: (value: string) => void;
+  }) => JSX.Element;
+  const host = await served("./phone-field/phone-field.stories.tsx", "Playground");
+  const input = host.querySelector("input")!;
+  input.value = "4155552671";
+  const onValueChange = vi.fn();
+  dispose = hydrate(() => <Story onValueChange={onValueChange} />, host);
+  flush();
+  await expect.poll(() => input.value).toBe("(415) 555-2671");
+  expect(onValueChange.mock.calls.map(([value]) => value)).toEqual(["+14155552671"]);
+});
+
+test("a country is named in the language of the browser, not of the server", async () => {
+  const Story = composeStories(phoneField).Playground;
+  const host = await served("./phone-field/phone-field.stories.tsx", "Playground");
+  const button = host.querySelector("button")!;
+  expect(button.ariaLabel).toBe("Country: US, US");
+  dispose = hydrate(() => <Story />, host);
+  flush();
+  await expect.poll(() => button.ariaLabel).toContain("United States");
+});
+
+test("a grouped number typed before the page hydrated is read", async () => {
+  const Story = composeStories(textField).Grouped as unknown as (props: {
+    onValueChange: (value: string) => void;
+  }) => JSX.Element;
+  const host = await served("./text-field/text-field.stories.tsx", "Grouped");
+  const input = host.querySelector("input")!;
+  input.value = "GB29NWBK6016";
+  const onValueChange = vi.fn();
+  dispose = hydrate(() => <Story onValueChange={onValueChange} />, host);
+  flush();
+  await expect.poll(() => input.value).toBe("GB29 NWBK 6016");
+  expect(onValueChange.mock.calls.map(([value]) => value)).toEqual(["GB29NWBK6016"]);
 });
 
 test("a hydrated page header moves no focus", async () => {

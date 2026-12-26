@@ -117,6 +117,8 @@ const drawText = (source: SVGTextElement, drawing: Drawing, painter: Painter) =>
     y: Number(source.getAttribute("y")) + baselineShift(source),
   });
   if (textAnchor !== "start") text.setAttribute("text-anchor", textAnchor);
+  if (style.direction !== getComputedStyle(source.ownerSVGElement!).direction)
+    text.setAttribute("direction", style.direction);
   paint(text, style, painter);
   write(text, style, drawing, source.textContent);
   if (!text.hasAttribute("stroke") || !paintOrder.startsWith("stroke")) return [text];

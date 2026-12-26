@@ -87,6 +87,7 @@ const freeText = {
   "range-slider": ".culmen-range-slider__label",
   "run-timeline": ".culmen-run-timeline__title, .culmen-run-timeline__agent",
   "reorder-list": ".culmen-reorder-list__content",
+  treemap: ".culmen-chart__legend-item",
   "resource-timeline": ".culmen-resource-timeline__name",
   "response-compare": ".culmen-response-compare__name, .culmen-response-compare__body",
   "run-tree": ".culmen-run-tree__title",
