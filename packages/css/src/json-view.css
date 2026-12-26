@@ -1,0 +1,100 @@
+@import "./copy-button.css";
+@import "./tree.css";
+
+@layer culmen.components {
+  .culmen-json-view {
+    --culmen-json-view-bg: var(--culmen-color-bg-surface);
+    --culmen-json-view-border: var(--culmen-color-border-default);
+    --culmen-json-view-key: var(--culmen-color-accent-text);
+    --culmen-json-view-string: var(--culmen-color-success-text);
+    --culmen-json-view-number: var(--culmen-color-warning-text);
+    --culmen-json-view-word: var(--culmen-color-danger-text);
+
+    border: var(--culmen-border-width-hairline) solid var(--culmen-json-view-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-json-view-bg);
+    color: var(--culmen-color-fg-default);
+  }
+
+  .culmen-json-view__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--culmen-space-2);
+    padding-block: var(--culmen-space-1);
+    padding-inline: var(--culmen-space-3) var(--culmen-space-1);
+    border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-json-view-border);
+  }
+
+  .culmen-json-view__summary {
+    color: var(--culmen-color-fg-muted);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-tree.culmen-json-view__tree {
+    --culmen-tree-row-height: var(--culmen-space-6);
+
+    padding: var(--culmen-space-1);
+    font-family: var(--culmen-font-family-code);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
+
+    @media (any-pointer: coarse) {
+      --culmen-tree-row-height: var(--culmen-size-control-md);
+    }
+
+    .culmen-tree__label {
+      padding-inline-start: min(
+        var(--culmen-space-6) + (var(--tree-level, 1) - 1) * var(--culmen-tree-indent),
+        50%
+      );
+
+      &[data-branch] {
+        padding-inline-start: min(
+          var(--culmen-space-1) + (var(--tree-level, 1) - 1) * var(--culmen-tree-indent),
+          50% - var(--culmen-space-5)
+        );
+      }
+
+      &:not([data-branch]) {
+        cursor: text;
+      }
+    }
+
+    .culmen-tree__text {
+      overflow: visible;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+  }
+
+  .culmen-json-view__key {
+    color: var(--culmen-json-view-key);
+  }
+
+  .culmen-json-view__value {
+    unicode-bidi: isolate;
+
+    [data-kind="string"] > & {
+      color: var(--culmen-json-view-string);
+    }
+
+    [data-kind="number"] > & {
+      color: var(--culmen-json-view-number);
+    }
+
+    :is([data-kind="boolean"], [data-kind="null"]) > & {
+      color: var(--culmen-json-view-word);
+    }
+
+    :is([data-kind="object"], [data-kind="array"], [data-kind="rest"]) > & {
+      color: var(--culmen-color-fg-muted);
+    }
+  }
+
+  .culmen-json-view__note {
+    color: var(--culmen-color-fg-muted);
+    font-family: var(--culmen-font-family-text);
+  }
+}

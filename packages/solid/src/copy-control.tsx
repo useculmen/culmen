@@ -1,13 +1,25 @@
 import { children, createEffect, createSignal, merge, omit, onCleanup, Show } from "solid-js";
 import { copiedIcon, copyIcon, errorIcon } from "@culmen/icons";
-import { copyButtonMessages } from "@culmen/core";
+import { announce, copyButtonMessages } from "@culmen/core";
 import { Button } from "./button/button.tsx";
 import { IconButton, type IconButtonProps } from "./icon-button/icon-button.tsx";
 import { useMessages } from "./locale/locale.tsx";
 import { isShown } from "./shown.ts";
 import type { CopyButtonProps } from "./copy-button/copy-button.tsx";
 
-export interface CopyControlProps extends CopyButtonProps {
+export const announceCopy = (text: string, isRefused: boolean, button: HTMLButtonElement) => {
+  if (text)
+    announce(text, {
+      from: button,
+      priority: isRefused ? "now" : "next",
+      level: isRefused ? "quiet" : "brief",
+    });
+};
+
+const textOf = (value: string | (() => string)) => (typeof value === "function" ? value() : value);
+
+export interface CopyControlProps extends Omit<CopyButtonProps, "value"> {
+  value: string | (() => string);
   isStreamed?: boolean;
   onStatus: (text: string, isRefused: boolean, button: HTMLButtonElement) => void;
 }
@@ -30,7 +42,11 @@ export function CopyControl(props: CopyControlProps) {
   const [outcome, setOutcome] = createSignal<"copied" | "failed">();
   const text = children(() => merged.children);
   let shown:
-    | { value: string; button: HTMLButtonElement; report: CopyControlProps["onStatus"] }
+    | {
+        value: CopyControlProps["value"];
+        button: HTMLButtonElement;
+        report: CopyControlProps["onStatus"];
+      }
     | undefined;
   let reset: ReturnType<typeof setTimeout> | undefined;
   let isGone = false;
@@ -56,9 +72,11 @@ export function CopyControl(props: CopyControlProps) {
     const button = event.currentTarget;
     merged.onClick?.(event);
     const value = merged.value;
+    let written = "";
     let isCopied = true;
     try {
-      await navigator.clipboard.writeText(value);
+      written = textOf(value);
+      await navigator.clipboard.writeText(written);
     } catch {
       isCopied = false;
     }
@@ -74,7 +92,7 @@ export function CopyControl(props: CopyControlProps) {
       );
       reset = setTimeout(clear, 2000);
     }
-    if (isCopied) merged.onCopied?.(value);
+    if (isCopied) merged.onCopied?.(written);
   };
   const icon = () =>
     outcome() === "copied" ? copiedIcon : outcome() === "failed" ? errorIcon : copyIcon;

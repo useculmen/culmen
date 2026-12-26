@@ -57,6 +57,7 @@ import { RunTimeline } from "./run-timeline/run-timeline.tsx";
 import { RunTree } from "./run-tree/run-tree.tsx";
 import { componentsDrawn, settle } from "./story-support/drawn.ts";
 import { mountWith } from "./story-support/mount.tsx";
+import { JsonView } from "./json-view/json-view.tsx";
 import { TableOfContents } from "./table-of-contents/table-of-contents.tsx";
 import { TagsInput } from "./tags-input/tags-input.tsx";
 import { Timeline } from "./timeline/timeline.tsx";
@@ -416,6 +417,15 @@ test("TableOfContents draws the section that is reached and the one that is left
     <TableOfContents items={sectionItems()} current={`section-${at}`} />
   ));
   expect(timesDrawn(await set(4), "TableOfContents", "ContentsLink")).toEqual([1, 2]);
+});
+
+test("JsonView draws the branch that opens and its entries", async () => {
+  const value = { people: ten.map((index) => ({ index })), names: ten };
+  const set = await show(["/names"], (expanded) => (
+    <JsonView aria-label="People" value={value} expanded={expanded} />
+  ));
+  expect(timesDrawn(await set(["/names", "/people"]), "RowView", "Entry")).toEqual([11, 10]);
+  expect(timesDrawn(await set(["/names", "/people", "/people/4"]), "Entry")).toEqual([1]);
 });
 
 test("Timeline draws only the event that changed", async () => {

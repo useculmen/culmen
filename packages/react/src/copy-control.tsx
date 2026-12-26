@@ -2,7 +2,7 @@
 
 import { copiedIcon, copyIcon, errorIcon } from "@culmen/icons";
 import { memo, useEffect, useEffectEvent, useRef, useState, type MouseEvent } from "react";
-import { copyButtonMessages } from "@culmen/core";
+import { announce, copyButtonMessages } from "@culmen/core";
 import { Button } from "./button/button.tsx";
 import { IconButton } from "./icon-button/icon-button.tsx";
 import { useMessages } from "./locale/locale.tsx";
@@ -11,6 +11,18 @@ import { sameProps, useKeptCallback } from "./use-kept.ts";
 import type { CopyControlProps } from "./copy-button/types.ts";
 
 const KeptIconButton = memo(IconButton, sameProps);
+
+export const announceCopy = (text: string, isRefused: boolean, button: HTMLButtonElement) => {
+  if (text)
+    announce(text, {
+      from: button,
+      priority: isRefused ? "now" : "next",
+      level: isRefused ? "quiet" : "brief",
+    });
+};
+
+const textOf = (value: CopyControlProps["value"]) =>
+  typeof value === "function" ? value() : value;
 
 export function CopyControl({
   variant = "ghost",
@@ -29,7 +41,7 @@ export function CopyControl({
   const { t } = useMessages(copyButtonMessages);
   const [outcome, setOutcome] = useState<"copied" | "failed">();
   const current = useRef(value);
-  const shown = useRef<{ value: string; button: HTMLButtonElement }>(undefined);
+  const shown = useRef<{ value: CopyControlProps["value"]; button: HTMLButtonElement }>(undefined);
   const reset = useRef<ReturnType<typeof setTimeout>>(undefined);
   const isGone = useRef(false);
   const clear = useKeptCallback(() => {
@@ -40,7 +52,7 @@ export function CopyControl({
     setOutcome(undefined);
     onStatus("", false, button);
   });
-  const follow = useEffectEvent((next: string) => {
+  const follow = useEffectEvent((next: CopyControlProps["value"]) => {
     if (next !== shown.current?.value && !isStreamed) clear();
   });
   useEffect(() => {
@@ -57,9 +69,11 @@ export function CopyControl({
   const copy = useKeptCallback(async (event: MouseEvent<HTMLButtonElement>) => {
     const { currentTarget } = event;
     onClick?.(event);
+    let written = "";
     let isCopied = true;
     try {
-      await navigator.clipboard.writeText(value);
+      written = textOf(value);
+      await navigator.clipboard.writeText(written);
     } catch {
       isCopied = false;
     }
@@ -74,7 +88,7 @@ export function CopyControl({
       );
       reset.current = setTimeout(clear, 2000);
     }
-    if (isCopied) onCopied?.(value);
+    if (isCopied) onCopied?.(written);
   });
   const icon = outcome === "copied" ? copiedIcon : outcome === "failed" ? errorIcon : copyIcon;
   const name = label ?? t("copyButton.copy");

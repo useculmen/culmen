@@ -65,6 +65,7 @@ const freeText = {
   "link-preview":
     ".culmen-link-preview__site, .culmen-link-preview__title, .culmen-link-preview__description",
   "link-list": ".culmen-link-list__link",
+  "json-view": ".culmen-json-view__key, .culmen-json-view__value",
   listbox: ".culmen-field__label, .culmen-listbox__item",
   "live-view": ".culmen-live-view__title, .culmen-live-view__address, .culmen-live-view__status",
   "change-history":
