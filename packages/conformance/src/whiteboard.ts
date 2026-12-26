@@ -98,7 +98,7 @@ const press = (type: string, target: Element, { x, y }: Spot, more: PointerEvent
     new PointerEvent(type, {
       clientX: x,
       clientY: y,
-      pointerId: 1,
+      pointerId: 4321,
       pointerType: "mouse",
       isPrimary: true,
       buttons: type === "pointerup" ? 0 : 1,
@@ -1262,6 +1262,69 @@ export function describeWhiteboard(
       await expect.poll(selected).toEqual(["named"]);
       await click(at(106, 48 + up));
       await expect.poll(selected).toEqual(["frame"]);
+    });
+
+    test("a frame moves by its painted title, with its connectors", async () => {
+      const onBoardChange = vi.fn<NonNullable<WhiteboardContract["onBoardChange"]>>();
+      const { root, at, picture } = mountCrowd({
+        ...packed(
+          {
+            id: "frame",
+            kind: "frame",
+            order: "a1",
+            x: 100,
+            y: 60,
+            width: 200,
+            height: 80,
+            text: "Fr",
+          },
+          {
+            id: "box",
+            kind: "note",
+            order: "a1",
+            parent: "frame",
+            x: 120,
+            y: 80,
+            width: 60,
+            height: 40,
+          },
+          { id: "far", kind: "note", order: "a1", x: 120, y: 320, width: 60, height: 40 },
+          {
+            id: "line",
+            kind: "connector",
+            order: "a2",
+            line: "straight",
+            from: { object: "box", x: 150, y: 100 },
+            to: { object: "far", x: 150, y: 340 },
+          },
+        ),
+        onBoardChange,
+      });
+      const on = (index: number, x: number, y: number) =>
+        colorAt(picture()[index]!, { x: at(x, y).x + 1, y: at(x, y).y + 1 })[3];
+      await expect.poll(() => picture().length).toBe(2);
+      await expect.poll(() => on(0, 150, 220)).toBeGreaterThan(0);
+      const surface = root.querySelector(".culmen-whiteboard__surface")!;
+      press("pointerdown", surface, at(108, 50));
+      press("pointermove", surface, at(108, 60), { altKey: true });
+      press("pointermove", surface, at(108, 90), { altKey: true });
+      await expect.poll(() => on(1, 150, 240)).toBeGreaterThan(0);
+      expect(on(0, 150, 220)).toBe(0);
+      press("pointerup", surface, at(108, 90), { altKey: true });
+      await expect.poll(() => onBoardChange.mock.calls.length).toBe(1);
+      expect(onBoardChange.mock.lastCall![1].change.objects.map(({ id }) => id)).toContain("frame");
+      await expect.poll(() => on(0, 150, 240)).toBeGreaterThan(0);
+    });
+
+    test("a drag with Shift adds to what is selected", async () => {
+      const onBoardChange = vi.fn<NonNullable<WhiteboardContract["onBoardChange"]>>();
+      const { on } = mountCrowd({ defaultSelection: ["beta 0"], onBoardChange });
+      drag(on(480, 60), on(880, 290), { shiftKey: true });
+      await expect.poll(focused).toContain("The beta group");
+      await userEvent.keyboard("{Delete}");
+      await expect
+        .poll(() => onBoardChange.mock.lastCall?.[1].change.objects.map(({ id }) => id))
+        .toEqual(["beta 0", "plan 0", "ready 0", "ship 0"]);
     });
 
     test("paints a frame without a title, and long text in few steps", async () => {
