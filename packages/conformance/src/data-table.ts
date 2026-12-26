@@ -1141,7 +1141,7 @@ export function describeDataTable(render: Render, { scripted = true } = {}) {
         groupBy: "role",
         people: dataTableFixture.nested[0]!.reports!,
       });
-      await userEvent.click(part(grouped, "export")!);
+      part(grouped, "export")!.click();
       expect(await sheetRows(await saves.last(2))).toEqual([
         [0, "Name", "Role", "Age"],
         [0, "Manager"],
