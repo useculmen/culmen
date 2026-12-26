@@ -39,6 +39,10 @@ const testedOtherwiseInReact: Record<string, readonly string[]> = {
   ],
   "otp-field": ["submits the code from the app after a form reset"],
   "prompt-editor": ["writes a prompt as the text UI SDK's token codec writes"],
+  "record-list": [
+    "a row that leaves a store in place leaves the selection too",
+    "reads a view, views and a selection in a store without a warning",
+  ],
   "reorder-list": [
     "a move keeps every row as it is when the app stores new objects",
     "follows items that a store changes in place",

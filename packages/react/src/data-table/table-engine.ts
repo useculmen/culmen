@@ -17,6 +17,7 @@ import {
   pageSizeAnnouncement,
   rowTotal,
   selectableRows,
+  setSort,
   sortAnnouncement,
   toggleColumn,
   toggleExpanded,
@@ -388,6 +389,9 @@ export function createTableEngine<T extends object>(
     },
     sort: act((key: string, details: ChangeDetails) =>
       request(details, () => table.getColumn(key)!.toggleSorting()),
+    ),
+    sortBy: act((sort: DataTableSort | null, details: ChangeDetails) =>
+      request(details, () => setSort(table, sort)),
     ),
     goTo: act((page: number, details: ChangeDetails) =>
       request(details, () => table.setPageIndex(page - 1)),

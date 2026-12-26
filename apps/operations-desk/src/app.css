@@ -26,10 +26,6 @@ body {
   white-space: nowrap;
 }
 
-.groups {
-  margin-block-start: calc(-1 * var(--culmen-space-1-5));
-}
-
 .scroll,
 .orders {
   box-sizing: border-box;
@@ -45,13 +41,7 @@ body {
 }
 
 .orders > :last-child {
-  flex: 1 0 18rem;
-  min-block-size: 0;
-}
-
-.filters {
-  flex: 1 1 16rem;
-  min-inline-size: 0;
+  flex: 1 0 min-content;
 }
 
 .record {

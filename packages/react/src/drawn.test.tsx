@@ -40,6 +40,7 @@ import { PromptEditor } from "./prompt-editor/prompt-editor.tsx";
 import { PivotTable } from "./pivot-table/pivot-table.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { ReorderList } from "./reorder-list/reorder-list.tsx";
+import { RecordList } from "./record-list/record-list.tsx";
 import { RequestForm } from "./request-form/request-form.tsx";
 import { RequestInbox } from "./request-inbox/request-inbox.tsx";
 import { RunTimeline } from "./run-timeline/run-timeline.tsx";
@@ -63,6 +64,7 @@ import "@culmen/css/document-editor.css";
 import "@culmen/css/message-feed.css";
 import "@culmen/css/message.css";
 import "@culmen/css/period-picker.css";
+import "@culmen/css/record-list.css";
 import "@culmen/css/virtual-list.css";
 import "@culmen/css/whiteboard.css";
 import "@culmen/tokens/theme.css";
@@ -279,6 +281,50 @@ test("DataTable draws only the row that changes or that a person selects", async
     host.querySelector<HTMLElement>('tbody input[type="checkbox"]')!.click(),
   );
   expect(timesDrawn(selected, "DataRow")).toEqual([1]);
+});
+
+test("DataTable draws each row once when its columns fold, and one when a person selects it", async () => {
+  host.style.inlineSize = "48rem";
+  const columns: typeof orderColumns = [...orderColumns, { key: "id", header: "Order" }];
+  const folding = columns.map((column) => ({ ...column, essential: column.key === "name" }));
+  const set = await show(orders(), (data) => (
+    <DataTable caption="Orders" data={data} columns={folding} getRowId={keyOf} selectable />
+  ));
+  const folded = await componentsDrawn(() => {
+    host.style.inlineSize = "22rem";
+  });
+  expect(host.querySelectorAll(".culmen-data-table__folded")).toHaveLength(10);
+  expect(timesDrawn(folded, "DataRow", "FoldedRow")).toEqual([10, 10]);
+  expect(timesDrawn(await set(orders()), "DataRow", "FoldedRow")).toEqual([0, 0]);
+  const selected = await componentsDrawn(() =>
+    host.querySelector<HTMLElement>('tbody input[type="checkbox"]')!.click(),
+  );
+  expect(timesDrawn(selected, "DataRow", "FoldedRow")).toEqual([1, 1]);
+});
+
+test("RecordList draws no row that a search leaves in place", async () => {
+  await show(orders(), (rows) => (
+    <RecordList
+      label="Orders"
+      rows={rows}
+      columns={orderColumns}
+      getRowId={keyOf}
+      searchKeys={["name"]}
+    >
+      {(table) => <DataTable {...table} />}
+    </RecordList>
+  ));
+  const field = host.querySelector<HTMLInputElement>('input[type="search"]')!;
+  const type = (text: string) =>
+    componentsDrawn(() => {
+      field.value = text;
+      field.dispatchEvent(new InputEvent("input", { bubbles: true }));
+    });
+  const everyRow = await type("o");
+  expect(everyRow).toContain("SearchBox");
+  expect(timesDrawn(everyRow, "DataRow")).toEqual([0]);
+  expect(timesDrawn(await type("order 1"), "DataRow")).toEqual([0]);
+  expect(host.querySelectorAll("tbody tr")).toHaveLength(1);
 });
 
 test("MessageFeed draws only the message that arrives or streams", async () => {

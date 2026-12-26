@@ -8,10 +8,12 @@ import {
   columnRun,
   dropIndex,
   fitWidth,
+  foldColumns,
   moveColumn,
   orderColumns,
   orderOf,
   shownWidth,
+  stepColumn,
   withWidth,
   type ArrangedColumn,
 } from "./index.ts";
@@ -124,4 +126,46 @@ test("a dragged header lands where it passed the middle of another", () => {
   expect(dropIndex(middles, 160, 0, run)).toBe(1);
   expect(dropIndex(middles, 900, 0, run)).toBe(2);
   expect(dropIndex(middles, 40, 2, run)).toBe(0);
+});
+
+const foldedKeys = ({ kept, folded }: { kept: { key: string }[]; folded: { key: string }[] }) => [
+  kept.map(({ key }) => key),
+  folded.map(({ key }) => key),
+];
+
+test("the first column and the essential ones stay, and the others fold in order", () => {
+  const shown = [
+    { key: "name" },
+    { key: "role" },
+    { key: "age", essential: true },
+    { key: "id", essential: false },
+  ];
+  expect(foldedKeys(foldColumns(shown))).toEqual([
+    ["name", "age"],
+    ["role", "id"],
+  ]);
+  expect(foldedKeys(foldColumns(shown.toReversed()))).toEqual([
+    ["id", "age"],
+    ["role", "name"],
+  ]);
+  expect(foldColumns([])).toEqual({ kept: [], folded: [] });
+});
+
+test("while columns are folded, a step goes to the nearest place that shows a change and keeps the column", () => {
+  const shown = [{ key: "name" }, { key: "role" }, { key: "age", essential: true }, { key: "id" }];
+  const order = orderOf(shown);
+  const step = (key: string, by: number) => stepColumn(shown, order, key, by, true);
+  expect(step("age", -1)).toEqual(["age", "name", "role", "id"]);
+  expect(step("age", 1)).toBeUndefined();
+  expect(step("name", 1)).toBeUndefined();
+  expect(step("name", -1)).toBeUndefined();
+
+  const alone = [{ key: "name", essential: true }, { key: "role" }, { key: "age" }];
+  expect(stepColumn(alone, orderOf(alone), "name", 1, true)).toEqual(["role", "name", "age"]);
+  expect(columnActions(alone, "name", {}, { move: true, resize: false, folds: true })).toEqual([
+    { id: "move-before", disabled: true },
+    { id: "move-after", disabled: false },
+  ]);
+  const only = [{ key: "name" }, { key: "role" }];
+  expect(columnActions(only, "name", {}, { move: true, resize: false, folds: true })).toEqual([]);
 });

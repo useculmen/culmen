@@ -32,7 +32,9 @@ import {
   pageSizeAnnouncement,
   rowTotal,
   selectableRows,
+  setSort,
   sortAnnouncement,
+  sortChoices,
   toggleColumn,
   toggleExpanded,
   type DataTableColumn,
@@ -63,6 +65,9 @@ import { createSpeaker } from "../speaker.ts";
 import { createColumnArrangement } from "./column-arrangement.ts";
 import { ColumnLabel, ColumnTools } from "./column-tools.tsx";
 import { ExportControl } from "../export-control.tsx";
+import { FoldedRow } from "./folded-row.tsx";
+import { createNarrow } from "./narrow.ts";
+import { SortBy } from "./sort-by.tsx";
 
 type DataTableSpecProps = SpecProps<typeof spec>;
 
@@ -350,11 +355,15 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     if (text === untrack(status)) announce(text, { level: "quiet" });
     else setStatus(text);
   };
-  const arrangement = createColumnArrangement(props, { columns, hidden, leading, say });
+  let root!: HTMLDivElement;
+  const folds = () => columns().some(({ essential }) => essential);
+  const narrow = createNarrow(() => root, folds);
+  const arrangement = createColumnArrangement(props, { columns, hidden, leading, narrow, say });
   const shownColumns = arrangement.shown;
+  const { kept, folded } = arrangement;
   const hasColumnTools = () => Boolean(props.columnMove || props.columnResize);
   const shownHeaders = createMemo(() =>
-    shownColumns().flatMap((entry) => {
+    kept().flatMap((entry) => {
       const header = state().headers.find(({ column }) => column.id === entry.key);
       return header ? [{ header, entry }] : [];
     }),
@@ -376,7 +385,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     props.onExpandedChange?.(next, details);
     if (!details.canceled) setOwnExpanded(next);
   };
-  const width = () => shownColumns().length + leading();
+  const width = () => kept().length + leading();
   const hasTotal = (entry: DataTableColumnProps<T>) =>
     entry.key in (props.totals ?? {}) || (!props.manual && entry.total !== undefined);
   const totalOf = (entry: DataTableColumnProps<T>) =>
@@ -385,8 +394,9 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       : props.manual
         ? undefined
         : entry.total?.(state().counted);
-  const firstTotal = createMemo(() => shownColumns().findIndex(hasTotal));
-  const labelled = () => Math.max(firstTotal(), 1);
+  const firstTotal = createMemo(() => kept().findIndex(hasTotal));
+  const foldedTotals = createMemo(() => folded().filter(hasTotal));
+  const labelled = () => (firstTotal() < 0 ? kept().length : Math.max(firstTotal(), 1));
   const selectedIds = createMemo(() => state().selection.ids);
 
   const [ownAllRows, setOwnAllRows] = createSignal(
@@ -401,7 +411,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     props.onAllRowsSelectedChange?.(all, details);
     if (details.canceled) return false;
     setOwnAllRows(all);
-    const count = all ? state().total : selectedIds().length;
+    const count = untrack(() => (all ? state().total : selectedIds().length));
     setStatus(t("dataTable.selectedCount", { count }));
     return true;
   };
@@ -411,12 +421,12 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     );
   const pageIds = () => table.getRowModel().flatRows.map((row) => row.id);
   const leaveAllRows = (left: readonly string[], details: ChangeDetails) => {
-    const kept = new Set([...selectedIds(), ...pageIds()]);
+    const ids = new Set([...selectedIds(), ...pageIds()]);
     if (!requestAllRows(false, details)) return;
     flush();
     if (allRows()) return;
-    for (const id of left) kept.delete(id);
-    selectIds(kept, details);
+    for (const id of left) ids.delete(id);
+    selectIds(ids, details);
   };
   const selectEveryRow = (details: ChangeDetails) => {
     if (props.manual) requestAllRows(true, details);
@@ -521,15 +531,36 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     return entry?.cell?.(applied.ownRow(row)) ?? String(value);
   };
 
+  const sortsByFold = () => folded().some(({ sortable }) => sortable);
+
   return (
     <div
       {...rest}
+      ref={[props.ref, (element) => (root = element)]}
       class={["culmen-data-table", props.class]}
+      data-folds={folds() ? "" : undefined}
+      data-narrow={narrow() ? "" : undefined}
       data-selectable={props.selectable ? "" : undefined}
     >
-      <Show when={toolbar() !== undefined || props.columnChoice || exportFormats().length > 0}>
+      <Show
+        when={
+          toolbar() !== undefined ||
+          props.columnChoice ||
+          exportFormats().length > 0 ||
+          sortsByFold()
+        }
+      >
         <div class="culmen-data-table__toolbar">
           <div class="culmen-data-table__tools">{toolbar()}</div>
+          <Show when={sortsByFold()}>
+            <SortBy
+              choice={sortChoices(arrangement.ordered(), shownColumns(), state().sort)}
+              onSort={(sort, event) => {
+                change(changeFrom("item-press", event), () => setSort(table, sort));
+                flush();
+              }}
+            />
+          </Show>
           <Show when={props.columnChoice}>
             <button
               {...columnMenu.trigger}
@@ -581,7 +612,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           density={props.density ?? "comfortable"}
           stickyHeader={props.stickyHeader ?? false}
           aria-busy={props.loading ? "true" : undefined}
-          data-resizable={props.columnResize ? "" : undefined}
+          data-resizable={arrangement.layout() ? "" : undefined}
           style={
             arrangement.layout()
               ? { "--culmen-data-table-width": arrangement.layout()!.table }
@@ -716,7 +747,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                         {() => (
                           <Table.Row class="culmen-data-table__skeleton-row" aria-hidden="true">
                             <Repeat count={leading()}>{() => <Table.Cell />}</Repeat>
-                            <For each={shownColumns()}>
+                            <For each={kept()}>
                               {(entry) => (
                                 <Table.Cell align={entry.align ?? "start"}>
                                   <Skeleton shape="text" />
@@ -800,7 +831,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                               />
                             </Table.Cell>
                           </Show>
-                          <For each={shownColumns()}>
+                          <For each={kept()}>
                             {(entry, index) => (
                               <Table.Cell
                                 align={entry.align ?? "start"}
@@ -829,6 +860,16 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                             )}
                           </For>
                         </Table.Row>
+                        <Show when={folded().length > 0}>
+                          <FoldedRow
+                            columns={folded()}
+                            width={width()}
+                            level={props.getSubRows ? row().depth + 1 : undefined}
+                            selected={checked() === true}
+                          >
+                            {(entry) => content(entry)}
+                          </FoldedRow>
+                        </Show>
                         <Show when={hasDetail()}>
                           <Table.Row id={detail} class="culmen-data-table__detail" hidden={!open()}>
                             <Table.Cell colspan={width()}>
@@ -845,24 +886,31 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
               </Table.Body>
             )}
           </For>
-          <Show when={firstTotal() >= 0 && state().rows.length > 0}>
+          <Show when={(firstTotal() >= 0 || foldedTotals().length > 0) && state().rows.length > 0}>
             <Table.Foot>
               <Table.Row class="culmen-data-table__totals">
                 <Table.Header scope="row" colspan={leading() + labelled()}>
                   {t("dataTable.total")}
                   <Show when={firstTotal() === 0}>
                     {" "}
-                    <span class="culmen-data-table__total-value">
-                      {totalOf(shownColumns()[0]!)}
-                    </span>
+                    <span class="culmen-data-table__total-value">{totalOf(kept()[0]!)}</span>
                   </Show>
                 </Table.Header>
-                <For each={shownColumns().slice(labelled())}>
+                <For each={kept().slice(labelled())}>
                   {(entry) => (
                     <Table.Cell align={entry.align ?? "start"}>{totalOf(entry)}</Table.Cell>
                   )}
                 </For>
               </Table.Row>
+              <Show when={foldedTotals().length > 0}>
+                <FoldedRow
+                  class="culmen-data-table__totals"
+                  columns={foldedTotals()}
+                  width={width()}
+                >
+                  {(entry) => totalOf(entry)}
+                </FoldedRow>
+              </Show>
             </Table.Foot>
           </Show>
         </Table.Root>

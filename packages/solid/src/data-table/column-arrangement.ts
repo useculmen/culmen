@@ -9,12 +9,16 @@ import {
   dragColumnHeader,
   dropSide,
   fitWidth,
+  foldColumns,
   headersAt,
+  keepColumnFocus,
+  keepsColumn,
   measuredWidth,
   moveColumn,
   orderColumns,
   orderOf,
   pressesHeader,
+  stepColumn,
   tableLayout,
   widthStep,
   widthsBefore,
@@ -22,7 +26,7 @@ import {
   type ColumnAction,
   type ColumnWidths,
 } from "@culmen/core/engines/columns";
-import { createMemo, createSignal, onCleanup, untrack, type Accessor } from "solid-js";
+import { createMemo, createSignal, flush, onCleanup, untrack, type Accessor } from "solid-js";
 import { changeFrom } from "../change.ts";
 import { useMessages } from "../locale/locale.tsx";
 import type { MenuAction } from "../menu/action-menu.tsx";
@@ -44,6 +48,7 @@ export function createColumnArrangement<T extends object>(
     columns: Accessor<readonly DataTableColumnProps<T>[]>;
     hidden: Accessor<readonly string[]>;
     leading: Accessor<number>;
+    narrow: Accessor<boolean>;
     say: (text: string) => void;
   },
 ) {
@@ -60,17 +65,21 @@ export function createColumnArrangement<T extends object>(
   const shown = createMemo(() =>
     ordered().filter((entry) => entry.hideable === false || !given.hidden().includes(entry.key)),
   );
+  const fold = createMemo(() =>
+    given.narrow() ? foldColumns(shown()) : { kept: shown(), folded: [] },
+  );
+  const kept = () => fold().kept;
+  const canResize = () => Boolean(props.columnResize) && !given.narrow();
   const widths = () => dragged() ?? props.columnWidths ?? ownWidths();
   const layout = createMemo(() =>
-    props.columnResize ? tableLayout(shown(), widths(), given.leading()) : null,
+    canResize() ? tableLayout(shown(), widths(), given.leading()) : null,
   );
-  const placeOf = (key: string) => shown().findIndex((column) => column.key === key);
+  const placeOf = (key: string) => kept().findIndex((column) => column.key === key);
 
   let stop: (() => void) | undefined;
   onCleanup(() => stop?.());
 
-  const move = (key: string, to: number, details: ChangeDetails) => {
-    const next = moveColumn(shown(), orderOf(ordered()), key, to);
+  const move = (next: string[] | undefined, details: ChangeDetails) => {
     if (!next) return undefined;
     props.onColumnOrderChange?.(next, details);
     if (details.canceled) return undefined;
@@ -87,12 +96,19 @@ export function createColumnArrangement<T extends object>(
 
   const act = (key: string, action: ColumnAction, button: HTMLElement) => {
     const at = placeOf(key);
-    const column = shown()[at];
+    const column = kept()[at];
     if (!column) return;
     const details = changeFrom("item-press");
     if (action === "move-before" || action === "move-after") {
-      const next = move(key, action === "move-before" ? at - 1 : at + 1, details);
+      const refocus = keepColumnFocus(button.closest<HTMLElement>(".culmen-data-table")!);
+      const step = action === "move-before" ? -1 : 1;
+      const next = move(
+        stepColumn(shown(), orderOf(ordered()), key, step, given.narrow()),
+        details,
+      );
       if (next) given.say(columnMovedText(orderColumns(shown(), next), key, t));
+      flush();
+      if (!button.isConnected) refocus();
       return;
     }
     const from = measuredWidth(button.closest("th")!);
@@ -105,6 +121,8 @@ export function createColumnArrangement<T extends object>(
   return {
     ordered,
     shown,
+    kept,
+    folded: () => fold().folded,
     widths,
     layout,
     resizing,
@@ -113,14 +131,14 @@ export function createColumnArrangement<T extends object>(
       return drag?.over === key ? drag.side : undefined;
     },
     isMoving: (key: string) => moving()?.key === key,
-    canResize: (key: string) =>
-      Boolean(props.columnResize) && shown()[placeOf(key)]?.resizable !== false,
+    canResize: (key: string) => canResize() && kept()[placeOf(key)]?.resizable !== false,
     optionsLabel: (header: string) => t("columns.optionsFor", { column: header }),
     items: (key: string, rtl = false): MenuAction[] =>
       columnMenuChoices(
         columnActions(shown(), key, widths(), {
           move: Boolean(props.columnMove),
-          resize: Boolean(props.columnResize),
+          resize: canResize(),
+          folds: given.narrow(),
         }),
         rtl,
       ).map(({ id, label, disabled }) => ({
@@ -131,7 +149,7 @@ export function createColumnArrangement<T extends object>(
       })),
     startMove: (key: string, header: HTMLElement, down: PointerEvent) => {
       if (!props.columnMove || stop || !pressesHeader(header, down)) return;
-      const run = columnRun(shown(), key);
+      const run = columnRun(kept(), key);
       if (!run || run.first === run.last) return;
       const at = placeOf(key);
       stop = dragColumnHeader(header, down, {
@@ -144,13 +162,16 @@ export function createColumnArrangement<T extends object>(
         onOver: (to) =>
           setMoving({
             key,
-            over: to === null ? null : (shown()[to]?.key ?? null),
+            over: to === null ? null : (kept()[to]?.key ?? null),
             side: dropSide(at, to ?? at),
           }),
         onEnd: (to, event) => {
           stop = undefined;
           setMoving(null);
-          if (to !== null) move(key, to, changeFrom("drag", event));
+          if (to === null) return;
+          const next = moveColumn(kept(), orderOf(ordered()), key, to);
+          if (next && (!given.narrow() || keepsColumn(shown(), next, key)))
+            move(next, changeFrom("drag", event));
         },
       });
     },

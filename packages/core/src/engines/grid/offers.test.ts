@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import type { ActionContext } from "../bridge/offers.ts";
 import { createStagedChanges, type ProposedChange } from "../operate/index.ts";
 import { createMemoryRows } from "./memory.ts";
-import { offerGrid } from "./offers.ts";
+import { offerGrid, type GridOffer } from "./offers.ts";
 import { writeToRows } from "./staged-cells.ts";
 import type { GridColumn, GridView } from "./view.ts";
 
@@ -20,7 +20,12 @@ const columns: GridColumn<Task>[] = [
   { key: "team", header: "Team", options: ["Core", "Docs"], editable: true },
 ];
 
-const setUp = () => {
+type TaskView = Pick<GridView, "filters" | "sorts" | "groupBy"> & { query?: string; page?: number };
+
+const setUp = (
+  first: Partial<TaskView> = {},
+  over: Partial<Pick<GridOffer<Task, TaskView>, "filtersOf" | "changeView">> = {},
+) => {
   const source = createMemoryRows<Task>({
     rows: [
       { id: "a", title: "One", points: 1, team: "Core" },
@@ -30,10 +35,11 @@ const setUp = () => {
     getRowId: ({ id }) => id,
   });
   const staged = createStagedChanges({ write: writeToRows(source) });
-  let view: Pick<GridView, "filters" | "sorts" | "groupBy"> = {
+  let view: TaskView = {
     filters: [],
     sorts: [],
     groupBy: null,
+    ...first,
   };
   const actions = offerGrid({
     source,
@@ -47,6 +53,7 @@ const setUp = () => {
         view = next;
       },
     },
+    ...over,
   });
   const by = { kind: "agent", id: "planner" } as const;
   const context: ActionContext = {
@@ -61,7 +68,7 @@ const setUp = () => {
   };
   const run = async (name: string, inputs: Record<string, unknown>) =>
     actions[name]!.run(inputs, context);
-  return { actions, run, staged, source };
+  return { actions, run, staged, source, view: () => view };
 };
 
 test("names the columns an agent can sort, filter and edit", () => {
@@ -116,4 +123,35 @@ test("refuses a filter without its values", async () => {
   await expect(
     setUp().run("filter", { filters: [{ key: "points", operator: "between", values: ["1"] }] }),
   ).rejects.toThrow("points");
+});
+
+test("reads and counts what the app says a view shows, and changes a view as the app does", async () => {
+  const { run, view } = setUp(
+    { query: "o", page: 3 },
+    {
+      filtersOf: ({ query = "", filters }) => [
+        ...filters,
+        { key: "title", operator: "contains", values: [query] },
+      ],
+      changeView: (last, patch) => ({ ...last, ...patch, page: 1 }),
+    },
+  );
+  expect(await run("readRows", { limit: 5 })).toMatchObject({
+    total: 2,
+    query: "o",
+    filters: [],
+    rows: [{ title: "One" }, { title: "Two" }],
+  });
+  const docs = { key: "team", operator: "is", values: ["Docs"] };
+  expect(await run("filter", { filters: [docs] })).toEqual({ total: 1 });
+  expect(view()).toMatchObject({ query: "o", page: 1, filters: [docs] });
+});
+
+test("says nothing of a query that the app does not apply, or that is empty", async () => {
+  expect(await setUp({ query: "o" }).run("readRows", { limit: 1 })).not.toHaveProperty("query");
+  expect(
+    await setUp({ query: " " }, { filtersOf: ({ filters }) => filters }).run("readRows", {
+      limit: 1,
+    }),
+  ).not.toHaveProperty("query");
 });

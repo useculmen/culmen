@@ -16,9 +16,11 @@ import { userEvent } from "vitest/browser";
 import { DataTable, type DataTableProps } from "./data-table.tsx";
 
 const sumOfAges = (people: readonly Person[]) => people.reduce((sum, { age }) => sum + age, 0);
-const totalled = dataTableFixture.columns.map((column) =>
-  column.key === "age" ? { ...column, total: sumOfAges } : column,
-);
+const summed = (columns: DataTableProps<Person>["columns"], totals: boolean | undefined) =>
+  totals
+    ? columns.map((column) => (column.key === "age" ? { ...column, total: sumOfAges } : column))
+    : columns;
+const totalled = summed(dataTableFixture.columns, true);
 
 const drawn = (columns: DataTableProps<Person>["columns"], onDraw: (() => void) | undefined) =>
   onDraw
@@ -31,8 +33,29 @@ const drawn = (columns: DataTableProps<Person>["columns"], onDraw: (() => void) 
       }))
     : columns;
 
+const editing = (columns: DataTableProps<Person>["columns"], key: string | undefined) =>
+  columns.map((column) =>
+    column.key === key
+      ? {
+          ...column,
+          cell: (person: Person) => (
+            <input aria-label={`${column.header} of ${person.name}`} value={person.role} />
+          ),
+        }
+      : column,
+  );
+
 describeDataTable((props, container) => {
-  const rest = omit(props, "people", "expandable", "nested", "totals", "columns", "onDraw");
+  const rest = omit(
+    props,
+    "people",
+    "expandable",
+    "nested",
+    "totals",
+    "columns",
+    "onDraw",
+    "editable",
+  );
   const dispose = render(
     () => (
       <DataTable
@@ -40,7 +63,7 @@ describeDataTable((props, container) => {
         caption={dataTableFixture.caption}
         data={props.people ?? (props.nested ? dataTableFixture.nested : dataTableFixture.people)}
         columns={drawn(
-          props.columns ?? (props.totals ? totalled : dataTableFixture.columns),
+          editing(summed(props.columns ?? dataTableFixture.columns, props.totals), props.editable),
           props.onDraw,
         )}
         getRowId={(person) => person.id}

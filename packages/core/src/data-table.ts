@@ -109,6 +109,7 @@ export interface DataTableColumn<T extends object> {
   minWidth?: number;
   resizable?: boolean;
   movable?: boolean;
+  essential?: boolean;
   value?: (row: T) => unknown;
   exportValue?: false | ((row: T) => ExportValue);
 }
@@ -189,6 +190,39 @@ export const ariaSort = (sorted: false | "asc" | "desc") =>
 export function currentSort<T extends object>(table: DataTable<T>): DataTableSort | null {
   return toSort(table.atoms.sorting.get());
 }
+
+export const setSort = <T extends object>(table: DataTable<T>, sort: DataTableSort | null) =>
+  table.setSorting(toSorting(sort));
+
+const sortValue = ({ key, direction }: DataTableSort) => `${direction} ${key}`;
+
+export const sortOfValue = (value: string): DataTableSort | null => {
+  const [direction] = value.split(" ", 1);
+  return direction
+    ? { key: value.slice(direction.length + 1), direction: direction as SortDirection }
+    : null;
+};
+
+export const sortChoices = (
+  columns: readonly { key: string; header: string; sortable?: boolean }[],
+  shown: readonly { key: string }[],
+  sort: DataTableSort | null,
+) => {
+  const keys = new Set(shown.map(({ key }) => key));
+  const offered = columns.filter(
+    ({ key, sortable }) => key === sort?.key || (sortable && keys.has(key)),
+  );
+  return {
+    value: sort && offered.some(({ key }) => key === sort.key) ? sortValue(sort) : "",
+    choices: offered.flatMap(({ key, header }) =>
+      (["ascending", "descending"] as const).map((direction) => ({
+        value: sortValue({ key, direction }),
+        label: `dataTable.${direction}` as const,
+        column: header,
+      })),
+    ),
+  };
+};
 
 export const sortAnnouncement = (header: string, sort: DataTableSort | null) =>
   sort ? `Sorted by ${header}, ${sort.direction}` : "Sort removed";

@@ -1,14 +1,14 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/data-table";
 import { propCases, type ChangeDetails, type SpecProps } from "@culmen/core";
-import type { DataTableColumn } from "@culmen/core/data-table";
+import type { DataTableColumn, DataTableSort } from "@culmen/core/data-table";
 import type { ExportFormat, ExportRequest, ExportRowsOf } from "@culmen/core/engines/export";
 import { openZip } from "@culmen/core/engines/zip";
 import type { FilterRule } from "@culmen/core/filter";
 import { renderMarkup } from "./markup.ts";
 import { expectNoAxeViolations, settle, shape } from "./overlay.ts";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 
 export interface Person {
   id: string;
@@ -86,6 +86,10 @@ export interface DataTableContract extends SpecProps<typeof spec> {
   manual?: boolean;
   rowCount?: number;
   defaultAllRowsSelected?: boolean;
+  defaultSort?: DataTableSort;
+  onSortChange?: (sort: DataTableSort | null, details: ChangeDetails) => void;
+  editable?: string;
+  defaultHiddenColumns?: readonly string[];
 }
 
 export type Render = (props: DataTableContract, container: HTMLElement) => () => void;
@@ -226,6 +230,44 @@ const sheetRows = async ({ file }: { file: Blob }) => {
     ...[...row.children].map((cell) => cell.textContent),
   ]);
 };
+const phoneColumns: readonly DataTableColumn<Person>[] = [
+  { key: "name", header: "Name", sortable: true },
+  { key: "role", header: "Role", sortable: true },
+  { key: "age", header: "Age", sortable: true, align: "end", essential: true },
+  { key: "id", header: "Reference" },
+];
+const phone = "inline-size: 22rem";
+const foldedRows = (root: HTMLElement) => [
+  ...root.querySelectorAll<HTMLTableRowElement>("tbody .culmen-data-table__folded"),
+];
+const fieldsOf = (row: Element) =>
+  [...row.querySelectorAll("dt")].map((term) => [
+    term.textContent,
+    term.nextElementSibling!.textContent,
+  ]);
+const records = (root: HTMLElement) =>
+  [...root.querySelectorAll("tbody tr:has(+ .culmen-data-table__folded)")].map(
+    (row) =>
+      row.querySelector("td:not(:has(> input), .culmen-data-table__expand-column)")!.textContent,
+  );
+const isNarrow = (root: HTMLElement) => root.hasAttribute("data-narrow");
+const resizeTo = async (root: HTMLElement, width: string) => {
+  const wasNarrow = isNarrow(root);
+  root.parentElement!.style.inlineSize = width;
+  await expect.poll(() => isNarrow(root)).toBe(!wasNarrow);
+  await settle();
+};
+const scrollsSideways = (root: HTMLElement) => {
+  const frame = part(root, "scroll")!;
+  return frame.scrollWidth > frame.clientWidth;
+};
+const textStart = (element: Element) => {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  return range.getBoundingClientRect().left;
+};
+const sortField = (root: HTMLElement) => part(root, "sort-by")?.querySelector("select") ?? null;
+
 const topLevel = (root: Element) => [...root.children].map((child) => child.classList[0]);
 
 export function describeDataTable(render: Render, { scripted = true } = {}) {
@@ -1099,7 +1141,7 @@ export function describeDataTable(render: Render, { scripted = true } = {}) {
         groupBy: "role",
         people: dataTableFixture.nested[0]!.reports!,
       });
-      await userEvent.click(part(grouped, "export")!);
+      part(grouped, "export")!.click();
       expect(await sheetRows(await saves.last(2))).toEqual([
         [0, "Name", "Role", "Age"],
         [0, "Manager"],
@@ -1227,6 +1269,427 @@ export function describeDataTable(render: Render, { scripted = true } = {}) {
       expect(part(root, "export-status")).toBeNull();
       expect(document.activeElement).toBe(part(root, "export"));
       expect(saves.saved).toEqual([]);
+    });
+  });
+
+  describe.runIf(scripted)("DataTable on a phone", () => {
+    const columns = phoneColumns;
+
+    test("folds the other columns into a row under each record, and fits", async () => {
+      const root = await mount({ columns }, phone);
+      expect(isNarrow(root)).toBe(true);
+      expect(headers(root)).toEqual(["Name", "Age"]);
+      expect(records(root)).toEqual(["Ada Lovelace", "Grace Hopper", "Alan Turing"]);
+      const [first, ...others] = foldedRows(root);
+      expect(others).toHaveLength(2);
+      expect(fieldsOf(first!)).toEqual([
+        ["Role", "Engineer"],
+        ["Reference", "ada"],
+      ]);
+      expect(first!.cells).toHaveLength(1);
+      expect(first!.cells[0]!.colSpan).toBe(2);
+      expect(first!.querySelector("dl")!.className).toBe(
+        "culmen-description-list culmen-data-table__fields",
+      );
+      expect(scrollsSideways(root)).toBe(false);
+    });
+
+    test.each(["light", "dark"])("passes axe with folded rows in %s mode", async (mode) => {
+      document.body.dataset.mode = mode;
+      const root = await mount(
+        { columns, selectable: true, defaultSelection: ["ada"], columnChoice: true },
+        phone,
+      );
+      expect(foldedRows(root)).toHaveLength(3);
+      await expectNoAxeViolations();
+    });
+
+    test("without an essential column, watches nothing and folds nothing", async () => {
+      const Observer = ResizeObserver;
+      const watched: Element[] = [];
+      vi.stubGlobal(
+        "ResizeObserver",
+        class extends Observer {
+          override observe(target: Element, options?: ResizeObserverOptions) {
+            watched.push(target);
+            super.observe(target, options);
+          }
+        },
+      );
+      onTestFinished(() => void vi.unstubAllGlobals());
+      const root = await mount({}, phone);
+      expect(watched).not.toContain(root);
+      expect(isNarrow(root)).toBe(false);
+      expect(foldedRows(root)).toEqual([]);
+      const essential = await mount({ columns }, phone);
+      expect(watched).toContain(essential);
+    });
+
+    test("keeps every column in a table that is wide enough", async () => {
+      const root = await mount({ columns }, "inline-size: 48rem");
+      expect(isNarrow(root)).toBe(false);
+      expect(headers(root)).toEqual(["Name", "Role", "Age", "Reference"]);
+      expect(sortField(root)).toBe(null);
+      root.style.setProperty("--culmen-data-table-breakpoint", "50rem");
+      root.parentElement!.style.inlineSize = "47rem";
+      await expect.poll(() => isNarrow(root)).toBe(true);
+    });
+
+    test("selects a record with its folded row, and counts it once", async () => {
+      const root = await mount({ columns, selectable: true }, phone);
+      const [all, first] = root.querySelectorAll<HTMLInputElement>(".culmen-data-table__select");
+      expect(root.querySelectorAll(".culmen-data-table__select")).toHaveLength(4);
+      expect(foldedRows(root)[0]!.cells[0]!.colSpan).toBe(3);
+      await userEvent.click(first!);
+      await settle();
+      expect(all!.indeterminate).toBe(true);
+      expect(foldedRows(root).map((row) => row.hasAttribute("data-selected"))).toEqual([
+        true,
+        false,
+        false,
+      ]);
+      await userEvent.click(all!);
+      await settle();
+      expect(part(root, "count")!.textContent).toBe("3 of 5 rows selected");
+      expect(all!.indeterminate).toBe(false);
+      expect(root.querySelectorAll("[aria-rowcount], [aria-rowindex]")).toHaveLength(0);
+      const [name] = root.querySelectorAll("tbody td:nth-child(2)");
+      expect(textStart(root.querySelector("dt")!)).toBeCloseTo(textStart(name!), 0);
+    });
+
+    test("puts a row's detail after its folded row", async () => {
+      const root = await mount({ columns, expandable: true, selectable: true }, phone);
+      const button = root.querySelector<HTMLButtonElement>(".culmen-data-table__expand")!;
+      await userEvent.click(button);
+      await settle();
+      const detail = document.getElementById(button.getAttribute("aria-controls")!)!;
+      expect(detail.previousElementSibling).toBe(foldedRows(root)[0]);
+      expect(detail.querySelector("td")!.colSpan).toBe(4);
+      expect(scrollsSideways(root)).toBe(false);
+      await expectNoAxeViolations();
+    });
+
+    test("indents the folded fields of three levels with their rows", async () => {
+      const root = await mount({ columns, nested: true, selectable: true }, phone);
+      await openAll(root, "Ada", "Grace");
+      const lefts = (selector: string) =>
+        [...root.querySelectorAll(selector)].map((element) =>
+          Math.round(element.getBoundingClientRect().left),
+        );
+      const starts = lefts(".culmen-data-table__branch-content");
+      expect(starts).toHaveLength(5);
+      expect(new Set(starts).size).toBe(3);
+      expect(lefts("dl > :first-child > dt")).toEqual(starts);
+      expect(scrollsSideways(root)).toBe(false);
+      await expectNoAxeViolations();
+    });
+
+    test("groups span only the columns that stay", async () => {
+      const root = await mount({ columns, groupBy: "role" }, phone);
+      const group = root.querySelector<HTMLTableCellElement>('th[scope="rowgroup"]')!;
+      expect(group.colSpan).toBe(2);
+      expect(group.textContent).toBe("Engineer1");
+    });
+
+    test("empty and placeholder rows span only the columns that stay", async () => {
+      const empty = await mount({ columns, people: [] }, phone);
+      expect(part(empty, "empty")!.getAttribute("colspan")).toBe("2");
+      const loading = await mount({ columns, people: [], loading: true }, phone);
+      expect(part(loading, "skeleton-row")!.children).toHaveLength(2);
+      expect(foldedRows(loading)).toEqual([]);
+    });
+
+    test("totals a column that stays in its place", async () => {
+      const root = await mount({ columns, totals: true, selectable: true }, phone);
+      expect([...root.querySelectorAll("tfoot tr")].map((row) => row.textContent)).toEqual([
+        "Total335",
+      ]);
+    });
+
+    test("totals the columns that fold in a row of their own", async () => {
+      const essential = columns.map((column) => ({ ...column, essential: column.key === "role" }));
+      const root = await mount({ columns: essential, totals: true, selectable: true }, phone);
+      const [row, folded, ...others] = root.querySelectorAll<HTMLTableRowElement>("tfoot tr");
+      expect(others).toEqual([]);
+      expect(row!.textContent).toBe("Total");
+      expect(row!.cells[0]!.colSpan).toBe(3);
+      expect(fieldsOf(folded!)).toEqual([["Age", "335"]]);
+      expect(folded!.cells[0]!.colSpan).toBe(3);
+      await expectNoAxeViolations();
+    });
+
+    test("sorts by a folded column from a field in the toolbar", async () => {
+      const onSortChange = vi.fn();
+      const defaultSort = { key: "age", direction: "descending" } as const;
+      const root = await mount({ columns, defaultSort, onSortChange }, phone);
+      const field = sortField(root)!;
+      expect(part(root, "sort-by")!.firstChild!.textContent).toBe("Sort by");
+      expect([...field.options].map((option) => option.textContent)).toEqual([
+        "None",
+        "Name, ascending",
+        "Name, descending",
+        "Role, ascending",
+        "Role, descending",
+        "Age, ascending",
+        "Age, descending",
+      ]);
+      expect(field.selectedOptions[0]!.textContent).toBe("Age, descending");
+      await userEvent.selectOptions(field, "Role, ascending");
+      await settle();
+      expect(records(root)).toEqual(["Grace Hopper", "Ada Lovelace", "Katherine Johnson"]);
+      expect(onSortChange.mock.lastCall![0]).toEqual({ key: "role", direction: "ascending" });
+      expect(onSortChange.mock.lastCall![1].reason).toBe("item-press");
+      expect(statusText(root)).toBe("Sorted by Role, ascending");
+      await userEvent.click(tool(root, "Name", "sort"));
+      await settle();
+      expect(field.selectedOptions[0]!.textContent).toBe("Name, ascending");
+      await userEvent.selectOptions(field, "None");
+      await settle();
+      expect(records(root)).toEqual(["Ada Lovelace", "Grace Hopper", "Alan Turing"]);
+    });
+
+    test("the Sort by field shows a sort that the app refuses to change", async () => {
+      const root = await mount(
+        {
+          columns,
+          onSortChange: (_: DataTableSort | null, details: ChangeDetails) => details.cancel(),
+        },
+        phone,
+      );
+      await userEvent.selectOptions(sortField(root)!, "Role, ascending");
+      await settle();
+      expect(sortField(root)!.selectedOptions[0]!.textContent).toBe("None");
+    });
+
+    test("offers no Sort by field when every sortable column stays", async () => {
+      const fixed = columns.map((column) =>
+        column.key === "role" ? { ...column, sortable: false } : column,
+      );
+      const root = await mount({ columns: fixed }, phone);
+      expect(foldedRows(root)).toHaveLength(3);
+      expect(part(root, "toolbar")).toBe(null);
+    });
+
+    test("hides a folded column from the column menu", async () => {
+      const root = await mount({ columns, columnChoice: true }, phone);
+      await userEvent.click(part(root, "columns")!);
+      await expect.poll(columnItems).toEqual(["Name", "Role", "Age", "Reference"]);
+      await userEvent.click(
+        [...document.querySelectorAll('[role="menuitemcheckbox"]')].find(
+          (item) => item.textContent === "Role",
+        )!,
+      );
+      await settle();
+      expect(fieldsOf(foldedRows(root)[0]!)).toEqual([["Reference", "ada"]]);
+      expect(sortField(root)).toBe(null);
+      expect(headers(root)).toEqual(["Name", "Age"]);
+    });
+
+    test("a column moved to the first place stays, and the one it replaces folds", async () => {
+      const onColumnOrderChange = vi.fn();
+      const root = await mount({ columns, columnMove: true, onColumnOrderChange }, phone);
+      expect(tool(root, "Name", "column-options")).toBe(null);
+      await userEvent.click(tool(root, "Age", "column-options"));
+      await expect.poll(() => menuItem("Move left")).toBeDefined();
+      expect(menuItem("Move right")!.getAttribute("aria-disabled")).toBe("true");
+      await userEvent.click(menuItem("Move left")!);
+      await settle();
+      expect(onColumnOrderChange.mock.lastCall![0]).toEqual(["age", "name", "role", "id"]);
+      expect(headers(root)).toEqual(["Age"]);
+      expect(records(root)).toEqual(["36", "85", "41"]);
+      expect(fieldsOf(foldedRows(root)[0]!)).toEqual([
+        ["Name", "Ada Lovelace"],
+        ["Role", "Engineer"],
+        ["Reference", "ada"],
+      ]);
+      expect(statusText(root)).toBe("Age moved to column 1 of 4");
+      await expect.poll(() => document.activeElement).toBe(tool(root, "Age", "column-options"));
+    });
+
+    test("moves the only column that stays among all the shown ones", async () => {
+      const essential = columns.map((column) => ({ ...column, essential: column.key === "name" }));
+      const onColumnOrderChange = vi.fn();
+      const root = await mount(
+        { columns: essential, columnMove: true, onColumnOrderChange },
+        phone,
+      );
+      await choose(root, "Name", "Move right");
+      expect(onColumnOrderChange.mock.lastCall![0]).toEqual(["role", "name", "age", "id"]);
+      expect(headers(root)).toEqual(["Role", "Name"]);
+      expect(statusText(root)).toBe("Name moved to column 2 of 4");
+      await choose(root, "Name", "Move left");
+      expect(headers(root)).toEqual(["Name"]);
+    });
+
+    test("offers no options button when the only column that stays could only fold", async () => {
+      const root = await mount({ columns, columnMove: true, defaultHiddenColumns: ["age"] }, phone);
+      expect(headers(root)).toEqual(["Name"]);
+      expect(part(root, "column-options")).toBe(null);
+    });
+
+    test("does not drop a header where it would fold", async () => {
+      const onColumnOrderChange = vi.fn();
+      const root = await mount({ columns, columnMove: true, onColumnOrderChange }, phone);
+      await dragOnto(header(root, "Name"), header(root, "Age"), 4);
+      expect(onColumnOrderChange).not.toHaveBeenCalled();
+      expect(headers(root)).toEqual(["Name", "Age"]);
+    });
+
+    test("drags a header among the columns that stay", async () => {
+      const essential = columns.map((column) => ({ ...column, essential: column.key !== "role" }));
+      const onColumnOrderChange = vi.fn();
+      const root = await mount(
+        { columns: essential, columnMove: true, onColumnOrderChange },
+        phone,
+      );
+      expect(headers(root)).toEqual(["Name", "Age", "Reference"]);
+      await dragOnto(header(root, "Reference"), header(root, "Age"), 4);
+      expect(onColumnOrderChange.mock.lastCall![0]).toEqual(["name", "role", "id", "age"]);
+      expect(headers(root)).toEqual(["Name", "Reference", "Age"]);
+    });
+
+    test("gives no widths and no edges while columns are folded", async () => {
+      const root = await mount({ columns, columnResize: true }, phone);
+      expect(root.querySelector("colgroup")).toBe(null);
+      expect(part(root, "resize")).toBe(null);
+      expect(part(root, "column-options")).toBe(null);
+      expect(part(root, "table")!.hasAttribute("data-resizable")).toBe(false);
+      await resizeTo(root, "48rem");
+      expect(root.querySelectorAll("col")).toHaveLength(4);
+      expect(root.querySelectorAll(".culmen-data-table__resize")).toHaveLength(4);
+    });
+
+    test("exports every shown column, also the folded ones", async () => {
+      const onExport = vi.fn((_: ExportRequest, details: ChangeDetails) => details.cancel());
+      const root = await mount({ columns, exportFormats: ["csv"], onExport }, phone);
+      await userEvent.click(part(root, "export")!);
+      await expect.poll(() => onExport.mock.calls).toHaveLength(1);
+      expect(onExport.mock.lastCall![0].columns).toEqual(["name", "role", "age", "id"]);
+    });
+
+    test("breaks a long word instead of scrolling sideways", async () => {
+      const long = `${"a".repeat(40)}@${"b".repeat(27)}.com`;
+      const people = [{ id: long, name: long, role: long, age: 36 }];
+      const root = await mount({ columns, people, selectable: true, columnChoice: true }, phone);
+      expect(scrollsSideways(root)).toBe(false);
+      const edge = right(part(root, "scroll")!);
+      for (const text of root.querySelectorAll("dd, dt"))
+        expect(right(text)).toBeLessThanOrEqual(edge);
+    });
+
+    test("keeps a value on one line also where its column folds", async () => {
+      const nowrap = columns.map((column) =>
+        column.key === "role" ? { ...column, nowrap: true } : column,
+      );
+      const role = "Principal engineer of the flight planning and research team";
+      const people = [{ id: "a", name: "Ada Lovelace", role, age: 36 }];
+      const root = await mount({ columns: nowrap, people, selectable: true }, "inline-size: 320px");
+      const [value, other] = foldedRows(root)[0]!.querySelectorAll("dd");
+      expect(value!.parentElement!.hasAttribute("data-nowrap")).toBe(true);
+      expect(other!.parentElement!.hasAttribute("data-nowrap")).toBe(false);
+      expect(getComputedStyle(value!).whiteSpace).toBe("nowrap");
+      const host = root.parentElement!;
+      expect(host.scrollWidth).toBe(host.clientWidth);
+      expect(scrollsSideways(root)).toBe(true);
+    });
+
+    test.each(["display: flex", "display: inline-block", "display: grid; justify-content: start"])(
+      "unfolds again when a parent with %s grows",
+      async (display) => {
+        const { innerWidth, innerHeight } = window;
+        onTestFinished(() => page.viewport(innerWidth, innerHeight));
+        await page.viewport(1024, innerHeight);
+        const outer = document.body.appendChild(document.createElement("div"));
+        onTestFinished(() => outer.remove());
+        const root = await mount({ columns }, `${display}; inline-size: 48rem`);
+        outer.append(root.parentElement!);
+        expect(isNarrow(root)).toBe(false);
+        await resizeTo(root, "22rem");
+        await resizeTo(root, "48rem");
+        expect(headers(root)).toEqual(["Name", "Role", "Age", "Reference"]);
+        expect(root.offsetWidth).toBe(root.parentElement!.offsetWidth);
+      },
+    );
+
+    test("settles in a parent as wide as its content", async () => {
+      const wide = [
+        { key: "id", header: "Id", essential: true },
+        { key: "role", header: "Note" },
+      ];
+      const people = [{ id: "a", name: "Ada", role: "n".repeat(65), age: 36 }];
+      const changes: boolean[] = [];
+      const seen = new MutationObserver((mutations) => {
+        for (const { target } of mutations) changes.push(isNarrow(target as HTMLElement));
+      });
+      seen.observe(document.body, { subtree: true, attributeFilter: ["data-narrow"] });
+      onTestFinished(() => seen.disconnect());
+      await mount({ columns: wide, people }, "inline-size: max-content");
+      for (let count = 0; count < 20; count += 1)
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      expect(changes.length).toBeLessThanOrEqual(3);
+    });
+
+    test("still scrolls when the essential columns are too wide", async () => {
+      const wide = columns.map((column) => ({
+        ...column,
+        header: `${column.header} of the person in the team`,
+        essential: true,
+        nowrap: true,
+      }));
+      const people = [{ id: "a", name: "Ada Lovelace", role: "Principal engineer", age: 36 }];
+      const root = await mount({ columns: wide, people }, phone);
+      expect(foldedRows(root)).toEqual([]);
+      expect(scrollsSideways(root)).toBe(true);
+      expect(part(root, "scroll")!.tabIndex).toBe(0);
+    });
+
+    test("keeps the focus and the element of a control that stays across the breakpoint", async () => {
+      const root = await mount(
+        { columns, selectable: true, expandable: true },
+        "inline-size: 48rem",
+      );
+      for (const find of [
+        () => root.querySelector<HTMLElement>("tbody .culmen-data-table__select")!,
+        () => root.querySelector<HTMLElement>(".culmen-data-table__expand")!,
+        () => tool(root, "Age", "sort"),
+      ]) {
+        const control = find();
+        control.focus();
+        await resizeTo(root, "22rem");
+        expect(document.activeElement).toBe(control);
+        await resizeTo(root, "48rem");
+        expect(document.activeElement).toBe(control);
+      }
+    });
+
+    test("moves the focus with a control that folds, and back", async () => {
+      const root = await mount({ columns, editable: "role" }, "inline-size: 48rem");
+      const field = () =>
+        root.querySelector<HTMLInputElement>('input[aria-label="Role of Grace Hopper"]')!;
+      field().focus();
+      await resizeTo(root, "22rem");
+      expect(field().closest("dl")).not.toBe(null);
+      expect(document.activeElement).toBe(field());
+      await resizeTo(root, "48rem");
+      expect(field().closest("dl")).toBe(null);
+      expect(document.activeElement).toBe(field());
+    });
+
+    test("moves the focus from a folded header to the Sort by field, and back", async () => {
+      const root = await mount({ columns }, "inline-size: 48rem");
+      await userEvent.click(tool(root, "Role", "sort"));
+      await resizeTo(root, "22rem");
+      expect(document.activeElement).toBe(sortField(root));
+      await resizeTo(root, "48rem");
+      expect(document.activeElement).toBe(tool(root, "Role", "sort"));
+    });
+
+    test("leaves a focus outside the table alone", async () => {
+      const root = await mount({ columns }, "inline-size: 48rem");
+      const outside = document.body.appendChild(document.createElement("button"));
+      outside.focus();
+      await resizeTo(root, "22rem");
+      expect(document.activeElement).toBe(outside);
     });
   });
 

@@ -123,3 +123,4 @@ export * from "./field-list.ts";
 export * from "./date-time-field.ts";
 export * from "./tree-select.ts";
 export * from "./tree.ts";
+export * from "./record-list.ts";

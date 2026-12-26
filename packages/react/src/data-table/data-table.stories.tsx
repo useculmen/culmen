@@ -361,3 +361,95 @@ export const FilteredRows: Story = {
     </div>
   ),
 };
+
+interface Member {
+  id: string;
+  name: string;
+  email: string;
+  team: string;
+  joined: string;
+  status: string;
+  seat: number;
+}
+
+const members: Member[] = [
+  {
+    id: "ada",
+    name: "Ada Lovelace",
+    email: "ada@northwind.example",
+    team: "Research",
+    joined: "2026-03-01",
+    status: "Active",
+    seat: 24,
+  },
+  {
+    id: "grace",
+    name: "Grace Hopper",
+    email: "grace@northwind.example",
+    team: "Platform",
+    joined: "2026-01-14",
+    status: "Active",
+    seat: 24,
+  },
+  {
+    id: "katherine",
+    name: "Katherine Johnson",
+    email: "katherine.johnson@northwind.example",
+    team: "Flight planning",
+    joined: "2026-04-22",
+    status: "Invited",
+    seat: 0,
+  },
+  {
+    id: "alan",
+    name: "Alan Turing",
+    email: "alan@northwind.example",
+    team: "Research",
+    joined: "2026-02-09",
+    status: "Suspended",
+    seat: 12,
+  },
+];
+
+const memberStatuses: Record<string, BadgeVariant> = {
+  Active: "success",
+  Invited: "accent",
+  Suspended: "warning",
+};
+
+export const FoldsOnPhones: Story = {
+  parameters: { screenshot: { width: 960, height: 480 }, phoneHeight: 896 },
+  render: () => (
+    <div style={{ inlineSize: "56rem", maxInlineSize: "100%" }}>
+      <DataTable
+        caption="Workspace members"
+        data={members}
+        getRowId={(member) => member.id}
+        defaultSelection={["grace"]}
+        selectable
+        columnChoice
+        columns={[
+          { key: "name", header: "Name", sortable: true },
+          { key: "email", header: "Email" },
+          { key: "team", header: "Team", sortable: true },
+          { key: "joined", header: "Joined", type: "date", nowrap: true, sortable: true },
+          {
+            key: "status",
+            header: "Status",
+            essential: true,
+            cell: (member) => (
+              <Badge variant={memberStatuses[member.status]!}>{member.status}</Badge>
+            ),
+          },
+          {
+            key: "seat",
+            header: "Monthly cost",
+            align: "end",
+            cell: ({ seat }) => money.format(seat),
+            total: (rows) => money.format(rows.reduce((sum, { seat }) => sum + seat, 0)),
+          },
+        ]}
+      />
+    </div>
+  ),
+};

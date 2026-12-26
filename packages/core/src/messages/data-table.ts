@@ -1,9 +1,11 @@
 import type { MessageGroup } from "../translate.ts";
 
 export const dataTableMessages = {
+  "dataTable.ascending": "{column}, ascending",
   "dataTable.bulk": "Selected rows",
   "dataTable.clearSelection": "Clear selection",
   "dataTable.columns": "Columns",
+  "dataTable.descending": "{column}, descending",
   "dataTable.details": "Details",
   "dataTable.empty": "No results.",
   "dataTable.level": "Level {level}",
@@ -18,5 +20,7 @@ export const dataTableMessages = {
   "dataTable.selected": "{count} of {total} rows selected",
   "dataTable.selectedCount": "{count} selected",
   "dataTable.selectedHidden": "{count} selected, {hidden} not shown",
+  "dataTable.sortBy": "Sort by",
+  "dataTable.sortNone": "None",
   "dataTable.total": "Total",
 } as const satisfies MessageGroup;
