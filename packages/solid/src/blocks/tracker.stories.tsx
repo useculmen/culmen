@@ -1,11 +1,11 @@
 import "@culmen/css/app-shell.css";
 import "@culmen/css/action-group.css";
-import "@culmen/css/activity-log.css";
 import "@culmen/css/alert.css";
 import "@culmen/css/avatar.css";
 import "@culmen/css/badge.css";
 import "@culmen/css/board.css";
 import "@culmen/css/button.css";
+import "@culmen/css/change-history.css";
 import "@culmen/css/command-palette.css";
 import "@culmen/css/dialog.css";
 import "@culmen/css/drawer.css";
@@ -35,7 +35,7 @@ import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
 import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
-import type { ActivityEntry } from "@culmen/core";
+import type { HistoryEntry } from "@culmen/core/engines/history";
 import { isFocusLost } from "@culmen/core/controls";
 import { createMenuController } from "@ui-sdk/core/menu";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
@@ -47,7 +47,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AppShell } from "../app-shell/app-shell.tsx";
 import { Alert } from "../alert/alert.tsx";
 import { ActionGroup } from "../action-group/action-group.tsx";
-import { ActivityLog } from "../activity-log/activity-log.tsx";
+import { ChangeHistory } from "../change-history/change-history.tsx";
 import { Avatar } from "../avatar/avatar.tsx";
 import { Badge } from "../badge/badge.tsx";
 import { Board, type BoardChangeDetails } from "../board/board.tsx";
@@ -85,9 +85,12 @@ import {
   fieldLabel,
   fieldNames,
   fields,
+  entryByYou,
   filterFields,
   firstIssues,
   groupId,
+  historyFields,
+  issueHistory,
   meridianIssues,
   people,
   priorities,
@@ -165,7 +168,7 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
   );
   const [load, setLoad] = createSignal(() => props.load ?? "ready");
   const [drafts, setDrafts] = createSignal<Record<string, string>>({});
-  const [entries, setEntries] = createSignal<Record<string, ActivityEntry[]>>({});
+  const [entries, setEntries] = createSignal<Record<string, HistoryEntry[]>>({});
   const [collapsed, setCollapsed] = createUrlState("collapsed", urlFlag, settings);
   const [creating, setCreating] = createSignal(false);
   const [help, setHelp] = createSignal(false);
@@ -237,14 +240,9 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
       : document.getElementById(rowId(id));
   const open = () => issues().find((issue) => issue.id === issueId());
 
-  const history = createMemo((): ActivityEntry[] => {
+  const history = createMemo(() => {
     const issue = original.get(issueId() ?? "");
-    if (!issue) return [];
-    return [
-      { title: `${issue.assignee} was assigned`, time: "Mon" },
-      { title: `Priority set to ${issue.priority}`, time: "Mon" },
-      { title: `Moved to ${issue.status}`, time: "Tue" },
-    ];
+    return issue ? issueHistory(issue) : [];
   });
   const activity = () => [...history(), ...(entries()[issueId() ?? ""] ?? [])];
 
@@ -299,8 +297,8 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
     { when: () => issueId() !== null, description: "Close the open issue" },
   );
 
-  const record = (id: string, entry: ActivityEntry) =>
-    setEntries((all) => ({ ...all, [id]: [...(all[id] ?? []), entry] }));
+  const record = (id: string, entry: Partial<HistoryEntry>) =>
+    setEntries((all) => ({ ...all, [id]: [...(all[id] ?? []), entryByYou(entry)] }));
 
   const edit = (id: string, field: Field, value: string) => {
     const issue = issues().find((entry) => entry.id === id);
@@ -310,7 +308,7 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
     setIssues((all) =>
       all.map((entry) => (entry === issue ? { ...issue, [field]: value } : entry)),
     );
-    record(id, { title: `${fields[field].label} changed to ${value}`, time: "Now" });
+    record(id, { changes: [{ field, before: issue[field], after: value }] });
   };
 
   const rowToFocus = () => {
@@ -342,7 +340,9 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
       return others.toSpliced(at, 0, { ...issue, status });
     });
     if (status !== issue.status)
-      record(issue.id, { title: `Status changed to ${status}`, time: "Now" });
+      record(issue.id, {
+        changes: [{ field: "status", before: issue.status, after: status }],
+      });
   };
 
   const openPalette = (page?: Field) => {
@@ -373,7 +373,7 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
       summary: "",
     };
     setIssues((all) => [issue, ...all]);
-    record(issue.id, { title: "You created the issue", time: "Now" });
+    record(issue.id, { summary: "Created the issue" });
     setCreating(false);
     setIssue(issue.id);
     flush();
@@ -384,7 +384,7 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
   const comment = (id: string) => {
     const text = drafts()[id]?.trim();
     if (!text) return;
-    record(id, { title: "You commented", detail: text, time: "Now" });
+    record(id, { summary: `Commented: ${text}` });
     setDrafts((all) => ({ ...all, [id]: "" }));
   };
 
@@ -743,7 +743,11 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
                         onValueChange={(value) => edit(issue().id, "assignee", value)}
                         items={[...people]}
                       />
-                      <ActivityLog aria-label="Issue activity" entries={activity()} />
+                      <ChangeHistory
+                        label="Issue activity"
+                        entries={activity()}
+                        fields={historyFields}
+                      />
                       <form
                         style={{ display: "grid", gap: "0.5rem", "justify-items": "end" }}
                         onSubmit={(event) => {

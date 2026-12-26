@@ -1,11 +1,11 @@
 import "@culmen/css/app-shell.css";
 import "@culmen/css/action-group.css";
-import "@culmen/css/activity-log.css";
 import "@culmen/css/alert.css";
 import "@culmen/css/avatar.css";
 import "@culmen/css/badge.css";
 import "@culmen/css/board.css";
 import "@culmen/css/button.css";
+import "@culmen/css/change-history.css";
 import "@culmen/css/command-palette.css";
 import "@culmen/css/dialog.css";
 import "@culmen/css/drawer.css";
@@ -35,7 +35,8 @@ import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
 import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
-import type { ActivityEntry, CommandPaletteData } from "@culmen/core";
+import type { CommandPaletteData } from "@culmen/core";
+import type { HistoryEntry } from "@culmen/core/engines/history";
 import { isFocusLost } from "@culmen/core/controls";
 import type { BoardChangeDetails } from "@culmen/core/engines/board";
 import { matchesFilters } from "@culmen/core/filter";
@@ -47,9 +48,12 @@ import {
   fieldLabel,
   fieldNames,
   fields,
+  entryByYou,
   filterFields,
   firstIssues,
   groupId,
+  historyFields,
+  issueHistory,
   meridianIssues,
   people,
   priorities,
@@ -84,7 +88,7 @@ import {
 import { flushSync } from "react-dom";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ActionGroup } from "../action-group/index.ts";
-import { ActivityLog } from "../activity-log/activity-log.tsx";
+import { ChangeHistory } from "../change-history/change-history.tsx";
 import { Alert } from "../alert/index.ts";
 import { AppShell } from "../app-shell/index.ts";
 import { Avatar } from "../avatar/index.ts";
@@ -153,7 +157,7 @@ interface TrackerState {
   issues: readonly Issue[];
   load: Load;
   drafts: Record<string, string>;
-  entries: Record<string, ActivityEntry[]>;
+  entries: Record<string, HistoryEntry[]>;
   creating: boolean;
   help: boolean;
   palette: boolean;
@@ -331,19 +335,18 @@ const createTracker = ({
     return next ? elementOf(next.id) : null;
   };
 
-  const withEntry = (id: string, entry: ActivityEntry) => ({
-    entries: { ...get().entries, [id]: [...(get().entries[id] ?? []), entry] },
+  const withEntry = (id: string, entry: Partial<HistoryEntry>) => ({
+    entries: { ...get().entries, [id]: [...(get().entries[id] ?? []), entryByYou(entry)] },
   });
 
   const edit = (id: string, field: Field, value: string) => {
     const issue = issues().find((entry) => entry.id === id);
     if (!issue || issue[field] === value) return;
     returnTo = { id, at: ordered().findIndex((entry) => entry.id === id) };
-    const change = `${fields[field].label} changed to ${value}`;
     set({
-      said: `${id}: ${change}`,
+      said: `${id}: ${fields[field].label} changed to ${value}`,
       issues: get().issues.map((entry) => (entry === issue ? { ...issue, [field]: value } : entry)),
-      ...withEntry(id, { title: change, time: "Now" }),
+      ...withEntry(id, { changes: [{ field, before: issue[field], after: value }] }),
     });
   };
 
@@ -384,14 +387,9 @@ const createTracker = ({
       queryParam.write("");
       filters.write([]);
     },
-    historyOf: (id: string): ActivityEntry[] => {
+    historyOf: (id: string) => {
       const issue = original.get(id);
-      if (!issue) return [];
-      return [
-        { title: `${issue.assignee} was assigned`, time: "Mon" },
-        { title: `Priority set to ${issue.priority}`, time: "Mon" },
-        { title: `Moved to ${issue.status}`, time: "Tue" },
-      ];
+      return issue ? issueHistory(issue) : [];
     },
     move: (step: number) => {
       const inOrder = ordered();
@@ -424,7 +422,9 @@ const createTracker = ({
         said: "",
         issues: others.toSpliced(at, 0, { ...issue, status }),
         ...(status !== issue.status &&
-          withEntry(issue.id, { title: `Status changed to ${status}`, time: "Now" })),
+          withEntry(issue.id, {
+            changes: [{ field: "status", before: issue.status, after: status }],
+          })),
       });
     },
     closePalette: () => {
@@ -456,7 +456,7 @@ const createTracker = ({
       set({
         issues: [issue, ...get().issues],
         creating: false,
-        ...withEntry(issue.id, { title: "You created the issue", time: "Now" }),
+        ...withEntry(issue.id, { summary: "Created the issue" }),
       });
       openId.write(issue.id);
       const hidden = shown().includes(issue) ? "" : ". This view does not show it";
@@ -467,7 +467,7 @@ const createTracker = ({
       if (!text) return;
       set({
         drafts: { ...get().drafts, [id]: "" },
-        ...withEntry(id, { title: "You commented", detail: text, time: "Now" }),
+        ...withEntry(id, { summary: `Commented: ${text}` }),
       });
     },
     draft: (id: string, text: string) => set({ drafts: { ...get().drafts, [id]: text } }),
@@ -938,8 +938,9 @@ function IssuesPane({ tracker }: TrackerPart) {
 const IssueActivity = memo(function IssueActivity({ tracker, id }: TrackerPart & { id: string }) {
   const added = useScreen(tracker, () => tracker.get().entries[id]);
   return (
-    <ActivityLog
-      aria-label="Issue activity"
+    <ChangeHistory
+      label="Issue activity"
+      fields={historyFields}
       entries={[...tracker.historyOf(id), ...(added ?? [])]}
     />
   );

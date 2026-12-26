@@ -1,10 +1,10 @@
-import "@culmen/css/activity-log.css";
 import "@culmen/css/alert-dialog.css";
 import "@culmen/css/app-shell.css";
 import "@culmen/css/badge.css";
 import "@culmen/css/breadcrumb.css";
 import "@culmen/css/button.css";
 import "@culmen/css/card.css";
+import "@culmen/css/change-history.css";
 import "@culmen/css/description-list.css";
 import "@culmen/css/heading.css";
 import "@culmen/css/link.css";
@@ -27,13 +27,13 @@ import {
 import { memo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ActivityLog } from "../activity-log/activity-log.tsx";
 import { AlertDialog } from "../alert-dialog/index.ts";
 import { AppShell } from "../app-shell/index.ts";
 import { Badge } from "../badge/badge.tsx";
 import { Breadcrumb } from "../breadcrumb/index.ts";
 import { Button } from "../button/button.tsx";
 import { Card } from "../card/index.ts";
+import { ChangeHistory } from "../change-history/index.ts";
 import { DescriptionList } from "../description-list/index.ts";
 import { Heading } from "../heading/heading.tsx";
 import { Link } from "../link/link.tsx";
@@ -214,10 +214,7 @@ function RecordPage({ status: given = "Packed" }: { status?: Status }) {
                   <Heading id="order-timeline" size="md">
                     Timeline
                   </Heading>
-                  <ActivityLog
-                    aria-labelledby="order-timeline"
-                    entries={[...history, ...latest[status]]}
-                  />
+                  <ChangeHistory label="Order history" entries={[...history, ...latest[status]]} />
                 </Stack>
               </Stack>
               <Stack gap="4" style={{ flex: "1 1 min(100%, 20rem)" }}>
@@ -259,10 +256,16 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const RecordOrder: Story = {
-  parameters: { phoneHeight: 1540 },
+  parameters: { screenshot: { width: 1280, height: 1000 }, phoneHeight: 1730 },
   render: () => <RecordPage />,
 };
 
-export const RecordOrderShipped: Story = { render: () => <RecordPage status="Shipped" /> };
+export const RecordOrderShipped: Story = {
+  parameters: { screenshot: { width: 1280, height: 1110 } },
+  render: () => <RecordPage status="Shipped" />,
+};
 
-export const RecordOrderCancelled: Story = { render: () => <RecordPage status="Cancelled" /> };
+export const RecordOrderCancelled: Story = {
+  parameters: { screenshot: { width: 1280, height: 1130 } },
+  render: () => <RecordPage status="Cancelled" />,
+};

@@ -1,4 +1,4 @@
-import type { ActivityEntry } from "@culmen/core";
+import type { HistoryActor, HistoryEntry } from "@culmen/core/engines/history";
 
 export const statusVariant = { Packed: "accent", Shipped: "success", Cancelled: "danger" } as const;
 
@@ -26,28 +26,51 @@ export const itemsTotal = items.reduce((sum, { quantity, price }) => sum + quant
 export const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 export const paid = usd.format(itemsTotal + deliveryPrice + tax);
 
-export const history: ActivityEntry[] = [
-  { title: "Mona Castillo placed the order", time: "Mar 9, 10:42" },
-  { title: "Payment received", detail: `${paid} by card`, time: "Mar 9, 10:43", tone: "success" },
+const person = (name: string): HistoryActor => ({ kind: "person", id: name, name });
+
+export const history: HistoryEntry[] = [
   {
-    title: "Omar Haddad changed the address",
-    detail: "The customer asked for delivery to their office.",
-    time: "Mar 10, 09:15",
+    id: "placed",
+    time: "2026-03-09T10:42Z",
+    by: person("Mona Castillo"),
+    summary: "Placed the order",
   },
-  { title: "Ada Okafor packed 5 items", detail: "One parcel, 6.4 kg", time: "Mar 11, 14:20" },
+  { id: "paid", time: "2026-03-09T10:43Z", summary: `Payment of ${paid} received by card` },
+  {
+    id: "address",
+    time: "2026-03-10T09:15Z",
+    by: person("Omar Haddad"),
+    summary: "The customer asked for delivery to their office.",
+    changes: [
+      {
+        field: "address",
+        label: "Address",
+        before: "12 Mill Road, Fairview 00398",
+        after: "48 Harbor Lane, Floor 2, Fairview 00412",
+      },
+    ],
+  },
+  {
+    id: "packed",
+    time: "2026-03-11T14:20Z",
+    by: person("Ada Okafor"),
+    summary: "One parcel, 6.4 kg",
+    changes: [{ field: "status", label: "Status", before: "To pack", after: "Packed" }],
+  },
 ];
 
-export const shippedEntry: ActivityEntry = {
-  title: "You marked the order as shipped",
-  time: "Mar 12, 11:05",
-  tone: "success",
-};
+const leftPacked = (after: Status, summary?: string): HistoryEntry[] => [
+  {
+    id: after,
+    time: "2026-03-12T11:05Z",
+    by: person("You"),
+    changes: [{ field: "status", label: "Status", before: "Packed", after }],
+    ...(summary && { summary }),
+  },
+];
 
-export const cancelledEntry: ActivityEntry = {
-  title: "You cancelled the order",
-  detail: `The refund of ${paid} has started.`,
-  time: "Mar 12, 11:05",
-  tone: "danger",
+export const latest: Record<Status, HistoryEntry[]> = {
+  Packed: [],
+  Shipped: leftPacked("Shipped"),
+  Cancelled: leftPacked("Cancelled", `The refund of ${paid} has started.`),
 };
-
-export const latest = { Packed: [], Shipped: [shippedEntry], Cancelled: [cancelledEntry] };
