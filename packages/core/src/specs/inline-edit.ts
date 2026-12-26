@@ -6,6 +6,7 @@ export default defineSpec({
   name: "InlineEdit",
   category: "forms",
   status: "beta",
+  since: "0.4",
   summary:
     "Text that turns into a field where it stands, such as a project name in a heading, and saves with Enter or on leaving the field.",
   behavior: [
@@ -36,6 +37,13 @@ export default defineSpec({
     value: { type: "string", holds: "The saved text" },
   },
   actions: textAction,
+  other: {
+    validate:
+      "Returns why a changed value is refused, shown under the field, which stays open; returning nothing accepts it",
+    editing: "Whether the field is open for typing",
+    defaultEditing: "Whether the field is open at first, when editing is not set",
+    onEditingChange: "Runs when a person opens or closes the field",
+  },
   spoken: {
     "The text is not saved": {
       says: { holds: "The problem" },

@@ -10,6 +10,7 @@ export default defineSpec({
   name: "Reactions",
   category: "conversation",
   status: "beta",
+  since: "0.4",
   summary:
     "Emoji under a message that say one thing each, such as OK, seen, in progress or done, set by people and by agents. Pressing one adds or removes your own.",
   behavior: [
@@ -50,6 +51,14 @@ export default defineSpec({
       },
       holds: "The reactions, in order",
     },
+  },
+  other: {
+    choices:
+      "The emoji offered by the add button, each with a name, in place of the seven built-in ones",
+    anyEmoji:
+      "Adds a last choice that opens all emoji; a function loads them, such as in another language",
+    onReact:
+      "Runs when the person adds or removes a reaction, with the emoji and whether they now react; without it reactions are only shown",
   },
   needsApp: true,
   markup: {

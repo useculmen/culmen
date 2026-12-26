@@ -1,3 +1,4 @@
+import "@culmen/css/action-group.css";
 import "@culmen/css/app-shell.css";
 import "@culmen/css/alert.css";
 import "@culmen/css/badge.css";
@@ -15,6 +16,8 @@ import "@culmen/css/kbd.css";
 import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
 import "@culmen/css/segmented-bar.css";
+import "@culmen/css/page-header.css";
+import "@culmen/css/segmented-control.css";
 import "@culmen/css/skeleton.css";
 import "@culmen/css/sparkline.css";
 import "@culmen/css/stack.css";
@@ -22,13 +25,12 @@ import "@culmen/css/stat.css";
 import "@culmen/css/table.css";
 import "@culmen/css/tabs.css";
 import "@culmen/css/text.css";
-import "@culmen/css/toggle.css";
-import "@culmen/css/toggle-group.css";
 import "@culmen/css/tooltip.css";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { ActionGroup } from "../action-group/action-group.tsx";
 import { AppShell } from "../app-shell/app-shell.tsx";
 import { Alert } from "../alert/alert.tsx";
 import { Badge } from "../badge/badge.tsx";
@@ -40,7 +42,6 @@ import { Dialog } from "../dialog/dialog.tsx";
 import { Empty } from "../empty/empty.tsx";
 import { Grid } from "../grid/grid.tsx";
 import { Heading } from "../heading/heading.tsx";
-import { IconButton } from "../icon-button/icon-button.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LocaleProvider } from "../locale/locale.tsx";
 import { useLocale } from "../locale/use-locale.ts";
@@ -48,15 +49,14 @@ import { LiveRegion } from "../live-region/live-region.tsx";
 import { SegmentedBar } from "../segmented-bar/segmented-bar.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
 import { Sparkline } from "../sparkline/sparkline.tsx";
+import { PageHeader } from "../page-header/page-header.tsx";
+import { SegmentedControl } from "../segmented-control/segmented-control.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { Stat } from "../stat/stat.tsx";
 import { Table } from "../table/table.tsx";
 import { Tabs } from "../tabs/tabs.tsx";
 import { Text } from "../text/text.tsx";
-import { Toggle } from "../toggle/toggle.tsx";
-import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
-import { ShortcutButton } from "./shortcut-button.tsx";
 import { clearHash, hashUrl } from "@culmen/conformance/samples/hash-url";
 import {
   channels,
@@ -139,6 +139,7 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
 
   const act = (value: string) => {
     if (value === "refresh") refresh();
+    else if (value === "commands") setPalette(true);
     else if (value === "shortcuts") setHelp(true);
     else if (value.startsWith("range:")) go({ range: value.slice(6) as Range });
     else go({ metric: value as Metric });
@@ -158,47 +159,36 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
           "font-family": "var(--culmen-font-family-text)",
         }}
       >
-        <header style={{ padding: `1.5rem ${edge} 0.75rem` }}>
-          <Stack direction="row" align="center" gap="3" wrap>
-            <Stack gap="1" style={{ flex: "1 1 14rem" }}>
-              <Heading level={1} size="xl">
-                {copy.title}
-              </Heading>
-              <Text tone="muted">{copy.subtitle}</Text>
-            </Stack>
-            <ToggleGroup
-              aria-label={copy.timeRange}
-              value={[range().value]}
-              deselectable={false}
-              onValueChange={(value: string[]) => go({ range: (value[0] ?? "30d") as Range })}
-            >
-              <For each={ranges}>
-                {(entry) => (
-                  <Toggle variant="outline" value={entry.value}>
-                    {copy.ranges[entry.value]}
-                  </Toggle>
-                )}
-              </For>
-            </ToggleGroup>
-            <ShortcutButton keys="r" variant="outline" startIcon="refresh" onClick={refresh}>
-              {copy.refresh}
-            </ShortcutButton>
-            <ShortcutButton
-              keys="mod+k"
-              variant="outline"
-              startIcon="command"
-              onClick={() => setPalette(true)}
-            >
-              {copy.commands}
-            </ShortcutButton>
-            <IconButton
-              icon="help"
-              aria-label={copy.shortcuts}
-              aria-keyshortcuts="?"
-              onClick={() => setHelp(true)}
+        <PageHeader
+          title={copy.title}
+          description={copy.subtitle}
+          focus={false}
+          actions={
+            <ActionGroup
+              actions={[
+                { value: "refresh", label: copy.refresh, icon: "refresh", keys: "r" },
+                { value: "commands", label: copy.commands, icon: "command", keys: "mod+k" },
+                {
+                  value: "shortcuts",
+                  label: copy.shortcuts,
+                  icon: "help",
+                  labelHidden: true,
+                  keys: "?",
+                },
+              ]}
+              onAction={act}
             />
-          </Stack>
-        </header>
+          }
+          style={{ padding: `clamp(1rem, 4vw, 1.5rem) ${edge} 0.75rem` }}
+        >
+          <SegmentedControl
+            label={copy.timeRange}
+            labelHidden
+            items={ranges.map(({ value }) => ({ value, label: copy.ranges[value] }))}
+            value={range().value}
+            onValueChange={(value) => go({ range: value as Range })}
+          />
+        </PageHeader>
         <AppShell.Main style={{ padding: `0.75rem ${edge} 1.5rem`, overflow: "auto" }}>
           <Stack gap="6">
             <Show when={load() === "failed"}>

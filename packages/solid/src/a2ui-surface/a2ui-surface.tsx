@@ -24,7 +24,7 @@ import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
 import { loadA2uiRenderer } from "./load-renderer.tsx";
 import type { ModalDialogProps } from "./modal-dialog.tsx";
-import { accessibleName, record, records } from "./node.ts";
+import { accessibleName, fieldLabel, help, record, records } from "./node.ts";
 import {
   number,
   Surface,
@@ -36,19 +36,12 @@ import {
 
 export type { A2uiCatalog, A2uiCatalogs, A2uiRenderer, A2uiRendererProps } from "./surface.tsx";
 
-const fieldLabel = (node: A2uiNode) => text(node.props["label"]) || accessibleName(node);
-
 const groupName = (node: A2uiNode) =>
   accessibleName(node) === undefined
     ? {}
     : ({ role: "group", "aria-label": accessibleName(node) } as const);
 
 const describe = (node: A2uiNode) => accessibleName(node) ?? text(node.props["description"]);
-
-const help = (node: A2uiNode) =>
-  node.accessibility.description === undefined
-    ? {}
-    : { description: node.accessibility.description };
 
 const step = (node: A2uiNode) => {
   const steps = number(node.props["steps"], 0);
@@ -267,25 +260,26 @@ function TextInput(props: A2uiRendererProps) {
   );
 }
 
+const DayOrTime = loadA2uiRenderer(async () => (await import("./date-view.tsx")).DateView);
+
 function DateTimeInput(props: A2uiRendererProps) {
-  const type = () => {
-    const date = props.node.props["enableDate"] === true;
-    const time = props.node.props["enableTime"] === true;
-    if (date && time) return "datetime-local";
-    return time ? "time" : "date";
-  };
   return (
-    <TextField
-      label={fieldLabel(props.node)}
-      type={type()}
-      min={option(props.node.props["min"])}
-      max={option(props.node.props["max"])}
-      value={text(props.node.props["value"])}
-      invalid={props.errors.length > 0}
-      error={props.errors[0]}
-      {...help(props.node)}
-      onValueChange={(value, details) => props.setValue("value", value, details)}
-    />
+    <Show
+      when={props.node.props["enableDate"] === true && props.node.props["enableTime"] === true}
+      fallback={<DayOrTime {...props} />}
+    >
+      <TextField
+        label={fieldLabel(props.node)}
+        type="datetime-local"
+        min={option(props.node.props["min"])}
+        max={option(props.node.props["max"])}
+        value={text(props.node.props["value"])}
+        invalid={props.errors.length > 0}
+        error={props.errors[0]}
+        {...help(props.node)}
+        onValueChange={(value, details) => props.setValue("value", value, details)}
+      />
+    </Show>
   );
 }
 

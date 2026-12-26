@@ -20,7 +20,7 @@ describeDateRangePicker((props, container) => {
         today="2026-10-09"
         defaultMonth="2026-10"
         weekStartsOn={0}
-        months={1}
+        months={props.months ?? 1}
       />
     ),
     container,

@@ -37,6 +37,7 @@ export default defineSpec({
   name: "DashboardGrid",
   category: "data-display",
   status: "beta",
+  since: "0.4",
   summary:
     "Tiles on a grid, such as charts, stats and tables, that people move and resize by dragging, with the keyboard or from a menu. In a narrow space it becomes one column.",
   behavior: [
@@ -76,6 +77,9 @@ export default defineSpec({
     },
   },
   actions: dashboardActions,
+  other: {
+    headingLevel: "The heading level of each widget's title; default 3",
+  },
   markup: {
     html: `<div class="culmen-dashboard-grid" role="group" aria-label="Shop"><span class="culmen-dashboard-grid__hint" id="dashboard-hint">Alt and an arrow key moves the tile. With Shift it makes the tile larger or smaller. Delete removes it.</span><div class="culmen-dashboard-grid__grid" style="--culmen-dashboard-grid-columns:12;--culmen-dashboard-grid-rows:6;--culmen-dashboard-grid-stacked-rows:10"><div class="culmen-dashboard-grid__landing" aria-hidden="true" style="display:none"></div><ul class="culmen-dashboard-grid__tiles" role="list">${tiles}</ul></div></div>`,
     slots: {},

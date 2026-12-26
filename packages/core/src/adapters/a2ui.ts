@@ -16,14 +16,24 @@ import {
   readA2uiData,
   resolveA2uiPath,
   toA2uiBoolean,
+  toA2uiDay,
   toA2uiText,
+  toA2uiTime,
   writeA2uiData,
   type A2uiFields,
   type A2uiValue,
 } from "./a2ui-values.ts";
 import { fillA2uiTemplate } from "./a2ui-template.ts";
 
-export { readA2uiData, resolveA2uiPath, toA2uiBoolean, toA2uiText, writeA2uiData };
+export {
+  readA2uiData,
+  resolveA2uiPath,
+  toA2uiBoolean,
+  toA2uiDay,
+  toA2uiText,
+  toA2uiTime,
+  writeA2uiData,
+};
 export type { A2uiValue };
 export {
   allowedMediaUrl as a2uiMediaUrl,

@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Stack",
   category: "foundations",
   status: "beta",
+  since: "0.2",
   summary: "Lays children out in one column or one row with an even gap from the space scale.",
   parts: { root: { element: "div" } },
   props: {
@@ -14,6 +15,9 @@ export default defineSpec({
     wrap: { type: "boolean", default: false },
   },
   data: { children: { type: "components", required: true, holds: "What the stack lays out" } },
+  other: {
+    as: 'The element to render; default "div"',
+  },
   markup: {
     html: '<div class="culmen-stack"></div>',
     slots: { children: ".culmen-stack" },

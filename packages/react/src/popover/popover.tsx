@@ -60,18 +60,15 @@ export function Content({
   );
 }
 
-export function Title({ className, children }: PopoverTextProps) {
-  return (
-    <PopoverTitlePart className={classes("culmen-popover__title", className)}>
-      {children}
-    </PopoverTitlePart>
-  );
+export function Title({ className, ...rest }: PopoverTextProps) {
+  return <PopoverTitlePart {...rest} className={classes("culmen-popover__title", className)} />;
 }
 
-export function Description({ className, children }: PopoverTextProps) {
+export function Description({ className, ...rest }: PopoverTextProps) {
   return (
-    <PopoverDescriptionPart className={classes("culmen-popover__description", className)}>
-      {children}
-    </PopoverDescriptionPart>
+    <PopoverDescriptionPart
+      {...rest}
+      className={classes("culmen-popover__description", className)}
+    />
   );
 }

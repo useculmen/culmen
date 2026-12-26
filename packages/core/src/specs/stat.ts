@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Stat",
   category: "data-display",
   status: "beta",
+  since: "0.3",
   summary:
     "One key figure with its label and how it changed, such as revenue for the month and the change since the month before.",
   behavior: [

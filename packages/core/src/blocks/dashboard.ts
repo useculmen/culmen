@@ -5,6 +5,7 @@ export default {
   summary:
     "Metric tiles with sparklines, a chart per metric in tabs, a time range switch and a table of products and revenue by channel, with loading, failed, empty and translated states.",
   components: [
+    "action-group",
     "alert",
     "app-shell",
     "badge",
@@ -16,8 +17,9 @@ export default {
     "empty",
     "grid",
     "heading",
-    "icon-button",
     "live-region",
+    "page-header",
+    "segmented-control",
     "shortcut-list",
     "segmented-bar",
     "skeleton",
@@ -27,7 +29,5 @@ export default {
     "table",
     "tabs",
     "text",
-    "toggle",
-    "toggle-group",
   ],
 } as const satisfies BlockSpec;

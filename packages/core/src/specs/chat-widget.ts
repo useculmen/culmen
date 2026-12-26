@@ -10,6 +10,7 @@ export default defineSpec({
   name: "ChatWidget",
   category: "conversation",
   status: "beta",
+  since: "0.7",
   summary:
     "Keeps a chat one press away on every page: a round button in the bottom corner opens a panel that can grow, dock to the side of the page or shrink back to its button.",
   behavior: [
@@ -58,6 +59,26 @@ export default defineSpec({
   state: {
     open: { type: "boolean", holds: "Whether the panel is open" },
     view: { type: "corner | large | side", holds: "Where the open panel sits" },
+  },
+  other: {
+    title: "Heading of the panel, which also names the launcher when there is no launcherLabel",
+    description: "A line under the title, such as who answers",
+    media: "Shown before the title in the header, such as an avatar",
+    footer: "Stays at the bottom of the panel below the content, such as a PromptInput",
+    actions:
+      "The app's own header buttons, which fold into a More menu when there are two or more and the panel is narrow",
+    onBack: "Adds a back button to the header and runs when it is pressed",
+    expandable: "Whether the header has a button for the large view, true by default",
+    dockable: "Whether the header has a button that docks the panel to the side, false by default",
+    unread:
+      "Number of unread messages, counted by the app and shown on the launcher, as 9+ above nine; a rise is announced while closed",
+    greeting:
+      "A short message beside the launcher until the person dismisses it or opens the panel; a new text shows again",
+    onGreetingDismiss:
+      "Runs when the person presses Dismiss on the greeting, not when they open the panel",
+    launcherLabel:
+      "Text shown on the launcher, which also names it; without it the launcher is only an icon",
+    launcherIcon: "Icon of the launcher, a message bubble by default",
   },
   markup: {
     html: `<div class="culmen-chat-widget" popover="manual" data-align="end" data-view="corner" data-open><div class="culmen-chat-widget__panel" id="panel" role="dialog" tabindex="-1" aria-labelledby="title" aria-describedby="description"><div class="culmen-chat-widget__header"><div class="culmen-chat-widget__heading"><h2 class="culmen-chat-widget__title" id="title"></h2><p class="culmen-chat-widget__description" id="description"></p></div>${iconButton("expand", "Expand", "maximize")}${iconButton("minimize", "Minimize", "chevron-down")}</div><div class="culmen-chat-widget__body"></div><div class="culmen-chat-widget__footer"></div></div><button class="culmen-chat-widget__launcher" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="panel">${icon("message", "md")}<span class="culmen-visually-hidden">Ask Northwind</span></button><div class="culmen-live-region" aria-atomic="true" aria-live="polite"></div></div>`,

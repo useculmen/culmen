@@ -7,6 +7,7 @@ export default defineSpec({
   name: "CommandPalette",
   category: "navigation",
   status: "beta",
+  since: "0.2",
   summary:
     "A modal search over the app's commands, opened by a keyboard shortcut, that ranks commands as the user types, opens pages of sub-commands and runs the chosen one.",
   behavior: [
@@ -56,6 +57,19 @@ export default defineSpec({
     open: { type: "boolean", holds: "Whether the palette is open" },
     query: { type: "string", holds: "The search text" },
     pages: { type: "string[]", holds: "The values of the open sub-pages, first opened first" },
+  },
+  other: {
+    search:
+      "Finds more commands for the typed text, listed after items, on the first page only; the signal aborts when newer text is typed",
+    model:
+      "Adds an entry that asks a model to act on the typed words: choose picks calls from its tools, and a second press runs them",
+    onAction: "Runs with the value of the chosen command, and the palette closes",
+    shortcut: "The keys that open and close the palette, such as mod+k; none by default",
+    inline:
+      "Draws the palette where it stands in the page, not as a modal dialog; it still shows only while open",
+    empty: 'Shown when no command matches; default "No results"',
+    finalFocus:
+      "Returns the element that gets focus when the palette closes; default the one that had it before",
   },
   spoken: {
     "A search by the app is slow or fails": {

@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Reasoning",
   category: "conversation",
   status: "beta",
+  since: "0.1",
   summary:
     "The agent's reasoning for a response, collapsed by default, with how long it took in the summary.",
   parts: {
@@ -16,6 +17,12 @@ export default defineSpec({
   },
   state: {
     open: { type: "boolean", holds: "Whether the reasoning is expanded" },
+  },
+  other: {
+    seconds: "How long the reasoning took, in seconds, shown rounded once streaming ends",
+    label: "Summary line in place of the default, which says Reasoning and then how long it took",
+    onToggle:
+      "Runs each time the native details element opens or closes, with its toggle event, before onOpenChange",
   },
   markup: {
     html: '<details class="culmen-reasoning"><summary class="culmen-reasoning__summary"></summary><div class="culmen-reasoning__content"></div></details>',

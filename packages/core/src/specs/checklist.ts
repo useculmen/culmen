@@ -15,6 +15,7 @@ export default defineSpec({
   name: "Checklist",
   category: "feedback",
   status: "beta",
+  since: "0.7",
   summary:
     "The few tasks that set a person up in an app, such as inviting a team, with how many are done and a way to start each one.",
   behavior: [
@@ -67,6 +68,12 @@ export default defineSpec({
       },
       holds: "The tasks in order, three to seven of them",
     },
+  },
+  other: {
+    headingLevel: "The heading level of the title; default 3",
+    onClose:
+      "Runs when the close button is pressed; adds the button, and the app removes the checklist",
+    closeLabel: 'The name of the close button; default "Dismiss"',
   },
   spoken: {
     "The number of tasks done changes": {

@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Heading",
   category: "foundations",
   status: "beta",
+  since: "0.2",
   summary:
     "A section title whose level sets the document outline and whose size is chosen separately.",
   parts: { root: { element: "h2" } },

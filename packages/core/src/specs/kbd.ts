@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Kbd",
   category: "data-display",
   status: "beta",
+  since: "0.2",
   summary: "A key or key combination the user presses, set as a small keycap.",
   parts: {
     root: { element: "kbd" },

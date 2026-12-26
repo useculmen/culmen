@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Carousel",
   category: "data-display",
   status: "beta",
+  since: "0.2",
   summary:
     "A row of slides shown a page at a time, paged with buttons, indicators, swipes, scrolling or the arrow keys.",
   parts: {

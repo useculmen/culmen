@@ -103,6 +103,7 @@ export default defineSpec({
   name: "FlowCanvas",
   category: "data-display",
   status: "beta",
+  since: "0.4",
   summary:
     "Nodes and the links between them on a canvas that pans and zooms, such as the steps of a workflow. People add, connect and move nodes by dragging, with the keyboard or from a menu.",
   behavior: [
@@ -159,6 +160,10 @@ export default defineSpec({
     view: { type: "FlowView", holds: "How far the canvas is moved and zoomed, as x, y and zoom" },
   },
   actions: flowActions,
+  other: {
+    createNode:
+      "Turns a node the canvas is about to add into the app's own, such as with default settings",
+  },
   markup: {
     html: `<div class="culmen-flow-canvas" role="group" aria-label="Ticket workflow"><span class="culmen-flow-canvas__hint" id="flow-hint">Arrow keys go to other nodes. Alt and an arrow key moves the node. C connects it, and Delete removes it.</span><div class="culmen-flow-canvas__surface"><div class="culmen-flow-canvas__pane"><div class="culmen-flow-canvas__world"><svg class="culmen-flow-canvas__links" aria-hidden="true">${links}</svg><ul class="culmen-flow-canvas__nodes" role="list">${nodes}</ul><svg class="culmen-flow-canvas__links" aria-hidden="true"><path class="culmen-flow-canvas__loose" d=""></path></svg></div></div><div class="culmen-flow-canvas__lasso" aria-hidden="true" style="display:none"></div></div><div class="culmen-flow-canvas__controls" role="group" aria-label="Canvas controls"><button class="culmen-button culmen-flow-canvas__add" type="button" data-variant="outline" data-size="sm" aria-haspopup="menu">${icon(plus, "md", " culmen-button__icon")}<span class="culmen-button__label">Add</span></button><div class="culmen-flow-canvas__quiet">${controls}</div></div></div>`,
     slots: {},

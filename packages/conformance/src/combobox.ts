@@ -140,6 +140,29 @@ export function describeCombobox(render: Render<ComboboxContract>, { scripted = 
       expect(onValueChange).toHaveBeenLastCalledWith("ni", expect.anything());
     });
 
+    test("finds a name with a letter left out, and not from two letters", async () => {
+      const { input } = mount();
+      await userEvent.type(input, "nr");
+      expect(visible()).toEqual([]);
+      await userEvent.type(input, "way");
+      expect(visible()).toEqual(["Norway"]);
+    });
+
+    test.runIf(scripted)("puts the closest match first, for the keyboard too", async () => {
+      const onValueChange = vi.fn();
+      const { input } = mount({
+        onValueChange,
+        items: [
+          { value: "ro", label: "Romania" },
+          { value: "om", label: "Oman" },
+        ],
+      });
+      await userEvent.type(input, "oman");
+      expect(visible()).toEqual(["Oman", "Romania"]);
+      await userEvent.keyboard("{ArrowDown}{Enter}");
+      expect(onValueChange).toHaveBeenLastCalledWith("om", expect.anything());
+    });
+
     test("says so when nothing matches", async () => {
       const { input } = mount();
       await userEvent.type(input, "xyz");

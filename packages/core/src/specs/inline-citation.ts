@@ -4,6 +4,7 @@ export default defineSpec({
   name: "InlineCitation",
   category: "conversation",
   status: "beta",
+  since: "0.2",
   summary:
     "A small numbered link inside a response that points to the source a sentence came from in the Sources list.",
   behavior: [
@@ -16,6 +17,11 @@ export default defineSpec({
     quote: { element: "q" },
   },
   props: {},
+  other: {
+    href: "A # and the id of its source in Sources; pressing opens that list and moves focus to the source",
+    source:
+      "The source to preview in a card on hover and keyboard focus, with no card when left out",
+  },
   markup: {
     html: '<a class="culmen-citation"></a>',
     slots: { children: ".culmen-citation" },

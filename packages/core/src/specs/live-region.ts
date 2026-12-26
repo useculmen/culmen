@@ -4,6 +4,7 @@ export default defineSpec({
   name: "LiveRegion",
   category: "foundations",
   status: "beta",
+  since: "0.2",
   summary:
     "Announces a status message to screen readers when its text changes, without moving focus.",
   behavior: [
@@ -15,6 +16,12 @@ export default defineSpec({
   parts: { root: { element: "div" } },
   props: {
     politeness: { type: ["polite", "assertive"], default: "polite" },
+  },
+  other: {
+    topic:
+      "What the text is about: newer text on the same topic replaces text still waiting to be read",
+    level:
+      'How much detail the person must want to hear it: "quiet" is always read, "brief", the default, unless the level is quiet, "full" only at the full level',
   },
   spoken: {
     "The text changes": {

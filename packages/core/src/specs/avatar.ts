@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Avatar",
   category: "data-display",
   status: "beta",
+  since: "0.2",
   summary:
     "A round picture of a person or team that shows initials until the image loads, or if it fails.",
   behavior: [

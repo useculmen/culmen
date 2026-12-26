@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, merge, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { ChangeDetails } from "@culmen/core";
 import { changeFrom } from "../change.ts";
@@ -12,7 +12,7 @@ export interface TourStep {
   side?: PopoverSide;
 }
 
-export interface TourProps {
+export interface TourProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
   class?: string;
   steps: readonly TourStep[];
   open?: boolean;
@@ -25,6 +25,16 @@ export interface TourProps {
 
 export function Tour(props: TourProps) {
   const merged = merge({ defaultOpen: false, defaultStep: 0 } as const, props);
+  const rest = omit(
+    props,
+    "steps",
+    "open",
+    "defaultOpen",
+    "onOpenChange",
+    "step",
+    "defaultStep",
+    "onStepChange",
+  );
   const [ownOpen, setOwnOpen] = createSignal<boolean>();
   const [ownStep, setOwnStep] = createSignal<number>();
   const [loaded, setLoaded] = createSignal<{ Card: typeof TourCard }>();
@@ -67,7 +77,7 @@ export function Tour(props: TourProps) {
         <Show when={merged.steps[step()]}>
           {(current) => (
             <Card
-              class={merged.class}
+              attributes={rest}
               open={open()}
               step={current()}
               index={step()}

@@ -27,6 +27,7 @@ export interface ChartMarks {
 
 interface FrameProps {
   "aria-label": string;
+  attributes: JSX.HTMLAttributes<HTMLElement>;
   class: string | undefined;
   kind: string | undefined;
   stacked: boolean | undefined;
@@ -133,6 +134,7 @@ export function ChartFrame(props: FrameProps) {
 
   return (
     <figure
+      {...props.attributes}
       class={["culmen-chart", props.class]}
       aria-label={props["aria-label"]}
       data-kind={props.kind}

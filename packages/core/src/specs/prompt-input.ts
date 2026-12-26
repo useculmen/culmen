@@ -4,9 +4,11 @@ export default defineSpec({
   name: "PromptInput",
   category: "conversation",
   status: "beta",
+  since: "0.1",
   summary:
     "A multi-line prompt that sends on Enter and adds a line on Shift+Enter, and can take a model choice, slash commands, mentions and file attachments.",
   behavior: [
+    "Send is gray and tells screen readers that it is unavailable until there is text or a file to send.",
     "The Send icon button becomes a Stop icon button while a response streams.",
     "It checks files against type, size and count limits and lists them with Attachments.",
     "Given onQueue, Enter while a response streams passes the next message to the app instead of doing nothing, and a button beside Stop does the same. The app lists the messages that wait in queue, each with a button that takes it back, and a status says how many wait.",
@@ -81,6 +83,35 @@ export default defineSpec({
       holds: "The messages that wait until the response is done, in order",
     },
   },
+  other: {
+    submitLabel: "Accessible name of the Send button, Send by default",
+    stopLabel:
+      "Accessible name of the Stop button that takes the place of Send while a response streams, Stop by default",
+    accept:
+      "File types that can be attached, as for a file input, such as image/*,.pdf; any file when left out",
+    maxFiles:
+      "Most files that can be attached at once; files past it are rejected, with no limit when left out",
+    maxFileSize:
+      "Largest file that can be attached, in bytes; a larger one is rejected, with no limit when left out",
+    attachLabel: "Accessible name of the button that picks files, Attach files by default",
+    removeFileLabel:
+      "Gets a file name and returns the accessible name of its remove button, Remove {name} by default",
+    optionsLabel: "Accessible name of the list of commands and mentions, Options by default",
+    modelLabel: "Accessible name of the model picker, Model by default",
+    onModelChange:
+      "Runs when the person picks a model, with its value; details.cancel() keeps the one before",
+    onValueChange:
+      "Runs on each change of the text, also when sending empties it; details.cancel() refuses it",
+    onSubmit:
+      "Runs on send while no response streams, with the text and the files; the field and the files are then cleared",
+    onReject:
+      "Runs when files are turned away, with each file and whether its type, size or the count was the reason; the component also says so itself",
+    onStop: "Runs when the person presses Stop while a response streams",
+    onQueue:
+      "Runs when the person sends a message to wait while a response streams; the app adds it to queue",
+    onRemoveQueued:
+      "Runs when the person takes a waiting message back, with its id; the app removes it from queue",
+  },
   needsApp: true,
   spoken: {
     "Files are not accepted": {
@@ -95,7 +126,7 @@ export default defineSpec({
     },
   },
   markup: {
-    html: '<form class="culmen-prompt-input"><textarea class="culmen-prompt-input__field" name="prompt" rows="1"></textarea><div class="culmen-prompt-input__actions"><button class="culmen-button culmen-icon-button culmen-prompt-input__submit" type="submit" aria-label="Send" data-variant="solid" data-size="md"><span class="culmen-button__label"><svg class="culmen-icon" data-size="md" aria-hidden="true"><use href="#arrow-up"></use></svg></span></button></div></form>',
+    html: '<form class="culmen-prompt-input"><textarea class="culmen-prompt-input__field" name="prompt" rows="1"></textarea><div class="culmen-prompt-input__actions"><button class="culmen-button culmen-icon-button culmen-prompt-input__submit" type="submit" aria-label="Send" aria-disabled="true" data-variant="solid" data-size="md"><span class="culmen-button__label"><svg class="culmen-icon" data-size="md" aria-hidden="true"><use href="#arrow-up"></use></svg></span></button></div></form>',
     slots: {},
     attributes: {
       streaming: "data-streaming",

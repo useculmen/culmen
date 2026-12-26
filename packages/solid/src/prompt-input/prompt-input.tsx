@@ -225,10 +225,8 @@ export function PromptInput(props: PromptInputProps) {
     write("", changeFrom("submit"));
   };
 
-  const queueing = () =>
-    merged.streaming &&
-    merged.onQueue !== undefined &&
-    (files().length > 0 || !isPromptEmpty([draft()]));
+  const isFilled = createMemo(() => files().length > 0 || !isPromptEmpty([draft()]));
+  const queueing = () => merged.streaming && merged.onQueue !== undefined && isFilled();
 
   const navigate = (event: KeyboardEvent) => {
     const count = options().length;
@@ -406,6 +404,7 @@ export function PromptInput(props: PromptInputProps) {
               ? (merged.stopLabel ?? t("promptInput.stop"))
               : (merged.submitLabel ?? t("promptInput.submit"))
           }
+          aria-disabled={merged.streaming || isFilled() ? undefined : "true"}
           disabled={merged.disabled}
         />
       </div>

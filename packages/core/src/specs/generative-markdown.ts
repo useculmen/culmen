@@ -4,6 +4,7 @@ export default defineSpec({
   name: "GenerativeMarkdown",
   category: "agents",
   status: "beta",
+  since: "0.4",
   summary:
     "Renders an agent's Markdown with Culmen components in it, written as tags such as `<Card>`, while it streams.",
   behavior: [
@@ -23,6 +24,22 @@ export default defineSpec({
   props: {
     size: { type: ["md", "lg"], default: "md" },
     streaming: { type: "boolean", default: false },
+  },
+  other: {
+    catalog: "The components the agent can write as tags, Culmen's catalog by default",
+    data: "The data that bound inputs show and write; the component keeps it itself when left out",
+    defaultData: "The data to start from when data is left out, an empty object by default",
+    onDataChange:
+      "Runs when the person edits a bound input, with the whole new data and then the path that changed; details.cancel() refuses it",
+    onMessage: "Runs with each message for the agent, such as the action of a press",
+    media:
+      "Which images, video and audio load: a list of origins, or a function that returns the address to load; with neither, they show as links",
+    mention: "Draws each mention, a link to the mention: scheme, from its id and label",
+    citation:
+      "Draws each citation, a link to the cite: scheme, from its id and label; the label in brackets when left out",
+    math: 'Loads the library that draws formulas, such as () => import("temml"); without it they stay text',
+    diagram:
+      'Loads the library that draws mermaid fences, such as () => import("mermaid"); without it they stay code',
   },
   markup: {
     html: '<div class="culmen-a2ui-surface culmen-generative-markdown" data-surface-id="generative-markdown"><div class="culmen-prose culmen-markdown"><p>Two plans fit your team.</p></div></div>',

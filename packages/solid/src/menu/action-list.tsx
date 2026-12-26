@@ -1,4 +1,5 @@
 import { For } from "solid-js";
+import { useShortcutHint } from "@ui-sdk/solid/shortcuts";
 import { AnchoredMenu, type AnchoredMenuProps } from "./anchored-menu.tsx";
 import { Menu, type MenuAlign } from "./menu.tsx";
 import type { MenuAction } from "./action-menu.tsx";
@@ -8,6 +9,20 @@ export interface ActionListProps extends Pick<AnchoredMenuProps, "open" | "onClo
   label: string;
   align: MenuAlign;
   items: readonly MenuAction[];
+}
+
+function ActionItem(props: { item: MenuAction; anchor: HTMLButtonElement }) {
+  const shortcut = useShortcutHint(() => props.item.keys ?? "");
+  return (
+    <Menu.Item
+      {...(props.item.icon === undefined ? {} : { icon: props.item.icon })}
+      aria-keyshortcuts={props.item.keys ? shortcut.ariaKeyshortcuts() : undefined}
+      disabled={props.item.disabled ?? false}
+      onSelect={(event) => props.item.onSelect(event, props.anchor)}
+    >
+      {props.item.label}
+    </Menu.Item>
+  );
 }
 
 export function ActionList(props: ActionListProps) {
@@ -20,15 +35,7 @@ export function ActionList(props: ActionListProps) {
       aria-label={props.label}
     >
       <For each={props.items} keyed={(item) => item.id}>
-        {(item) => (
-          <Menu.Item
-            {...(item().icon === undefined ? {} : { icon: item().icon! })}
-            disabled={item().disabled ?? false}
-            onSelect={(event) => item().onSelect(event, props.anchor)}
-          >
-            {item().label}
-          </Menu.Item>
-        )}
+        {(item) => <ActionItem item={item()} anchor={props.anchor} />}
       </For>
     </AnchoredMenu>
   );

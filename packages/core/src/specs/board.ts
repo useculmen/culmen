@@ -14,6 +14,7 @@ export default defineSpec({
   name: "Board",
   category: "data-display",
   status: "beta",
+  since: "0.4",
   summary:
     "Cards in columns, such as tasks by status. People move a card by dragging it, with the keyboard or from its menu.",
   behavior: [
@@ -47,6 +48,14 @@ export default defineSpec({
     },
   },
   actions: boardActions,
+  other: {
+    accepts:
+      "Whether a card may move to a column, by dragging or from its menu; default every column",
+    cardHref: "Returns the address of a card, which makes its title a link",
+    onCardPress: "Runs with the card and the click event when its title is pressed",
+    current: "The id of the card to mark as current, such as the one that is open",
+    headingLevel: "The heading level of each column's name; default 3",
+  },
   markup: {
     html: `<div class="culmen-board" role="group" aria-label="Launch plan"><span class="culmen-board__hint" id="board-hint">Press Space to pick up the card, the arrow keys to move it, Space to drop it and Escape to put it back.</span>${column("todo", "To do", "2 cards", card("copy", "Write the email", 0) + card("photos", "Choose photos"))}${column("doing", "In progress", "1 of 1", card("page", "Build the page"))}${column("review", "In review", "0 cards", "")}${column("done", "Done", "1 card", card("name", "Pick a name"))}</div>`,
     slots: {},

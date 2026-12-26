@@ -6,6 +6,7 @@ export default defineSpec({
   name: "TextArea",
   category: "forms",
   status: "beta",
+  since: "0.1",
   summary: "A multi-line text input inside a Field, with its label, help text and error.",
   behavior: [
     "With grow, the field is as tall as its text, up to --culmen-text-area-max-height. Browsers without field-sizing keep the fixed height, and the person can drag it taller.",
@@ -38,6 +39,9 @@ export default defineSpec({
     value: { type: "string", holds: "The text in the field" },
   },
   actions: textAction,
+  other: {
+    submitShortcut: '"mod+enter" submits the form with Ctrl or Command and Enter',
+  },
   spoken: {
     "Few characters are left, or there are too many": {
       says: { holds: "How many characters are left or over" },

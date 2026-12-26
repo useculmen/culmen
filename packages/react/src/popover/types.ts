@@ -28,7 +28,12 @@ export type PopoverTriggerProps = ButtonPart<ComponentProps<typeof PopoverTrigge
 
 export type PopoverCloseProps = ButtonPart<ComponentProps<typeof PopoverClose>>;
 
-export interface PopoverTextProps {
+type PopoverTitleProps = ComponentProps<typeof PopoverTitle>;
+
+export interface PopoverTextProps extends Omit<
+  PopoverTitleProps,
+  "className" | "render" | "children"
+> {
   className?: string | undefined;
-  children: ComponentProps<typeof PopoverTitle>["children"];
+  children: PopoverTitleProps["children"];
 }

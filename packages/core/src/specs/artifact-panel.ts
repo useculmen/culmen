@@ -26,6 +26,7 @@ export default defineSpec({
   name: "ArtifactPanel",
   category: "agents",
   status: "beta",
+  since: "0.4",
   summary:
     "Shows what an agent made, such as a document, code, a picture or a page, beside the conversation, with its versions, its views and the app's own actions.",
   behavior: [
@@ -136,6 +137,10 @@ export default defineSpec({
     version: { type: "number | null", holds: "The number of the version shown" },
     view: { type: "string | null", holds: "The view shown" },
     open: { type: "boolean", holds: "Whether the panel shows" },
+  },
+  other: {
+    onAction:
+      "Runs when the person picks one of actions, with its value and the id, version and view shown",
   },
   actions: {
     show: {

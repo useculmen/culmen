@@ -4,6 +4,7 @@ export default defineSpec({
   name: "SplitView",
   category: "layout",
   status: "beta",
+  since: "0.3",
   summary:
     "A list pane beside a detail pane. When its container is narrow it shows one pane at a time: the detail when a record is open, the list otherwise.",
   behavior: [

@@ -21,7 +21,10 @@ export type PasswordFieldSize = NonNullable<PasswordFieldSpecProps["size"]>;
 export interface PasswordFieldProps
   extends
     PasswordFieldSpecProps,
-    Omit<ComponentProps<typeof PasswordInputControl>, keyof PasswordFieldSpecProps | "class"> {
+    Omit<
+      ComponentProps<typeof PasswordInputControl>,
+      keyof PasswordFieldSpecProps | "class" | "autoComplete" | "readOnly"
+    > {
   class?: string;
   label: JSX.Element;
   description?: JSX.Element;

@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Accordion",
   category: "data-display",
   status: "beta",
+  since: "0.2",
   summary:
     "A stack of sections, each a heading whose button shows and hides its panel, with one or several open at once.",
   behavior: [

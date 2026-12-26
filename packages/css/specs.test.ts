@@ -2,6 +2,7 @@ import { existsSync, globSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { storyTitle, type ComponentSpec } from "@culmen/core";
 import { describe, expect, test } from "vitest";
+import { version } from "../core/package.json";
 
 const packages = join(import.meta.dirname, "..");
 const kebab = (name: string) => name.replaceAll(/(?<=[a-z0-9])(?=[A-Z])/g, "-").toLowerCase();
@@ -49,9 +50,23 @@ test("components import the icons they draw, so none needs a provider", () => {
   ).toEqual([]);
 });
 
+test("specs name only components that must not go around them", () => {
+  const names = new Set(specs.map(([, spec]) => spec.name));
+  expect(
+    specs.flatMap(([, { notInside = [] }]) => notInside.filter((name) => !names.has(name))),
+  ).toEqual([]);
+});
+
 describe.each(specs)("%s spec", (name, spec) => {
   test("is named after its file", () => {
     expect(kebab(spec.name).replace(/^a2-ui/, "a2ui")).toBe(name);
+  });
+
+  test("says which version it arrived in, at most the next one", () => {
+    const [major, minor] = version.split(".").map(Number);
+    const [sinceMajor, sinceMinor] = spec.since.split(".").map(Number);
+    expect(sinceMajor).toBeLessThanOrEqual(major!);
+    if (sinceMajor === major) expect(sinceMinor).toBeLessThanOrEqual(minor! + 1);
   });
 
   test("has a stylesheet, a conformance suite, a Solid folder, a story and an example", () => {

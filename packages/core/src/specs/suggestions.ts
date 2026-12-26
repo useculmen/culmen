@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Suggestions",
   category: "conversation",
   status: "beta",
+  since: "0.2",
   summary:
     "Offers short prompts the person can send with one click, such as follow-up questions after a response or starting points in an empty conversation.",
   behavior: [
@@ -19,6 +20,9 @@ export default defineSpec({
   data: {
     "aria-label": { type: "string", required: true, holds: "What the suggestions are for" },
     items: { type: "list", required: true, of: "string", holds: "The prompts to offer, in order" },
+  },
+  other: {
+    onSelect: "Runs with the text of the suggestion the person presses",
   },
   needsApp: true,
   markup: {

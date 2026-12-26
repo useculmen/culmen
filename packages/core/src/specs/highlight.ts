@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Highlight",
   category: "data-display",
   status: "beta",
+  since: "0.4",
   summary:
     "Text with the parts that match a search marked, so a person sees why a result was found.",
   behavior: [

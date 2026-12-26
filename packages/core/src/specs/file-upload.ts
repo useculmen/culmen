@@ -6,6 +6,7 @@ export default defineSpec({
   name: "FileUpload",
   category: "forms",
   status: "beta",
+  since: "0.3",
   summary:
     "A file control inside a Field: a zone that takes dropped or pasted files, a button that opens the file picker and a list of the chosen files, each with a remove button.",
   behavior: [
@@ -53,6 +54,23 @@ export default defineSpec({
     maxSize: { type: "number", holds: "The largest file size, in bytes" },
   },
   actions: clearAction,
+  other: {
+    value: "The chosen files",
+    defaultValue: "The files chosen at first, when value is not set",
+    onValueChange: "Runs with all the chosen files when a person adds or removes one",
+    status: "Returns a chosen file's progress from 0 to 1, which shows a bar until 1, or its error",
+    onRetry:
+      "Runs with the file when Retry is pressed; adds that button to files whose status has an error",
+    savedFiles:
+      "Files the app already has, listed before the chosen ones; any of them satisfies required",
+    onRemoveSavedFile:
+      "Runs with the id of a saved file to remove; adds the remove button, and the app takes it out of savedFiles",
+    onReject: "Runs with the files refused for their type, size or number, each with its reasons",
+    prompt: 'The text in the drop zone; default "Drag and drop files here"',
+    browseLabel: 'The text of the button that opens the file dialog; default "Browse files"',
+    filesLabel: 'The name of the list of chosen files; default "Files"',
+    removeLabel: 'Returns the name of the remove button of a file; default "Remove {name}"',
+  },
   spoken: {
     "A file is not sent": {
       says: { holds: "The name of the file and the problem" },

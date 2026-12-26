@@ -6,6 +6,7 @@ export default defineSpec({
   name: "TextField",
   category: "forms",
   status: "beta",
+  since: "0.1",
   summary: "A single-line text input inside a Field, with its label, help text and error.",
   parts: {
     root: { element: "div" },

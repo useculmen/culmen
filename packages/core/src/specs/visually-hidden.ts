@@ -4,6 +4,7 @@ export default defineSpec({
   name: "VisuallyHidden",
   category: "foundations",
   status: "beta",
+  since: "0.2",
   summary: "Hides content from sight while keeping it available to screen readers.",
   parts: { root: { element: "span" } },
   props: {

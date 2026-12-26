@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Sidebar",
   category: "navigation",
   status: "beta",
+  since: "0.2",
   summary:
     "The app's main navigation in a panel beside the page, which collapses off canvas or to icons, toggles with a shortcut and becomes a drawer when its provider is narrower than its breakpoint.",
   behavior: [
@@ -51,6 +52,25 @@ export default defineSpec({
   },
   state: {
     open: { type: "boolean", holds: "Whether the sidebar is expanded" },
+  },
+  other: {
+    shortcut: 'The keys that toggle the sidebar; default "mod+b", null for none',
+    label: 'The text of Sidebar.Trigger, "Sidebar" by default, or the heading of a Sidebar.Group',
+    actions: "Controls in the group's heading row; not shown without label",
+    icon: "The icon before the entry's label",
+    badge: "Shown after the entry's label, such as a count",
+    unread: "Marks the entry as unread, with bold text and, without a badge, a dot",
+    tooltip:
+      "The tooltip while only icons show, which then also names the entry; default its label when that is text",
+    current: "Marks the link to what the person is looking at",
+    active: "Whether rows are being selected, so that each Sidebar.Select shows its checkbox",
+    value:
+      "The ids of the selected rows on Sidebar.Selection, or the id of its row on Sidebar.Select",
+    onValueChange:
+      "Runs with the ids of the selected rows when a person checks or unchecks one; the app sets value",
+    sections: "The groups in order, each with an id and a label",
+    onOrderChange:
+      "Runs with the ids in their new order when a person moves a group; the app sets sections in that order",
   },
   markup: {
     html: '<div class="culmen-sidebar-provider" data-state="expanded"><nav class="culmen-sidebar" id="sidebar" aria-label="Main" data-state="expanded"><div class="culmen-sidebar__panel"><div class="culmen-sidebar__header"></div><div class="culmen-sidebar__content"><div class="culmen-sidebar__group" role="group" aria-labelledby="sidebar-group"><div class="culmen-sidebar__group-label" id="sidebar-group">Workspace</div><ul class="culmen-sidebar__menu"><li class="culmen-sidebar__item"><a class="culmen-sidebar__entry" href="/inbox" aria-current="page" data-current><span class="culmen-sidebar__icon" aria-hidden="true"></span><span class="culmen-sidebar__label">Inbox</span><span class="culmen-sidebar__badge">3</span></a></li><li class="culmen-sidebar__item"><a class="culmen-sidebar__entry" href="/projects"><span class="culmen-sidebar__icon" aria-hidden="true"></span><span class="culmen-sidebar__label">Projects</span></a><ul class="culmen-sidebar__menu" data-sub><li class="culmen-sidebar__item"><a class="culmen-sidebar__entry" href="/projects/culmen"><span class="culmen-sidebar__label">Culmen</span></a></li></ul></li></ul></div></div><div class="culmen-sidebar__footer"></div></div></nav><main class="culmen-sidebar-inset"><button class="culmen-sidebar__trigger" type="button" aria-controls="sidebar" aria-expanded="true"><span class="culmen-sidebar__label">Sidebar</span></button></main></div>',

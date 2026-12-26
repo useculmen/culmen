@@ -31,6 +31,7 @@ export function describeLinkList(render: Render) {
       expect(getComputedStyle(open!).backgroundColor).not.toBe(
         getComputedStyle(other!).backgroundColor,
       );
+      expect(getComputedStyle(open!).color).not.toBe(getComputedStyle(other!).color);
       expect(getComputedStyle(open!).fontWeight).not.toBe(getComputedStyle(other!).fontWeight);
     });
 

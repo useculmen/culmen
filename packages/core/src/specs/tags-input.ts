@@ -6,6 +6,7 @@ export default defineSpec({
   name: "TagsInput",
   category: "forms",
   status: "beta",
+  since: "0.4",
   summary:
     "A text input inside a Field that turns what the person types into removable tags, for values with no fixed list, such as keywords or email addresses.",
   behavior: [

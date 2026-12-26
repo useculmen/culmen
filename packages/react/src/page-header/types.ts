@@ -12,6 +12,8 @@ export interface PageHeaderProps
   description?: ReactNode;
   status?: ReactNode;
   breadcrumb?: ReactNode;
+  start?: ReactNode;
+  children?: ReactNode;
   actions?: ReactNode;
   documentTitle?: string | undefined;
 }

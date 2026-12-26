@@ -4,6 +4,7 @@ export default defineSpec({
   name: "AlertDialog",
   category: "overlays",
   status: "beta",
+  since: "0.1",
   summary:
     "Interrupts the user with a consequential question, such as confirming a destructive step, and waits for an answer. It does not close when the page behind it is pressed.",
   behavior: [

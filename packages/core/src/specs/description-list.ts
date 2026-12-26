@@ -7,6 +7,7 @@ export default defineSpec({
   name: "DescriptionList",
   category: "data-display",
   status: "beta",
+  since: "0.3",
   summary:
     "Pairs of a term and its details, such as the fields of a record or the answers of a form, in rows or in a grid.",
   behavior: ["DescriptionList draws its rows from items. Compose the parts for any other layout."],
@@ -30,6 +31,9 @@ export default defineSpec({
       },
       holds: "The pairs",
     },
+  },
+  other: {
+    term: "The name of the item, shown beside or above its details",
   },
   markup: {
     html: `<dl class="culmen-description-list">${item("Owner", "Ada Okafor")}${item("Team", "Platform")}${item("Due", "October 22, 2026")}</dl>`,

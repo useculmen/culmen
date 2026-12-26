@@ -5,13 +5,12 @@ import "@culmen/css/dashboard-grid.css";
 import "@culmen/css/heading.css";
 import "@culmen/css/live-region.css";
 import "@culmen/css/menu.css";
+import "@culmen/css/segmented-control.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/stat.css";
 import "@culmen/css/table.css";
 import "@culmen/css/text.css";
 import "@culmen/css/toast.css";
-import "@culmen/css/toggle.css";
-import "@culmen/css/toggle-group.css";
 import {
   channels,
   metrics,
@@ -39,13 +38,12 @@ import { DashboardGrid } from "../dashboard-grid/dashboard-grid.tsx";
 import { Heading } from "../heading/heading.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { Menu } from "../menu/index.ts";
+import { SegmentedControl } from "../segmented-control/index.ts";
 import { Stack } from "../stack/stack.tsx";
 import { Stat } from "../stat/index.ts";
 import { Table } from "../table/index.ts";
 import { Text } from "../text/text.tsx";
 import { createToaster, Toaster, undoAction } from "../toast/index.ts";
-import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
-import { Toggle } from "../toggle/toggle.tsx";
 import { createScreenStore, useScreen } from "./screen-store.ts";
 
 interface BuilderState {
@@ -86,7 +84,7 @@ const createBuilder = (isEditing: boolean) => {
       page = element;
     },
     isEditing: () => get().draft !== null,
-    setDays: ([days = "30"]: readonly string[]) => set({ days }),
+    setDays: (days: string) => set({ days }),
     edit: () => {
       set({ said: "", draft: get().layout });
       focusOn("[data-add]");
@@ -212,20 +210,13 @@ function Advice({ builder }: BuilderProps) {
 function TimeRange({ builder }: BuilderProps) {
   const days = useScreen(builder, () => builder.get().days);
   return (
-    <ToggleGroup
-      aria-label="Time range"
-      value={[days]}
-      deselectable={false}
+    <SegmentedControl
+      label="Time range"
+      labelHidden
+      items={ranges}
+      value={days}
       onValueChange={builder.setDays}
-    >
-      <>
-        {ranges.map(({ value, label }) => (
-          <Toggle key={value} variant="outline" value={value}>
-            {label}
-          </Toggle>
-        ))}
-      </>
-    </ToggleGroup>
+    />
   );
 }
 

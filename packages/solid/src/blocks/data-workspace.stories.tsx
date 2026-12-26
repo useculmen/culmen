@@ -1,16 +1,14 @@
+import "@culmen/css/action-group.css";
 import "@culmen/css/app-shell.css";
 import "@culmen/css/badge.css";
-import "@culmen/css/button.css";
 import "@culmen/css/change-review.css";
 import "@culmen/css/data-grid.css";
 import "@culmen/css/filter-bar.css";
-import "@culmen/css/heading.css";
 import "@culmen/css/live-region.css";
 import "@culmen/css/native-select.css";
+import "@culmen/css/page-header.css";
+import "@culmen/css/segmented-control.css";
 import "@culmen/css/stack.css";
-import "@culmen/css/text.css";
-import "@culmen/css/toggle.css";
-import "@culmen/css/toggle-group.css";
 import "@culmen/css/visually-hidden.css";
 import { blocks } from "@culmen/core";
 import { connectWebMcp } from "@culmen/core/adapters/webmcp";
@@ -26,26 +24,23 @@ import {
   createEffect,
   createMemo,
   createSignal,
-  For,
   onCleanup,
   onSettled,
   Show,
   untrack,
 } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { ActionGroup } from "../action-group/action-group.tsx";
 import { AppShell } from "../app-shell/app-shell.tsx";
 import { Badge } from "../badge/badge.tsx";
-import { Button } from "../button/button.tsx";
 import { ChangeReview } from "../change-review/change-review.tsx";
 import { DataGrid, type DataGridColumnProps } from "../data-grid/data-grid.tsx";
 import { FilterBar } from "../filter-bar/filter-bar.tsx";
-import { Heading } from "../heading/heading.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
+import { PageHeader } from "../page-header/page-header.tsx";
+import { SegmentedControl } from "../segmented-control/segmented-control.tsx";
 import { Stack } from "../stack/stack.tsx";
-import { Text } from "../text/text.tsx";
-import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
-import { Toggle } from "../toggle/toggle.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
 import {
@@ -75,6 +70,16 @@ const columns = orderColumns.map((column): DataGridColumnProps<Order> =>
       }
     : column,
 );
+
+const newOrder = { value: "new", label: "New order", icon: "add", primary: true } as const;
+
+const firstActions = [newOrder];
+
+const changedActions = [
+  { value: "save", label: "Save view" },
+  { value: "reset", label: "Reset view" },
+  newOrder,
+];
 
 const edge = "var(--culmen-space-4)";
 
@@ -119,7 +124,7 @@ function DataWorkspace(props: { initial?: Partial<Place>; operator?: Operator | 
   const finish = (text: string) => {
     showSaved();
     setSaid(text);
-    switcher.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
+    switcher.querySelector<HTMLElement>("input:checked")?.focus();
   };
   const openView = (value: string) => {
     setView(value);
@@ -202,45 +207,44 @@ function DataWorkspace(props: { initial?: Partial<Place>; operator?: Operator | 
           "grid-template-columns": "minmax(0, 1fr)",
         }}
       >
-        <Stack as="header" gap="3" style={{ padding: `${edge} ${edge} var(--culmen-space-3)` }}>
-          <Stack direction="row" align="center" justify="between" gap="3" wrap>
-            <Heading level={1} size="xl">
-              Orders
-            </Heading>
-            <Button startIcon="add">New order</Button>
-          </Stack>
-          <Stack direction="row" align="center" gap="3" wrap>
-            <div ref={switcher}>
-              <ToggleGroup
-                aria-label="Saved views"
-                value={[view().value]}
-                deselectable={false}
-                onValueChange={([value]: string[]) => {
-                  if (value === undefined) return;
-                  openView(value);
+        <Stack gap="3" style={{ padding: `${edge} ${edge} var(--culmen-space-3)` }}>
+          <PageHeader
+            title="Orders"
+            description={changed() && "You changed this view."}
+            focus={false}
+            actions={
+              <ActionGroup
+                actions={changed() ? changedActions : firstActions}
+                onAction={(value) => {
+                  if (value === "save") save();
+                  if (value === "reset") reset();
                 }}
-              >
-                <For each={views()} keyed={({ value }) => value}>
-                  {(entry) => (
-                    <Toggle variant="outline" value={entry().value}>
-                      {entry().label}
-                    </Toggle>
-                  )}
-                </For>
-              </ToggleGroup>
+              />
+            }
+          >
+            <div ref={switcher}>
+              <SegmentedControl
+                label="Saved views"
+                labelHidden
+                size="sm"
+                items={views()}
+                value={view().value}
+                onValueChange={openView}
+              />
             </div>
-            <Show when={changed()}>
-              <Stack direction="row" align="center" gap="2" wrap>
-                <Text tone="muted">View changed</Text>
-                <Button variant="outline" size="sm" onClick={save}>
-                  Save view
-                </Button>
-                <Button variant="ghost" size="sm" onClick={reset}>
-                  Reset view
-                </Button>
-              </Stack>
-            </Show>
-          </Stack>
+            <div style={{ flex: "1 1 6rem", "min-inline-size": 0, "max-inline-size": "11rem" }}>
+              <NativeSelect
+                label={<VisuallyHidden>Groups</VisuallyHidden>}
+                size="sm"
+                value={shown().groupBy ?? ""}
+                items={groupings}
+                onValueChange={(key) => {
+                  setGroup(key);
+                  setSaid("");
+                }}
+              />
+            </div>
+          </PageHeader>
           <Show when={props.operator}>
             {(operator) => <ChangeReview staged={operator().changes} />}
           </Show>
@@ -255,29 +259,16 @@ function DataWorkspace(props: { initial?: Partial<Place>; operator?: Operator | 
             overflow: "auto",
           }}
         >
-          <Stack direction="row" align="start" gap="3" wrap>
-            <NativeSelect
-              label={<VisuallyHidden>Groups</VisuallyHidden>}
-              size="sm"
-              value={shown().groupBy ?? ""}
-              items={groupings}
-              onValueChange={(key) => {
-                setGroup(key);
-                setSaid("");
-              }}
-            />
-            <FilterBar
-              aria-label="Order filters"
-              fields={filterFields}
-              filters={shown().filters}
-              resultCount={found().total}
-              style={{ flex: "1 1 16rem", "min-inline-size": 0 }}
-              onFiltersChange={(next) => {
-                setFilters(next);
-                setSaid("");
-              }}
-            />
-          </Stack>
+          <FilterBar
+            aria-label="Order filters"
+            fields={filterFields}
+            filters={shown().filters}
+            resultCount={found().total}
+            onFiltersChange={(next) => {
+              setFilters(next);
+              setSaid("");
+            }}
+          />
           <DataGrid
             aria-label={`Orders, ${view().label}`}
             source={source}

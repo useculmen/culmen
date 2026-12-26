@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   coachmarkMessages,
@@ -12,7 +12,10 @@ import { useMessages } from "../locale/locale.tsx";
 import type { PopoverSide } from "../popover/popover.tsx";
 import type { CoachmarkCard } from "./coachmark-card.tsx";
 
-export interface CoachmarkProps {
+export interface CoachmarkProps extends Omit<
+  JSX.HTMLAttributes<HTMLSpanElement>,
+  "children" | "title"
+> {
   class?: string;
   children: JSX.Element;
   title: string;
@@ -30,6 +33,22 @@ export interface CoachmarkProps {
 
 export function Coachmark(props: CoachmarkProps) {
   const { t } = useMessages(coachmarkMessages);
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "title",
+    "description",
+    "actions",
+    "label",
+    "side",
+    "open",
+    "defaultOpen",
+    "onOpenChange",
+    "seen",
+    "defaultSeen",
+    "onSeenChange",
+  );
   const [ownOpen, setOwnOpen] = createSignal<boolean>();
   const [ownSeen, setOwnSeen] = createSignal<boolean>();
   const [loaded, setLoaded] = createSignal<{ Card: typeof CoachmarkCard }>();
@@ -81,7 +100,12 @@ export function Coachmark(props: CoachmarkProps) {
   };
 
   return (
-    <span ref={root} class={["culmen-coachmark", props.class]} data-seen={seen() ? "" : undefined}>
+    <span
+      {...rest}
+      ref={[(element: HTMLSpanElement) => (root = element), props.ref]}
+      class={["culmen-coachmark", props.class]}
+      data-seen={seen() ? "" : undefined}
+    >
       <span ref={target} class="culmen-coachmark__target">
         {props.children}
       </span>

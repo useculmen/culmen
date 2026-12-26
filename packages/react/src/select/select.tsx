@@ -1,11 +1,13 @@
 "use client";
 
 import {
+  choiceScore,
   attributeChange,
   groupChoices,
   selectMessages,
   type ChangeDetails,
   type Choice,
+  type ChoiceGroup,
 } from "@culmen/core";
 import {
   Select as UiSelect,
@@ -101,6 +103,7 @@ export function Select<Multiple extends boolean = false>({
             {...(name === undefined ? {} : { name })}
             multiple={multiple ?? false}
             items={entries}
+            filter={choiceScore}
             placeholder={placeholder}
             required={required}
             disabled={disabled}
@@ -124,7 +127,15 @@ export function Select<Multiple extends boolean = false>({
                     aria-label={t("select.search")}
                     placeholder={t("select.search")}
                   />
-                  <SelectList className="culmen-select__list">{options}</SelectList>
+                  <SelectList className="culmen-select__list">
+                    {(list) => (
+                      <ChoiceList
+                        entries={list.items as (Choice | ChoiceGroup)[]}
+                        option={Option}
+                        group={Group}
+                      />
+                    )}
+                  </SelectList>
                   <SelectEmpty className="culmen-select__empty">{t("select.empty")}</SelectEmpty>
                 </>
               ) : (

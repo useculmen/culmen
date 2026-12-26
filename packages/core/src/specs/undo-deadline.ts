@@ -5,6 +5,7 @@ export default defineSpec({
   name: "UndoDeadline",
   category: "agents",
   status: "beta",
+  since: "0.7",
   summary:
     "Says whether an action can still be undone and until when, with a button that undoes it. After the deadline it says since when it is too late.",
   behavior: [
@@ -54,6 +55,13 @@ export default defineSpec({
       holds: "A sentence on what ends the time, or why undo is impossible",
     },
     label: { type: "string", holds: "The text of the button, in place of Undo" },
+  },
+  other: {
+    now: "Returns the current time in milliseconds, Date.now by default; pass the server's so a wrong device clock does not matter",
+    onUndo:
+      "Runs when the person presses Undo before the deadline, with the ids of the items still open, or none without items",
+    onExtend:
+      "Adds More time and runs when it is pressed before the deadline, with the ids of the items still open, or none without items",
   },
   spoken: {
     "The action is being undone, is undone or could not be undone": {

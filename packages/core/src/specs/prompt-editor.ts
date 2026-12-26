@@ -4,6 +4,7 @@ export default defineSpec({
   name: "PromptEditor",
   category: "conversation",
   status: "beta",
+  since: "0.3",
   summary:
     "A prompt field for a chat with an agent that turns mentions picked after @ and commands picked after / into tokens, and can take files, emoji, a model choice, suggestions, prompt history and inline completions.",
   behavior: [
@@ -122,6 +123,71 @@ export default defineSpec({
       },
       holds: "The messages that wait until the response is done, in order",
     },
+  },
+  other: {
+    value: "The draft, as text and tokens in order",
+    defaultValue: "The draft to start from when value is left out",
+    onValueChange:
+      "Runs on each change of the draft, also when sending empties it, with the reason in details; details.cancel() refuses it",
+    onSubmit:
+      "Runs on send while no response streams, with the value, its text and the attachments, tools and model chosen",
+    onStop: "Runs when the person presses Stop while a response streams",
+    onQueue:
+      "Runs when the person sends a message to wait while a response streams; the app adds it to queue",
+    onRemoveQueued:
+      "Runs when the person takes a waiting message back, with its id; the app removes it from queue",
+    onEditQueued:
+      "Adds Edit to each waiting message; it puts the message in the field and runs with its id, and the app removes it from queue",
+    onSendQueued:
+      "Adds Send now to each waiting message and runs with its id; the app does the sending",
+    onQueueOrderChange:
+      "Adds Move up and Move down to the waiting messages and runs with their ids in the new order",
+    onSteer: "Runs when the person sends a message into the response that is streaming",
+    whileStreaming:
+      "What Enter does while a response streams when both onQueue and onSteer are given, queue by default",
+    transcribe:
+      "Adds a microphone button: gets the recording and its length in seconds and returns the text, which goes in at the caret",
+    dictate:
+      "Adds a microphone button that writes while the person speaks: gets the sound in pieces and yields the whole text so far; used in place of transcribe",
+    improve:
+      "Adds Improve prompt: gets the draft and returns a better one, at once or yielded piece by piece",
+    sendOptions:
+      "Other ways to send, such as later, in a menu beside Send while no response streams",
+    history: "Earlier prompts, oldest first, which the arrow keys bring back",
+    mentions:
+      "What @ offers: a list, or a function that gets what was typed and returns a promise of options",
+    commands:
+      "What / offers at the start of a line: a list, or a function that gets what was typed and returns a promise of options",
+    attachments: "The files attached to the draft, which the app holds and uploads",
+    accept:
+      "File types that can be attached, as for a file input, such as image/*,.pdf; any file when left out",
+    maxFiles:
+      "Most files that can be attached at once; files past it are rejected, with no limit when left out",
+    maxFileSize:
+      "Largest file that can be attached, in bytes; a larger one is rejected, with no limit when left out",
+    maxPasteLength:
+      "Longest paste, in characters, that stays text; a longer one is attached as a text file, given onAttach",
+    onAttach:
+      "Lets the person pick, drop and paste files, and runs with those that pass the limits; the app adds them to attachments",
+    onReject:
+      "Runs when files are turned away, with each file and whether its type, size or the count was the reason; the component also says so itself",
+    onRemoveAttachment:
+      "Adds a remove button to each file and runs when it is pressed, with its id; the app drops it from attachments",
+    onModelChange:
+      "Runs when the person picks a model, with its value; details.cancel() keeps the one before",
+    submitLabel: "Accessible name of the Send button, Send by default",
+    stopLabel:
+      "Accessible name of the Stop button that takes the place of Send while a response streams, Stop by default",
+    attachLabel: "Accessible name of the button that picks files, Attach files by default",
+    modelLabel: "Accessible name of the model picker, Model by default",
+    removeFileLabel:
+      "Gets a file name and returns the accessible name of its remove button, Remove {name} by default",
+    complete: "Returns the text to offer after the caret, shown as ghost text that Tab accepts",
+    completionDelay: "Pause in typing before complete is asked, in milliseconds, 250 by default",
+    completionLabel:
+      "Gets the offered text and returns what a screen reader hears for it, in place of the default with its Tab and Escape hint",
+    start: "More controls after the built-in ones at the start of the control row",
+    end: "More controls at the end of the control row, before the microphone and Send",
   },
   needsApp: true,
   spoken: {

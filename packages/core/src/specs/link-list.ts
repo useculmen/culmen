@@ -4,6 +4,7 @@ export default defineSpec({
   name: "LinkList",
   category: "navigation",
   status: "beta",
+  since: "0.3",
   summary:
     "A list of rows that are links, one of which can be marked as the one now open, such as the issues, conversations or runs beside a detail pane.",
   parts: {
@@ -13,6 +14,10 @@ export default defineSpec({
   },
   props: {
     virtual: { type: "boolean", default: false },
+  },
+  other: {
+    href: "The address the link goes to",
+    current: "Marks the link to what the person is looking at",
   },
   markup: {
     html: '<ul class="culmen-link-list"><li class="culmen-link-list__item"><a class="culmen-link-list__link" href="#issue=CUL-142" aria-current="true">Sort order is lost on reload</a></li><li class="culmen-link-list__item"><a class="culmen-link-list__link" href="#issue=CUL-143">Add a phone layout</a></li><li class="culmen-link-list__item"><a class="culmen-link-list__link" href="#issue=CUL-144">Export the table as a file</a></li></ul>',
@@ -24,6 +29,7 @@ export default defineSpec({
     "--culmen-link-list-gap",
     "--culmen-link-list-padding",
     "--culmen-link-list-current-bg",
+    "--culmen-link-list-current-fg",
     "--culmen-link-list-row-size",
   ],
   keyboard: { Tab: "next link", Enter: "follows the focused link" },

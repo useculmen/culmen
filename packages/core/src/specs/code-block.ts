@@ -4,6 +4,7 @@ export default defineSpec({
   name: "CodeBlock",
   category: "data-display",
   status: "beta",
+  since: "0.2",
   summary:
     "Shows a block of code with its language and a copy icon button that turns to a check once copied, colors its tokens for common languages, and scrolls sideways for long lines unless wrapping is on.",
   behavior: [
@@ -53,6 +54,12 @@ export default defineSpec({
   },
   state: {
     expanded: { type: "boolean", holds: "Whether folded code is open" },
+  },
+  other: {
+    copyLabel: 'The name of the copy button; default "Copy"',
+    copiedLabel: 'What screen readers hear after a copy succeeds; default "Copied"',
+    highlight:
+      "Splits code into colored tokens by language; Culmen's highlighter by default, null for no colors",
   },
   spoken: {
     "The code is copied": { says: "codeBlock.copied", priority: "next", level: "quiet" },

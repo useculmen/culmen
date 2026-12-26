@@ -23,11 +23,9 @@ import { TextArea } from "../text-area/text-area.tsx";
 import { TextField as CulmenTextField } from "../text-field/text-field.tsx";
 import { loadA2uiRenderer } from "./load-renderer.tsx";
 import type { ModalDialogProps } from "./modal-dialog.tsx";
-import { accessibleName, number, record, records } from "./node.ts";
+import { accessibleName, fieldLabel, fieldText, number, record, records } from "./node.ts";
 import type { A2uiRendererProps } from "./types.ts";
 import { useValue } from "./use-value.ts";
-
-const fieldLabel = (node: A2uiNode) => text(node.props["label"]) || accessibleName(node);
 
 const groupName = (node: A2uiNode) =>
   accessibleName(node) === undefined
@@ -35,15 +33,6 @@ const groupName = (node: A2uiNode) =>
     : ({ role: "group", "aria-label": accessibleName(node) } as const);
 
 const describe = (node: A2uiNode) => accessibleName(node) ?? text(node.props["description"]);
-
-const fieldText = (node: A2uiNode, errors: readonly string[]) => ({
-  label: fieldLabel(node),
-  invalid: errors.length > 0,
-  error: errors[0],
-  ...(node.accessibility.description === undefined
-    ? {}
-    : { description: node.accessibility.description }),
-});
 
 const step = (node: A2uiNode) => {
   const steps = number(node.props["steps"], 0);
@@ -293,24 +282,28 @@ export function Slider({ node, errors, setValue }: A2uiRendererProps) {
   );
 }
 
-const dateType = (node: A2uiNode) => {
-  const hasDate = node.props["enableDate"] === true;
-  const hasTime = node.props["enableTime"] === true;
-  if (hasDate && hasTime) return "datetime-local";
-  return hasTime ? "time" : "date";
-};
+const DayOrTime = loadA2uiRenderer(async () => (await import("./date-view.tsx")).DateView);
 
-export function DateTimeInput({ node, errors, setValue }: A2uiRendererProps) {
+function MomentInput({ node, errors, setValue }: A2uiRendererProps) {
   const [value, change] = useValue({ node, setValue });
   return (
     <CulmenTextField
       {...fieldText(node, errors)}
-      type={dateType(node)}
+      type="datetime-local"
       min={option(node.props["min"])}
       max={option(node.props["max"])}
       value={text(value)}
       onValueChange={change}
     />
+  );
+}
+
+export function DateTimeInput(props: A2uiRendererProps) {
+  const { enableDate, enableTime } = props.node.props;
+  return enableDate === true && enableTime === true ? (
+    <MomentInput {...props} />
+  ) : (
+    <DayOrTime {...props} />
   );
 }
 

@@ -13,7 +13,11 @@
     font-size: var(--culmen-font-size-200);
     line-height: var(--culmen-font-line-height-normal);
 
-    &:is([data-status="waiting"], [data-status="running"], [data-status="preparing"]) {
+    &[data-status="waiting"] {
+      --culmen-tool-call-group-icon-fg: var(--culmen-color-warning-text);
+    }
+
+    &:is([data-status="running"], [data-status="preparing"]) {
       --culmen-tool-call-group-icon-fg: var(--culmen-color-accent-text);
     }
 
@@ -99,7 +103,7 @@
 
   .culmen-tool-call-group__outcome {
     &[data-status="waiting"] {
-      color: var(--culmen-color-accent-text);
+      color: var(--culmen-color-warning-text);
     }
 
     &[data-status="failed"] {

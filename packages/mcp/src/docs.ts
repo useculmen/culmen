@@ -10,6 +10,7 @@ import {
   type Message,
   type MessageKey,
 } from "@culmen/core";
+import { declaringId, describeProp, type Part } from "./api.ts";
 import { find, inFramework, type Entry, type Framework } from "./catalog.ts";
 
 export const sectionNames = [
@@ -18,6 +19,7 @@ export const sectionNames = [
   "props",
   "data",
   "state",
+  "api",
   "actions",
   "references",
   "parts",
@@ -46,7 +48,7 @@ const noLookProps = ({ data, state }: ComponentSpec) => {
     ...(Object.keys(state ?? {}).length > 0 ? [headings.state] : []),
   ];
   const listed = others.length > 0 ? ` What it takes is under ${others.join(" and ")}.` : "";
-  return `No prop changes how it looks.${listed} Its types name the props of every part.`;
+  return `No prop changes how it looks.${listed} The props of every part are under ${headings.api}.`;
 };
 
 const propValues = (prop: ComponentSpec["props"][string]) =>
@@ -88,18 +90,101 @@ const actionText = ([name, action]: [string, NonNullable<ComponentSpec["actions"
     table(["Input", "Type", "Required", "Holds"], dataRows(action.inputs)),
   ].join("\n\n");
 
+const everyPart = new Set(["children", "class", "className", "ref", "style"]);
+
+const shown = (type: string) => (type.length > 120 ? `${type.slice(0, 119)}…` : type);
+
+const sectionNamesOf = ({ props, data, state }: ComponentSpec): Record<string, string[]> => ({
+  [headings.props]: Object.keys(props),
+  [headings.data]: Object.keys(data ?? {}),
+  [headings.state]: Object.keys(state ?? {}).flatMap((name) => Object.values(stateProps(name))),
+});
+
+const sectionOf = (spec: ComponentSpec, name: string) =>
+  Object.entries(sectionNamesOf(spec)).find(([, names]) => names.includes(name))?.[0];
+
+const isWhole = (part: Part) => !part.name.includes(".") || part.name.endsWith(".Root");
+
+const partText = (
+  catalog: readonly Entry[],
+  { id, spec }: Entry,
+  part: Part,
+  listed: Map<string, string>,
+) => {
+  const elsewhere = new Map<string, string[]>();
+  const point = (place: string, name: string) => {
+    elsewhere.set(place, [...(elsewhere.get(place) ?? []), name]);
+    return [];
+  };
+  const lines = part.props.flatMap((prop) => {
+    const owner = catalog.find((entry) => entry.id === declaringId(prop));
+    const isOurs = prop.declared === undefined ? isWhole(part) : !owner || owner.id === id;
+    const section = isOurs ? sectionOf(spec, prop.name) : undefined;
+    if (section) return point(section, prop.name);
+    if (everyPart.has(prop.name)) return [];
+    if (owner && owner.id !== id && sectionOf(owner.spec, prop.name))
+      return point(`${owner.spec.name}'s docs`, prop.name);
+    const holds = describeProp(prop, spec, owner?.spec);
+    const key = `${prop.name} ${holds}`;
+    const first = listed.get(key);
+    if (first) return point(first, prop.name);
+    listed.set(key, part.name);
+    const type = code(`${prop.name}${prop.required ? "" : "?"}: ${shown(prop.type)}`);
+    return [`- ${type}${holds ? `: ${holds}` : ""}`];
+  });
+  const sections = sectionNamesOf(spec);
+  const whole = Array.from(elsewhere).flatMap(([place, names]) =>
+    names.length > 2 && names.length === sections[place]?.length ? [place] : [],
+  );
+  return [
+    ...(whole.length > 0 ? [`- Everything under ${whole.join(", ")}`] : []),
+    ...Array.from(elsewhere).flatMap(([place, names]) =>
+      whole.includes(place) ? [] : [`- ${place}: ${names.map(code).join(", ")}`],
+    ),
+    ...lines,
+  ];
+};
+
+const apiText = (catalog: readonly Entry[], entry: Entry, parts: readonly Part[]) => {
+  const listed = new Map<string, string>();
+  const texts = parts.map((part) => [part, partText(catalog, entry, part, listed)] as const);
+  const bare = texts.flatMap(([part, lines]) => (lines.length === 0 ? [code(part.name)] : []));
+  const closed = parts.flatMap(({ name, attributes }) => (attributes ? [] : [code(name)]));
+  const open = parts.length > 1 ? "Each part also takes" : "It also takes";
+  return [
+    closed.length === parts.length
+      ? "It takes no attributes of its element."
+      : `${open} its element's attributes${closed.length > 0 ? `, but not ${closed.join(", ")}` : ""}.`,
+    ...texts.flatMap(([part, lines]) =>
+      lines.length === 0 ? [] : [`### ${part.name}\n\n${lines.join("\n")}`],
+    ),
+    ...(bare.length > 0 ? [`No props of their own: ${bare.join(", ")}.`] : []),
+  ].join("\n\n");
+};
+
+const firstWithReact = "0.6";
+
+export const sinceIn = (framework: Framework, since: string) =>
+  framework === "react" && since.localeCompare(firstWithReact, "en", { numeric: true }) < 0
+    ? firstWithReact
+    : since;
+
 const body = (
   catalog: readonly Entry[],
   entry: Entry,
   framework: Framework,
 ): Record<SectionName, string | undefined> => {
   const { id, spec, examples } = entry;
+  const parts = entry.api[framework] ?? [];
   return {
     overview: [
       spec.summary,
-      `${categories[spec.category].label} category, ${spec.status}.`,
+      `${categories[spec.category].label} category, ${spec.status}, since version ${sinceIn(framework, spec.since)}.`,
       `### Use it when\n\n${list(spec.useWhen)}`,
-      `### Do not use it when\n\n${list(spec.doNotUseWhen)}`,
+      `### Do not use it when\n\n${list([
+        ...spec.doNotUseWhen,
+        ...(spec.notInside ?? []).map((outer) => `Inside ${outer}`),
+      ])}`,
       ...(spec.behavior ? [`### Behavior\n\n${list(spec.behavior)}`] : []),
     ].join("\n\n"),
     usage: [
@@ -148,6 +233,7 @@ const body = (
         ];
       }),
     ),
+    api: parts.length > 0 ? apiText(catalog, entry, parts) : undefined,
     actions: spec.actions && Object.entries(spec.actions).map(actionText).join("\n\n"),
     references:
       spec.references &&
@@ -206,6 +292,7 @@ const headings: Record<SectionName, string> = {
   props: "Props",
   data: "Data",
   state: "State",
+  api: "All props",
   actions: "Actions",
   references: "References",
   parts: "Parts",
@@ -256,6 +343,7 @@ export const outline = (
     id: entry.id,
     name: entry.spec.name,
     summary: entry.spec.summary,
+    since: sinceIn(framework, entry.spec.since),
     frameworks: Object.keys(entry.examples),
     sections: sectionNames.flatMap((name) => {
       const text = sections[name];

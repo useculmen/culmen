@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Coachmark",
   category: "overlays",
   status: "beta",
+  since: "0.7",
   summary:
     "A small dot on a part of the screen that is new. Pressing the dot opens a short card about the part, and the dot goes away once the card closes.",
   behavior: [
@@ -38,6 +39,9 @@ export default defineSpec({
     seen: { type: "boolean", holds: "Whether the person has closed the card, so no dot shows" },
   },
   needsApp: true,
+  other: {
+    side: 'The side of the target where the card opens; default "bottom"',
+  },
   markup: {
     html: '<span class="culmen-coachmark"><span class="culmen-coachmark__target"></span><button class="culmen-coachmark__trigger" type="button" aria-label="New: Export to a file" aria-haspopup="dialog" aria-expanded="false"><span class="culmen-coachmark__mark"></span></button></span>',
     slots: { children: ".culmen-coachmark__target" },

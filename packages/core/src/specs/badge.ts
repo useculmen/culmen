@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Badge",
   category: "data-display",
   status: "beta",
+  since: "0.2",
   summary: "A short label for a status, count or category, in a neutral, accent or status color.",
   parts: {
     root: { element: "span" },

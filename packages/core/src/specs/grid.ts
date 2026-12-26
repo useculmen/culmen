@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Grid",
   category: "foundations",
   status: "beta",
+  since: "0.2",
   summary:
     "Lays children out in equal columns, either a fixed count or as many as fit the space it is given.",
   parts: { root: { element: "div" } },
@@ -12,6 +13,9 @@ export default defineSpec({
     gap: { type: ["0", "1", "2", "3", "4", "5", "6", "8", "10", "12", "16", "20"], default: "4" },
   },
   data: { children: { type: "components", required: true, holds: "What the grid lays out" } },
+  other: {
+    as: 'The element to render; default "div"',
+  },
   markup: {
     html: '<div class="culmen-grid"></div>',
     slots: { children: ".culmen-grid" },

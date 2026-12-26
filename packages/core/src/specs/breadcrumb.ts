@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Breadcrumb",
   category: "navigation",
   status: "beta",
+  since: "0.2",
   summary:
     "The path from the top of a site to the current page, as an ordered list of links inside a labelled navigation landmark.",
   behavior: [
@@ -18,6 +19,10 @@ export default defineSpec({
   },
   props: {
     separator: { type: ["chevron", "slash"], default: "chevron" },
+  },
+  other: {
+    current: "Marks the page the person is on, shown as text instead of a link",
+    switcher: "A control shown after the item, such as a ScopeSwitcher that changes to a sibling",
   },
   markup: {
     html: '<nav class="culmen-breadcrumb" aria-label="Breadcrumb"><ol class="culmen-breadcrumb__list"><li class="culmen-breadcrumb__item"><a class="culmen-breadcrumb__link" href="/">Home</a></li><li class="culmen-breadcrumb__item"><a class="culmen-breadcrumb__link" href="/settings">Settings</a></li><li class="culmen-breadcrumb__item"><span class="culmen-breadcrumb__page" aria-current="page">Profile</span></li></ol></nav>',

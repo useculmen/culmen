@@ -4,12 +4,13 @@ export default defineSpec({
   name: "ToolCallGroup",
   category: "agents",
   status: "beta",
+  since: "0.6",
   summary:
     "Several tool calls in a row, folded into one line that says how many steps there are, what runs now and what went wrong. Opening the line shows the calls.",
   behavior: [
     "Give it the `calls`, each with an `id`, a `tool` and a `status`, and a function that draws one call, such as a ToolCall.",
     "The line counts the steps and names the tool that runs. When every call is done it shows a check, and the time when you pass `seconds`. It never works out a time by itself.",
-    "The line says in words how many calls failed, were denied or canceled, or need approval.",
+    "The line says in words how many calls failed, were denied or canceled, or wait for you.",
     "A call that waits for a person stays in view below the line, so its answer is never behind a press.",
     "One call shows alone, without a line. When a second call joins it, the first keeps its element, and it stays in view if a person has it open or has the focus in it. Opening and closing the line folds it.",
   ],
@@ -26,6 +27,11 @@ export default defineSpec({
   props: {},
   state: {
     open: { type: "boolean", holds: "Whether the line is open and shows every call" },
+  },
+  other: {
+    calls:
+      "The tool calls of the group, in order, each with an id, tool and status; a single one shows with no group line",
+    seconds: "How long the calls took together, in seconds, shown once all have ended",
   },
   spoken: {
     "A call fails or is denied": {

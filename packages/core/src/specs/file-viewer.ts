@@ -4,6 +4,7 @@ export default defineSpec({
   name: "FileViewer",
   category: "data-display",
   status: "beta",
+  since: "0.5",
   summary:
     "Shows what is in a file: Markdown, HTML, PDF, CSV, code, plain text, an image, a video or audio. Any other file gets a download link.",
   behavior: [
@@ -29,6 +30,19 @@ export default defineSpec({
     message: { element: "p" },
   },
   props: {},
+  other: {
+    name: "The file name, whose extension helps to tell its kind; it also names the preview",
+    mediaType:
+      "The MIME type, which decides the kind over the name unless it is vague, such as text/plain",
+    text: "The content, when the app has it; more than 1,000,000 characters of a text file show a download link instead",
+    src: "The file as an address or a Blob, used when text is not given",
+    alt: "The alternative text of an image or a video; default name",
+    view: '"source" shows Markdown, HTML, CSV and SVG as code; any other value shows the preview',
+    streaming:
+      "Whether the content is still arriving, so HTML and SVG show as code until it is done",
+    domains:
+      "Addresses an HTML file may load from and send data to, such as https://cdn.example.com; none by default",
+  },
   spoken: {
     "The file cannot be shown": {
       says: { holds: "What went wrong" },

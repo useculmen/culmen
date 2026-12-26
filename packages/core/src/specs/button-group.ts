@@ -4,6 +4,7 @@ export default defineSpec({
   name: "ButtonGroup",
   category: "actions",
   status: "beta",
+  since: "0.2",
   summary: "Related buttons or toggles joined into one labelled control, side by side or stacked.",
   parts: {
     root: { element: "div" },

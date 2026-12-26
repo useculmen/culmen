@@ -1,4 +1,5 @@
 export * from "./spec.ts";
+export * from "./prop-text.ts";
 export * from "./announce.ts";
 export * from "./change.ts";
 export * from "./contract.ts";

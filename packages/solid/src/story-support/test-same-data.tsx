@@ -11,6 +11,7 @@ interface Definition {
   component?: Component<Args>;
   args?: Args;
   render?: Render;
+  parameters?: { ready?: string };
   decorators?: Decorator | Decorator[];
 }
 
@@ -52,6 +53,7 @@ const casesOf = (module: StoryModule) =>
       {
         name,
         args,
+        ready: story.parameters?.ready,
         decorators: [story.decorators ?? [], meta.decorators ?? []].flat(),
         draw: (props: Args) =>
           draw ? draw(props, { args: props }) : createComponent(meta.component!, props),
@@ -73,7 +75,7 @@ export default (_path: string, module: StoryModule) => {
       document.body.replaceChildren();
     });
 
-    test.each(cases)("$name keeps its elements", async ({ args, decorators, draw }) => {
+    test.each(cases)("$name keeps its elements", async ({ args, decorators, draw, ready }) => {
       const [given, setGiven] = createSignal(args);
       const host = document.createElement("div");
       document.body.append(host);
@@ -94,6 +96,7 @@ export default (_path: string, module: StoryModule) => {
         )();
       }, host);
       flush();
+      if (ready) await expect.poll(() => host.querySelector(ready)).not.toBeNull();
       await settle();
       await settle();
       const before = [...host.querySelectorAll("*")].filter(

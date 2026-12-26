@@ -52,16 +52,21 @@ test("scales between a given min and max, and holds values outside them in the e
   expect([result.low, result.high]).toEqual([0, 100]);
 });
 
-test("steps evenly from the lowest negative value to the highest", () => {
-  const result = layout(
-    [-10, -6, -2, 2, 6, 10].map((value, index): [string, string, number] => [
-      String(index),
-      "one",
-      value,
-    ]),
-  );
-  expect(levels(result)).toEqual([[1, 2, 3, 4, 5, 5]]);
-  expect([result.low, result.high]).toEqual([-10, 10]);
+const series = (...values: number[]) =>
+  layout(values.map((value, index): [string, string, number] => [String(index), "one", value]));
+
+test("gives values on both sides of zero two steps each, scaled by the largest, around zero", () => {
+  const result = series(-40, -21, -20, 0, 1, 20, 21, 35);
+  expect(levels(result)).toEqual([[1, 1, 2, 3, 4, 4, 5, 5]]);
+  expect([result.low, result.high, result.twoSided]).toEqual([-40, 35, true]);
+  expect(levels(series(-8, 8, 40))).toEqual([[2, 4, 5]]);
+});
+
+test("keeps five steps of one color for values of one sign, with or without zero", () => {
+  expect(levels(series(-10, -8, -6, -4, -2, 0))).toEqual([[1, 2, 3, 4, 5, 5]]);
+  expect(levels(series(0, 2, 4, 6, 8, 10))).toEqual([[1, 2, 3, 4, 5, 5]]);
+  expect(series(-10, 0).twoSided).toBe(false);
+  expect(series(0, 10).twoSided).toBe(false);
 });
 
 test("has no ends without a number", () => {

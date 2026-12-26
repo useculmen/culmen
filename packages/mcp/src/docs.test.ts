@@ -2,7 +2,7 @@ import { basename } from "node:path";
 import { blocks, categories } from "@culmen/core";
 import { describe, expect, test } from "vitest";
 import { find, inFramework, loadCatalog } from "./catalog.ts";
-import { llmsTxt, page, related, sectionNames } from "./docs.ts";
+import { llmsTxt, outline, page, related, sectionNames } from "./docs.ts";
 
 const catalog = await loadCatalog();
 
@@ -179,6 +179,18 @@ describe("generated docs", () => {
 
   test("name the category on a component's page", () => {
     expect(page(catalog, find(catalog, "TextField")!, ["overview"])).toContain("Forms category, ");
+  });
+
+  test("say which version a component arrived in, and for React not before React's first", () => {
+    const button = find(catalog, "Button")!;
+    const pageHeader = find(catalog, "PageHeader")!;
+    const since = (entry: typeof button, framework: "solid" | "react") => [
+      outline(catalog, entry, framework).since,
+      /since version ([\d.]+)\.\n/.exec(page(catalog, entry, ["overview"], framework))?.[1],
+    ];
+    expect(since(button, "solid")).toEqual(["0.1", "0.1"]);
+    expect(since(button, "react")).toEqual(["0.6", "0.6"]);
+    expect(since(pageHeader, "react")).toEqual(["0.7", "0.7"]);
   });
 
   test("keep finer behavior on the page and out of the index", () => {

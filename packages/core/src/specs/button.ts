@@ -6,6 +6,7 @@ export default defineSpec({
   name: "Button",
   category: "actions",
   status: "beta",
+  since: "0.1",
   summary: "Triggers an action on the current page. Use Link for navigation.",
   parts: { root: { element: "button" }, label: { element: "span" }, icon: { element: "svg" } },
   props: {
@@ -22,6 +23,9 @@ export default defineSpec({
     endIcon: { ...iconChoice, holds: "An icon after the label, for a menu or a next step" },
   },
   actions: pressAction,
+  other: {
+    onClick: "Runs on each press, with the click event; a loading button ignores presses",
+  },
   markup: {
     html: '<button class="culmen-button"><span class="culmen-button__label"></span></button>',
     slots: { children: ".culmen-button__label" },

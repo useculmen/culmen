@@ -42,9 +42,11 @@ export type DialogTriggerProps = ButtonLookProps<ComponentProps<typeof DialogTri
 
 export type DialogCloseProps = ButtonLookProps<ComponentProps<typeof DialogClosePart>>;
 
-export interface DialogTextProps {
+type DialogTitleProps = ComponentProps<typeof DialogTitlePart>;
+
+export interface DialogTextProps extends Omit<DialogTitleProps, "class" | "render" | "children"> {
   class?: string;
-  children: ComponentProps<typeof DialogTitlePart>["children"];
+  children: DialogTitleProps["children"];
 }
 
 export type DialogBodyProps = ScrollBodyProps;
@@ -118,19 +120,13 @@ function Content(props: DialogContentProps) {
 }
 
 function Title(props: DialogTextProps) {
-  return (
-    <DialogTitlePart class={["culmen-dialog__title", props.class]}>
-      {props.children}
-    </DialogTitlePart>
-  );
+  const rest = omit(props, "class");
+  return <DialogTitlePart {...rest} class={["culmen-dialog__title", props.class]} />;
 }
 
 function Description(props: DialogTextProps) {
-  return (
-    <DialogDescriptionPart class={["culmen-dialog__description", props.class]}>
-      {props.children}
-    </DialogDescriptionPart>
-  );
+  const rest = omit(props, "class");
+  return <DialogDescriptionPart {...rest} class={["culmen-dialog__description", props.class]} />;
 }
 
 function Body(props: DialogBodyProps) {

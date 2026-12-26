@@ -5,6 +5,7 @@ export default defineSpec({
   name: "FilterBar",
   category: "data-display",
   status: "beta",
+  since: "0.3",
   summary:
     "A row of fields that narrow a list. Each field opens an editor, and once it has a value it reads as a clause, such as Status is Todo or Done, with a button to remove it.",
   parts: {
@@ -73,7 +74,7 @@ export default defineSpec({
   ],
   doNotUseWhen: [
     "Searching by free text alone: use InputGroup with a search input",
-    "One field with a few options that switch the view: use ToggleGroup or Tabs",
+    "One field with a few options that switch the view: use SegmentedControl or Tabs",
     "Setting values that are saved: use a form",
   ],
 });

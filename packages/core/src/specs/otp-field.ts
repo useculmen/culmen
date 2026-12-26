@@ -9,6 +9,7 @@ export default defineSpec({
   name: "OtpField",
   category: "forms",
   status: "beta",
+  since: "0.2",
   summary:
     "A one-time code input inside a Field, drawn as one box per character, that takes typing, paste and the platform's code autofill.",
   parts: {
@@ -38,6 +39,9 @@ export default defineSpec({
     value: { type: "string", holds: "The code entered so far" },
   },
   actions: { ...textAction, ...clearAction },
+  other: {
+    onComplete: "Runs with the code when a change fills every box",
+  },
   markup: {
     html: `<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-otp-field">${slots}<div class="culmen-otp-field__separator" aria-hidden="true"></div>${slots}<input type="text" id="input" aria-labelledby="label" aria-describedby="description error" maxlength="6" minlength="6" inputmode="numeric" autocomplete="one-time-code"></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>`,
     slots: {

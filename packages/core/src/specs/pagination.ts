@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Pagination",
   category: "navigation",
   status: "beta",
+  since: "0.2",
   summary:
     "Moves through a set split into pages, with previous and next steps, the current page marked and gaps shown as an ellipsis.",
   behavior: [

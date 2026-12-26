@@ -91,6 +91,7 @@ const taskView =
       item.dataset["checked"] = String(checked);
     };
     box.type = "checkbox";
+    box.className = "culmen-checkbox__input";
     box.contentEditable = "false";
     box.addEventListener("mousedown", (event) => {
       if (!view.editable) event.preventDefault();

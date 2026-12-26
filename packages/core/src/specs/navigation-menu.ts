@@ -4,6 +4,7 @@ export default defineSpec({
   name: "NavigationMenu",
   category: "navigation",
   status: "beta",
+  since: "0.2",
   summary:
     "A site's top-level links, where some items open a panel of links on press or hover, shown in one shared viewport.",
   parts: {

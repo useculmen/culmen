@@ -8,6 +8,7 @@ export default defineSpec({
   name: "Plan",
   category: "agents",
   status: "beta",
+  since: "0.2",
   summary:
     "Shows the steps an agent plans to take and how far it has got, so the person can follow along and step in early.",
   behavior: [
@@ -24,6 +25,11 @@ export default defineSpec({
   },
   props: {
     streaming: { type: "boolean", default: false },
+  },
+  other: {
+    title: "Heading of the plan, which also names it",
+    steps: "The steps in order, each with a label and a status",
+    statusLabels: "Words for screen readers in place of the default ones, by step status",
   },
   markup: {
     html: `<section class="culmen-plan" aria-labelledby="plan-title"><p class="culmen-plan__title" id="plan-title"></p><ol class="culmen-plan__steps">${step("done", "Read the issue", "Done")}${step("running", "Write the fix", "In progress")}${step("pending", "Run the tests", "Not started")}</ol></section>`,

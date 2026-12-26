@@ -4,6 +4,7 @@ export default defineSpec({
   name: "UsageBudget",
   category: "agents",
   status: "beta",
+  since: "0.4",
   summary:
     "Shows how much of a budget agents have used, and says in words how much is left or how far over it they are.",
   behavior: [
@@ -26,6 +27,9 @@ export default defineSpec({
       holds:
         "The share of the limit from which the tone is warning, from 0 to 1. 0.8 when left out",
     },
+  },
+  other: {
+    format: "How the used, limit and remaining amounts are written, as Intl.NumberFormat options",
   },
   markup: {
     html: '<div class="culmen-meter culmen-usage-budget" role="meter" aria-valuemin="0" aria-valuemax="50" aria-valuenow="42" aria-valuetext="42 of 50, 8 left" aria-labelledby="label" data-tone="warning" style="--meter-value: 84%"><span class="culmen-meter__label" id="label">Tool calls</span><span class="culmen-meter__value" aria-hidden="true">42 of 50</span><div class="culmen-meter__track"><div class="culmen-meter__indicator" style="inline-size: 84%"></div></div><span class="culmen-usage-budget__rest" aria-hidden="true">8 left</span></div>',

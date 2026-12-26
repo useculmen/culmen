@@ -1,0 +1,41 @@
+@import "./icon-button.css";
+@import "./menu.css";
+
+@layer culmen.components {
+  .culmen-action-group {
+    --culmen-action-group-gap: var(--culmen-space-3);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-action-group-gap);
+    min-inline-size: 0;
+  }
+
+  .culmen-action-group__action[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .culmen-button.culmen-action-group__more {
+    display: none;
+  }
+
+  @container (inline-size < 40rem) {
+    .culmen-action-group {
+      gap: min(var(--culmen-action-group-gap), var(--culmen-space-2));
+
+      &[data-collapsible] {
+        flex-wrap: nowrap;
+
+        & > .culmen-button.culmen-action-group__action:not([data-primary]) {
+          display: none;
+        }
+
+        & > .culmen-button.culmen-action-group__more {
+          display: inline-flex;
+        }
+      }
+    }
+  }
+}

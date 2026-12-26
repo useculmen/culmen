@@ -6,6 +6,7 @@ export default defineSpec({
   name: "NativeSelect",
   category: "forms",
   status: "beta",
+  since: "0.2",
   summary:
     "Chooses one value with the browser's own select inside a Field, styled to match Select. Works without JavaScript and uses the platform picker on phones.",
   parts: {

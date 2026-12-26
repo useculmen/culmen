@@ -4,6 +4,7 @@ export default defineSpec({
   name: "LinkPreview",
   category: "data-display",
   status: "beta",
+  since: "0.5",
   summary:
     "A small card for a link in a message, with the site, title, text and picture of the page it opens.",
   behavior: [
@@ -29,6 +30,12 @@ export default defineSpec({
     description: { type: "string", holds: "What the page says about itself" },
     site: { type: "string", holds: "The name of the site" },
     image: { type: "url", loads: "image", holds: "The address of a picture from the page" },
+  },
+  other: {
+    target: "Where the title link opens, such as _blank",
+    rel: "The rel attribute of the title link",
+    onRemove:
+      "Runs when the remove button is pressed; adds the button, and the app removes the preview",
   },
   markup: {
     html: '<div class="culmen-link-preview"><div class="culmen-link-preview__body"><span class="culmen-link-preview__site">example.com</span><a class="culmen-link-preview__title" href="https://example.com/guide">Retry uploads safely</a><p class="culmen-link-preview__description">When to try again, how long to wait and when to stop.</p></div></div>',

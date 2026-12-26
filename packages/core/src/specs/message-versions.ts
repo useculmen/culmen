@@ -7,6 +7,7 @@ export default defineSpec({
   name: "MessageVersions",
   category: "conversation",
   status: "beta",
+  since: "0.4",
   summary:
     "Steps between the versions of a message: the responses an agent gave to the same prompt, or the edits of a prompt. Shows which version is on screen and how many there are.",
   parts: {
@@ -21,6 +22,13 @@ export default defineSpec({
     total: { type: "number", required: true, holds: "How many versions there are" },
   },
   state: { value: { type: "number", holds: "Which version shows, counted from 1" } },
+  other: {
+    previousLabel:
+      "Accessible name of the button for the version before, Previous version by default",
+    nextLabel: "Accessible name of the button for the next version, Next version by default",
+    status:
+      "What a screen reader hears in place of Version {current} of {total}; the numbers on screen stay",
+  },
   needsApp: true,
   spoken: {
     "Another version shows": { says: "messageVersions.status", priority: "next", level: "quiet" },

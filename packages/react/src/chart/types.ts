@@ -1,7 +1,7 @@
 import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type { ChartRow, ChartSeries, ChartTarget } from "@culmen/core/chart";
 import type spec from "@culmen/core/specs/chart";
-import type { Ref } from "react";
+import type { ComponentPropsWithRef } from "react";
 
 type ChartSpecProps = SpecProps<typeof spec>;
 
@@ -13,7 +13,8 @@ export interface ChartPress {
   series: string;
 }
 
-export interface ChartProps extends ChartSpecProps {
+export interface ChartProps
+  extends ChartSpecProps, Omit<ComponentPropsWithRef<"figure">, keyof ChartSpecProps | "children"> {
   "aria-label": string;
   data: readonly ChartRow[];
   x: string;
@@ -27,5 +28,4 @@ export interface ChartProps extends ChartSpecProps {
   format?: ((value: number) => string) | undefined;
   dataLabel?: string | undefined;
   className?: string | undefined;
-  ref?: Ref<HTMLElement> | undefined;
 }

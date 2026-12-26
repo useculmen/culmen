@@ -4,6 +4,7 @@ export default defineSpec({
   name: "AudioClip",
   category: "data-display",
   status: "beta",
+  since: "0.5",
   summary:
     "Plays a short recording, such as a voice message, with its waveform, the time, the speed and a transcript.",
   behavior: [

@@ -47,9 +47,14 @@ export type DrawerTriggerProps = ButtonPart<ComponentProps<typeof DrawerTrigger>
 
 export type DrawerCloseProps = ButtonPart<ComponentProps<typeof DrawerClose>>;
 
-export interface DrawerTextProps {
+type DrawerTitleProps = ComponentProps<typeof DrawerTitle>;
+
+export interface DrawerTextProps extends Omit<
+  DrawerTitleProps,
+  "className" | "render" | "children"
+> {
   className?: string | undefined;
-  children: ComponentProps<typeof DrawerTitle>["children"];
+  children: DrawerTitleProps["children"];
 }
 
 export type DrawerBodyProps = ComponentPropsWithRef<"div">;

@@ -150,10 +150,10 @@
     "family": {
       "$type": "fontFamily",
       "text": {
-        "$value": ["Mona Sans", "Mona Sans Fallback", "system-ui", "sans-serif"]
+        "$value": ["Culmen Zero", "Mona Sans", "Mona Sans Fallback", "system-ui", "sans-serif"]
       },
       "heading": {
-        "$value": ["Mona Sans", "Mona Sans Fallback", "system-ui", "sans-serif"]
+        "$value": ["Culmen Zero", "Mona Sans", "Mona Sans Fallback", "system-ui", "sans-serif"]
       },
       "code": {
         "$value": ["Monaspace Neon", "ui-monospace", "monospace"]

@@ -86,9 +86,11 @@ export interface DrawerFooterProps extends JSX.HTMLAttributes<HTMLDivElement> {
   class?: string;
 }
 
-export interface DrawerTextProps {
+type DrawerTitleProps = ComponentProps<typeof DrawerTitlePart>;
+
+export interface DrawerTextProps extends Omit<DrawerTitleProps, "class" | "render" | "children"> {
   class?: string;
-  children: ComponentProps<typeof DrawerTitlePart>["children"];
+  children: DrawerTitleProps["children"];
 }
 
 interface Panel {
@@ -299,19 +301,13 @@ function Handle(props: DrawerHandleProps) {
 }
 
 function Title(props: DrawerTextProps) {
-  return (
-    <DrawerTitlePart class={["culmen-drawer__title", props.class]}>
-      {props.children}
-    </DrawerTitlePart>
-  );
+  const rest = omit(props, "class");
+  return <DrawerTitlePart {...rest} class={["culmen-drawer__title", props.class]} />;
 }
 
 function Description(props: DrawerTextProps) {
-  return (
-    <DrawerDescriptionPart class={["culmen-drawer__description", props.class]}>
-      {props.children}
-    </DrawerDescriptionPart>
-  );
+  const rest = omit(props, "class");
+  return <DrawerDescriptionPart {...rest} class={["culmen-drawer__description", props.class]} />;
 }
 
 export const Drawer = {

@@ -5,6 +5,7 @@ export default defineSpec({
   name: "ButtonLink",
   category: "actions",
   status: "beta",
+  since: "0.6",
   summary: "A link with the look of a button, for a main step that opens another page.",
   behavior: [
     "It is a link in every way: it opens in a new tab, its address can be copied, and Enter follows it while Space scrolls the page.",

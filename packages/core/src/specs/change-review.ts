@@ -20,6 +20,7 @@ export default defineSpec({
   name: "ChangeReview",
   category: "agents",
   status: "beta",
+  since: "0.4",
   summary:
     "Lists the values an agent changed, each with the value before and after, so the person can keep or undo them one by one or all at once.",
   behavior: [
@@ -48,6 +49,15 @@ export default defineSpec({
     actions: { element: "div" },
   },
   props: {},
+  other: {
+    title: "Heading in place of the default, which counts the changes left to review",
+    format: "Puts a before or after value in words; undefined keeps the default wording",
+    staged:
+      "A set of staged changes to follow, keep and undo in, in place of changes, onKeep and onUndo; the review shows only while an agent's change waits or has focus",
+    changes: "The changes to list; only those made by an agent show",
+    onKeep: "Runs when the person presses Keep or Keep all, with the ids of those changes",
+    onUndo: "Runs when the person presses Undo or Undo all, with the ids of those changes",
+  },
   spoken: {
     "The number of changes to review changes": {
       says: "changeReview.waiting",

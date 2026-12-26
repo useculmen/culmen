@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Progress",
   category: "feedback",
   status: "beta",
+  since: "0.2",
   summary:
     "A bar that fills as a task of known length completes, or moves without a value while its length is unknown.",
   behavior: [

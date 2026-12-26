@@ -8,19 +8,17 @@ export default {
   summary:
     "A list of orders to work through all day: saved views that set the filters, sorting and groups and can be changed, saved or reset, above an editable grid of two thousand rows with an agent's staged changes, with a phone layout. Agents get the same actions as people, and people review what they change.",
   components: [
+    "action-group",
     "app-shell",
     "badge",
-    "button",
     "change-review",
     "data-grid",
     "filter-bar",
-    "heading",
     "live-region",
     "native-select",
+    "page-header",
+    "segmented-control",
     "stack",
-    "text",
-    "toggle",
-    "toggle-group",
     "visually-hidden",
   ],
   actions: {

@@ -1,13 +1,14 @@
 "use client";
 
 import {
+  choiceScore,
   attributeChange,
-  fold,
   scopeChoices,
   scopeSwitcherMessages,
   searchableScopes,
   type ChangeDetails,
   type Choice,
+  type ChoiceGroup,
   type Scope,
 } from "@culmen/core";
 import { addIcon } from "@culmen/icons";
@@ -31,12 +32,10 @@ import type { ScopeListProps } from "./types.ts";
 
 const create = "culmen:create";
 
-const matches = (
-  item: { value: string; label: string; keywords?: readonly string[] },
+const score = (
+  item: { value: string; label: string; keywords?: readonly string[] | undefined },
   query: string,
-) =>
-  item.value !== create &&
-  [item.label, ...(item.keywords ?? [])].some((text) => fold(text).includes(fold(query.trim())));
+) => (item.value === create ? 0 : choiceScore(item, query));
 
 function ScopeOption({ scope }: { scope: Scope }) {
   return (
@@ -75,9 +74,9 @@ export function ScopeList({
     const scope = byValue.get(value);
     return scope && <ScopeOption key={value} scope={scope} />;
   };
-  const options = (
+  const options = (shown: readonly (Choice | ChoiceGroup)[]) => (
     <>
-      {entries.map((entry) =>
+      {shown.map((entry) =>
         "type" in entry ? (
           <SelectGroup key={`group ${entry.label}`} className="culmen-select__group">
             <SelectGroupLabel className="culmen-select__group-label">
@@ -108,7 +107,7 @@ export function ScopeList({
     <UiSelect<string>
       controller={controller}
       items={onCreate ? [...entries, { value: create, label: createText }] : entries}
-      filter={matches}
+      filter={score}
       value={current}
       onOpenChange={(next) => {
         if (!next) onClose();
@@ -135,11 +134,19 @@ export function ScopeList({
               aria-label={t("scopeSwitcher.search")}
               placeholder={t("scopeSwitcher.search")}
             />
-            <SelectList aria-label={label}>{options}</SelectList>
+            <SelectList aria-label={label}>
+              {(list) =>
+                options(
+                  (list.items as (Choice | ChoiceGroup)[]).filter(
+                    (entry) => "type" in entry || entry.value !== create,
+                  ),
+                )
+              }
+            </SelectList>
             <SelectEmpty className="culmen-select__empty">{t("scopeSwitcher.empty")}</SelectEmpty>
           </>
         ) : (
-          options
+          options(entries)
         )}
       </SelectContent>
     </UiSelect>

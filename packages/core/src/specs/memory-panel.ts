@@ -7,6 +7,7 @@ export default defineSpec({
   name: "MemoryPanel",
   category: "agents",
   status: "beta",
+  since: "0.4",
   summary:
     "Lists what an agent remembers about a person or a project. The person can add to it, correct it, make the agent forget it, or stop it from remembering more.",
   behavior: [
@@ -55,6 +56,14 @@ export default defineSpec({
   },
   state: {
     remembering: { type: "boolean", holds: "Whether the agent may remember new things" },
+  },
+  other: {
+    onAdd:
+      "Adds the Add button and runs with the new text on Save; a promise keeps the field until it is done, and details.cancel() keeps the text",
+    onEdit:
+      "Adds a Change button to each memory and runs with its id and new text on Save; a promise keeps the field until it is done, and details.cancel() keeps the text",
+    onForget:
+      "Adds a Forget button to each memory and runs at once when it is pressed, with its id",
   },
   spoken: {
     "A memory is not saved": {

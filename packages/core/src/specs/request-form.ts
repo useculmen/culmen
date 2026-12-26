@@ -11,10 +11,12 @@ export default defineSpec({
   name: "RequestForm",
   category: "agents",
   status: "beta",
+  since: "0.6",
   summary: "Lets an agent stop and ask the person for several values at once before it carries on.",
   behavior: [
     "The agent describes each field by its type, and the form draws the control that fits. One choice shows as radio buttons up to six options, or when an option has a `detail`, and as a select otherwise. An optional choice also offers No answer.",
     "The answer holds each value under the name of its field, as text, a number, true or false, or a list. A date is text such as 2027-01-15, and a date with a time is text in UTC. The person sees and enters a time in their own time zone. A time they leave alone goes back exactly as the agent wrote it. An optional field left empty is not in the answer. When the person clears a text or the choices that the agent filled in, the answer has an empty text or an empty list. When the limits of the field do not allow that, the field is not in the answer.",
+    "A date field draws a DatePicker, which loads when a form first shows one. Until then the browser's own date field stands there, and a date entered in it stays.",
     "A field starts from its `value`, which the agent can suggest. A text of several lines gets a larger field.",
     "Submit checks every field. When one is wrong, the form says so under the field, moves focus to the first one and sends nothing. When focus is already there, a screen reader hears the problem. The message goes away when the person changes that field.",
     "`min` and `max` limit a number, how many characters a text has, or how many choices are taken. A text can also have a `pattern`, so say in `detail` what fits it. A whole number past 9007199254740991 is refused, because it would change on the way.",
@@ -77,6 +79,10 @@ export default defineSpec({
     },
     submitLabel: { type: "string", holds: "The text of the button that sends the answer" },
     skipLabel: { type: "string", holds: "The text of the button that skips the form" },
+  },
+  other: {
+    onAnswer: "Runs on Submit once every field passes its checks, with the values by field name",
+    onSkip: "Adds the Skip button and runs when it is pressed, without checking the fields",
   },
   markup: {
     html: `<form class="culmen-request-form" novalidate><fieldset class="culmen-request-form__group"><legend class="culmen-request-form__title">Where should I deploy the preview?</legend><p class="culmen-request-form__detail">I need these before I can start the deploy.</p><div class="culmen-request-form__fields"><div class="culmen-field" data-required><label class="culmen-field__label" id="name-label" for="name-control">Name</label><input class="culmen-text-field" data-size="md" name="field-0" type="text" id="name-control" aria-labelledby="name-label" aria-describedby="name-description" required><p class="culmen-field__description" id="name-description">Shows in the address.</p></div><fieldset class="culmen-radio-group" role="radiogroup" aria-labelledby="region-label" aria-orientation="vertical" aria-required="true" data-orientation="vertical" data-required><legend class="culmen-radio-group__label" id="region-label">Region</legend><div class="culmen-radio-group__items">${radio("0", "Europe")}${radio("1", "United States")}</div></fieldset><div class="culmen-field"><label class="culmen-field__label" id="copies-label" for="copies-control">Copies</label><input class="culmen-text-field" data-size="md" name="field-2" type="number" step="1" id="copies-control" aria-labelledby="copies-label"></div><label class="culmen-checkbox"><input class="culmen-checkbox__input" name="field-3" type="checkbox" aria-invalid="false"><span class="culmen-checkbox__label">Fill it with sample data</span></label></div><div class="culmen-request-form__actions">${button("submit", "submit", "solid", "Submit")}${button("skip", "button", "ghost", "Skip")}</div></fieldset></form>`,

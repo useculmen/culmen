@@ -5,6 +5,7 @@ export default defineSpec({
   name: "Toast",
   category: "overlays",
   status: "beta",
+  since: "0.1",
   summary:
     "Tells the user that something happened, such as a saved change, in a short notice that is announced without taking focus and goes away on its own.",
   behavior: [
@@ -32,6 +33,9 @@ export default defineSpec({
     align: { type: ["end", "start", "center"], default: "end" },
     type: { type: ["default", "success", "error", "warning", "info"], default: "default" },
     expanded: { type: "boolean", default: false },
+  },
+  other: {
+    closeLabel: 'The name of the close button of each toast; default "Dismiss"',
   },
   spoken: {
     "A toast shows or changes": {

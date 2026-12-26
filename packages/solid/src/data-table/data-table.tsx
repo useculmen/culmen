@@ -8,6 +8,7 @@ import {
   flush,
   For,
   merge,
+  omit,
   onCleanup,
   Repeat,
   Show,
@@ -69,7 +70,13 @@ export interface DataTableColumnProps<T extends object> extends DataTableColumn<
   total?: (rows: readonly T[]) => JSX.Element;
 }
 
-export interface DataTableProps<T extends object> extends DataTableSpecProps {
+export interface DataTableProps<T extends object>
+  extends
+    DataTableSpecProps,
+    Omit<
+      JSX.HTMLAttributes<HTMLDivElement>,
+      keyof DataTableSpecProps | "children" | "onSelectionChange"
+    > {
   caption: string;
   data: readonly T[];
   columns: readonly DataTableColumnProps<T>[];
@@ -156,6 +163,62 @@ const draw = <T extends object>(view: (row: T) => JSX.Element, record: Accessor<
 
 export function DataTable<T extends object>(props: DataTableProps<T>) {
   const { t } = useMessages(dataTableMessages);
+  const rest = omit(
+    props,
+    "density",
+    "stickyHeader",
+    "selectable",
+    "loading",
+    "selectAllRows",
+    "caption",
+    "data",
+    "columns",
+    "getRowId",
+    "getSubRows",
+    "sort",
+    "defaultSort",
+    "page",
+    "defaultPage",
+    "pageSize",
+    "defaultPageSize",
+    "pageSizes",
+    "selection",
+    "defaultSelection",
+    "manual",
+    "rowCount",
+    "totals",
+    "filters",
+    "groupBy",
+    "hiddenColumns",
+    "defaultHiddenColumns",
+    "columnChoice",
+    "toolbar",
+    "bulkActions",
+    "allRowsSelected",
+    "defaultAllRowsSelected",
+    "onAllRowsSelectedChange",
+    "empty",
+    "rowLabel",
+    "rowDetail",
+    "rowExpandable",
+    "expanded",
+    "defaultExpanded",
+    "onExpandedChange",
+    "onSortChange",
+    "onSelectionChange",
+    "onPageChange",
+    "onPageSizeChange",
+    "onHiddenColumnsChange",
+    "columnResize",
+    "columnMove",
+    "columnOrder",
+    "defaultColumnOrder",
+    "columnWidths",
+    "defaultColumnWidths",
+    "onColumnOrderChange",
+    "onColumnWidthsChange",
+    "class",
+  );
   const [status, setStatus] = createSignal("");
   let saidStatus = "";
   const speaker = createSpeaker(
@@ -421,6 +484,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
 
   return (
     <div
+      {...rest}
       class={["culmen-data-table", props.class]}
       data-selectable={props.selectable ? "" : undefined}
     >

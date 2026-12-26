@@ -15,6 +15,7 @@ export default defineSpec({
   name: "QueryBuilder",
   category: "data-display",
   status: "beta",
+  since: "0.5",
   summary:
     "An editor for conditions that match all together or any one, with groups inside groups. Its value filters a DataGrid, DataTable or PivotTable.",
   behavior: [

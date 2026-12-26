@@ -9,6 +9,7 @@ export default defineSpec({
   name: "Listbox",
   category: "forms",
   status: "beta",
+  since: "0.4",
   summary:
     "A list of options that stays in view and picks one, or several. It has one tab stop, and long lists scroll inside it.",
   behavior: [

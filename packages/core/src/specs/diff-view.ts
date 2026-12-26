@@ -36,6 +36,7 @@ export default defineSpec({
   name: "DiffView",
   category: "data-display",
   status: "beta",
+  since: "0.3",
   summary:
     "Shows what changed in one file, in one column or side by side, with line numbers, code colors, added and removed lines marked by a sign as well as a color, and the totals in the header.",
   behavior: [
@@ -121,6 +122,14 @@ export default defineSpec({
       },
       effect: "change",
     },
+  },
+  other: {
+    highlight:
+      "Splits code into colored tokens by language; Culmen's highlighter by default, null for no colors",
+    changes:
+      "Changes of an agent, each marking the hunk that its key names; with fileName, only those whose target is that name",
+    onKeep: "Runs with the ids of the changes to keep; adds a Keep button to each change",
+    onUndo: "Runs with the ids of the changes to undo; adds an Undo button to each change",
   },
   spoken: {
     "A change is kept, undone or not saved": {

@@ -7,6 +7,7 @@ export default defineSpec({
   name: "ShortcutList",
   category: "data-display",
   status: "beta",
+  since: "0.3",
   summary:
     "Lists keyboard shortcuts as what each one does beside its keys, for a help dialog or a settings page.",
   parts: {
@@ -16,6 +17,10 @@ export default defineSpec({
     keys: { element: "dd" },
   },
   props: {},
+  other: {
+    shortcuts:
+      "The shortcuts to list, each with a description and the keys as text; default those registered with a description",
+  },
   markup: {
     html: `<dl class="culmen-shortcut-list">${item("Open the next issue", "J")}${item("Open the previous issue", "K")}${item("Search or run a command", "Ctrl+K")}</dl>`,
     slots: {},

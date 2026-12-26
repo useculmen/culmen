@@ -6,6 +6,7 @@ export default defineSpec({
   name: "Checkbox",
   category: "forms",
   status: "beta",
+  since: "0.1",
   summary: "Turns one option on or off, with its label beside the box.",
   behavior: [
     "With card, the checkbox is drawn as a box that is one target. A description under the label is read out after it.",
@@ -36,6 +37,10 @@ export default defineSpec({
     checked: { type: "boolean", holds: "Whether the checkbox is checked" },
   },
   actions: checkedAction,
+  other: {
+    indeterminate:
+      "Shows a dash for partly checked, such as when some of a group are; a press does not clear it, the app does",
+  },
   markup: {
     html: '<label class="culmen-checkbox"><input class="culmen-checkbox__input" type="checkbox" aria-invalid="false"><span class="culmen-checkbox__label"></span></label>',
     slots: { children: ".culmen-checkbox__label" },

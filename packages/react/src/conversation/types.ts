@@ -3,8 +3,10 @@ import type { RunConnection } from "@culmen/core/engines/runs";
 import type spec from "@culmen/core/specs/conversation";
 import type { ComponentPropsWithRef } from "react";
 
+type ConversationSpecProps = SpecProps<typeof spec>;
+
 export interface ConversationProps
-  extends SpecProps<typeof spec>, Omit<ComponentPropsWithRef<"div">, "role"> {
+  extends ConversationSpecProps, Omit<ComponentPropsWithRef<"div">, "role"> {
   "aria-label": string;
   jumpLabel?: string | undefined;
   connection?: RunConnection | undefined;

@@ -53,19 +53,18 @@ export function Content({ className, ref, ...rest }: AlertDialogContentProps) {
   );
 }
 
-export function Title({ className, children }: AlertDialogTextProps) {
+export function Title({ className, ...rest }: AlertDialogTextProps) {
   return (
-    <AlertDialogTitlePart className={classes("culmen-alert-dialog__title", className)}>
-      {children}
-    </AlertDialogTitlePart>
+    <AlertDialogTitlePart {...rest} className={classes("culmen-alert-dialog__title", className)} />
   );
 }
 
-export function Description({ className, children }: AlertDialogTextProps) {
+export function Description({ className, ...rest }: AlertDialogTextProps) {
   return (
-    <AlertDialogDescriptionPart className={classes("culmen-alert-dialog__description", className)}>
-      {children}
-    </AlertDialogDescriptionPart>
+    <AlertDialogDescriptionPart
+      {...rest}
+      className={classes("culmen-alert-dialog__description", className)}
+    />
   );
 }
 

@@ -14,8 +14,10 @@ import { ConnectionLine } from "../connection-line.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
+type ConversationSpecProps = SpecProps<typeof spec>;
+
 export interface ConversationProps
-  extends SpecProps<typeof spec>, Omit<JSX.HTMLAttributes<HTMLDivElement>, "role"> {
+  extends ConversationSpecProps, Omit<JSX.HTMLAttributes<HTMLDivElement>, "role"> {
   "aria-label": string;
   jumpLabel?: string;
   connection?: RunConnection;

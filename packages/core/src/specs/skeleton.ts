@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Skeleton",
   category: "feedback",
   status: "beta",
+  since: "0.2",
   summary:
     "A pulsing placeholder in the shape of content that is still loading, hidden from assistive technology.",
   behavior: ["It stays invisible for the first 300 ms, so short waits show no flicker."],

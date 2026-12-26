@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Separator",
   category: "layout",
   status: "beta",
+  since: "0.2",
   summary: "A thin rule between groups of content, horizontal or vertical.",
   parts: {
     root: { element: "div" },
@@ -12,6 +13,9 @@ export default defineSpec({
     orientation: { type: ["horizontal", "vertical"], default: "horizontal" },
   },
   data: {},
+  other: {
+    decorative: "Hides the line from screen readers, for a line that only looks; default false",
+  },
   markup: {
     html: '<div class="culmen-separator" role="separator"></div>',
     slots: {},

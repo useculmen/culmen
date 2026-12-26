@@ -14,6 +14,8 @@ const savedToast = (title: string) => {
   return toaster;
 };
 
+const own = (id: string | undefined) => (id === undefined ? {} : { id });
+
 describeDrawer((props, container) =>
   mount(
     <>
@@ -45,8 +47,12 @@ describeDrawer((props, container) =>
                   onSelect: () => props.onAction?.(label),
                 }))}
               >
-                <Drawer.Title>{props.title}</Drawer.Title>
-                <Drawer.Description>{props.description}</Drawer.Description>
+                <Drawer.Title {...own(props.titleId)} data-testid="title">
+                  {props.title}
+                </Drawer.Title>
+                <Drawer.Description {...own(props.descriptionId)}>
+                  {props.description}
+                </Drawer.Description>
               </Drawer.Header>
               <Drawer.Body>
                 {props.text}

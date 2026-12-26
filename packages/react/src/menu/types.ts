@@ -59,6 +59,7 @@ export interface MenuAction {
   label: string;
   icon?: IconSource | undefined;
   disabled?: boolean | undefined;
+  keys?: string | undefined;
   onSelect: (event: Event, button: HTMLButtonElement) => void;
 }
 

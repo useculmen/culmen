@@ -7,6 +7,7 @@ export default defineSpec({
   name: "Stepper",
   category: "navigation",
   status: "beta",
+  since: "0.3",
   summary:
     "Shows the steps of a task split over several pages, such as a checkout or a sign-up, and which step the user is on. Steps before the current one are marked complete.",
   behavior: [
@@ -41,6 +42,11 @@ export default defineSpec({
       required: true,
       holds: "The place of the step the person is on, 0 for the first",
     },
+  },
+  other: {
+    onCurrentChange:
+      "Runs with the index of the step that a person goes back to; makes the earlier steps buttons",
+    completedLabel: 'The words that mark a completed step; default "Completed"',
   },
   markup: {
     html: `<nav class="culmen-stepper" aria-label="Progress"><ol class="culmen-stepper__list">${step("complete", "Cart")}${step("current", "Delivery")}${step("upcoming", "Payment")}${step("upcoming", "Review")}</ol></nav>`,

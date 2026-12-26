@@ -4,6 +4,7 @@ export default defineSpec({
   name: "QrCode",
   category: "data-display",
   status: "beta",
+  since: "0.5",
   summary:
     "A QR code that a phone can scan to open a link, set up two-step sign-in, join a network or pay.",
   behavior: [

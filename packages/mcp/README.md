@@ -13,7 +13,7 @@ Any MCP client can run `npx -y @culmen/mcp` as a stdio server.
 | `search_components`  | Finds components for up to 8 queries at once                                     |
 | `get_component`      | Returns a component's outline with section sizes, or only the sections asked for |
 | `compare_components` | Explains when to use each of 2 to 4 similar components                           |
-| `check_plan`         | Checks a planned tree of components and prop values against the specs            |
+| `check_plan`         | Checks a planned tree of components, parts and prop values                       |
 | `search_icons`       | Finds icons by meaning for up to 8 queries at once                               |
 | `get_tokens`         | Lists design token custom properties that match a query                          |
 | `export_surface`     | Turns an A2UI surface into the source of a Solid or React component              |

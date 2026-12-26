@@ -26,7 +26,7 @@ const text = (value: string) => ({ content: [{ type: "text" as const, text: valu
 
 const planNode: z.ZodType<PlanNode> = z.lazy(() =>
   z.object({
-    component: z.string().describe("Component name, such as Button or DatePicker"),
+    component: z.string().describe("Component or part, such as Button or Dialog.Content"),
     props: z
       .record(z.string(), z.unknown())
       .optional()
@@ -62,7 +62,7 @@ export const createServer = (
         JSON.stringify(
           queries.map((query) => ({
             query,
-            results: search(inFramework(catalog, framework), query),
+            results: search(inFramework(catalog, framework), query, 5, framework),
           })),
           null,
           2,
@@ -117,7 +117,7 @@ export const createServer = (
     {
       title: "Check a plan",
       description:
-        "Check a planned tree of components and prop values against the specs before writing code. Returns errors to fix and notes.",
+        "Check a planned tree of components, their parts and prop values against the published types and the specs before writing code. Returns errors to fix and notes.",
       inputSchema: z.object({ plan: z.array(planNode).min(1), framework: appFramework }),
       annotations: { readOnlyHint: true },
     },

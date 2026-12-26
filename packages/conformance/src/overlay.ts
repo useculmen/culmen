@@ -56,6 +56,7 @@ const finiteAnimations = () =>
     .filter(
       (animation) =>
         animation.playState === "running" &&
+        animation.timeline === document.timeline &&
         animation.effect?.getComputedTiming().endTime !== Infinity,
     );
 

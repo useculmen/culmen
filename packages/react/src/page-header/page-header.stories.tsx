@@ -1,12 +1,32 @@
+import "@culmen/css/action-group.css";
 import "@culmen/css/badge.css";
 import "@culmen/css/breadcrumb.css";
 import "@culmen/css/button.css";
+import "@culmen/css/icon-button.css";
+import "@culmen/css/input-group.css";
 import "@culmen/css/page-header.css";
+import "@culmen/css/segmented-control.css";
+import "@culmen/css/visually-hidden.css";
 import spec from "@culmen/core/specs/page-header";
+import {
+  addIcon,
+  arrowLeftIcon,
+  copyIcon,
+  deleteIcon,
+  downloadIcon,
+  searchIcon,
+  uploadIcon,
+} from "@culmen/icons";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { ActionGroup } from "../action-group/index.ts";
 import { Badge } from "../badge/index.ts";
 import { Breadcrumb } from "../breadcrumb/index.ts";
 import { Button } from "../button/index.ts";
+import { Icon } from "../icon/index.ts";
+import { IconButton } from "../icon-button/index.ts";
+import { InputGroup } from "../input-group/index.ts";
+import { SegmentedControl } from "../segmented-control/index.ts";
+import { VisuallyHidden } from "../visually-hidden/index.ts";
 import { PageHeader } from "./index.ts";
 
 const meta = {
@@ -57,4 +77,59 @@ export const LongTitle: Story = {
   args: {
     title: "Quarterly statement for the northern region including every subsidiary account",
   },
+};
+
+export const SearchAndViews: Story = {
+  parameters: { phoneHeight: 200 },
+  render: (args) => (
+    <div style={{ inlineSize: "min(64rem, calc(100vw - 2rem))" }}>
+      <PageHeader
+        {...args}
+        title="Orders"
+        description="Twelve wait for a label."
+        actions={
+          <ActionGroup
+            actions={[
+              { value: "import", label: "Import", icon: uploadIcon },
+              { value: "export", label: "Export", icon: downloadIcon },
+              { value: "new", label: "New order", icon: addIcon, primary: true },
+            ]}
+          />
+        }
+      >
+        <div style={{ flex: "1", inlineSize: "14rem", minInlineSize: 0 }}>
+          <InputGroup
+            label={<VisuallyHidden>Find an order</VisuallyHidden>}
+            start={<Icon icon={searchIcon} decorative />}
+            type="search"
+            placeholder="Find an order"
+          />
+        </div>
+        <SegmentedControl label="View" labelHidden items={["List", "Board"]} defaultValue="List" />
+      </PageHeader>
+    </div>
+  ),
+};
+
+export const BackToTheList: Story = {
+  parameters: { phoneHeight: 200 },
+  render: (args) => (
+    <div style={{ inlineSize: "min(48rem, calc(100vw - 2rem))" }}>
+      <PageHeader
+        {...args}
+        title="Order SO-6120"
+        description="Mona Castillo ordered one item on March 12. It is packed and waits for a label."
+        start={<IconButton icon={arrowLeftIcon} aria-label="Back to the orders" />}
+        actions={
+          <ActionGroup
+            actions={[
+              { value: "copy", label: "Copy the link", icon: copyIcon },
+              { value: "delete", label: "Delete", icon: deleteIcon },
+              { value: "ship", label: "Ship", primary: true },
+            ]}
+          />
+        }
+      />
+    </div>
+  ),
 };

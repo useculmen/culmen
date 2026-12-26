@@ -61,11 +61,15 @@ Popups such as menus and dialogs take their colors from `--culmen-color-raised-*
 
 Otherwise it fetches each file when the page first needs it:
 
-| File                     | Size   | Fetched when the page shows                |
-| ------------------------ | ------ | ------------------------------------------ |
-| `mona-sans.woff2`        | 137 kB | Any text                                   |
-| `mona-sans-italic.woff2` | 281 kB | Italic text                                |
-| `mona-sans-width.woff2`  | 308 kB | Text with a `font-stretch` other than 100% |
+| File                       | Size   | Fetched when the page shows                |
+| -------------------------- | ------ | ------------------------------------------ |
+| `mona-sans.woff2`          | 137 kB | Any text                                   |
+| `mona-sans-italic.woff2`   | 281 kB | Italic text                                |
+| `mona-sans-width.woff2`    | 308 kB | Text with a `font-stretch` other than 100% |
+| `culmen-zero.woff2`        | 5 kB   | A zero                                     |
+| `culmen-zero-italic.woff2` | 5 kB   | An italic zero                             |
+
+Mona Sans draws its tabular zero with a slash, which belongs in codes and IDs and not in prices, dates or charts. So the font tokens name Culmen Zero first, a zero-only font made from Mona Sans whose tabular zero has no slash. Code keeps the code typeface and its own zero.
 
 Every file holds the weights from 200 to 900 and an optical size axis, which the browser sets from the font size, so large text is drawn tighter and small text more open. The files cover languages written in the Latin alphabet, including Polish, Turkish and Vietnamese. Other scripts show in the system font.
 
@@ -110,4 +114,4 @@ Tailwind's own spacing scale and palette stay available. Primitive colors and th
 
 ## License
 
-[MIT](https://github.com/useculmen/culmen/blob/main/LICENSE), except the files in `fonts`. Those are unmodified from [github/mona-sans](https://github.com/github/mona-sans) at commit `4bc6ba8`, under the [SIL Open Font License 1.1](https://github.com/useculmen/culmen/blob/main/packages/tokens/fonts/OFL.txt), which reserves the name Mona Sans.
+[MIT](https://github.com/useculmen/culmen/blob/main/LICENSE), except the files in `fonts`. The `mona-sans` files are unmodified from [github/mona-sans](https://github.com/github/mona-sans) at commit `4bc6ba8`. The `culmen-zero` files are made from them: they keep only the zero, and the slash is taken out of the tabular one. All are under the [SIL Open Font License 1.1](https://github.com/useculmen/culmen/blob/main/packages/tokens/fonts/OFL.txt), which reserves the name Mona Sans.

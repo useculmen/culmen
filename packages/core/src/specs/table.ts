@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Table",
   category: "data-display",
   status: "beta",
+  since: "0.2",
   summary:
     "Rows of data in columns with headers, styled on native table elements, with a compact density, selected rows and a header that can stay in view.",
   behavior: [
@@ -48,6 +49,10 @@ export default defineSpec({
       required: true,
       holds: "The rows, each with a value for each column",
     },
+  },
+  other: {
+    selected: "Highlights the row as selected; screen readers do not hear it",
+    align: 'The side the text sits on; default "start", use "end" for numbers',
   },
   markup: {
     html: '<table class="culmen-table"><caption class="culmen-table__caption">Recent invoices</caption><thead class="culmen-table__head"><tr class="culmen-table__row"><th class="culmen-table__header" scope="col">Invoice</th><th class="culmen-table__header" scope="col">Status</th><th class="culmen-table__header" scope="col" data-align="end">Amount</th></tr></thead><tbody class="culmen-table__body"><tr class="culmen-table__row"><td class="culmen-table__cell">INV-001</td><td class="culmen-table__cell">Paid</td><td class="culmen-table__cell" data-align="end">$250.00</td></tr><tr class="culmen-table__row" data-selected><td class="culmen-table__cell">INV-002</td><td class="culmen-table__cell">Pending</td><td class="culmen-table__cell" data-align="end">$150.00</td></tr></tbody><tfoot class="culmen-table__foot"><tr class="culmen-table__row"><th class="culmen-table__header" scope="row" colspan="2">Total</th><td class="culmen-table__cell" data-align="end">$400.00</td></tr></tfoot></table>',

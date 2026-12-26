@@ -9,13 +9,17 @@ import { mount } from "../story-support/mount.tsx";
 import { Dialog } from "./index.ts";
 import type { DialogRootProps } from "./types.ts";
 
+const own = (id: string | undefined) => (id === undefined ? {} : { id });
+
 describeDialog((props, container) =>
   mount(
     <Dialog.Root defaultOpen={props.defaultOpen ?? false}>
       <Dialog.Trigger>Open</Dialog.Trigger>
       <Dialog.Content size={props.size ?? "md"} className={props.class ?? ""}>
-        <Dialog.Title>{props.title}</Dialog.Title>
-        <Dialog.Description>{props.description}</Dialog.Description>
+        <Dialog.Title {...own(props.titleId)} data-testid="title">
+          {props.title}
+        </Dialog.Title>
+        <Dialog.Description {...own(props.descriptionId)}>{props.description}</Dialog.Description>
         <Dialog.Body>{props.text}</Dialog.Body>
         <Dialog.Actions>
           <Dialog.Close variant="outline">Close</Dialog.Close>

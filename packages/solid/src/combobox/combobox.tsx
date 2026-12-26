@@ -18,6 +18,7 @@ import {
 } from "@ui-sdk/solid/combobox";
 import { useAsyncOptions } from "@ui-sdk/solid/async-options";
 import {
+  choiceScore,
   comboboxMessages,
   attributeChange,
   groupChoices,
@@ -238,7 +239,7 @@ export function Combobox<Multiple extends boolean = false>(props: ComboboxProps<
             controller={controller}
             items={entries()}
             itemToLabel={labelOf}
-            filter={merged.search ? false : "contains"}
+            filter={merged.search ? false : choiceScore}
             status={searching() ? found.status : "idle"}
             required={merged.required}
             disabled={merged.disabled}
@@ -275,16 +276,26 @@ export function Combobox<Multiple extends boolean = false>(props: ComboboxProps<
             </Show>
             <ComboboxContent class="culmen-combobox__content">
               <ComboboxList>
-                <ChoiceList entries={entries()} option={Option} group={Group} />
-                <Show when={creatable()}>
-                  <ComboboxCreate class="culmen-combobox__create" onCreate={create}>
-                    {(created) => {
-                      if (created.pending) return t("combobox.creating", { text: created.query });
-                      if (created.error) return t("combobox.createError", { text: created.query });
-                      return t("combobox.create", { text: created.query });
-                    }}
-                  </ComboboxCreate>
-                </Show>
+                {(list) => (
+                  <>
+                    <ChoiceList
+                      entries={list.items as (Choice | ChoiceGroup)[]}
+                      option={Option}
+                      group={Group}
+                    />
+                    <Show when={creatable()}>
+                      <ComboboxCreate class="culmen-combobox__create" onCreate={create}>
+                        {(created) => {
+                          if (created.pending)
+                            return t("combobox.creating", { text: created.query });
+                          if (created.error)
+                            return t("combobox.createError", { text: created.query });
+                          return t("combobox.create", { text: created.query });
+                        }}
+                      </ComboboxCreate>
+                    </Show>
+                  </>
+                )}
               </ComboboxList>
               <ComboboxEmpty class="culmen-combobox__empty">
                 {(list) => message(list.empty)}

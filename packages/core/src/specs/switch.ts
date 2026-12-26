@@ -6,6 +6,7 @@ export default defineSpec({
   name: "Switch",
   category: "forms",
   status: "beta",
+  since: "0.1",
   summary: "Turns one setting on or off at once, with its label beside the track.",
   parts: {
     root: { element: "label" },

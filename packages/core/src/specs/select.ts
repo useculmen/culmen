@@ -6,9 +6,13 @@ export default defineSpec({
   name: "Select",
   category: "forms",
   status: "beta",
+  since: "0.1",
   summary:
     "Chooses one value from a popup list, or several with multiple, inside a Field with its label, help text and error. The options can sit under group headings, the list can hold a search field, and a button can clear the choice.",
-  behavior: ["On a small touch screen the options open as a sheet from the bottom edge."],
+  behavior: [
+    "On a small touch screen the options open as a sheet from the bottom edge.",
+    "The search field of `searchable` finds a name with letters left out from three letters, and puts an exact match or one at the start first.",
+  ],
   parts: {
     root: { element: "div" },
     label: { element: "label" },

@@ -25,7 +25,7 @@
 
       &[data-pressed] {
         z-index: 1;
-        border-color: var(--culmen-color-accent-text);
+        border-color: var(--culmen-color-accent-border);
       }
 
       &:focus-visible {

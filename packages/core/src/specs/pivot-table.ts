@@ -6,6 +6,7 @@ export default defineSpec({
   name: "PivotTable",
   category: "data-display",
   status: "beta",
+  since: "0.4",
   summary:
     "A table that summarizes many rows by the fields a person picks, with groups that open and close, subtotals and totals. People change what goes in rows, columns and values from menus.",
   behavior: [
@@ -47,6 +48,12 @@ export default defineSpec({
     collapsedGroups: { type: "readonly string[]", holds: "The ids of the groups that are closed" },
   },
   actions: { arrange: pivotActions.arrange, sort: gridActions.sort },
+  other: {
+    source: "Where the numbers come from: query answers the cells for the layout and filters",
+    fields: "The fields a person can group by and summarize",
+    filters: "Rules that a row must meet to be counted",
+    empty: 'Shown when there are no rows; default "No results."',
+  },
   spoken: {
     "Some columns are left out": {
       says: "pivotTable.leftOut",

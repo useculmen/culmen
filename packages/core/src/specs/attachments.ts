@@ -14,6 +14,7 @@ export default defineSpec({
   name: "Attachments",
   category: "conversation",
   status: "beta",
+  since: "0.3",
   summary:
     "A list of files attached to a prompt, each with its kind, name, size and upload status and a remove button. It announces when an upload finishes or fails. Uploading is left to the app.",
   behavior: [
@@ -55,6 +56,17 @@ export default defineSpec({
       },
       holds: "The files, in order",
     },
+  },
+  other: {
+    onOpen:
+      "Makes the name of each file that is ready a button, and runs with the file's id when it is pressed",
+    showText:
+      "Returns a press handler for a file whose text can go back in the text field, which adds a button for it, or undefined",
+    onRemove:
+      "Adds a remove button to each file and runs when it is pressed, with the file's id; the app drops it from attachments",
+    label: "Accessible name of the list, Attachments by default",
+    removeLabel:
+      "Gets a file name and returns the accessible name of its remove button, Remove {name} by default",
   },
   markup: {
     html: `<div class="culmen-attachments"><ul class="culmen-attachments__list" role="list" aria-label="Attachments">${item("name-1", "ready", "file-type-pdf", "design-brief.pdf", "184 kB")}${item("name-2", "uploading", "file-type-image", "retry-chart.png", "Uploading, 40%", "0.4")}${item("name-3", "failed", "file-type-log", "server.log", "Upload interrupted")}</ul><div class="culmen-live-region" aria-atomic="true" aria-live="polite"></div></div>`,

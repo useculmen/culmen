@@ -9,6 +9,7 @@ export default defineSpec({
   name: "RadioGroup",
   category: "forms",
   status: "beta",
+  since: "0.1",
   summary:
     "Picks exactly one option from a short list of native radio buttons, with a group label, help text and an error message.",
   behavior: [

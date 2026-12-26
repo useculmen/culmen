@@ -50,6 +50,7 @@ export default defineSpec({
   name: "Comments",
   category: "data-display",
   status: "beta",
+  since: "0.6",
   summary:
     "Shows the comment threads of people and agents, each beside the thing it is about, with replies, mentions, reactions, and a way to resolve a thread.",
   behavior: [
@@ -68,6 +69,25 @@ export default defineSpec({
     "When the thread or the button that has focus goes, focus moves to the next thread.",
     "Leave a callback out to leave its buttons out.",
   ],
+  other: {
+    places:
+      "Where the target of each thread is, such as from createCommentPlaces, so its card lines up beside it",
+    newThread:
+      "A thread being started: a card with a field for its first comment shows until threads holds its id",
+    onAdd:
+      "Runs with the thread id and body of a new comment or reply; adds the reply fields. Return a promise to show that it is saving; if it rejects, the text stays to send again",
+    onDiscard:
+      "Runs with the thread id when a person drops the comment for a new thread; the app clears newThread",
+    onEdit: "Runs with the new body when a person saves an edit; adds Edit to comments marked mine",
+    onDelete:
+      "Runs with the thread and comment ids when a person deletes a comment; adds Delete to comments marked mine",
+    onReact:
+      "Runs when a person adds or takes back a reaction, with the thread and comment ids; adds the reaction controls",
+    onResolve: "Runs with the thread id; adds a resolve button to open threads",
+    onReopen: "Runs with the thread id; adds a reopen button to resolved threads",
+    mentions: "The people offered after @ in a comment field",
+    mention: "Draws a mention in a comment; default its label",
+  },
   spoken: {
     "A comment could not be saved": {
       says: "comments.failed",

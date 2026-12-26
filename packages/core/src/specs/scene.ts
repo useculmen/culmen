@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Scene",
   category: "foundations",
   status: "beta",
+  since: "0.5",
   summary:
     "A flat drawing of one situation, such as nothing yet or no results, for the space above the title of an empty screen.",
   behavior: [
@@ -14,6 +15,9 @@ export default defineSpec({
   ],
   parts: { root: { element: "svg" } },
   props: {},
+  other: {
+    scene: "The drawing to show, such as nothingYetScene from @culmen/icons",
+  },
   markup: {
     html: '<svg class="culmen-scene" viewBox="0 0 200 150" aria-hidden="true"><path d="M38 134a62 6 0 1 0 124 0a62 6 0 1 0-124 0z" data-fill="ground"></path><path d="M77.91 21.73l65.36 9.18a13 13 0 0 1 11.07 14.69l-5.57 39.61a13 13 0 0 1-14.68 11.06l-65.36-9.18a13 13 0 0 1-11.07-14.69l5.57-39.61a13 13 0 0 1 14.68-11.06z" data-fill="quiet" data-stroke="line"></path><path d="M56 44h76a14 14 0 0 1 14 14v46a14 14 0 0 1-14 14H56a14 14 0 0 1-14-14V58a14 14 0 0 1 14-14z" data-fill="body" data-stroke="line"></path><path d="M60 66h30M60 82h50" data-stroke="line"></path><path d="M123 110a23 23 0 1 0 46 0a23 23 0 1 0-46 0z" data-fill="surface"></path><path d="M127 110a19 19 0 1 0 38 0a19 19 0 1 0-38 0z" data-fill="peak"></path><path d="M146 101v18M137 110h18" data-stroke="mark" stroke-width="4"></path></svg>',
     slots: {},

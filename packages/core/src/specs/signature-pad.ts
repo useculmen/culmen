@@ -5,6 +5,7 @@ export default defineSpec({
   name: "SignaturePad",
   category: "forms",
   status: "beta",
+  since: "0.5",
   summary:
     "Takes a signature drawn with a finger, pen or mouse, or typed as a name, with a label, help text and an error message.",
   behavior: [

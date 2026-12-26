@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@ui-sdk/solid/select";
 import {
+  choiceScore,
   attributeChange,
   groupChoices,
   keepEqual,
@@ -156,6 +157,7 @@ export function Select<Multiple extends boolean = false>(props: SelectProps<Mult
             presentation="auto"
             multiple={merged.multiple ?? false}
             items={entries()}
+            filter={choiceScore}
             placeholder={merged.placeholder ?? ""}
             required={merged.required}
             disabled={merged.disabled}
@@ -176,7 +178,15 @@ export function Select<Multiple extends boolean = false>(props: SelectProps<Mult
                   aria-label={t("select.search")}
                   placeholder={t("select.search")}
                 />
-                <SelectList class="culmen-select__list">{options()}</SelectList>
+                <SelectList class="culmen-select__list">
+                  {(list) => (
+                    <ChoiceList
+                      entries={list.items as (Choice | ChoiceGroup)[]}
+                      option={Option}
+                      group={Group}
+                    />
+                  )}
+                </SelectList>
                 <SelectEmpty class="culmen-select__empty">{t("select.empty")}</SelectEmpty>
               </Show>
             </SelectContent>

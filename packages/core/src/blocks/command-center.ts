@@ -5,6 +5,7 @@ export default {
   summary:
     "Requests that wait for a person and a list of agent runs, beside the open run's plan, activity and approvals. An answer opens the next request. It has loading, failed, empty and phone layouts.",
   components: [
+    "action-group",
     "activity-log",
     "agent-status",
     "alert",
@@ -22,15 +23,15 @@ export default {
     "link-list",
     "live-region",
     "message",
+    "page-header",
     "plan",
+    "segmented-control",
     "shortcut-list",
     "skeleton",
     "split-view",
     "stack",
     "text",
     "toast",
-    "toggle",
-    "toggle-group",
     "tool-call",
   ],
 } as const satisfies BlockSpec;

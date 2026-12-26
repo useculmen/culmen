@@ -6,6 +6,7 @@ export default defineSpec({
   name: "ColorPicker",
   category: "forms",
   status: "beta",
+  since: "0.4",
   summary:
     "Picks a color by typing it or from a popup with a color area, a hue slider and preset colors, inside a Field.",
   behavior: [

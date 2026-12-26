@@ -33,6 +33,13 @@ export const toA2uiText = (value: unknown): string => {
   return typeof value === "object" ? JSON.stringify(value) : String(value);
 };
 
+const partOf = (value: unknown, pattern: RegExp) =>
+  typeof value === "string" ? pattern.exec(value)?.[1] : undefined;
+
+export const toA2uiDay = (value: unknown) => partOf(value, /^(\d{4}-\d{2}-\d{2})$/);
+
+export const toA2uiTime = (value: unknown) => partOf(value, /^(\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?$/);
+
 const keys = (pointer: string) =>
   pointer
     .split("/")

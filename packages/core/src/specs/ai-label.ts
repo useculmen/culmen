@@ -5,6 +5,7 @@ export default defineSpec({
   name: "AiLabel",
   category: "agents",
   status: "beta",
+  since: "0.7",
   summary:
     "Marks content that AI wrote, edited or made, and can say in words how sure the agent is and what to check.",
   behavior: [

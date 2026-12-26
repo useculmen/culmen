@@ -5,6 +5,7 @@ export default defineSpec({
   name: "ResourceTimeline",
   category: "data-display",
   status: "beta",
+  since: "0.4",
   summary:
     "People, rooms or machines as rows, with their bookings along the time. People move a booking to another time or row by dragging it, with the keyboard or in a form.",
   behavior: [
@@ -54,6 +55,21 @@ export default defineSpec({
   },
   actions: resourceActions,
   needsApp: true,
+  other: {
+    resourceLabel: 'The heading over the resource names; default "Assigned to"',
+    resourceContent: "Draws the name of a resource in its row; default its label",
+    weekStartsOn: "The first day of a week, 0 for Sunday; default 1, Monday",
+    startHour: "The hour that the day view is scrolled to at first, from 0 to 23; default 8",
+    onSlotSelect:
+      "Runs with the start, end and resource of empty time that a person draws over; without it nothing can be drawn",
+    views: "The views the person can switch between; default day, week and month",
+    now: "The time shown as now, such as 2026-03-23T09:30, for the line and Today; default the browser's clock",
+    editable:
+      "Whether people can move events and change when they end, for all events or each one; default true",
+    toolbar: "More controls at the end of the toolbar",
+    onEventPress:
+      "Runs with the event when it is pressed, before its details open; cancel the details to keep them closed",
+  },
   spoken: {
     "Another period shows": { says: { holds: "The period" }, priority: "next", level: "quiet" },
   },

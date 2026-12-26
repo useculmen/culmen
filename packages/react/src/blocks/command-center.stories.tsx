@@ -1,4 +1,5 @@
 import "@culmen/css/app-shell.css";
+import "@culmen/css/action-group.css";
 import "@culmen/css/activity-log.css";
 import "@culmen/css/agent-status.css";
 import "@culmen/css/alert.css";
@@ -13,19 +14,20 @@ import "@culmen/css/heading.css";
 import "@culmen/css/icon.css";
 import "@culmen/css/icon-button.css";
 import "@culmen/css/kbd.css";
+import "@culmen/css/segmented-control.css";
 import "@culmen/css/split-view.css";
 import "@culmen/css/link-list.css";
 import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
+import "@culmen/css/menu.css";
 import "@culmen/css/message.css";
+import "@culmen/css/page-header.css";
 import "@culmen/css/plan.css";
 import "@culmen/css/skeleton.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/text.css";
 import "@culmen/css/toast.css";
-import "@culmen/css/toggle.css";
 import "@culmen/css/tool-call.css";
-import "@culmen/css/toggle-group.css";
 import "@culmen/css/tooltip.css";
 import { keepEqual, type CommandPaletteData } from "@culmen/core";
 import { urlText } from "@culmen/core/url-state";
@@ -56,6 +58,7 @@ import {
   type RefObject,
 } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { ActionGroup } from "../action-group/index.ts";
 import { ActivityLog } from "../activity-log/activity-log.tsx";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
 import { Alert } from "../alert/index.ts";
@@ -72,22 +75,32 @@ import { Kbd } from "../kbd/kbd.tsx";
 import { LinkList } from "../link-list/index.ts";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { Message } from "../message/message.tsx";
+import { PageHeader } from "../page-header/index.ts";
 import { Plan } from "../plan/plan.tsx";
 import { RequestInbox } from "../request-inbox/request-inbox.tsx";
+import { SegmentedControl } from "../segmented-control/index.ts";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
 import { SplitView } from "../split-view/index.ts";
 import { Stack } from "../stack/stack.tsx";
 import { Text } from "../text/text.tsx";
 import { createToaster, Toaster } from "../toast/index.ts";
-import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
-import { Toggle } from "../toggle/toggle.tsx";
 import { ToolCall } from "../tool-call/tool-call.tsx";
 import { createHashStore } from "./hash-store.ts";
 import { cached, useScreen } from "./screen-store.ts";
 import { ShortcutButton } from "./shortcut-button.tsx";
 
 const border = "1px solid var(--culmen-color-border-default)";
+
+const headerActions = [
+  { value: "commands", label: "Commands", icon: "command", keys: "mod+k" },
+  { value: "shortcuts", label: "Keyboard shortcuts", icon: "help", labelHidden: true, keys: "?" },
+] as const;
+
+const minuteActions = [
+  { value: "minute", label: "Play a busy minute", icon: "play" },
+  ...headerActions,
+] as const;
 
 interface CenterState {
   fleet: readonly Run[];
@@ -329,50 +342,35 @@ function CenterShortcuts({ center, request }: RequestPart) {
 function FilterSwitch({ center }: CenterPart) {
   const filter = useScreen(center, center.filter);
   return (
-    <ToggleGroup
-      aria-label="Filter runs"
-      value={[filter]}
-      deselectable={false}
-      onValueChange={([next]: readonly string[]) => center.setFilter((next ?? "all") as Filter)}
-    >
-      {filters.map(({ value, label }) => (
-        <Toggle key={value} variant="outline" value={value}>
-          {label}
-        </Toggle>
-      ))}
-    </ToggleGroup>
+    <SegmentedControl
+      label="Filter runs"
+      labelHidden
+      items={filters}
+      value={filter}
+      onValueChange={(next) => center.setFilter(next as Filter)}
+    />
   );
 }
 
 function CenterHeader({ center, hasMinute }: CenterPart & { hasMinute: boolean }) {
   return (
-    <header style={{ padding: "0.75rem 1.5rem", borderBlockEnd: border }}>
-      <Stack direction="row" align="center" gap="3" wrap>
-        <Heading level={1} size="md" style={{ flex: "1 0 auto" }}>
-          Agent runs
-        </Heading>
-        {hasMinute && (
-          <Button variant="outline" startIcon="play" onClick={center.playMinute}>
-            Play a busy minute
-          </Button>
-        )}
-        <FilterSwitch center={center} />
-        <ShortcutButton
-          startIcon="command"
-          keys="mod+k"
-          variant="outline"
-          onClick={() => center.set({ palette: true })}
-        >
-          Commands
-        </ShortcutButton>
-        <IconButton
-          icon="help"
-          aria-label="Keyboard shortcuts"
-          aria-keyshortcuts="?"
-          onClick={() => center.set({ help: true })}
+    <PageHeader
+      title="Agent runs"
+      focus={false}
+      actions={
+        <ActionGroup
+          actions={hasMinute ? minuteActions : headerActions}
+          onAction={(value) => {
+            if (value === "minute") center.playMinute();
+            else if (value === "commands") center.set({ palette: true });
+            else center.set({ help: true });
+          }}
         />
-      </Stack>
-    </header>
+      }
+      style={{ padding: "0.75rem 1.5rem", borderBlockEnd: border }}
+    >
+      <FilterSwitch center={center} />
+    </PageHeader>
   );
 }
 

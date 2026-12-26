@@ -4,6 +4,7 @@ export default defineSpec({
   name: "VoiceInput",
   category: "conversation",
   status: "beta",
+  since: "0.4",
   summary:
     "Lets a person speak instead of type: one button records, a second press hands the sound to the app, which turns it into text.",
   behavior: [
@@ -28,6 +29,12 @@ export default defineSpec({
   needsApp: true,
   data: {
     maxDuration: { type: "number", holds: "The seconds after which recording stops by itself" },
+  },
+  other: {
+    onRecord:
+      "Runs when a recording is stopped, with the sound and its length in seconds; a returned promise shows Writing it down until it is done",
+    onListen:
+      "Runs when recording starts, with the sound in pieces; resolving ends the recording, and the signal aborts on discard",
   },
   spoken: {
     "The recording starts, ends or fails": {

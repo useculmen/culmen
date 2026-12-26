@@ -2,7 +2,7 @@ import spec from "@culmen/core/specs/date-picker";
 import type { SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { describeField, uiSdkContract, type FieldContract, type Render } from "./field.ts";
-import { animationsDone, settle } from "./overlay.ts";
+import { animationsDone, expectSheet, settle, usePhone } from "./overlay.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 
@@ -100,6 +100,19 @@ export function describeDatePicker(render: Render<DatePickerContract>, { scripte
       expect(input.value).toBe("10/22/2026");
       expect(dialog()).toBe(null);
       expect(document.activeElement).toBe(trigger);
+    });
+
+    test("opens as a sheet on a phone", async () => {
+      await usePhone();
+      const { input, trigger } = mount({ defaultValue: "2026-10-14" });
+      await userEvent.click(trigger);
+      await expectSheet(
+        () => document.querySelector(".culmen-date-picker__content"),
+        ".culmen-calendar__day",
+      );
+      await userEvent.click(day("October 22"));
+      expect(input.value).toBe("10/22/2026");
+      await expect.poll(dialog).toBe(null);
     });
 
     test("moves through days with the arrow keys and picks with Enter", async () => {

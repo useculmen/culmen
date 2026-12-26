@@ -9,6 +9,7 @@ export default defineSpec({
   name: "Rating",
   category: "forms",
   status: "beta",
+  since: "0.4",
   summary:
     "Asks for a score in stars, or shows one such as an average, with a label, help text and an error message.",
   behavior: [

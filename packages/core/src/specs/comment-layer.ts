@@ -10,6 +10,7 @@ export default defineSpec({
   name: "CommentLayer",
   category: "data-display",
   status: "beta",
+  since: "0.7",
   summary:
     "Marks the parts of a screen that have comments, and lets a person pick any part to comment on.",
   behavior: [
@@ -78,6 +79,11 @@ export default defineSpec({
       inputs: { id: { type: "string", required: true, holds: "The id of the target" } },
       effect: "change",
     },
+  },
+  other: {
+    newThread: "The thread being started, whose target is marked before it is in threads",
+    onPick:
+      "Runs with the id and label of the target a person picks to comment on; cancel the details to keep picking",
   },
   markup: {
     html: `<div class="culmen-comment-layer"><div class="culmen-comment-layer__content"><p data-comment-target="late" data-comment-label="Late figure">Late: $5,400</p><p data-comment-target="paid" data-comment-label="Paid figure">Paid: $8,120</p></div><div class="culmen-comment-layer__marks"><div class="culmen-comment-layer__mark" data-current>${pin("Maya Chen", "MC", "Late figure", true)}</div><div class="culmen-comment-layer__mark">${pin("Ben Ito", "BI", "Paid figure")}</div></div><div class="culmen-comment-layer__picks" role="toolbar" aria-label="Pick what to comment on">${pick("Late figure")}${pick("Paid figure")}</div></div>`,

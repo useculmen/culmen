@@ -13,10 +13,10 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ComponentPropsWithRef,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
-  type Ref,
   type RefObject,
 } from "react";
 import { flushSync } from "react-dom";
@@ -274,8 +274,8 @@ const DataTable = memo(function DataTable({ rows, columns, rowLabel, onPress }: 
 
 interface FrameProps extends Omit<PlotProps, "plot" | "children" | "draw"> {
   "aria-label": string;
+  attributes: ComponentPropsWithRef<"figure">;
   className: string | undefined;
-  ref: Ref<HTMLElement> | undefined;
   kind: string | undefined;
   stacked: boolean | undefined;
   plot: RefObject<HTMLDivElement | null>;
@@ -289,8 +289,8 @@ interface FrameProps extends Omit<PlotProps, "plot" | "children" | "draw"> {
 
 export function ChartFrame({
   "aria-label": label,
+  attributes,
   className,
-  ref,
   kind,
   stacked,
   plot,
@@ -311,7 +311,7 @@ export function ChartFrame({
   const { t } = useMessages(chartMessages);
   return (
     <figure
-      ref={ref}
+      {...attributes}
       className={classes("culmen-chart", className)}
       aria-label={label}
       data-kind={kind}

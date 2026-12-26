@@ -4,6 +4,7 @@ export default defineSpec({
   name: "VoiceSession",
   category: "conversation",
   status: "beta",
+  since: "0.6",
   summary:
     "A live spoken conversation with an agent: one button starts and ends it, and captions show the words as they are heard.",
   behavior: [
@@ -29,6 +30,15 @@ export default defineSpec({
   props: { disabled: { type: "boolean", default: false } },
   needsApp: true,
   state: { captions: { type: "boolean", holds: "Whether the captions show" } },
+  other: {
+    transport:
+      "The connection to the voice service, or a function that loads it when the person starts",
+    log: "The run log that the conversation is reported into and captions are read from",
+    runId: "Id of the run in log that the conversation belongs to",
+    agent: "Name of the agent, shown while it speaks and on its captions, Agent by default",
+    onStatusChange:
+      "Runs with the new status each time the session changes between idle, preparing, running, done and failed",
+  },
   spoken: {
     "The conversation starts, ends or is cut off": {
       says: { holds: "The status, after anyone who is speaking" },

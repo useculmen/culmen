@@ -4,6 +4,7 @@ export default defineSpec({
   name: "MessageFeed",
   category: "conversation",
   status: "beta",
+  since: "0.4",
   summary:
     "The messages of a long chat, between a person and an agent or in a channel of many people. It keeps only the messages near the view in the page and follows the newest one.",
   behavior: [
@@ -41,6 +42,23 @@ export default defineSpec({
     jumpTo: { type: "string", holds: "The key of the message to bring into view" },
     loading: { type: "boolean", holds: "Whether older messages are loading" },
     loadFailed: { type: "boolean", holds: "Whether older messages did not load" },
+  },
+  other: {
+    items: "The loaded messages, oldest first",
+    itemKey: "Returns the stable id of a message, which unreadFrom and jumpTo name",
+    time: "Returns when a message was written, so that a line shows where each day starts",
+    onJump: "Runs with the key once the message named by jumpTo is in view",
+    onStartReached:
+      "Runs when the person nears the oldest message, so the app can load more, and on Try again after loadFailed",
+    describe:
+      "Says in words what a message is, which turns on arrow key moves and announces new messages; return undefined while one still streams",
+    announce: "Whether new messages are announced when describe is given, true by default",
+    estimateSize: "Height in px assumed for a message not yet measured, 96 by default",
+    overscan: "Number of messages kept in the page beyond each edge of the view, 4 by default",
+    jumpLabel:
+      "Accessible name of the button that jumps to the newest message, Jump to latest by default; after new messages arrive it gives their count",
+    connection:
+      "How the run log is connected, live by default; catching-up or offline shows a line once it has lasted a second",
   },
   needsApp: true,
   spoken: {

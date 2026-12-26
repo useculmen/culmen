@@ -2,7 +2,13 @@ import { parseMarkdown, type MarkdownInline } from "../markdown.ts";
 import { sourceLink } from "../sources.ts";
 import { stateProps } from "../spec.ts";
 import { a2uiIcon, a2uiMediaUrl, type A2uiMediaKind } from "../adapters/a2ui.ts";
-import { isRecord, toA2uiBoolean, toA2uiText } from "../adapters/a2ui-values.ts";
+import {
+  isRecord,
+  toA2uiBoolean,
+  toA2uiDay,
+  toA2uiText,
+  toA2uiTime,
+} from "../adapters/a2ui-values.ts";
 import { textsOf } from "../adapters/a2ui-page.ts";
 import { Unsupported, type Expression } from "./data.ts";
 import { print, printCall, printMarkup, type Attribute, type Markup, quote } from "./code.ts";
@@ -521,20 +527,47 @@ export const basicParts = (writer: Writer): Readonly<Record<string, Draw>> => {
       const problem = problemOf(part);
       const date = fixedProp(part, "enableDate") === true;
       const time = fixedProp(part, "enableTime") === true;
+      const isMoment = date && time;
+      const valid = isMoment ? toA2uiText : time ? toA2uiTime : toA2uiDay;
+      const limit = (name: string) => {
+        const found = optionalText(part, name);
+        if (!found?.code.startsWith('"')) return found;
+        const value = valid(JSON.parse(found.code));
+        return value ? { ...found, code: JSON.stringify(value) } : undefined;
+      };
+      const entries = (type?: Expression) =>
+        [
+          ["label", orEmpty(labelOf(part))],
+          ["type", type],
+          ["min", limit("min")],
+          ["max", limit("max")],
+          help(part),
+          ...invalid(problem),
+        ] as const;
+      const readText = textState(part);
+      if (isMoment)
+        return [
+          fieldPart(part, "TextField", entries(literal("datetime-local")), {
+            problem,
+            type: "string",
+            start: toA2uiText,
+            read: readText,
+          }),
+        ];
+      const start = (value: unknown) => valid(value) ?? null;
       return [
-        fieldPart(
-          part,
-          "TextField",
-          [
-            ["label", orEmpty(labelOf(part))],
-            ["type", literal(date && time ? "datetime-local" : time ? "time" : "date")],
-            ["min", optionalText(part, "min")],
-            ["max", optionalText(part, "max")],
-            help(part),
-            ...invalid(problem),
-          ],
-          { problem, type: "string", start: toA2uiText, read: textState(part) },
-        ),
+        fieldPart(part, time ? "TimeField" : "DatePicker", entries(), {
+          problem,
+          type: "string",
+          start,
+          written: 'value ?? ""',
+          read: () => {
+            const { code } = readText();
+            if (code.startsWith('"')) return literal(start(JSON.parse(code)));
+            const text = /^[\w.]+$/.test(code) ? code : `(${code})`;
+            return { code: `${text} || null`, types: [], optional: false };
+          },
+        }),
       ];
     },
     Slider: (part) => {

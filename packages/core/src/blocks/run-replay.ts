@@ -12,10 +12,9 @@ export default {
     "message",
     "plan",
     "run-timeline",
+    "segmented-control",
     "stack",
     "text",
-    "toggle",
-    "toggle-group",
     "tool-call",
   ],
 } as const satisfies BlockSpec;

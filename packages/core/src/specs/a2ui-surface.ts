@@ -4,11 +4,13 @@ export default defineSpec({
   name: "A2uiSurface",
   category: "agents",
   status: "beta",
+  since: "0.2",
   summary:
     "Renders an interface that an agent describes with A2UI 1.0 messages, using Culmen components for the basic catalog, and reports the person's edits and actions back.",
   behavior: [
     "While streaming, a component that has not arrived yet shows as a placeholder.",
     "Tabs load when a surface first shows them, with a placeholder until then. A dialog loads when its trigger is pointed at, focused or pressed.",
+    "A field for a day is a DatePicker and a field for a time is a TimeField. Both load when a surface first shows one. A field for both is the browser's own.",
     "An image, video or audio file from the agent shows as a link until the media policy allows its URL.",
     "Text can hold simple Markdown, such as a heading, emphasis or a list.",
     "culmenCatalogs from @culmen/solid/a2ui-catalog adds Culmen's own components, taken from their specs. Each one loads when a surface first shows it. createA2uiCatalog writes the definition to send to the agent.",
@@ -36,6 +38,19 @@ export default defineSpec({
     pending: { element: "div" },
   },
   props: { streaming: { type: "boolean", default: false } },
+  other: {
+    catalogs:
+      "The catalogs a surface can use, by catalog id; only the A2UI basic catalog when left out",
+    surface: "The surface to draw, as built from the agent's A2UI messages",
+    onDataChange:
+      "Runs when the person edits a bound field, with the data path and the new value, for the app to write into the surface; details.cancel() refuses it",
+    onMessage:
+      "Runs with each message for the agent: an action the person pressed, an error, or a call of an agent function",
+    agentFunctions:
+      "Lets the surface call functions of the agent and report errors before the person submits anything, which can send what they are typing; off by default",
+    media:
+      "Which images, video and audio load: a list of origins, or a function that returns the address to load; with neither, they show as links",
+  },
   markup: {
     html: '<div class="culmen-a2ui-surface" data-surface-id="booking"><div class="culmen-card culmen-a2ui-surface__card"><div class="culmen-a2ui-surface__column"><h3 class="culmen-a2ui-surface__text" data-variant="body">Book a table</h3><div class="culmen-field"><label class="culmen-field__label" id="name-label" for="name-control">Name</label><input type="text" id="name-control" aria-labelledby="name-label" class="culmen-text-field" data-size="md"></div><label class="culmen-checkbox"><input type="checkbox" class="culmen-checkbox__input" aria-invalid="false"><span class="culmen-checkbox__label">Send me updates</span></label><div class="culmen-a2ui-surface__row" data-justify="end"><button type="button" class="culmen-button" data-variant="solid" data-size="md"><span class="culmen-button__label"><span class="culmen-a2ui-surface__text" data-variant="body">Book</span></span></button></div></div></div></div>',
     slots: {},

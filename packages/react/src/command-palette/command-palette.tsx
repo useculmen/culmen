@@ -24,7 +24,7 @@ import {
 } from "@ui-sdk/react/command";
 import { Dialog, DialogContent } from "@ui-sdk/react/dialog";
 import { useShortcut } from "@ui-sdk/react/shortcuts";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { classes } from "../classes.ts";
 import { defined } from "../defined.ts";
 import { Icon } from "../icon/icon.tsx";
@@ -68,6 +68,8 @@ export function CommandPalette({
   placeholder,
   empty,
   finalFocus,
+  ref,
+  ...rest
 }: CommandPaletteProps) {
   const { t } = useMessages(commandPaletteMessages);
   const label = givenLabel ?? t("commandPalette.label");
@@ -158,6 +160,7 @@ export function CommandPalette({
   };
 
   const content = useRef<HTMLDivElement>(null);
+  const attachContent = useMemo(() => mergeRefs<HTMLDivElement | null>(content, ref), [ref]);
   useShortcut(
     shortcut,
     (event) => change(!open, changeFrom("shortcut", event)),
@@ -167,7 +170,8 @@ export function CommandPalette({
   return (
     <Dialog open={open} onOpenChange={attributed(change)} modal={!inline}>
       <DialogContent
-        ref={content}
+        {...(rest as ComponentProps<typeof DialogContent>)}
+        ref={attachContent}
         className={classes("culmen-command-palette", className)}
         aria-label={label}
         inline={inline}

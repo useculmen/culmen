@@ -10,6 +10,7 @@ export default defineSpec({
   name: "SegmentedBar",
   category: "data-display",
   status: "beta",
+  since: "0.3",
   summary:
     "One bar split into up to six parts of a whole, with a list that names each part and gives its value, such as storage by file type.",
   parts: {
@@ -23,6 +24,12 @@ export default defineSpec({
   },
   props: {
     size: { type: ["sm", "md"], default: "md" },
+  },
+  other: {
+    segments: "The parts, at most 6, each with a label and a value; more throws an error",
+    max: "The value that a full bar stands for; default, or when the parts exceed it, their sum",
+    remainderLabel: "Names what is left of max and adds it to the legend; needs max",
+    format: "Intl.NumberFormat options for how the values are written, such as a currency",
   },
   markup: {
     html: `<figure class="culmen-segmented-bar" aria-label="Storage by file type"><div class="culmen-segmented-bar__track" aria-hidden="true">${segment(1, 40)}${segment(2, 25)}${segment(3, 10)}</div><ul class="culmen-segmented-bar__legend" role="list">${item(1, "Images", "40")}${item(2, "Documents", "25")}${item(3, "Video", "10")}<li class="culmen-segmented-bar__item" data-remainder><span class="culmen-segmented-bar__label">Free</span><span class="culmen-segmented-bar__value">25</span></li></ul></figure>`,

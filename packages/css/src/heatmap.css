@@ -2,6 +2,7 @@
   .culmen-heatmap {
     --culmen-heatmap-bg: var(--culmen-color-bg-surface);
     --culmen-heatmap-hue: var(--culmen-color-accent-border);
+    --culmen-heatmap-low-hue: var(--culmen-color-warning-bg);
     --culmen-heatmap-gap: var(--culmen-space-3);
 
     display: grid;
@@ -131,6 +132,29 @@
   .culmen-heatmap [data-level="5"] {
     background: var(--culmen-heatmap-hue);
     color: var(--culmen-color-accent-fg);
+  }
+
+  .culmen-heatmap[data-scale="two-sided"] [data-level="1"] {
+    background: var(--culmen-heatmap-low-hue);
+    color: var(--culmen-color-warning-fg);
+  }
+
+  .culmen-heatmap[data-scale="two-sided"] [data-level="2"] {
+    background: color-mix(in oklab, var(--culmen-heatmap-low-hue) 44%, var(--culmen-heatmap-bg));
+  }
+
+  .culmen-heatmap[data-scale="two-sided"] [data-level="3"] {
+    background: var(--culmen-color-bg-pressed);
+  }
+
+  .culmen-heatmap[data-scale="two-sided"] [data-level="4"] {
+    background: color-mix(in oklab, var(--culmen-heatmap-hue) 44%, var(--culmen-heatmap-bg));
+  }
+
+  .culmen-heatmap__zero {
+    padding-inline: var(--culmen-space-1-5);
+    color: var(--culmen-color-fg-default);
+    line-height: var(--culmen-font-line-height-tight);
   }
 
   @media (forced-colors: active) {

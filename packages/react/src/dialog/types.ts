@@ -26,9 +26,14 @@ export interface DialogContentProps
   closeLabel?: string;
 }
 
-export interface DialogTextProps {
+type DialogTitleProps = ComponentProps<typeof DialogTitle>;
+
+export interface DialogTextProps extends Omit<
+  DialogTitleProps,
+  "className" | "render" | "children"
+> {
   className?: string | undefined;
-  children: ComponentProps<typeof DialogTitle>["children"];
+  children: DialogTitleProps["children"];
 }
 
 export type DialogActionsProps = ComponentPropsWithRef<"div">;

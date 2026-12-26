@@ -6,6 +6,7 @@ export default defineSpec({
   name: "InputGroup",
   category: "forms",
   status: "beta",
+  since: "0.2",
   summary:
     "A text input inside a Field with content joined to its start or end, such as a unit, a prefix, an icon or a button.",
   parts: {

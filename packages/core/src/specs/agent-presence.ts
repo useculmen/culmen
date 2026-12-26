@@ -7,6 +7,7 @@ export default defineSpec({
   name: "AgentPresence",
   category: "agents",
   status: "beta",
+  since: "0.4",
   summary:
     "Draws a frame with the agent's name around the control an agent is using, so the person can see where it works.",
   behavior: [
@@ -22,6 +23,10 @@ export default defineSpec({
     name: { element: "span" },
   },
   props: {},
+  other: {
+    agents:
+      "Where each agent works now: the agent, the element it uses and whether it is running or waiting; an empty list draws nothing",
+  },
   spoken: {
     "An agent waits for the person": {
       says: "agentPresence.waiting",

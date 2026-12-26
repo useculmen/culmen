@@ -7,6 +7,7 @@ export default defineSpec({
   name: "ActivityLog",
   category: "data-display",
   status: "beta",
+  since: "0.3",
   summary:
     "Lists what an agent has done, oldest first, and announces each new entry as it is added.",
   behavior: [
@@ -25,6 +26,14 @@ export default defineSpec({
     undo: { element: "div" },
   },
   props: {},
+  other: {
+    entries: "What happened, oldest first; entries added at the end are read to screen readers",
+    now: "Returns the current time in milliseconds, against which undo deadlines count; default Date.now",
+    onUndo:
+      "Runs with the entry when its Undo button is pressed; the app undoes it and sets the status in the entry's undo",
+    onExtend:
+      "Runs with the entry when a person asks for more time to undo; adds that button to entries with undo",
+  },
   spoken: {
     "An entry joins": {
       says: { holds: "Its title and detail. A newer entry replaces one that waits" },

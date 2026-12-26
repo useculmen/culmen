@@ -26,11 +26,72 @@ import { sameProps } from "../use-kept.ts";
 import { ColumnHeader } from "./column-header.tsx";
 import { DataRow } from "./data-row.tsx";
 import type { TableEngine, TableShown } from "./table-engine.ts";
-import type { DataTableColumnProps } from "./types.ts";
+import type { DataTableColumnProps, DataTableOptions, DataTableProps } from "./types.ts";
 import { useColumnArrangement } from "./use-column-arrangement.ts";
 
 const KeptHeader = memo(ColumnHeader, sameProps);
 const KeptRow = memo(DataRow, sameProps) as typeof DataRow;
+
+const options: Record<keyof DataTableOptions<object>, true> = {
+  density: true,
+  stickyHeader: true,
+  selectable: true,
+  loading: true,
+  selectAllRows: true,
+  caption: true,
+  data: true,
+  columns: true,
+  getRowId: true,
+  getSubRows: true,
+  sort: true,
+  defaultSort: true,
+  page: true,
+  defaultPage: true,
+  pageSize: true,
+  defaultPageSize: true,
+  pageSizes: true,
+  selection: true,
+  defaultSelection: true,
+  manual: true,
+  rowCount: true,
+  totals: true,
+  filters: true,
+  groupBy: true,
+  hiddenColumns: true,
+  defaultHiddenColumns: true,
+  columnChoice: true,
+  toolbar: true,
+  bulkActions: true,
+  allRowsSelected: true,
+  defaultAllRowsSelected: true,
+  onAllRowsSelectedChange: true,
+  empty: true,
+  rowLabel: true,
+  rowDetail: true,
+  rowExpandable: true,
+  expanded: true,
+  defaultExpanded: true,
+  onExpandedChange: true,
+  onSortChange: true,
+  onSelectionChange: true,
+  onPageChange: true,
+  onPageSizeChange: true,
+  onHiddenColumnsChange: true,
+  columnResize: true,
+  columnMove: true,
+  columnOrder: true,
+  defaultColumnOrder: true,
+  columnWidths: true,
+  defaultColumnWidths: true,
+  onColumnOrderChange: true,
+  onColumnWidthsChange: true,
+};
+
+const attributesOf = <T extends object>(props: DataTableProps<T>) =>
+  Object.fromEntries(Object.entries(props).filter(([name]) => !(name in options))) as Omit<
+    DataTableProps<T>,
+    keyof typeof options
+  >;
 
 const count = (length: number) => Array.from({ length }, (_, index) => index);
 
@@ -131,6 +192,7 @@ export function TableView<T extends object>({
 
   return (
     <div
+      {...attributesOf(props)}
       className={classes("culmen-data-table", props.className)}
       data-selectable={selectable ? "" : undefined}
     >

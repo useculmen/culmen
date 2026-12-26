@@ -6,8 +6,12 @@ export default defineSpec({
   name: "Combobox",
   category: "forms",
   status: "beta",
+  since: "0.2",
   summary:
     "A text input inside a Field that filters a list of options as the user types and picks one, or several shown as removable chips. The options can sit under group headings or come from a server search, and the user can create a missing one.",
+  behavior: [
+    "Without `search`, typing finds a label or keyword that holds the text, and from three letters also a label with letters left out, such as “nrway” for Norway. An exact match comes first, then one at the start, and equal matches keep the order of `items`.",
+  ],
   parts: {
     root: { element: "div" },
     label: { element: "label" },
@@ -54,6 +58,13 @@ export default defineSpec({
     },
   },
   actions: searchableChoiceActions,
+  other: {
+    search:
+      "Finds the options for what is typed, in place of items, once typing pauses; the signal aborts when newer text is typed",
+    onCreate:
+      "Adds a row that creates an option from the typed text. Return its value or the option to choose it, or nothing to choose none; reject to show that it failed",
+    triggerLabel: 'The name of the button that opens the list; default "Show options"',
+  },
   markup: {
     html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-combobox"><input class="culmen-combobox__input" role="combobox" type="text" id="input" aria-labelledby="label" aria-describedby="description error" aria-autocomplete="list" aria-expanded="false"><button class="culmen-combobox__trigger" type="button" aria-label="Show options" aria-expanded="false"></button></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
     slots: {

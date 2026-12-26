@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Icon",
   category: "foundations",
   status: "beta",
+  since: "0.2",
   summary:
     "A small picture with one clear meaning, drawn from an imported icon or by its name, and sized to the text around it.",
   behavior: [
@@ -19,6 +20,12 @@ export default defineSpec({
     size: { type: ["sm", "md", "lg"], default: "md" },
     twoTone: { type: "boolean", default: false },
     animated: { type: "boolean", default: false },
+  },
+  other: {
+    icon: "The drawing from @culmen/icons, or the name of one to load",
+    label: "What the icon means, for screen readers; without it the icon is hidden from them",
+    decorative:
+      "Says that the icon adds nothing to the text beside it, so screen readers skip it; give this or label",
   },
   markup: {
     html: '<svg class="culmen-icon" aria-hidden="true"><use></use></svg>',

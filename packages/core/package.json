@@ -19,6 +19,7 @@
     "./emoji": "./src/emoji.ts",
     "./markdown": "./src/markdown.ts",
     "./data-table": "./src/data-table.ts",
+    "./dev": "./src/dev.ts",
     "./filter": "./src/filter.ts",
     "./controls": "./src/controls.ts",
     "./sparkline": "./src/sparkline.ts",
@@ -50,6 +51,10 @@
       "./data-table": {
         "types": "./dist/data-table.d.ts",
         "default": "./dist/data-table.js"
+      },
+      "./dev": {
+        "types": "./dist/dev.d.ts",
+        "default": "./dist/dev.js"
       },
       "./filter": {
         "types": "./dist/filter.d.ts",

@@ -5,6 +5,7 @@ import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/cor
 import type spec from "@culmen/core/specs/date-picker";
 import { DatePopup, type DatePreset } from "./date-popup.tsx";
 import { Field } from "../field/field.tsx";
+import { useMessages } from "../locale/locale.tsx";
 import { createDateProblem } from "./date-problem.ts";
 import { attributed } from "../change.ts";
 
@@ -54,6 +55,11 @@ export interface DatePickerProps
 }
 
 export function DatePicker(props: DatePickerProps) {
+  const { locale: appLocale } = useMessages({});
+  const locale = () => {
+    const chosen = props.locale ?? appLocale();
+    return chosen === undefined ? {} : { locale: chosen };
+  };
   const merged = merge(
     { size: "md", required: false, disabled: false, invalid: false, months: 1 } as const,
     props,
@@ -103,7 +109,7 @@ export function DatePicker(props: DatePickerProps) {
           ...(merged.min === undefined ? {} : { min: merged.min }),
           ...(merged.max === undefined ? {} : { max: merged.max }),
         }),
-    ...(merged.locale === undefined ? {} : { locale: merged.locale }),
+    ...locale(),
     ...(merged.weekStartsOn === undefined ? {} : { weekStartsOn: merged.weekStartsOn }),
     ...(merged.today === undefined ? {} : { today: merged.today }),
     ...(merged.defaultMonth === undefined ? {} : { defaultMonth: merged.defaultMonth }),
@@ -132,6 +138,7 @@ export function DatePicker(props: DatePickerProps) {
           ref={problem.watch}
           controller={problem.controller}
           {...options()}
+          presentation="auto"
           class="culmen-date-picker"
           data-size={merged.size}
           required={merged.required}

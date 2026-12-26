@@ -12,6 +12,8 @@ export function PageHeader({
   description,
   status,
   breadcrumb,
+  start,
+  children,
   actions,
   documentTitle,
   focus = true,
@@ -29,6 +31,7 @@ export function PageHeader({
     <header {...rest} className={classes("culmen-page-header", className)}>
       {documentTitle !== undefined && <title>{documentTitle}</title>}
       {present(breadcrumb) && <div className="culmen-page-header__breadcrumb">{breadcrumb}</div>}
+      {present(start) && <div className="culmen-page-header__start">{start}</div>}
       <div ref={heading} className="culmen-page-header__heading">
         <h1 className="culmen-page-header__title" tabIndex={-1}>
           {title}
@@ -36,6 +39,7 @@ export function PageHeader({
         {present(status) && <div className="culmen-page-header__status">{status}</div>}
       </div>
       {present(description) && <div className="culmen-page-header__description">{description}</div>}
+      {present(children) && <div className="culmen-page-header__content">{children}</div>}
       {present(actions) && <div className="culmen-page-header__actions">{actions}</div>}
     </header>
   );

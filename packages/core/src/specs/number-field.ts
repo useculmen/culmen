@@ -6,6 +6,7 @@ export default defineSpec({
   name: "NumberField",
   category: "forms",
   status: "beta",
+  since: "0.2",
   summary:
     "A number input inside a Field, with buttons and keys that step the value, formatting for the locale and limits.",
   behavior: [
@@ -41,6 +42,12 @@ export default defineSpec({
     ...numberAction,
     increment: { summary: "Raises the number by one step", inputs: {}, effect: "change" },
     decrement: { summary: "Lowers the number by one step", inputs: {}, effect: "change" },
+  },
+  other: {
+    format: "Intl.NumberFormat options for how the value is written, such as a currency",
+    locale: "The locale that writes the number, such as de-DE; default LocaleProvider's",
+    decrementLabel: 'The name of the button that lowers the value; default "Decrease"',
+    incrementLabel: 'The name of the button that raises the value; default "Increase"',
   },
   markup: {
     html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-number-field"><div class="culmen-number-field__group" role="group"><button class="culmen-number-field__decrement" type="button" aria-label="Decrease" aria-controls="input"></button><input class="culmen-number-field__input" type="text" id="input" aria-labelledby="label" aria-describedby="description error"><button class="culmen-number-field__increment" type="button" aria-label="Increase" aria-controls="input"></button></div></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',

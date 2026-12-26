@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { categories, storyTitle, type Category } from "../packages/core/src/index.ts";
 
@@ -13,6 +13,8 @@ if (!name || !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name) || !Object.hasOwn(categ
 
 const pascal = name.replace(/(^|-)([a-z0-9])/g, (_, __, letter: string) => letter.toUpperCase());
 const root = join(import.meta.dirname, "..");
+const { version } = JSON.parse(readFileSync(join(root, "packages/core/package.json"), "utf8"));
+const [major, minor] = version.split(".").map(Number);
 
 const files: Record<string, string> = {
   [`packages/core/src/specs/${name}.ts`]: `import { defineSpec } from "../spec.ts";
@@ -21,11 +23,13 @@ export default defineSpec({
   name: "${pascal}",
   category: "${category}",
   status: "draft",
+  since: "${major}.${minor + 1}",
   summary: "",
   parts: { root: { element: "div" } },
   props: {
     size: { type: ["md", "lg"], default: "md" },
   },
+  other: {},
   markup: {
     html: '<div class="culmen-${name}"></div>',
     slots: { children: ".culmen-${name}" },
@@ -171,5 +175,5 @@ for (const [file, content] of Object.entries(files)) {
 }
 
 console.log(
-  `\nNext: fill in summary, useWhen, doNotUseWhen and a11y.wcag in packages/core/src/specs/${name}.ts.\npnpm check fails until the spec is complete.`,
+  `\nNext: fill in summary, useWhen, doNotUseWhen and a11y.wcag in packages/core/src/specs/${name}.ts.\nGive every prop that props, data and state leave out a sentence in other.\npnpm check fails until the spec is complete.`,
 );

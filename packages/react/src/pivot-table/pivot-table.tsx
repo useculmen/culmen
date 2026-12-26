@@ -72,6 +72,7 @@ export function PivotTable({
   onSortChange,
   onCollapsedGroupsChange,
   className,
+  ...rest
 }: PivotTableProps) {
   const { t, locale } = useMessages(pivotTableMessages);
   const speaker = useSpeaker<HTMLDivElement>(() => ({ level: "quiet" }));
@@ -123,7 +124,7 @@ export function PivotTable({
   });
 
   return (
-    <div className={classes("culmen-pivot-table", className)} data-density={density}>
+    <div {...rest} className={classes("culmen-pivot-table", className)} data-density={density}>
       {!fixed && (
         <Fields
           layout={layout}

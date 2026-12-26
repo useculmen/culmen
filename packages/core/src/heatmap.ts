@@ -21,6 +21,7 @@ export interface HeatmapLayout {
   rows: { label: string; cells: (HeatmapCell | undefined)[] }[];
   low: number | undefined;
   high: number | undefined;
+  twoSided: boolean;
 }
 
 const amount = (raw: unknown) => {
@@ -34,6 +35,15 @@ const levelOf = (value: number, low: number, high: number): HeatmapLevel => {
   if (value > high) return 5;
   if (high === low) return 3;
   return heatmapLevels[Math.min(Math.floor(((value - low) / (high - low)) * 5), 4)]!;
+};
+
+const sideLevelOf = (value: number, low: number, high: number): HeatmapLevel => {
+  if (value < low) return 1;
+  if (value > high) return 5;
+  if (value === 0) return 3;
+  const isFar = Math.abs(value) > Math.max(-low, high) / 2;
+  if (value < 0) return isFar ? 1 : 2;
+  return isFar ? 5 : 4;
 };
 
 export function heatmapLayout({ data, x, y, value, min, max }: HeatmapOptions): HeatmapLayout {
@@ -51,6 +61,8 @@ export function heatmapLayout({ data, x, y, value, min, max }: HeatmapOptions): 
     .filter((cell) => cell !== undefined);
   const low = min ?? (known.length ? known.reduce((a, b) => Math.min(a, b)) : undefined);
   const high = max ?? (known.length ? known.reduce((a, b) => Math.max(a, b)) : undefined);
+  const twoSided = known.length > 0 && low! < 0 && high! > 0;
+  const step = twoSided ? sideLevelOf : levelOf;
   return {
     columns: [...columns],
     rows: [...rows].map(([label, cells]) => ({
@@ -59,10 +71,11 @@ export function heatmapLayout({ data, x, y, value, min, max }: HeatmapOptions): 
         const found = cells.get(column);
         return found === undefined
           ? undefined
-          : { value: found, level: levelOf(found, low ?? found, high ?? found) };
+          : { value: found, level: step(found, low ?? found, high ?? found) };
       }),
     })),
     low: known.length ? low : undefined,
     high: known.length ? high : undefined,
+    twoSided,
   };
 }

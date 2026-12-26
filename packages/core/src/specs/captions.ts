@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Captions",
   category: "conversation",
   status: "beta",
+  since: "0.6",
   summary:
     "Shows the newest words of a spoken conversation in large text: what the person said and what the agent is saying.",
   behavior: [
@@ -18,6 +19,9 @@ export default defineSpec({
     text: { element: "span" },
   },
   props: {},
+  other: {
+    messages: "The messages of the conversation, oldest first; the last two that have text show",
+  },
   markup: {
     html: '<div class="culmen-captions" role="group" aria-label="Captions"><p class="culmen-captions__line" data-from="user"><span class="culmen-captions__name">You</span><span class="culmen-captions__text"><span>Which invoices are still open?</span></span></p><p class="culmen-captions__line" data-from="assistant"><span class="culmen-captions__name">Agent</span><span class="culmen-captions__text"><span>Three invoices are open. The oldest one is from March.</span></span></p></div>',
     slots: {},

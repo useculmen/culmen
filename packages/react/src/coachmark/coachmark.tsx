@@ -6,6 +6,7 @@ import {
   useEffect,
   useEffectEvent,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentType,
@@ -14,6 +15,7 @@ import {
 import { classes } from "../classes.ts";
 import { useMessages } from "../locale/locale.tsx";
 import { ignoreHeldEnter } from "../menu/held-enter.ts";
+import { mergeRefs } from "../refs.ts";
 import type { CoachmarkCardProps, CoachmarkProps } from "./types.ts";
 
 const loadCard = () => import("./coachmark-card.tsx");
@@ -32,6 +34,8 @@ export function Coachmark({
   seen: givenSeen,
   defaultSeen = false,
   onSeenChange,
+  ref,
+  ...rest
 }: CoachmarkProps) {
   const { t } = useMessages(coachmarkMessages);
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
@@ -39,6 +43,7 @@ export function Coachmark({
   const [loaded, setLoaded] = useState<{ Card: ComponentType<CoachmarkCardProps> }>();
   const [dot, setDot] = useState<HTMLButtonElement | null>(null);
   const [root, setRoot] = useState<HTMLSpanElement | null>(null);
+  const attachRoot = useMemo(() => mergeRefs<HTMLSpanElement | null>(setRoot, ref), [ref]);
   const target = useRef<HTMLSpanElement>(null);
   const loading = useRef(false);
   const seen = givenSeen ?? ownSeen;
@@ -89,7 +94,8 @@ export function Coachmark({
 
   return (
     <span
-      ref={setRoot}
+      {...rest}
+      ref={attachRoot}
       className={classes("culmen-coachmark", className)}
       data-seen={seen ? "" : undefined}
     >

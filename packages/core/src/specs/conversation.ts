@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Conversation",
   category: "conversation",
   status: "beta",
+  since: "0.1",
   summary:
     "A scrolling log of messages that follows new output while the reader is at the end, and offers a jump back once they scroll away.",
   behavior: [
@@ -23,6 +24,12 @@ export default defineSpec({
   data: {
     "aria-label": { type: "string", required: true, holds: "What the conversation is about" },
     children: { type: "components", holds: "The messages, oldest first" },
+  },
+  other: {
+    jumpLabel:
+      "Accessible name of the button that jumps to the newest message, Jump to latest by default",
+    connection:
+      "How the run log is connected, live by default; catching-up or offline shows a line once it has lasted a second",
   },
   spoken: {
     "A message is added or finishes streaming, unless it is from `user`": {

@@ -17,9 +17,14 @@ export type AlertDialogTriggerProps = ButtonPart<ComponentProps<typeof AlertDial
 
 export type AlertDialogCloseProps = ButtonPart<ComponentProps<typeof AlertDialogClose>>;
 
-export interface AlertDialogTextProps {
+type AlertDialogTitleProps = ComponentProps<typeof AlertDialogTitle>;
+
+export interface AlertDialogTextProps extends Omit<
+  AlertDialogTitleProps,
+  "className" | "render" | "children"
+> {
   className?: string | undefined;
-  children: ComponentProps<typeof AlertDialogTitle>["children"];
+  children: AlertDialogTitleProps["children"];
 }
 
 export type AlertDialogActionsProps = ComponentPropsWithRef<"div">;

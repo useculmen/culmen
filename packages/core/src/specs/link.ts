@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Link",
   category: "actions",
   status: "beta",
+  since: "0.2",
   summary: "Navigates to another page or place. Use Button for an action on the current page.",
   parts: { root: { element: "a" } },
   props: {

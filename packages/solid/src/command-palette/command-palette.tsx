@@ -22,9 +22,11 @@ import {
   createSignal,
   For,
   merge,
+  omit,
   onCleanup,
   Show,
   untrack,
+  type ComponentProps,
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Dialog, DialogContent } from "@ui-sdk/solid/dialog";
@@ -66,7 +68,10 @@ export interface CommandPaletteModel {
   onResults?: (results: readonly ToolResult[]) => void;
 }
 
-export interface CommandPaletteProps {
+export interface CommandPaletteProps extends Omit<
+  JSX.HTMLAttributes<HTMLDivElement>,
+  "children" | "aria-label"
+> {
   class?: string;
   items: CommandPaletteData;
   search?: (query: string, context: { signal: AbortSignal }) => Promise<CommandPaletteData>;
@@ -322,10 +327,34 @@ export function CommandPalette(props: CommandPaletteProps) {
       return layer ? { layer } : {};
     },
   );
+  const rest = omit(
+    merged,
+    "class",
+    "items",
+    "search",
+    "model",
+    "onAction",
+    "open",
+    "defaultOpen",
+    "onOpenChange",
+    "query",
+    "defaultQuery",
+    "onQueryChange",
+    "pages",
+    "defaultPages",
+    "onPagesChange",
+    "shortcut",
+    "inline",
+    "label",
+    "placeholder",
+    "empty",
+    "finalFocus",
+  );
   return (
     <Dialog open={open()} onOpenChange={attributed(change)} modal={!merged.inline}>
       <DialogContent
-        ref={setContent}
+        {...(rest as ComponentProps<typeof DialogContent>)}
+        ref={[setContent, merged.ref]}
         class={["culmen-command-palette", merged.class]}
         aria-label={merged.label ?? t("commandPalette.label")}
         inline={merged.inline ?? false}

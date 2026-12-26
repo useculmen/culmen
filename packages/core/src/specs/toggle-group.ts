@@ -4,6 +4,7 @@ export default defineSpec({
   name: "ToggleGroup",
   category: "actions",
   status: "beta",
+  since: "0.2",
   summary:
     "Toggles that share one value, with one tab stop and arrow keys between them, such as text alignment or bold, italic and underline.",
   parts: {
@@ -60,12 +61,13 @@ export default defineSpec({
     Enter: "press or release the focused toggle",
   },
   a11y: { role: "group", wcag: ["1.3.1", "2.1.1", "2.4.3", "4.1.2"] },
-  searchWords: ["button toggle", "view switcher", "toggle buttons"],
+  searchWords: ["button toggle", "toggle buttons"],
   useWhen: [
-    "One choice from a small set that takes effect at once, such as text alignment or a view switcher",
+    "One choice from a small set that takes effect at once, such as text alignment",
     "Several on and off options that belong together, such as bold, italic and underline",
   ],
   doNotUseWhen: [
+    "Switching between views: use SegmentedControl",
     "One choice in a form that is submitted later: use RadioGroup",
     "A single on and off option: use Toggle",
     "Actions that do not stay pressed: use ButtonGroup",

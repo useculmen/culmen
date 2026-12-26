@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Chart",
   category: "data-display",
   status: "beta",
+  since: "0.2",
   summary:
     "Bar, line, area, pie, donut, radar, radial bar, scatter and waterfall charts drawn as SVG from geometry in @culmen/core, with a legend, a keyboard tooltip and a data table.",
   behavior: [
@@ -111,6 +112,12 @@ export default defineSpec({
     },
     xLabel: { type: "string", holds: "What x holds, such as Month" },
     dataLabel: { type: "string", holds: "What the button that opens the data table says" },
+  },
+  other: {
+    onPointPress:
+      "Runs when a value is pressed, with its index, its row of data and the key of its series",
+    format:
+      "Writes a value as text, unless its series has its own format; default compact notation, such as 12K",
   },
   spoken: {
     "A person moves to another point with the keys": {

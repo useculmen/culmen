@@ -23,6 +23,8 @@ type Story = ComponentType & {
 
 const frame = { width: 416, height: 896 };
 const smallPhone = { width: 320, height: 640 };
+const phone = { width: 390, height: 844 };
+const tallestHeader = 144;
 
 const panes =
   ".culmen-app-shell__main, .culmen-sidebar-inset, .culmen-split-view > *, .culmen-tabs__panel";
@@ -95,4 +97,16 @@ export default (path: string, module: Parameters<typeof composeStories>[0]) => {
     await document.fonts.ready;
     await expect.poll(tooWide, { timeout: 5000 }).toEqual([]);
   });
+
+  test.runIf(component === "blocks").each(stories)(
+    "%s starts its content high on a phone",
+    async (_name, Story) => {
+      const host = await show(Story, "light", phone);
+      await document.fonts.ready;
+      const headers = [...host.querySelectorAll<HTMLElement>(".culmen-page-header")];
+      await expect
+        .poll(() => Math.max(0, ...headers.map(({ offsetHeight }) => offsetHeight)))
+        .toBeLessThanOrEqual(tallestHeader);
+    },
+  );
 };

@@ -115,10 +115,10 @@ export const filterFields: FilterField[] = [
 ];
 
 export const groupings = [
-  { value: "", label: "No groups" },
-  { value: "status", label: "Group by status" },
-  { value: "delivery", label: "Group by delivery" },
-  { value: "packer", label: "Group by packer" },
+  { value: "", label: "Flat list" },
+  { value: "status", label: "By status" },
+  { value: "delivery", label: "By delivery" },
+  { value: "packer", label: "By packer" },
 ];
 
 export type Arrangement = Pick<GridView, "sorts" | "groupBy"> & { filters: readonly GridFilter[] };

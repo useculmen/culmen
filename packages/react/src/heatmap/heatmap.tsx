@@ -44,11 +44,17 @@ export function Heatmap({
   const { locale } = useLocale();
   const captionId = useId();
   const options = useKept({ data, x, y, value, min, max });
-  const { columns, rows, low, high } = useKept(useMemo(() => heatmapLayout(options), [options]));
+  const { columns, rows, low, high, twoSided } = useKept(
+    useMemo(() => heatmapLayout(options), [options]),
+  );
   const keptFormat = useKept(format);
   const number = useMemo(() => new Intl.NumberFormat(locale, keptFormat), [locale, keptFormat]);
   return (
-    <div {...rest} className={classes("culmen-heatmap", className)}>
+    <div
+      {...rest}
+      className={classes("culmen-heatmap", className)}
+      data-scale={twoSided ? "two-sided" : undefined}
+    >
       <div
         className="culmen-heatmap__scroll"
         role="region"
@@ -93,9 +99,15 @@ export function Heatmap({
       {low !== undefined && (
         <div className="culmen-heatmap__legend" aria-hidden="true">
           <span className="culmen-heatmap__end">{number.format(low)}</span>
-          {heatmapLevels.map((level) => (
-            <span key={level} className="culmen-heatmap__step" data-level={level} />
-          ))}
+          {heatmapLevels.map((level) =>
+            level === 3 && twoSided ? (
+              <span key={level} className="culmen-heatmap__zero" data-level={level}>
+                {number.format(0)}
+              </span>
+            ) : (
+              <span key={level} className="culmen-heatmap__step" data-level={level} />
+            ),
+          )}
           <span className="culmen-heatmap__end">{number.format(high!)}</span>
         </div>
       )}

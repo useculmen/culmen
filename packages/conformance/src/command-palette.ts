@@ -28,6 +28,8 @@ export const commandPaletteItems = [
 
 export interface CommandPaletteContract {
   class?: string;
+  id?: string;
+  "data-testid"?: string;
   defaultOpen?: boolean;
   shortcut?: string;
   onAction?: (value: string) => void;
@@ -90,6 +92,11 @@ export function describeCommandPalette(render: Render, { scripted = true } = {})
   });
 
   describe.runIf(scripted)("CommandPalette behavior", () => {
+    test("forwards an id and data attributes to the palette", async () => {
+      await mount({ id: "app-palette", "data-testid": "part", defaultOpen: true });
+      expect([palette()!.id, palette()!.dataset["testid"]]).toEqual(["app-palette", "part"]);
+    });
+
     test("opens with its shortcut, runs the highlighted command, closes and returns focus", async () => {
       const onAction = vi.fn();
       const host = await mount({ shortcut: "mod+k", onAction });

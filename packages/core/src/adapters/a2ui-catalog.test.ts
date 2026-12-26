@@ -6,6 +6,7 @@ import { isA2uiIdentifier } from "./a2ui-messages.ts";
 const sample = {
   category: "actions",
   status: "beta",
+  since: "0.1",
   summary: "A sample.",
   parts: {},
   props: {},

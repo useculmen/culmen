@@ -89,6 +89,8 @@ export const markSubmit = (container: HTMLElement, label: string, streaming = fa
 export const renderPromptInputMarkup: Render = ({ submitLabel, ...props }, container) => {
   const dispose = renderMarkup(spec)(props, container);
   markSubmit(container, submitLabel, props.streaming);
+  if (props.streaming)
+    container.querySelector(".culmen-prompt-input__submit")!.removeAttribute("aria-disabled");
   return dispose;
 };
 
@@ -276,8 +278,24 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
       const onSubmit = vi.fn();
       const { field, submit } = mount({ onSubmit });
       await userEvent.type(field, "   {Enter}");
-      await userEvent.click(submit);
+      submit.focus();
+      await userEvent.keyboard("{Enter}");
       expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    test("shows Send as unavailable until there is something to send", async () => {
+      const { root, field, submit } = mount({ attachable: true });
+      const color = () => getComputedStyle(submit).backgroundColor;
+      const gray = color();
+      expect(submit.getAttribute("aria-disabled")).toBe("true");
+      await userEvent.type(field, "Hi");
+      await expect.poll(() => submit.hasAttribute("aria-disabled")).toBe(false);
+      await expect.poll(color).not.toBe(gray);
+      await userEvent.clear(field);
+      await expect.poll(() => submit.getAttribute("aria-disabled")).toBe("true");
+      await expect.poll(color).toBe(gray);
+      attachFiles(root, ["notes.txt"]);
+      await expect.poll(() => submit.hasAttribute("aria-disabled")).toBe(false);
     });
 
     test("stops a streaming reply from its button and never on Enter", async () => {
