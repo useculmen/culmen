@@ -12,6 +12,7 @@ import { createMemoryRows } from "@culmen/core/engines/grid";
 import { createMemoryPivot, type PivotLayout } from "@culmen/core/engines/pivot";
 import { useState, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { AccessList } from "./access-list/access-list.tsx";
 import { ActivityLog } from "./activity-log/activity-log.tsx";
 import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { loadPanel } from "./color-picker/load-panel.ts";
@@ -375,6 +376,27 @@ test("VirtualList draws the rows that scroll into view and the row that is now f
 
 const rules = (decision: "ask" | "deny") =>
   ten.map((id) => ({ id: `${id}`, title: `Rule ${id}`, decision: id === 3 ? decision : "ask" }));
+
+test("AccessList draws only the entry that changes", async () => {
+  const set = await show("viewer", (role) => (
+    <AccessList
+      label="People"
+      entries={Array.from({ length: 200 }, (_, id) => ({
+        id: `${id}`,
+        kind: "person" as const,
+        name: `Person ${id}`,
+        role: id === 0 ? role : "editor",
+      }))}
+      roles={[
+        { value: "editor", label: "Editor" },
+        { value: "viewer", label: "Viewer" },
+      ]}
+      onRoleChange={() => {}}
+      onRemove={() => {}}
+    />
+  ));
+  expect(timesDrawn(await set("editor"), "Row")).toEqual([1]);
+});
 
 test("PermissionRules draws only the rule that changes", async () => {
   const set = await show<"ask" | "deny">("ask", (decision) => (

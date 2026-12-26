@@ -140,7 +140,9 @@ import type progressSpec from "@culmen/core/specs/progress";
 import type statSpec from "@culmen/core/specs/stat";
 import type toolCallSpec from "@culmen/core/specs/tool-call";
 import type toolCallGroupSpec from "@culmen/core/specs/tool-call-group";
+import type accessList from "@culmen/core/specs/access-list";
 import type { ReactNode } from "react";
+import type { AccessListProps } from "./access-list/types.ts";
 import type { AlertDialogRootProps } from "./alert-dialog/types.ts";
 import type { AutocompleteProps } from "./autocomplete/types.ts";
 import type { ButtonProps } from "./button/types.ts";
@@ -352,6 +354,7 @@ export type SpecDataMatchesProps = AllMatch<{
   CodeBlock: Matches<typeof codeBlock, CodeBlockProps>;
   MemoryPanel: Matches<typeof memoryPanel, MemoryPanelProps>;
   SignIn: Matches<typeof signIn, SignInProps>;
+  AccessList: Matches<typeof accessList, AccessListProps>;
   PermissionRules: Matches<typeof permissionRules, PermissionRulesProps>;
   ScopeSwitcher: Matches<typeof scopeSwitcherSpec, ScopeSwitcherProps>;
   TerminalOutput: Matches<typeof terminalOutput, TerminalOutputProps>;
