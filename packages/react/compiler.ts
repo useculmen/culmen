@@ -1,3 +1,4 @@
+import { setImmediate as letOthersRun } from "node:timers/promises";
 import { transformAsync } from "@babel/core";
 import type { Plugin } from "vite";
 
@@ -17,11 +18,19 @@ export const compile = async (path: string, source: string) => {
 const compiled =
   /\/packages\/react\/src\/(?!.*(?:\.test|\.stories|\/example)\.tsx?$|story-support\/)[^?]*\.tsx?$/;
 
+let turn: Promise<unknown> = Promise.resolve();
+
+const compileInTurn = (path: string, source: string) => {
+  const result = turn.then(() => letOthersRun()).then(() => compile(path, source));
+  turn = result.catch(() => undefined);
+  return result;
+};
+
 export const reactCompiler = (): Plugin => ({
   name: "react-compiler",
   enforce: "pre",
   transform: {
     filter: { id: compiled },
-    handler: (source, id) => compile(id, source),
+    handler: (source, id) => compileInTurn(id, source),
   },
 });
