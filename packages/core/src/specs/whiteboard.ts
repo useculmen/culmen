@@ -149,6 +149,9 @@ export default defineSpec({
     "A note and a shape make long text smaller, and grow when the smallest text still does not fit.",
     "While an object is dragged or resized, it lines up with the edges and middles of the objects in view. Hold Alt to place it freely.",
     "Every way to edit makes one change, whose details say what was added, removed and changed. The app refuses it by calling cancel on the details, and otherwise stores it. The next change builds on it even before it is stored, for up to ten seconds, and also when other data arrives in between.",
+    "Copy, cut and paste use the clipboard of the computer, so objects go from one board to another. A frame brings what is in it, and a connector keeps the ends that were copied with it. A copy shows beside the first one, or in the middle when the first is out of view. Text from another app becomes a note.",
+    "What is pasted is checked, and an object that is not valid is left out. The data of an app's own kind comes as it is, so the app checks it.",
+    "Objects with the same group are selected, moved, changed and copied together. A double press or Enter selects one of them alone, and Escape goes back to the group. A group goes into a frame when its middle does, without the objects that do not touch that frame. It is only a mark on its objects, so each keeps its place in the order.",
     "Undo and redo go through the changes made on this board. Undoing keeps what the app or someone else changed since.",
     "Only the objects in view and near it are in the page, so a large board stays quick. The arrow keys reach the others too, and each object says its place among them all.",
     "When more than 400 objects are in view, the board paints them as one picture instead of an element for each, and goes back to elements when fewer than 300 are. Pressing, dragging and the keyboard work the same on the picture, and the object with focus is still an element, so a screen reader hears it.",
@@ -246,7 +249,9 @@ export default defineSpec({
       "move to the nearest object in that direction, resize from the handle, or join an end of a connector to the next object",
     "Home and End": "go to the first or last object",
     Space: "select the object, or leave it out",
-    "Enter or F2": "edit the text of the object, or open one that the app draws",
+    Enter:
+      "edit the text of the object, or open one that the app draws. In a group, select the object alone first",
+    F2: "edit the text of the object at once, also in a group",
     "Alt + Arrow keys":
       "move the selected objects 8 units, or 40 with Shift, or an end of a connector off its object",
     "] and [":
@@ -257,9 +262,14 @@ export default defineSpec({
     V: "go back to selecting",
     "Shift + F10": "open the menu of the selected objects",
     "Control or Command + A": "select every object, or none",
+    "Control or Command + C, X and V":
+      "copy or cut the selected objects or the one with focus, and paste",
+    "Control or Command + D": "duplicate the selected objects",
+    "Control or Command + G": "group the selected objects, or ungroup them with Shift",
     "Control or Command + Z": "undo, or redo with Shift",
     "+, - and 0": "zoom in, zoom out and go back to 100%",
-    Escape: "finish the text, put a dragged object back, or clear the selection",
+    Escape:
+      "finish the text, put a dragged object back, go back to the group, or clear the selection",
   },
   a11y: {
     role: "group",

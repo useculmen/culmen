@@ -79,7 +79,13 @@ export const itemLabel = (
   t: Translate,
   kinds: Kinds,
   itemOf: (id: string) => WhiteboardItem | undefined,
+  mates: readonly string[] = [],
 ): string => {
+  if (mates.length > 1)
+    return t("whiteboard.inGroup", {
+      label: itemLabel(item, t, kinds, itemOf),
+      count: mates.length,
+    });
   const kind = kindNameOf(item, t, kinds);
   if (item.kind === "connector") {
     const [from, to] = [item.from, item.to].map(({ object }) => {
@@ -113,12 +119,18 @@ export type WhiteboardMenuAction =
   | { type: "line"; line: WhiteboardLine }
   | { type: "arrows"; arrows: WhiteboardArrows }
   | { type: "arrange"; layer: WhiteboardLayer }
+  | { type: "duplicate" | "group" | "ungroup" }
   | { type: "move" | "resize"; x: number; y: number };
+
+export interface WhiteboardCommand {
+  label: MessageName;
+  action: WhiteboardMenuAction;
+}
 
 export interface WhiteboardSubmenu {
   label: MessageName;
   staysOpen: boolean;
-  items: readonly { label: MessageName; action: WhiteboardMenuAction }[];
+  items: readonly WhiteboardCommand[];
 }
 
 const colors: WhiteboardSubmenu = {
@@ -196,6 +208,27 @@ const size: WhiteboardSubmenu = {
     { label: "whiteboard.taller", action: { type: "resize", x: 0, y: 1 } },
     { label: "whiteboard.shorter", action: { type: "resize", x: 0, y: -1 } },
   ],
+};
+
+const duplicate: WhiteboardCommand = {
+  label: "whiteboard.duplicate",
+  action: { type: "duplicate" },
+};
+const group: WhiteboardCommand = { label: "whiteboard.group", action: { type: "group" } };
+const ungroup: WhiteboardCommand = { label: "whiteboard.ungroup", action: { type: "ungroup" } };
+
+export const whiteboardCommands = (
+  items: readonly WhiteboardItem[],
+  groups: ReadonlyMap<string, readonly string[]>,
+): readonly WhiteboardCommand[] => {
+  const ids = new Set(items.map(({ id }) => id));
+  const mates = groups.get(items[0]?.group ?? "") ?? [];
+  const isOneGroup = mates.length === ids.size && mates.every((id) => ids.has(id));
+  return [
+    duplicate,
+    ...(items.length > 1 && !isOneGroup ? [group] : []),
+    ...(items.some(({ group: id }) => groups.has(id ?? "")) ? [ungroup] : []),
+  ];
 };
 
 export const whiteboardMenu = (

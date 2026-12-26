@@ -119,7 +119,7 @@ const ObjectList = memo(function ObjectParts({
 }: BoardProps & { hintId: string }) {
   const { t } = useMessages(whiteboardMessages);
   const drawn = useBoardState(canvas, "drawn");
-  const { places, reading } = readWhiteboard(board);
+  const { places, reading, groups } = readWhiteboard(board);
   const positions = new Map(reading.map(({ id }, index) => [id, index + 1]));
   return (
     <Part
@@ -142,7 +142,13 @@ const ObjectList = memo(function ObjectParts({
               canvas={canvas}
               item={item}
               component={item.kind === "custom" ? customKindOf(kinds, item)?.component : undefined}
-              label={itemLabel(item, t, kinds, (other) => places[other])}
+              label={itemLabel(
+                item,
+                t,
+                kinds,
+                (other) => places[other],
+                groups.get(item.group ?? ""),
+              )}
               position={positions.get(id)!}
               count={reading.length}
             />

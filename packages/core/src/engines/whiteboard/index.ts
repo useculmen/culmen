@@ -1,6 +1,7 @@
 export * from "./change.ts";
 export * from "./connector.ts";
 export * from "./contract.ts";
+export * from "./copy.ts";
 export * from "./edit.ts";
 export * from "./history.ts";
 export * from "./menu.ts";

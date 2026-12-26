@@ -1,6 +1,7 @@
 import { whiteboardMessages } from "@culmen/core";
 import {
   editNameOf,
+  whiteboardCommands,
   whiteboardMenu,
   type WhiteboardCustomKind,
   type WhiteboardItem,
@@ -16,6 +17,7 @@ export interface WhiteboardMenuProps {
   place: { anchor: HTMLElement | WhiteboardPoint };
   items: readonly WhiteboardItem[];
   kinds: readonly WhiteboardCustomKind[];
+  groups: ReadonlyMap<string, readonly string[]>;
   itemOf: (id: string) => WhiteboardItem | undefined;
   onAct: (action: WhiteboardMenuAction, event: Event) => void;
   onEdit: () => void;
@@ -39,6 +41,16 @@ export function WhiteboardMenu(props: WhiteboardMenuProps) {
         <Show when={editNameOf(props.items, props.kinds)}>
           {(name) => <Menu.Item onSelect={() => props.onEdit()}>{t(name())}</Menu.Item>}
         </Show>
+        <For
+          each={whiteboardCommands(props.items, props.groups)}
+          keyed={(command) => command.label}
+        >
+          {(command) => (
+            <Menu.Item onSelect={(event) => props.onAct(command().action, event)}>
+              {t(command().label)}
+            </Menu.Item>
+          )}
+        </For>
         <For each={whiteboardMenu(props.items, props.itemOf)} keyed={(submenu) => submenu.label}>
           {(submenu) => (
             <Menu.Sub>

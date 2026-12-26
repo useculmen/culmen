@@ -3,6 +3,7 @@
 import { whiteboardMessages } from "@culmen/core";
 import {
   editNameOf,
+  whiteboardCommands,
   whiteboardMenu,
   type WhiteboardCustomKind,
   type WhiteboardItem,
@@ -17,6 +18,7 @@ export interface WhiteboardMenuProps extends Required<
 > {
   items: readonly WhiteboardItem[];
   kinds: readonly WhiteboardCustomKind[];
+  groups: ReadonlyMap<string, readonly string[]>;
   itemOf: (id: string) => WhiteboardItem | undefined;
   onAct: (action: WhiteboardMenuAction, event: Event) => void;
   onEdit: () => void;
@@ -26,6 +28,7 @@ export interface WhiteboardMenuProps extends Required<
 export function WhiteboardMenu({
   items,
   kinds,
+  groups,
   itemOf,
   onAct,
   onEdit,
@@ -37,6 +40,11 @@ export function WhiteboardMenu({
   return (
     <AnchoredMenu {...anchored}>
       {editName && <Item onSelect={onEdit}>{t(editName)}</Item>}
+      {whiteboardCommands(items, groups).map(({ label, action }) => (
+        <Item key={label} onSelect={(event) => onAct(action, event)}>
+          {t(label)}
+        </Item>
+      ))}
       {whiteboardMenu(items, itemOf).map(({ label, staysOpen, items: choices }) => (
         <Sub key={label}>
           <SubTrigger>{t(label)}</SubTrigger>

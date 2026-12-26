@@ -46,3 +46,14 @@ export const whiteboardStack = <O extends WhiteboardObject>(board: WhiteboardCon
   const children = whiteboardChildren(board);
   return withDescendants(children, children.get(undefined) ?? []);
 };
+
+export const whiteboardGroups = <O extends WhiteboardObject>(
+  objects: readonly O[],
+): ReadonlyMap<string, readonly string[]> =>
+  new Map(
+    [...Map.groupBy(objects, ({ group }) => group)].flatMap(([group, members]) =>
+      group !== undefined && members.length > 1
+        ? [[group, members.map(({ id }) => id)] as const]
+        : [],
+    ),
+  );

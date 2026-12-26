@@ -87,7 +87,7 @@ const moved = <O extends WhiteboardObject>(
   return { ...object, from: movedEnd(object.from), to: movedEnd(object.to) };
 };
 
-const remove = <O extends WhiteboardObject>(
+export const withoutObjects = <O extends WhiteboardObject>(
   board: WhiteboardContent<O>,
   gone: ReadonlySet<string>,
 ): WhiteboardContent<O> => {
@@ -138,7 +138,7 @@ const edited = <O extends WhiteboardObject>(
   }
   const chosen = board.objects.filter(({ id }) => ids.has(id));
   const all = new Set(withDescendants(children, chosen).map(({ id }) => id));
-  if (edit.type === "remove") return remove(board, all);
+  if (edit.type === "remove") return withoutObjects(board, all);
   if (edit.type === "move")
     return {
       ...board,

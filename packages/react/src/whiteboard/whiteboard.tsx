@@ -109,7 +109,7 @@ export function Whiteboard({
     openMenu: (event: MouseEvent<HTMLElement>) =>
       openMenu(event.currentTarget, event.detail === 0 ? "first" : "popup"),
   });
-  const { places } = readWhiteboard(board);
+  const { places, groups } = readWhiteboard(board);
   const selected = () => canvas.instance.get().selection.flatMap((id) => places[id] ?? []);
 
   return (
@@ -176,6 +176,7 @@ export function Whiteboard({
           focus={menuFocus}
           items={selected()}
           kinds={kinds}
+          groups={groups}
           itemOf={(id) => places[id]}
           onAct={(action, event) => canvas.api.act(action, event)}
           onEdit={() => {
