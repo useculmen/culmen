@@ -51,6 +51,7 @@ function Page(props: { children: ReactNode }) {
           <nav aria-label="Pages">
             <PageLink to="/ask">Ask</PageLink>
             <PageLink to="/contact">Contact us</PageLink>
+            <PageLink to="/sign-in">Sign in</PageLink>
           </nav>
         </header>
         <main>{props.children}</main>

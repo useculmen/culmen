@@ -76,6 +76,7 @@ const screens: Record<string, { path: string; text: string }> = {
   "/articles/$id": { path: "/articles/use-the-api", text: "The API allows 60 requests a minute." },
   "/ask": { path: "/ask", text: "The assistant answers from the articles" },
   "/contact": { path: "/contact", text: "We only use it to answer." },
+  "/sign-in": { path: "/sign-in?failed=true", text: "The email or the password is not right." },
 };
 
 test("every page has a screen to check", () => {
@@ -154,6 +155,49 @@ test("a message is sent without JavaScript, and never through the address", asyn
   await plain.getByText("We have your message").waitFor();
   expect(new URL(plain.url()).search).toMatch(/^\?sent=H-\d{4}$/);
   await context.close();
+});
+
+test("a person signs in without JavaScript, and the password never shows in the address", async () => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const plain = await context.newPage();
+  await plain.goto(`${origin}/sign-in`);
+  for (const [password, address] of [
+    ["hunter2", "/sign-in?failed=true"],
+    ["correct horse", "/"],
+  ] as const) {
+    await plain.getByLabel("Email").fill("mona@example.com");
+    await plain.getByLabel("Password", { exact: true }).fill(password);
+    await plain.getByRole("button", { name: "Sign in" }).click();
+    await plain.waitForURL(`${origin}${address}`);
+  }
+  await context.close();
+});
+
+test("another site cannot sign a person in", async () => {
+  const body = new URLSearchParams({ email: "mona@example.com", password: "correct horse" });
+  const answer = await fetch(`${origin}/sign-in`, {
+    method: "POST",
+    body,
+    headers: { origin: "https://example.com" },
+    redirect: "manual",
+  });
+  expect(answer.status).toBe(403);
+});
+
+test("what a person typed before the script loaded is still there to sign in with", async () => {
+  const typed = Promise.withResolvers<void>();
+  await page.route("**/*client-entry*", async (route) => {
+    await typed.promise;
+    await route.continue();
+  });
+  await page.goto(`${origin}/sign-in`, { waitUntil: "commit" });
+  await page.getByLabel("Email").fill("mona@example.com");
+  await page.getByLabel("Password", { exact: true }).fill("correct horse");
+  typed.resolve();
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect.poll(focused).toBe("How can we help?");
+  expect(warnings).toEqual([]);
 });
 
 test("the server answers at once to a very long email address", { timeout: 5000 }, async () => {

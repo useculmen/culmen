@@ -86,6 +86,8 @@ const freeText = {
   "segmented-control": ".culmen-segmented-control__label, .culmen-segmented-control__text",
   "segmented-bar": ".culmen-segmented-bar__label",
   "shortcut-list": ".culmen-shortcut-list__description",
+  "sign-in":
+    ".culmen-sign-in__title, .culmen-sign-in__description, .culmen-sign-in__provider .culmen-button__label, .culmen-sign-in__footer",
   "signature-pad": ".culmen-signature-pad__label, .culmen-signature-pad__description",
   stat: ".culmen-stat__label, .culmen-stat__value, .culmen-stat__change",
   stepper: ".culmen-stepper__label",

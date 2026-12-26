@@ -10,6 +10,7 @@ import * as pageHeader from "./page-header/page-header.stories.tsx";
 import * as times from "./time/time.stories.tsx";
 import * as textArea from "./text-area/text-area.stories.tsx";
 import * as requestForm from "./request-form/request-form.stories.tsx";
+import * as signIn from "./sign-in/sign-in.stories.tsx";
 import * as tracker from "./blocks/tracker.stories.tsx";
 
 setProjectAnnotations(preview);
@@ -18,6 +19,7 @@ const modules = {
   "./blocks/tracker.stories.tsx": tracker,
   "./checkbox-group/checkbox-group.stories.tsx": checkboxGroup,
   "./request-form/request-form.stories.tsx": requestForm,
+  "./sign-in/sign-in.stories.tsx": signIn,
   "./text-area/text-area.stories.tsx": textArea,
 };
 
@@ -61,6 +63,14 @@ test.each<[keyof typeof modules, string, (host: HTMLElement) => void, boolean]>(
       host.querySelector("textarea")!.value = "a".repeat(90);
     },
     false,
+  ],
+  [
+    "./sign-in/sign-in.stories.tsx",
+    "EmailFirst",
+    (host) => {
+      host.querySelector("input")!.value = "mona@example.com";
+    },
+    true,
   ],
 ])("%s %s counts what the person entered before it hydrated", async (path, name, enter, valid) => {
   const Story = composeStories(modules[path]) as Record<string, () => JSX.Element>;
@@ -119,6 +129,16 @@ test("a hydrated page header moves no focus", async () => {
   flush();
   await new Promise((resolve) => setTimeout(resolve));
   expect(document.activeElement).toBe(document.body);
+});
+
+test("a password cannot be sent before the page has hydrated", async () => {
+  const Story = composeStories(signIn).OneScreen as () => JSX.Element;
+  const host = await served("./sign-in/sign-in.stories.tsx", "OneScreen");
+  const submit = () => host.querySelector<HTMLButtonElement>("[type=submit]")!;
+  expect(submit().disabled).toBe(true);
+  dispose = hydrate(() => <Story />, host);
+  flush();
+  await expect.poll(() => submit().disabled).toBe(false);
 });
 
 test("a relative time shows its absolute form until it has hydrated", async () => {
