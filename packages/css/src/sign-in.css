@@ -1,0 +1,158 @@
+@import "./alert.css";
+@import "./button.css";
+@import "./button-link.css";
+@import "./checkbox.css";
+@import "./field.css";
+@import "./heading.css";
+@import "./link.css";
+@import "./otp-field.css";
+@import "./password-field.css";
+@import "./text-field.css";
+
+@layer culmen.components {
+  .culmen-sign-in {
+    --culmen-sign-in-gap: var(--culmen-space-4);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-sign-in-gap);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-sign-in__header {
+    display: grid;
+    gap: var(--culmen-space-1);
+  }
+
+  .culmen-sign-in__title:focus-visible {
+    outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+    outline-offset: var(--culmen-focus-ring-offset);
+  }
+
+  .culmen-sign-in__description,
+  .culmen-sign-in__note,
+  .culmen-sign-in__separator {
+    margin: 0;
+  }
+
+  .culmen-sign-in__description,
+  .culmen-sign-in__note,
+  .culmen-sign-in__separator,
+  .culmen-sign-in__wait,
+  .culmen-sign-in__footer {
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-sign-in__form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-sign-in-gap);
+  }
+
+  .culmen-sign-in__methods,
+  .culmen-sign-in__providers {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-space-2);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .culmen-sign-in__identity {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    padding-block: var(--culmen-space-1);
+    padding-inline: var(--culmen-space-3) var(--culmen-space-1);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+    border-radius: var(--culmen-radius-control);
+  }
+
+  .culmen-sign-in__address {
+    flex: 1;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--culmen-radius-control) / 2);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-overflow: ellipsis;
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+
+    @media (pointer: coarse) {
+      font-size: max(1rem, var(--culmen-font-size-300));
+    }
+  }
+
+  .culmen-sign-in__options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--culmen-space-2) var(--culmen-space-4);
+  }
+
+  .culmen-sign-in__forgot {
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-sign-in__again {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--culmen-space-1) var(--culmen-space-2);
+  }
+
+  :is(.culmen-sign-in__submit, .culmen-sign-in__resend)[aria-disabled="true"]:not([data-loading]) {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .culmen-sign-in__note {
+    text-align: center;
+  }
+
+  .culmen-sign-in__separator {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-3);
+
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      border-block-start: var(--culmen-border-width-hairline) solid
+        var(--culmen-color-border-default);
+    }
+  }
+
+  .culmen-sign-in
+    :is(
+      .culmen-sign-in__submit,
+      .culmen-sign-in__passkey,
+      .culmen-sign-in__use-code,
+      .culmen-sign-in__provider
+    ) {
+    block-size: auto;
+    min-block-size: var(--culmen-button-height);
+    padding-block: var(--culmen-space-1);
+    white-space: normal;
+  }
+
+  .culmen-sign-in__footer {
+    text-align: center;
+  }
+}

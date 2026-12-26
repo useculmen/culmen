@@ -28,6 +28,7 @@ import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { Rating } from "./rating/rating.tsx";
 import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
 import { Select } from "./select/select.tsx";
+import { SignIn } from "./sign-in/sign-in.tsx";
 import { Slider } from "./slider/slider.tsx";
 import { Switch } from "./switch/switch.tsx";
 import { TextArea } from "./text-area/text-area.tsx";
@@ -514,6 +515,7 @@ test("an agent cannot answer or approve in place of the person", async () => {
       />
       <ChangeReview changes={changeReviewFixture} onKeep={() => {}} onUndo={() => {}} />
       <UndoDeadline onUndo={() => {}} onExtend={() => {}} until={Date.now() + 120_000} />
+      <SignIn onPassword={() => ({ status: "done" })} defaultEmail="mona@example.com" />
     </>
   ));
   expect(agent.snapshot().filter(({ offPage }) => !offPage)).toEqual([]);

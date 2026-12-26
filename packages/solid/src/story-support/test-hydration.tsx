@@ -36,6 +36,8 @@ const changesAfterMount: Record<string, string> = {
   ".culmen-navigation-menu": "moves the open panel into its viewport",
   ".culmen-pivot-table__fields": "offers to close every group once its rows have loaded",
   ".culmen-scroll-area": "shows a scrollbar only when its measured content overflows",
+  ".culmen-sign-in__submit, .culmen-sign-in__change, .culmen-sign-in__resend, .culmen-sign-in__methods, .culmen-sign-in__provider":
+    "are off until the page can keep a password out of the address, and offer the passkeys of the browser",
   ".culmen-undo-deadline":
     "says the time left once the clock and the time zone of the browser are known",
   ".culmen-toast-region": "holds the toasts that a story adds after mount",
