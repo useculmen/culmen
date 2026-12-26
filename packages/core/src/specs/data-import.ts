@@ -37,6 +37,9 @@ export default defineSpec({
     summary: { element: "p" },
     options: { element: "div" },
     option: { element: "div" },
+    sheet: { element: "div" },
+    separator: { element: "div" },
+    encoding: { element: "div" },
     columns: { element: "ul" },
     column: { element: "li" },
     field: { element: "div" },
@@ -159,6 +162,8 @@ export default defineSpec({
   cssVars: ["--culmen-data-import-gap", "--culmen-data-import-rows"],
   keyboard: {
     Tab: "move through the steps, the controls and the buttons",
+    "Arrow keys in a list":
+      "choose a value. A change of the sheet, the separator or the encoding reads the file again and brings the focus back to the list",
     Enter: "press the focused button, or replace every cell with the typed value",
     Arrows: "move between the cells of the rows, as in DataGrid",
   },
@@ -172,6 +177,7 @@ export default defineSpec({
       "2.1.1",
       "2.4.3",
       "2.4.6",
+      "3.2.2",
       "3.3.1",
       "3.3.2",
       "3.3.3",

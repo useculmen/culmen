@@ -20,50 +20,59 @@ import { ProblemAlert } from "./problem-alert.tsx";
 const noFiles: File[] = [];
 
 export function SheetSelect() {
-  const { session, t, isDisabled } = useImport();
+  const { session, t, isDisabled, returnTo } = useImport();
   const sheets = useImportPart(session, (state) => state.sheets);
   if (!sheets || sheets.names.length < 2) return null;
   return (
     <NativeSelect
-      className="culmen-data-import__option"
+      className="culmen-data-import__option culmen-data-import__sheet"
       label={t("dataImport.sheet")}
       value={String(sheets.chosen)}
       disabled={isDisabled}
       items={sheets.names.map((name, index) => ({ value: String(index), label: name }))}
-      onValueChange={(sheet) => void session.setSheet(Number(sheet))}
+      onValueChange={(sheet) => {
+        returnTo("sheet");
+        void session.setSheet(Number(sheet));
+      }}
     />
   );
 }
 
 export function SeparatorSelect() {
-  const { session, t, isDisabled } = useImport();
+  const { session, t, isDisabled, returnTo } = useImport();
   const separator = useImportPart(session, ({ table }) => table?.separator);
   return (
     <NativeSelect
-      className="culmen-data-import__option"
+      className="culmen-data-import__option culmen-data-import__separator"
       label={t("dataImport.separator")}
       value={separator ?? ""}
       placeholder=""
       disabled={isDisabled}
       items={importSeparators.map(({ value, text }) => ({ value, label: t(text) }))}
-      onValueChange={(next) => void session.setSeparator(next)}
+      onValueChange={(next) => {
+        returnTo("separator");
+        void session.setSeparator(next);
+      }}
     />
   );
 }
 
 export function EncodingSelect() {
-  const { session, t, isDisabled } = useImport();
+  const { session, t, isDisabled, returnTo } = useImport();
   const table = useImportPart(session, (state) => state.table);
   return (
     <NativeSelect
-      className="culmen-data-import__option"
+      className="culmen-data-import__option culmen-data-import__encoding"
       label={t("dataImport.encoding")}
       description={table?.isEncodingGuess ? t("dataImport.encodingGuess") : undefined}
       value={table?.encoding ?? ""}
       placeholder=""
       disabled={isDisabled}
       items={importEncodings}
-      onValueChange={(encoding) => void session.setEncoding(encoding as ImportEncoding)}
+      onValueChange={(encoding) => {
+        returnTo("encoding");
+        void session.setEncoding(encoding as ImportEncoding);
+      }}
     />
   );
 }

@@ -34,40 +34,34 @@ function Replace({ replacement: { field, text, options } }: { replacement: Impor
   const { session, t, isDisabled } = useImport();
   const [next, setNext] = useState("");
   const label = t("dataImport.replaceWith", { value: text || t("dataImport.blank") });
-  const replace = (value: string) => session.replaceAll(field, text, value);
+  const replace = () => session.replaceAll(field, text, next);
   return (
     <li className="culmen-data-import__replace">
       {options ? (
         <NativeSelect
           label={label}
-          value=""
+          value={next}
           placeholder={t("dataImport.choose")}
           disabled={isDisabled}
           items={options}
-          onValueChange={replace}
+          onValueChange={setNext}
         />
       ) : (
-        <>
-          <TextField
-            label={label}
-            value={next}
-            disabled={isDisabled}
-            onValueChange={setNext}
-            onKeyDown={(event) => {
-              if (event.key !== "Enter" || event.nativeEvent.isComposing || next === "") return;
-              event.preventDefault();
-              replace(next);
-            }}
-          />
-          <Button
-            variant="outline"
-            disabled={isDisabled || next === ""}
-            onClick={() => replace(next)}
-          >
-            {t("dataImport.replace")}
-          </Button>
-        </>
+        <TextField
+          label={label}
+          value={next}
+          disabled={isDisabled}
+          onValueChange={setNext}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing || next === "") return;
+            event.preventDefault();
+            replace();
+          }}
+        />
       )}
+      <Button variant="outline" disabled={isDisabled || next === ""} onClick={replace}>
+        {t("dataImport.replace")}
+      </Button>
     </li>
   );
 }

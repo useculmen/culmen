@@ -11,6 +11,8 @@ import {
 } from "@culmen/core/engines/import";
 import { createContext, useContext, useState, useSyncExternalStore } from "react";
 
+export type RereadControl = "sheet" | "separator" | "encoding";
+
 export interface ImportView {
   session: ImportSession;
   fields: readonly ImportField[];
@@ -20,6 +22,7 @@ export interface ImportView {
   isDisabled: boolean;
   hasTable: boolean;
   hasList: boolean;
+  returnTo: (control: RereadControl) => void;
 }
 
 const View = createContext<ImportView | undefined>(undefined);
