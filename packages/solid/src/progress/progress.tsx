@@ -1,6 +1,6 @@
 import type { ComponentProps } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { omit } from "solid-js";
+import { merge, omit } from "solid-js";
 import {
   Progress as UiProgress,
   ProgressIndicator as UiProgressIndicator,
@@ -8,18 +8,23 @@ import {
   ProgressTrack as UiProgressTrack,
   ProgressValue as UiProgressValue,
 } from "@ui-sdk/solid/progress";
+import type { SpecProps } from "@culmen/core";
+import type spec from "@culmen/core/specs/progress";
 
 type Classed<P> = Omit<P, "class"> & { class?: string };
 
-export type ProgressRootProps = Classed<ComponentProps<typeof UiProgress>>;
+export type ProgressRootProps = Classed<ComponentProps<typeof UiProgress>> & SpecProps<typeof spec>;
 export type ProgressLabelProps = Classed<ComponentProps<typeof UiProgressLabel>>;
 export type ProgressValueProps = Classed<ComponentProps<typeof UiProgressValue>>;
 export type ProgressTrackProps = Classed<ComponentProps<typeof UiProgressTrack>>;
 export type ProgressIndicatorProps = Classed<ComponentProps<typeof UiProgressIndicator>>;
 
 function Root(props: ProgressRootProps) {
-  const rest = omit(props, "class");
-  return <UiProgress {...rest} class={["culmen-progress", props.class]} />;
+  const merged = merge({ shape: "bar" } as const, props);
+  const rest = omit(merged, "shape", "class");
+  return (
+    <UiProgress {...rest} class={["culmen-progress", merged.class]} data-shape={merged.shape} />
+  );
 }
 
 function Label(props: ProgressLabelProps) {

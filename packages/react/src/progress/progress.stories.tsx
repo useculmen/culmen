@@ -22,3 +22,22 @@ type Story = StoryObj<typeof meta>;
 export const Determinate: Story = {};
 
 export const Complete: Story = { args: { value: 100 } };
+
+export const Ring: Story = {
+  render: () => (
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        justifyContent: "space-between",
+        gap: "1rem",
+        inlineSize: "20rem",
+        maxInlineSize: "100%",
+      }}
+    >
+      <Progress shape="ring" label="Exporting" />
+      <Progress shape="ring" label="Uploading" value={40} />
+      <Progress shape="ring" label="Importing" value={100} />
+    </div>
+  ),
+};
