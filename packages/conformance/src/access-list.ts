@@ -10,6 +10,7 @@ import type { Operator } from "@culmen/core/engines/bridge";
 import spec from "@culmen/core/specs/access-list";
 import { describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { clipboardEvent } from "./clipboard.ts";
 import { describeStatic } from "./static.ts";
 
 export const accessRoles: readonly AccessRole[] = [
@@ -49,6 +50,7 @@ export interface AccessListContract {
   class?: string;
   entries?: readonly AccessEntry[];
   domains?: readonly string[];
+  maxInvites?: number;
   operator?: Operator;
   onInvite?: (invitation: Invitation, details: ChangeDetails) => InviteAnswer;
   onRoleChange?: (id: string, role: string, details: ChangeDetails) => AccessAnswer;
@@ -85,12 +87,7 @@ const write = async (root: Element, text: string) => {
   field(root).focus();
   const data = new DataTransfer();
   data.setData("text/plain", text);
-  const paste = new ClipboardEvent("paste", {
-    clipboardData: data,
-    bubbles: true,
-    cancelable: true,
-  });
-  if (field(root).dispatchEvent(paste)) {
+  if (field(root).dispatchEvent(clipboardEvent("paste", data))) {
     await userEvent.fill(field(root), text);
     await userEvent.keyboard("{Enter}");
   }
@@ -161,10 +158,28 @@ export function describeAccessList(render: Render, { scripted = true } = {}) {
     });
 
     test("says that a change was not saved when the app throws", async () => {
-      const root = mount({ onRoleChange: () => Promise.reject(new Error("offline")) });
+      const report = vi.spyOn(globalThis, "reportError").mockImplementation(() => {});
+      const offline = new Error("offline");
+      const root = mount({ onRoleChange: () => Promise.reject(offline) });
       await userEvent.selectOptions(roleOf(root, "Lena"), "Viewer");
       await expect.poll(() => problems(root)).toEqual(["This was not saved. Try again."]);
+      expect(report).toHaveBeenCalledExactlyOnceWith(offline);
+      report.mockRestore();
       expect(roleOf(root, "Lena").value).toBe("editor");
+    });
+
+    test("keeps the last owner while another steps down", async () => {
+      const { promise, answer } = later<void | { error: string }>();
+      const zed: AccessEntry = { ...lena, id: "zed", name: "Zed", role: "owner" };
+      const root = mount({
+        onRoleChange: () => promise,
+        entries: [{ ...lena, role: "owner" }, zed],
+      });
+      await userEvent.selectOptions(roleOf(root, "Lena"), "Editor");
+      await expect.poll(() => rowOf(root, "Zed").querySelector("select, button")).toBeNull();
+      expect(rowOf(root, "Zed").textContent).toContain("The only owner");
+      answer({ error: "Not now." });
+      await expect.poll(() => roleOf(root, "Zed")).not.toBeNull();
     });
 
     test("asks before you lower your own role, and gives focus back", async () => {
@@ -281,6 +296,32 @@ export function describeAccessList(render: Render, { scripted = true } = {}) {
       answer({ problems: [{ email: "JO@acme.io", message: "This mailbox is full." }] });
       await expect.poll(() => chips(root)).toEqual(["jo@acme.io"]);
       expect(problems(root)).toEqual(["jo@acme.io: This mailbox is full."]);
+    });
+
+    test("sends nothing while there are more addresses than allowed", async () => {
+      const onInvite = vi.fn();
+      const root = mount({ onInvite, maxInvites: 2 });
+      await write(root, "mia@acme.io, jo@acme.io, silas@acme.io");
+      await expect.poll(() => problems(root)).toHaveLength(1);
+      await userEvent.click(all(root, "send")[0]!);
+      expect(onInvite).not.toHaveBeenCalled();
+      await userEvent.keyboard("{Backspace}");
+      await expect.poll(() => problems(root)).toEqual([]);
+      await userEvent.click(all(root, "send")[0]!);
+      expect(onInvite).toHaveBeenCalledOnce();
+    });
+
+    test("gives focus back to the field once a slow invitation is sent", async () => {
+      const { promise, answer } = later<void>();
+      const root = mount({ onInvite: () => promise });
+      await write(root, "mia@acme.io");
+      const send = all(root, "send")[0]!;
+      send.focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => all(root, "invite")[0]!.ariaBusy).toBe("true");
+      expect(document.activeElement).toBe(send);
+      answer();
+      await expect.poll(() => document.activeElement).toBe(field(root));
     });
 
     test("keeps every address when the invitation is refused", async () => {

@@ -112,7 +112,7 @@ export function AccessList({
   );
 
   const groups = accessGroups(entries, locale);
-  const owner = onlyOwner(entries, ownerRole);
+  const owner = onlyOwner(entries, ownerRole, state.entries);
   const keepPeopleFocus = useListFocus(groups.people, { list: people, control, fallback });
   const keepInvitationFocus = useListFocus(groups.invitations, {
     list: invitations,

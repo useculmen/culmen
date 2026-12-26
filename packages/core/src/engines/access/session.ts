@@ -118,7 +118,8 @@ const settle = <T>(send: () => T | Promise<T>, finish: (answer: T | "failed") =>
   let answer: T | Promise<T>;
   try {
     answer = send();
-  } catch {
+  } catch (error) {
+    reportError(error);
     finish("failed");
     return false;
   }
@@ -126,7 +127,10 @@ const settle = <T>(send: () => T | Promise<T>, finish: (answer: T | "failed") =>
     finish(answer);
     return false;
   }
-  answer.then(finish, () => finish("failed"));
+  answer.then(finish, (error: unknown) => {
+    reportError(error);
+    finish("failed");
+  });
   return true;
 };
 
@@ -188,9 +192,9 @@ export const createAccessSession = (
     if (refusal || answer === canceled) step.onKept?.();
     if (!refusal && answer !== canceled && step.kind !== "set")
       onOutcome({ kind: step.kind === "remove" ? "removed" : "resent", name: step.name });
+    if (refusal && (!next || step.kind === "resend")) onOutcome({ kind: "refused", refusal });
     if (next) return run(id, next);
     setEntry(id, refusal && { refusal });
-    if (refusal) onOutcome({ kind: "refused", refusal });
   };
 
   const run = (id: string | symbol, step: AccessStep) => {

@@ -54,8 +54,13 @@ export const accessGroups = (entries: readonly AccessEntry[], locale?: string) =
 export const onlyOwner = (
   entries: readonly AccessEntry[],
   ownerRole: string | undefined,
+  running: ReadonlyMap<string | symbol, { value?: string; isLeaving?: boolean }> = new Map(),
 ): string | undefined => {
-  const owners = entries.filter(({ kind, role }) => kind !== "invitation" && role === ownerRole);
+  const owners = entries.filter(({ id, kind, role }) => {
+    if (kind === "invitation" || role !== ownerRole) return false;
+    const { value = role, isLeaving } = running.get(id) ?? {};
+    return value === ownerRole && !isLeaving;
+  });
   return owners.length === 1 ? owners[0]!.id : undefined;
 };
 

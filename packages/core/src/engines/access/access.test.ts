@@ -4,6 +4,7 @@ import {
   accessGroups,
   accessOffers,
   checkEmails,
+  checkInvitation,
   createAccessSession,
   entryState,
   needsConfirm,
@@ -103,6 +104,16 @@ test("an invitation does not count as an owner", () => {
   expect(onlyOwner([person("ada")], undefined)).toBeUndefined();
 });
 
+test("an owner on the way out, or a role not yet saved, does not count as an owner", () => {
+  const owners = [person("ada", "owner"), person("bo", "owner"), person("cy")];
+  const running = (id: string, value: { value?: string; isLeaving?: boolean }) =>
+    onlyOwner(owners, "owner", new Map([[id, value]]));
+  expect(running("ada", { value: "editor" })).toBe("bo");
+  expect(running("ada", { isLeaving: true })).toBe("bo");
+  expect(running("ada", {})).toBeUndefined();
+  expect(onlyOwner(owners.slice(1), "owner", new Map([["cy", { value: "owner" }]]))).toBe("bo");
+});
+
 test("asks only before you lower or remove yourself", () => {
   const you = person("you", "editor", { isYou: true });
   expect(needsConfirm(you, { kind: "remove" }, roles)).toBe(true);
@@ -174,4 +185,45 @@ test("two agent drafts at once keep both addresses, and a list that loads says s
   await Promise.all(["a@x.io", "b@x.io"].map((email) => run("draftInvite", { emails: [email] })));
   expect(session.read().emails).toEqual(["a@x.io", "b@x.io"]);
   expect(await run("readAccess")).toMatchObject({ result: { status: "running", entries: [] } });
+});
+
+test("a refused resend is said while a role change waits behind it", async () => {
+  const outcomes: AccessOutcome[] = [];
+  const session = createAccessSession((outcome) => outcomes.push(outcome));
+  session.change("omar", {
+    kind: "resend",
+    name: "Omar",
+    send: () => Promise.resolve({ error: "Too soon" }),
+  });
+  session.change("omar", { kind: "set", name: "Omar", value: "editor", send: async () => {} });
+  await vi.waitFor(() => expect(entryState(session.read(), "omar")).toEqual({}));
+  expect(outcomes).toEqual([{ kind: "refused", refusal: { message: "Too soon" } }]);
+});
+
+test("a second invitation waits for the first, and a running change outlives its entry", async () => {
+  const session = createAccessSession(() => {}, ["mia@acme.io"]);
+  let answer!: () => void;
+  const running = new Promise<void>((resolve) => {
+    answer = resolve;
+  });
+  const send = vi.fn(() => running);
+  expect(session.invite(send)).toBe("sending");
+  expect(session.invite(send)).toBe("busy");
+  expect(send).toHaveBeenCalledOnce();
+  session.follow({ entries: [person("mia")], roles });
+  expect(checkInvitation(session.read(), session.given()).problems).toEqual([]);
+  session.change("ada", { kind: "remove", name: "Ada", send });
+  session.keepOnly([]);
+  expect(entryState(session.read(), "ada").isLeaving).toBe(true);
+  answer();
+  await vi.waitFor(() => expect(session.read().isSending).toBe(false));
+  expect(entryState(session.read(), "ada")).toEqual({});
+});
+
+test("edited addresses replace the old ones, and added text is read as a list", () => {
+  const session = createAccessSession(() => {}, ["a@x.io", "b@x.io"]);
+  session.write(["a@x.io", "b@x.io", "Cy <c@x.io>; d@x.io"]);
+  expect(session.read().emails).toEqual(["a@x.io", "b@x.io", "c@x.io", "d@x.io"]);
+  session.write(["b@x.io", "d@x.io"]);
+  expect(session.read().emails).toEqual(["b@x.io", "d@x.io"]);
 });

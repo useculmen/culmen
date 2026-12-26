@@ -131,7 +131,7 @@ export function AccessList(props: AccessListProps) {
   );
 
   const groups = createMemo(() => accessGroups(props.entries, locale()));
-  const owner = createMemo(() => onlyOwner(props.entries, props.ownerRole));
+  const owner = createMemo(() => onlyOwner(props.entries, props.ownerRole, state().entries));
 
   createEffect(
     () => props.entries.map(({ id }) => id),
