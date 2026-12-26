@@ -1,4 +1,5 @@
 import type { ChatMessage, MessagePart } from "../../message-parts.ts";
+import { openMicrophone as openChosenMicrophone } from "../../microphones.ts";
 import type { VoiceProblem } from "../../voice-input.ts";
 import type { MessageChange, ReportedEvent, RunLog } from "../runs/index.ts";
 import { voiceProblem } from "../voice/index.ts";
@@ -53,6 +54,7 @@ export interface VoiceSessionOptions {
   agent?: string;
   onChange?: (state: VoiceSessionState) => void;
   onLevel?: (level: number) => void;
+  microphone?: string | undefined;
   openMicrophone?: () => Promise<MediaStream>;
   play?: typeof playSound;
 }
@@ -78,11 +80,13 @@ interface PersonSpeech {
   text: string;
 }
 
-const openDefaultMicrophone = () => {
+const openVoiceMicrophone = (microphone: string | undefined) => {
   if (!navigator.mediaDevices)
     throw new DOMException("This page cannot use a microphone.", "NotSupportedError");
-  return navigator.mediaDevices.getUserMedia({
-    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+  return openChosenMicrophone(microphone, {
+    echoCancellation: true,
+    noiseSuppression: true,
+    autoGainControl: true,
   });
 };
 
@@ -118,7 +122,8 @@ export function createVoiceSession({
   agent,
   onChange,
   onLevel,
-  openMicrophone = openDefaultMicrophone,
+  microphone: chosenMicrophone,
+  openMicrophone = () => openVoiceMicrophone(chosenMicrophone),
   play = playSound,
 }: VoiceSessionOptions): VoiceSession {
   const speeches = new Map<string, Speech>();

@@ -13,6 +13,7 @@ export interface VoiceConversationOptions {
   log: Pick<RunLog, "report" | "state" | "subscribe">;
   runId: string;
   agent?: string | undefined;
+  microphone?: string | undefined;
 }
 
 export interface VoiceConversationHost {
@@ -60,7 +61,7 @@ export function createVoiceConversation() {
     tell();
   };
 
-  const start = async ({ transport, log, runId, agent }: VoiceConversationOptions) => {
+  const start = async ({ transport, log, runId, agent, microphone }: VoiceConversationOptions) => {
     const mine = ++attempt;
     change({ status: "preparing", muted: false });
     const engine = await import("../voice-session/index.ts").catch(() => undefined);
@@ -76,6 +77,7 @@ export function createVoiceConversation() {
       },
       log,
       runId,
+      microphone,
       ...(agent === undefined ? {} : { agent }),
       onChange: (next) => {
         if (mine === attempt) change(next);

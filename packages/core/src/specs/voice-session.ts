@@ -14,6 +14,7 @@ export default defineSpec({
     "Captions are most accurate when the voice service sends the time of each word. Without those times the words are worked out from the pauses in the sound, and a cut can be a word or two early or late.",
     "Escape stops the agent from speaking and does not end the conversation.",
     "A spoken word never answers an approval. Show it in RequestInbox or ApprovalRequest, where a person presses the answer.",
+    "`microphone` is the id of the microphone to use. When it is not connected, the browser takes the default one. A change counts from the next conversation. `watchMicrophones` from @culmen/core gives the app the ids and names for its own Select, and again when one is plugged in or out. It never asks for the microphone, so the list is empty until the person has allowed it once.",
     "Muting stops the sound of the microphone at once. The agent goes on speaking.",
     "Removing the component ends the conversation and lets go of the microphone. The run itself goes on.",
     "The words are not announced, because a screen reader would talk over the voice. The status says when the conversation is connected, over or cut off. Other announcements wait while someone speaks.",
@@ -38,6 +39,7 @@ export default defineSpec({
     agent: "Name of the agent, shown while it speaks and on its captions, Agent by default",
     onStatusChange:
       "Runs with the new status each time the session changes between idle, preparing, running, done and failed",
+    microphone: "The id of the microphone to use; default the browser's own choice",
   },
   spoken: {
     "The conversation starts, ends or is cut off": {

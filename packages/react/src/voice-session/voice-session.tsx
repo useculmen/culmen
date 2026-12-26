@@ -42,6 +42,7 @@ export function VoiceSession({
   log,
   runId,
   agent,
+  microphone,
   captions,
   defaultCaptions = true,
   onCaptionsChange,
@@ -59,7 +60,7 @@ export function VoiceSession({
   const [ownCaptions, setOwnCaptions] = useState(defaultCaptions);
   const [conversation] = useState(createVoiceConversation);
 
-  const options = useEffectEvent(() => ({ transport, log, runId, agent }));
+  const options = useEffectEvent(() => ({ transport, log, runId, agent, microphone }));
   const tellStatus = useEffectEvent<NonNullable<typeof onStatusChange>>((status) =>
     onStatusChange?.(status),
   );

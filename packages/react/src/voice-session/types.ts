@@ -14,6 +14,7 @@ export interface VoiceSessionProps
   log: Pick<RunLog, "report" | "state" | "subscribe">;
   runId: string;
   agent?: string | undefined;
+  microphone?: string | undefined;
   captions?: boolean | undefined;
   defaultCaptions?: boolean | undefined;
   onCaptionsChange?:

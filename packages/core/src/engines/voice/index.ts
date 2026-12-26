@@ -1,9 +1,11 @@
+import { openMicrophone } from "../../microphones.ts";
 import type { VoiceProblem } from "../../voice-input.ts";
 
 export interface VoiceRecordingOptions {
   onLevel?: (level: number) => void;
   onEnded?: () => void;
   live?: boolean;
+  microphone?: string | undefined;
 }
 
 export interface VoiceRecording {
@@ -58,10 +60,11 @@ export async function recordVoice({
   onLevel,
   onEnded,
   live = false,
+  microphone,
 }: VoiceRecordingOptions = {}): Promise<VoiceRecording> {
   if (!navigator.mediaDevices || typeof MediaRecorder === "undefined")
     throw new DOMException("This page cannot record sound.", "NotSupportedError");
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const stream = await openMicrophone(microphone);
   const release = () => {
     for (const track of stream.getTracks()) track.stop();
   };

@@ -30,6 +30,7 @@ export interface VoiceSessionProps
   log: Pick<RunLog, "report" | "state" | "subscribe">;
   runId: string;
   agent?: string;
+  microphone?: string | undefined;
   captions?: boolean;
   defaultCaptions?: boolean;
   onCaptionsChange?: (captions: boolean, details: ChangeDetails<"trigger-press">) => void;
@@ -46,6 +47,7 @@ export function VoiceSession(props: VoiceSessionProps) {
     "log",
     "runId",
     "agent",
+    "microphone",
     "captions",
     "defaultCaptions",
     "onCaptionsChange",

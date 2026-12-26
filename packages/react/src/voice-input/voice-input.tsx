@@ -24,6 +24,7 @@ const keepFocus = (root: HTMLElement | null, button: HTMLElement | null) => {
 export function VoiceInput({
   disabled = false,
   maxDuration,
+  microphone,
   onRecord,
   onListen,
   className,
@@ -42,7 +43,7 @@ export function VoiceInput({
   const isOpen = status === "running" || status === "preparing";
 
   const recorder = useRef<Recorder>(null);
-  const options = useEffectEvent(() => ({ maxDuration, onRecord, onListen }));
+  const options = useEffectEvent(() => ({ maxDuration, microphone, onRecord, onListen }));
   useEffect(() => {
     const own = createRecorder({
       options: () => options(),

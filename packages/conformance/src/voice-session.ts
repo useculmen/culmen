@@ -14,6 +14,7 @@ export interface VoiceSessionContract extends SpecProps<typeof spec> {
   log?: RunLog;
   runId?: string;
   agent?: string;
+  microphone?: string;
   onStatusChange?: (status: VoiceSessionStatus) => void;
 }
 
@@ -154,6 +155,16 @@ export function describeVoiceSession(render: Render, { scripted = true } = {}) {
       const { root } = await talk({ transport: load });
       expect(load).toHaveBeenCalledOnce();
       expect(root.dataset.status).toBe("running");
+    });
+
+    test("asks for the default microphone, or for the chosen one without insisting on it", async () => {
+      const wanted = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+      await talk();
+      const ask = vi.mocked(navigator.mediaDevices.getUserMedia);
+      expect(ask.mock.calls).toEqual([[{ audio: wanted }]]);
+      ask.mockClear();
+      await talk({ microphone: "headset" });
+      expect(ask.mock.calls).toEqual([[{ audio: { ...wanted, deviceId: { ideal: "headset" } } }]]);
     });
 
     test("starts once for a double click, and a second press stops the wait", async () => {

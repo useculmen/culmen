@@ -7,6 +7,7 @@ import { describeStatic } from "./static.ts";
 export interface VoiceInputContract extends SpecProps<typeof spec> {
   class?: string;
   maxDuration?: number;
+  microphone?: string;
   onRecord?: (sound: Blob, duration: number) => void | Promise<void>;
   onListen?: (sound: AsyncIterable<Blob>, signal: AbortSignal) => Promise<void>;
 }
@@ -99,6 +100,21 @@ export function describeVoiceInput(render: Render, { scripted = true } = {}) {
       expect(isRecording(stream)).toBe(false);
       expect(onRecord).not.toHaveBeenCalled();
       expect(document.activeElement).toBe(part(root, "toggle"));
+    });
+
+    test("asks for the default microphone, or for the chosen one without insisting on it", async () => {
+      const ask = giveMicrophone(async () => createMicrophone());
+      const roots = [mount(), mount({ microphone: "" }), mount({ microphone: "headset" })];
+      expect(ask).not.toHaveBeenCalled();
+      for (const root of roots) {
+        await userEvent.click(part(root, "toggle"));
+        await expect.poll(() => root.dataset.status).toBe("running");
+      }
+      expect(ask.mock.calls).toEqual([
+        [{ audio: true }],
+        [{ audio: true }],
+        [{ audio: { deviceId: { ideal: "headset" } } }],
+      ]);
     });
 
     test("starts once for a double click and for Enter held down", async () => {
