@@ -156,6 +156,7 @@ export default defineSpec({
     "Enter or a double click calls onOpen of the kind, and so does adding one. The app then shows its own dialog, and passes what the person entered to the change function it was given, which undo takes back.",
     "An object of a kind that the app does not have shows as a box with its text, and nothing of it is lost.",
     "When someone else changes a text while a person edits it, both edits stay, also when both add at the same place. When they replace the same words, the text of the person who finishes last stays, unless that person emptied it.",
+    "whiteboardOutline from the whiteboard engine lists the objects for a Tree, with those in front first and the names that the board speaks. A frame is a branch, open lists the frames whose objects it gives, and keep the objects that stay listed when a branch is longer than most.",
     "A note and a shape make long text smaller, and grow when the smallest text still does not fit.",
     "While an object is dragged or resized, it lines up with the edges and middles of the objects in view. Hold Alt to place it freely.",
     "Every way to edit makes one change, whose details say what was added, removed and changed. The app refuses it by calling cancel on the details, and otherwise stores it. The next change builds on it even before it is stored, for up to ten seconds, and also when other data arrives in between.",
