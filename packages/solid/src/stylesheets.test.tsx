@@ -35,7 +35,8 @@ const rendered = new Map<string, Set<string>>();
 for (const [path, source] of sources) {
   const component = name(path, /^\.\/([^/]+)\//);
   const used = rendered.get(component) ?? new Set<string>();
-  for (const [, other] of source.matchAll(/from "\.\.\/([a-z0-9-]+)\//g)) used.add(other!);
+  const drawn = source.replaceAll(/import type [^;]+;/g, "");
+  for (const [, other] of drawn.matchAll(/from "\.\.\/([a-z0-9-]+)\//g)) used.add(other!);
   for (const [, block] of source.matchAll(/\bculmen-([a-z0-9]+(?:-[a-z0-9]+)*)(?=[\s"'`]|__)/g))
     used.add(block!);
   rendered.set(component, used);
