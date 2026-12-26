@@ -344,9 +344,11 @@ export function describeChart(render: Render, { scripted = true } = {}) {
       await expectNoAxeViolations();
       const bars = all(root, "bar");
       expect(bars.map((bar) => bar.dataset.tone)).toEqual(["total", "up", "down", "total"]);
-      const [opening, sales, costs] = bars.map((bar) => bar.getBoundingClientRect());
-      expect(sales!.bottom).toBeCloseTo(opening!.top, 0);
-      expect(costs!.top).toBeCloseTo(sales!.top, 0);
+      const [opening, sales, costs] = bars.map((bar) =>
+        (bar as Element as SVGGraphicsElement).getBBox(),
+      );
+      expect(sales!.y + sales!.height).toBeCloseTo(opening!.y, 0);
+      expect(costs!.y).toBeCloseTo(sales!.y, 0);
       expect(all(root, "link")).toHaveLength(3);
       expect(part(root, "plot")!.getAttribute("aria-label")).toBe(
         "Waterfall chart of Cash, Opening to Closing.",

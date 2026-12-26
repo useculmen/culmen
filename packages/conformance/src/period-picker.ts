@@ -220,7 +220,9 @@ export function describePeriodPicker(
       const { host, input } = mount({ defaultValue: "2026-08", onValueChange }, "form");
       const form = host as HTMLElement as HTMLFormElement;
       await type(input, "Dec 2026");
-      await type(input, "someday");
+      await userEvent.fill(input, "someday");
+      await userEvent.tab();
+      expect(input.getAttribute("aria-invalid")).toBe("true");
       form.reset();
       await expect.poll(() => input.hasAttribute("aria-invalid")).toBe(false);
       expect(input.value).toBe("August 2026");
