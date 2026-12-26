@@ -3,10 +3,12 @@ import type { BlockSpec } from "./index.ts";
 export default {
   name: "Document with an agent",
   summary:
-    "A document that a person writes and an agent helps with. The person asks in a conversation beside it, and the agent's changes wait inside the text until the person keeps or undoes them.",
+    "A document that a person writes and an agent helps with. The person asks in a conversation beside it, and the agent's changes wait inside the text until the person keeps or undoes them. Share opens who has access.",
   components: [
+    "access-list",
     "agent-status",
     "conversation",
+    "dialog",
     "document-editor",
     "heading",
     "message",

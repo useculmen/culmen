@@ -1,7 +1,9 @@
+import "@culmen/css/access-list.css";
 import "@culmen/css/badge.css";
 import "@culmen/css/button.css";
 import "@culmen/css/checkbox.css";
 import "@culmen/css/data-table.css";
+import "@culmen/css/dialog.css";
 import "@culmen/css/field.css";
 import "@culmen/css/filter-bar.css";
 import "@culmen/css/icon.css";
@@ -16,18 +18,23 @@ import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
 import "@culmen/css/visually-hidden.css";
 import {
+  memberAccess,
   memberFields,
+  memberRoles,
   members,
   statusVariant,
   type Member,
 } from "@culmen/conformance/samples/admin";
+import { withInvited, without, withRole } from "@culmen/conformance/samples/access-list";
 import { matchesFilters, type GridFilter } from "@culmen/core/filter";
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { AccessList } from "../access-list/access-list.tsx";
 import { Badge } from "../badge/badge.tsx";
 import { Button } from "../button/button.tsx";
 import { DataTable } from "../data-table/data-table.tsx";
+import { Dialog } from "../dialog/dialog.tsx";
 import { FilterBar } from "../filter-bar/filter-bar.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
@@ -179,11 +186,44 @@ function Members(props: {
   );
 }
 
-const membersPage = (children: JSX.Element) =>
+function InvitePeople(props: { open?: boolean }) {
+  const [entries, setEntries] = createSignal(memberAccess);
+  return (
+    <Dialog.Root defaultOpen={props.open ?? false}>
+      <Dialog.Trigger>
+        <Icon icon="person-add" size="sm" decorative /> Invite people
+      </Dialog.Trigger>
+      <Dialog.Content size="lg">
+        <Dialog.Title>People in this workspace</Dialog.Title>
+        <Dialog.Body>
+          <AccessList
+            label="People in this workspace"
+            entries={entries()}
+            roles={memberRoles}
+            ownerRole="Owner"
+            domains={["acme.io"]}
+            onInvite={(invitation) => {
+              setEntries((all) => withInvited(all, invitation));
+            }}
+            onRoleChange={(id, role) => {
+              setEntries((all) => withRole(all, id, role));
+            }}
+            onRemove={(id) => {
+              setEntries((all) => without(all, id));
+            }}
+            onResend={() => {}}
+          />
+        </Dialog.Body>
+      </Dialog.Content>
+    </Dialog.Root>
+  );
+}
+
+const membersPage = (children: JSX.Element, isInviting = false) =>
   page(
     "Members",
     "People who can open this workspace.",
-    <Button startIcon="person-add">Invite people</Button>,
+    <InvitePeople open={isInviting} />,
     children,
   );
 
@@ -203,6 +243,8 @@ export const MembersFiltered: Story = {
 };
 
 export const MembersByRole: Story = { render: () => membersPage(<Members groupBy="role" />) };
+
+export const InviteMembers: Story = { render: () => membersPage(<Members />, true) };
 
 export const SettingsTabs: Story = {
   render: () =>

@@ -1,5 +1,7 @@
+import "@culmen/css/access-list.css";
 import "@culmen/css/agent-status.css";
 import "@culmen/css/conversation.css";
+import "@culmen/css/dialog.css";
 import "@culmen/css/document-editor.css";
 import "@culmen/css/heading.css";
 import "@culmen/css/message.css";
@@ -7,6 +9,15 @@ import "@culmen/css/prompt-editor.css";
 import "@culmen/css/resizable.css";
 import "@culmen/css/suggestions.css";
 import "@culmen/css/tabs.css";
+import {
+  documentEntries,
+  documentGeneral,
+  documentLink,
+  documentRoles,
+  withInvited,
+  without,
+  withRole,
+} from "@culmen/conformance/samples/access-list";
 import { documentChanges, documentText } from "@culmen/conformance/samples/document";
 import {
   countOf,
@@ -23,8 +34,10 @@ import { connectWebMcp } from "@culmen/core/adapters/webmcp";
 import type { DocumentChange } from "@culmen/core/engines/document";
 import { createSignal, For, onCleanup, onSettled, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { AccessList } from "../access-list/access-list.tsx";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
 import { Conversation } from "../conversation/conversation.tsx";
+import { Dialog } from "../dialog/dialog.tsx";
 import { DocumentEditor } from "../document-editor/document-editor.tsx";
 import { Heading } from "../heading/heading.tsx";
 import { Message } from "../message/message.tsx";
@@ -36,7 +49,45 @@ import { Tabs } from "../tabs/tabs.tsx";
 
 const border = "1px solid var(--culmen-color-border-default)";
 
-function DocumentBlock(props: { asked?: boolean; offered?: boolean }) {
+function ShareDocument(props: { open?: boolean }) {
+  const [entries, setEntries] = createSignal(documentEntries);
+  const [general, setGeneral] = createSignal(documentGeneral);
+  return (
+    <Dialog.Root defaultOpen={props.open ?? false}>
+      <Dialog.Trigger variant="outline" size="sm">
+        Share
+      </Dialog.Trigger>
+      <Dialog.Content size="lg">
+        <Dialog.Title>Share Launch plan</Dialog.Title>
+        <Dialog.Body>
+          <AccessList
+            label="Share Launch plan"
+            entries={entries()}
+            roles={documentRoles}
+            ownerRole="owner"
+            general={general()}
+            onGeneralChange={(value) => {
+              setGeneral({ ...documentGeneral, value });
+            }}
+            link={documentLink}
+            onInvite={(invitation) => {
+              setEntries((all) => withInvited(all, invitation));
+            }}
+            onRoleChange={(id, role) => {
+              setEntries((all) => withRole(all, id, role));
+            }}
+            onRemove={(id) => {
+              setEntries((all) => without(all, id));
+            }}
+            onResend={() => {}}
+          />
+        </Dialog.Body>
+      </Dialog.Content>
+    </Dialog.Root>
+  );
+}
+
+function DocumentBlock(props: { asked?: boolean; offered?: boolean; shared?: boolean }) {
   const start = untrack(() => props.asked ?? false);
   const [text, setText] = createSignal(documentText);
   const [changes, setChanges] = createSignal<readonly DocumentChange[]>(
@@ -201,7 +252,10 @@ function DocumentBlock(props: { asked?: boolean; offered?: boolean }) {
         <Heading level={1} size="sm">
           Launch plan
         </Heading>
-        {status()}
+        <div style={{ display: "flex", gap: "0.75rem", "align-items": "center" }}>
+          {status()}
+          <ShareDocument open={props.shared ?? false} />
+        </div>
       </header>
       <Show
         when={narrow()}
@@ -257,5 +311,7 @@ export const DocumentWithChanges: Story = {
   parameters: { phoneHeight: 896 },
   render: () => <DocumentBlock asked />,
 };
+
+export const DocumentShared: Story = { render: () => <DocumentBlock shared /> };
 
 export const DocumentForAgents: Story = { render: () => <DocumentBlock offered /> };

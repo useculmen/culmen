@@ -1,5 +1,7 @@
+import "@culmen/css/access-list.css";
 import "@culmen/css/agent-status.css";
 import "@culmen/css/conversation.css";
+import "@culmen/css/dialog.css";
 import "@culmen/css/document-editor.css";
 import "@culmen/css/heading.css";
 import "@culmen/css/message.css";
@@ -7,6 +9,15 @@ import "@culmen/css/prompt-editor.css";
 import "@culmen/css/resizable.css";
 import "@culmen/css/suggestions.css";
 import "@culmen/css/tabs.css";
+import {
+  documentEntries,
+  documentGeneral,
+  documentLink,
+  documentRoles,
+  withInvited,
+  without,
+  withRole,
+} from "@culmen/conformance/samples/access-list";
 import { documentChanges, documentText } from "@culmen/conformance/samples/document";
 import {
   countOf,
@@ -23,8 +34,10 @@ import { connectWebMcp } from "@culmen/core/adapters/webmcp";
 import type { DocumentChange } from "@culmen/core/engines/document";
 import { memo, useEffect, useState, useSyncExternalStore } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { AccessList } from "../access-list/access-list.tsx";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
 import { Conversation } from "../conversation/conversation.tsx";
+import { Dialog } from "../dialog/index.ts";
 import { DocumentEditor } from "../document-editor/document-editor.tsx";
 import { Heading } from "../heading/heading.tsx";
 import { Message } from "../message/message.tsx";
@@ -281,12 +294,51 @@ function Panes({ plan }: PlanProps) {
   );
 }
 
+function ShareDocument({ open = false }: { open?: boolean }) {
+  const [entries, setEntries] = useState(documentEntries);
+  const [general, setGeneral] = useState(documentGeneral);
+  return (
+    <Dialog.Root defaultOpen={open}>
+      <Dialog.Trigger variant="outline" size="sm">
+        Share
+      </Dialog.Trigger>
+      <Dialog.Content size="lg">
+        <Dialog.Title>Share Launch plan</Dialog.Title>
+        <Dialog.Body>
+          <AccessList
+            label="Share Launch plan"
+            entries={entries}
+            roles={documentRoles}
+            ownerRole="owner"
+            general={general}
+            onGeneralChange={(value) => {
+              setGeneral({ ...documentGeneral, value });
+            }}
+            link={documentLink}
+            onInvite={(invitation) => {
+              setEntries((all) => withInvited(all, invitation));
+            }}
+            onRoleChange={(id, role) => {
+              setEntries((all) => withRole(all, id, role));
+            }}
+            onRemove={(id) => {
+              setEntries((all) => without(all, id));
+            }}
+            onResend={() => {}}
+          />
+        </Dialog.Body>
+      </Dialog.Content>
+    </Dialog.Root>
+  );
+}
+
 interface DocumentBlockProps {
   asked?: boolean;
+  shared?: boolean;
   offered?: boolean;
 }
 
-function DocumentBlock({ asked = false, offered = false }: DocumentBlockProps) {
+function DocumentBlock({ asked = false, offered = false, shared = false }: DocumentBlockProps) {
   const [plan] = useState(() => createPlan(asked));
   useEffect(() => plan.stop, [plan]);
   useEffect(() => (offered ? plan.connect() : undefined), [plan, offered]);
@@ -316,7 +368,10 @@ function DocumentBlock({ asked = false, offered = false }: DocumentBlockProps) {
         <Heading level={1} size="sm">
           Launch plan
         </Heading>
-        <PlannerStatus plan={plan} />
+        <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+          <PlannerStatus plan={plan} />
+          <ShareDocument open={shared} />
+        </div>
       </header>
       <Panes plan={plan} />
     </main>
@@ -344,5 +399,7 @@ export const DocumentWithChanges: Story = {
   parameters: { phoneHeight: 896 },
   render: () => <DocumentBlock asked />,
 };
+
+export const DocumentShared: Story = { render: () => <DocumentBlock shared /> };
 
 export const DocumentForAgents: Story = { render: () => <DocumentBlock offered /> };
