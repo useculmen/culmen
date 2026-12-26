@@ -1,3 +1,4 @@
+import { whiteboardActions } from "../engines/whiteboard/actions.ts";
 import { defineSpec } from "../spec.ts";
 
 const lens =
@@ -168,6 +169,7 @@ export default defineSpec({
     "The board starts by showing everything, or its first objects when everything would be too small to read. Pass view or defaultView to choose another start.",
     "Given people, the board shows where each of them points and what they have selected, with their name. A person who points nowhere has the name at the first object they selected. A screen reader hears who selected an object as part of its name, and not where people point.",
     "onPointerChange tells the app where the pointer is on the board, at most once a frame, and null when it leaves. Send it on with the selection, about 20 times a second. An agent can be one of the people too.",
+    "offerWhiteboard from the whiteboard engine makes the actions of an agent for operator.offer: it reads, adds, changes and removes objects. The board changes at once, and each change waits in ChangeReview until a person keeps or undoes it. agentsOnBoard returns the agents whose changes wait, each with its objects selected, for people.",
     "The menu loads when it is first opened. The undo and zoom controls show while the pointer or the focus is in the board, and always on a touch screen.",
   ],
   parts: {
@@ -237,6 +239,7 @@ export default defineSpec({
     },
     tool: { type: "WhiteboardTool", holds: "The tool that the next press on the board uses" },
   },
+  actions: whiteboardActions,
   other: {
     resolveImage:
       "Returns the address to load an image from, or null to show only its description; without it no image loads",

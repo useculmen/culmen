@@ -76,7 +76,7 @@ const isFields = (value: unknown): value is Fields =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 const isText = (value: unknown) => typeof value === "string";
-const farthest = 10_000_000;
+export const farthest = 10_000_000;
 const isNumber = (value: unknown) => typeof value === "number" && Math.abs(value) <= farthest;
 const isSize = (value: unknown) => isNumber(value) && (value as number) > 0;
 const isOneOf = (values: readonly string[]) => (value: unknown) => values.includes(value as string);

@@ -32,7 +32,7 @@ import { blocks } from "@culmen/core";
 import { createOperator, defineAction } from "@culmen/core/engines/bridge";
 import { connectWebMcp } from "@culmen/core/adapters/webmcp";
 import type { DocumentChange } from "@culmen/core/engines/document";
-import { memo, useEffect, useState, useSyncExternalStore } from "react";
+import { memo, useEffect, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AccessList } from "../access-list/access-list.tsx";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
@@ -43,25 +43,14 @@ import { Heading } from "../heading/heading.tsx";
 import { Message } from "../message/message.tsx";
 import { PromptEditor } from "../prompt-editor/prompt-editor.tsx";
 import { Resizable } from "../resizable/index.ts";
+import { createUseNarrow } from "../story-support/narrow.ts";
 import { Suggestions } from "../suggestions/suggestions.tsx";
 import { Tabs } from "../tabs/index.ts";
 import { createScreenStore, useScreen } from "./screen-store.ts";
 
 const border = "1px solid var(--culmen-color-border-default)";
 
-const narrowQuery = "(width < 56rem)";
-
-const watchNarrow = (listener: () => void) => {
-  const query = matchMedia(narrowQuery);
-  query.addEventListener("change", listener);
-  return () => query.removeEventListener("change", listener);
-};
-
-const isNarrow = () => matchMedia(narrowQuery).matches;
-
-const isNarrowOnServer = () => false;
-
-const useNarrow = () => useSyncExternalStore(watchNarrow, isNarrow, isNarrowOnServer);
+const useNarrow = createUseNarrow("56rem");
 
 interface PlanState {
   text: string;

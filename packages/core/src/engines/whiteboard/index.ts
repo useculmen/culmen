@@ -1,3 +1,4 @@
+export * from "./actions.ts";
 export * from "./change.ts";
 export * from "./connector.ts";
 export * from "./contract.ts";
@@ -6,9 +7,12 @@ export * from "./edit.ts";
 export * from "./history.ts";
 export * from "./menu.ts";
 export type { WhiteboardLayer } from "./order.ts";
+export { agentsOnBoard, offerWhiteboard } from "./offers.ts";
+export type { WhiteboardOffer } from "./offers.ts";
 export * from "./people.ts";
 export * from "./place.ts";
 export * from "./read.ts";
 export * from "./stroke.ts";
+export * from "./templates.ts";
 export * from "./undo.ts";
 export { sameValue } from "../../same-value.ts";

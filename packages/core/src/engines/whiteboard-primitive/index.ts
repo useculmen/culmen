@@ -42,6 +42,7 @@ import {
   pointerOf,
   placeWhiteboardItems,
   sameValue,
+  whiteboardTemplates,
   scaledArea,
   snapToItems,
   whiteboardChildren,
@@ -64,17 +65,14 @@ import {
   type WhiteboardAddTool,
   type WhiteboardArea,
   type WhiteboardChange,
-  type WhiteboardColor,
   type WhiteboardContent,
   type WhiteboardConnector,
   type WhiteboardCustomFields,
   type WhiteboardCustomKind,
-  type WhiteboardCustomTool,
   type WhiteboardDirection,
   type WhiteboardEdit,
   type WhiteboardEditResult,
   type WhiteboardEnd,
-  type WhiteboardForm,
   type WhiteboardItem,
   type WhiteboardLayer,
   type WhiteboardMenuAction,
@@ -82,6 +80,7 @@ import {
   type WhiteboardPerson,
   type WhiteboardPoint,
   type WhiteboardSize,
+  type WhiteboardTemplate,
   type WhiteboardTool,
 } from "../whiteboard/index.ts";
 
@@ -233,22 +232,6 @@ const largeNudge = 5 * nudge;
 const smallestSize = { width: 16, height: 16 };
 
 type BoxTool = Exclude<WhiteboardAddTool, "connector" | "pen">;
-
-type Template = WhiteboardSize & {
-  kind: WhiteboardItem["kind"];
-  form?: WhiteboardForm;
-  color?: WhiteboardColor;
-  type?: string;
-};
-
-const templates: Record<Exclude<BoxTool, WhiteboardCustomTool>, Template> = {
-  note: { kind: "note", color: "yellow", width: 192, height: 192 },
-  text: { kind: "text", width: 192, height: 32 },
-  rectangle: { kind: "shape", form: "rectangle", width: 160, height: 96 },
-  ellipse: { kind: "shape", form: "ellipse", width: 160, height: 96 },
-  diamond: { kind: "shape", form: "diamond", width: 160, height: 160 },
-  frame: { kind: "frame", width: 480, height: 320 },
-};
 
 const toolKeys: Record<string, WhiteboardTool> = {
   v: "select",
@@ -1019,8 +1002,8 @@ export const whiteboardPrimitive = definePrimitive({
         });
     });
 
-    const templateOf = (tool: BoxTool): Template | undefined => {
-      if (!isCustomTool(tool)) return templates[tool];
+    const templateOf = (tool: BoxTool): WhiteboardTemplate | undefined => {
+      if (!isCustomTool(tool)) return whiteboardTemplates[tool];
       const kind = options().kinds?.find((each) => customToolOf(each) === tool);
       return (
         kind && {
@@ -1212,14 +1195,23 @@ export const whiteboardPrimitive = definePrimitive({
         return;
       }
       const seen = middleOf(seenArea(store.get()));
-      const { width, height } = templates.note;
-      const size = { width, height: noteHeightFor(text, templates.note) };
+      const { width, height } = whiteboardTemplates.note;
+      const size = { width, height: noteHeightFor(text, whiteboardTemplates.note) };
       const place = {
         x: Math.round(seen.x - width / 2),
         y: Math.round(seen.y - height / 2),
       };
       insert(
-        [{ ...templates.note, ...size, ...place, id: "", order: "", text } as WhiteboardItem],
+        [
+          {
+            ...whiteboardTemplates.note,
+            ...size,
+            ...place,
+            id: "",
+            order: "",
+            text,
+          } as WhiteboardItem,
+        ],
         "paste",
         event,
       );

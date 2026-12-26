@@ -230,6 +230,43 @@ export const noteHeightFor = (text: string, { width, height }: WhiteboardSize) =
   return Math.max(height, Math.ceil(rows * size * lineHeight) + 2 * inset);
 };
 
+export const textSizeFor = (text: string): WhiteboardSize => {
+  const longest = Math.max(...linesIn(text).map(({ length }) => length));
+  const width = Math.min(Math.max(Math.ceil(longest * 20 * letterWidth * 1.1), 192), 480);
+  const rows = rowsOf(linesIn(text), lettersIn(width, 20));
+  return { width, height: Math.max(Math.ceil(rows * 20 * lineHeight), 32) };
+};
+
+const stepToFit = 16;
+
+export const freeArea = (
+  size: WhiteboardSize,
+  { x: left, y: top, width: room }: Omit<WhiteboardArea, "height">,
+  taken: readonly WhiteboardArea[],
+): WhiteboardArea => {
+  const margin = 1.5 * stepToFit;
+  const right = Math.max(left + room - size.width, left);
+  const after = (start: number, now: number, end: number) =>
+    Math.max(start + Math.ceil((end + margin - start) / stepToFit) * stepToFit, now + stepToFit);
+  let y = top;
+  for (;;) {
+    let below = Infinity;
+    for (let x = left; x <= right;) {
+      const around = {
+        x: x - margin,
+        y: y - margin,
+        width: size.width + 2 * margin,
+        height: size.height + 2 * margin,
+      };
+      const blocking = taken.find((area) => areasTouch(around, area));
+      if (!blocking) return { x, y, ...size };
+      below = Math.min(below, blocking.y + blocking.height);
+      x = after(left, x, blocking.x + blocking.width);
+    }
+    y = after(top, y, below);
+  }
+};
+
 export const itemTextSize = (
   item: PlacedWhiteboardItem,
   { width, height }: WhiteboardSize = item,

@@ -9,7 +9,8 @@ import {
   documentThreads,
 } from "@culmen/conformance/samples/document";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
+import { createUseNarrow } from "../story-support/narrow.ts";
 import { Comments } from "../comments/comments.tsx";
 import { DocumentEditor } from "./document-editor.tsx";
 import type { DocumentComment, DocumentEditorProps } from "./types.ts";
@@ -37,13 +38,7 @@ const people = [
   { value: "planner", label: "Planner", description: "Answers and suggests changes" },
 ];
 
-const narrow = "(width < 56rem)";
-
-const watchNarrow = (changed: () => void) => {
-  const query = matchMedia(narrow);
-  query.addEventListener("change", changed);
-  return () => query.removeEventListener("change", changed);
-};
+const useNarrow = createUseNarrow("56rem");
 
 const createPlaces = () => {
   let page: HTMLDivElement | null = null;
@@ -64,11 +59,7 @@ function Commenting() {
   const [threads, setThreads] = useState<readonly CommentThread[]>(documentThreads);
   const [fresh, setFresh] = useState<NewCommentThread | null>(null);
   const [current, setCurrent] = useState<string | null>("numbers");
-  const isNarrow = useSyncExternalStore(
-    watchNarrow,
-    () => matchMedia(narrow).matches,
-    () => false,
-  );
+  const isNarrow = useNarrow();
   const count = useRef(0);
   const [{ places, attach }] = useState(createPlaces);
 

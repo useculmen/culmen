@@ -22,6 +22,7 @@ import {
 import type { FileChange } from "@culmen/core";
 import { fileTypeIcon } from "@culmen/icons";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { createUseNarrow } from "../story-support/narrow.ts";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
 import { Checkpoint } from "../checkpoint/checkpoint.tsx";
@@ -90,17 +91,7 @@ function useWorkspace({ subscribe, state }: WorkspaceState, key: "chosen" | "vie
   return useSyncExternalStore(subscribe, snapshot, snapshot);
 }
 
-const narrowQuery = "(width < 48rem)";
-
-const watchNarrow = (listener: () => void) => {
-  const query = matchMedia(narrowQuery);
-  query.addEventListener("change", listener);
-  return () => query.removeEventListener("change", listener);
-};
-
-const isNarrow = () => matchMedia(narrowQuery).matches;
-
-const isNarrowOnServer = () => false;
+const useNarrow = createUseNarrow("48rem");
 
 function ProjectPane({ workspace }: ViewProps) {
   const chosen = useWorkspace(workspace, "chosen");
@@ -177,7 +168,7 @@ interface WorkspaceProps {
 }
 
 function Workspace(props: WorkspaceProps) {
-  const narrow = useSyncExternalStore(watchNarrow, isNarrow, isNarrowOnServer);
+  const narrow = useNarrow();
   const [workspace] = useState(createWorkspace);
   const project = <ProjectPane workspace={workspace} />;
   const changes = <ChangesPane workspace={workspace} />;
