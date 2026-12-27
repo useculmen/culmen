@@ -1,5 +1,297 @@
 # @culmen/react
 
+## 0.7.0
+
+### Minor Changes
+
+- 4895822: Add ActionGroup, a row of buttons from a list of actions. In a narrow place the main action stays and the rest folds into a More menu.
+- 89f396c: ActivityLog shows an UndoDeadline on each entry with `undo`, and reports a press to `onUndo` or `onExtend`. An entry with an `id` keeps its row and its focus when it changes.
+- 857ce21: Add AiLabel, which marks content that AI wrote, edited or made and can say in words how sure the agent is.
+- cb5c7e9: ChangeReview takes `staged`, such as the `changes` of an operator, and then follows it, keeps and undoes in it, and shows only while a change waits.
+- a896e11: With `savable`, people save a chart as a PNG or an SVG file from a menu above the plot. `fileName` names the file, and `chartPicture` gives an app the same picture to save or send itself. The code for it loads when a chart first uses it.
+- 230268b: Chart draws scatter charts with `kind="scatter"`. `bubble` names a field whose number sets the size of the points. An app without a scatter chart does not download the code that draws one.
+- 836198a: Chart draws waterfall charts with `kind="waterfall"`. `total` names a field that is true on a row that shows the total so far. An app without a waterfall chart does not download the code that draws one.
+- 9db8b7a: With `zoomable`, people look closer at part of a bar, line, area or scatter chart with the wheel and Control or Command, a pinch, the keys or the buttons. `range`, `defaultRange` and `onRangeChange` let an app hold the part that shows. The code for zooming loads when a chart first uses it.
+- 961b6da: Add Checklist, which shows the few tasks that set a person up in an app, how many are done and a way to start each one.
+- 017d27c: Add Coachmark, a small dot on a new part of the screen that opens a short card when a person presses it, and goes away once the card closes.
+- c4cbd1c: Combobox and the search in Select, ModelPicker and ScopeSwitcher find a name with letters left out, as CommandPalette does, and put an exact match or one at the start first. One or two letters still match only as written.
+- c53a96d: Conversation shows a Quote button beside text selected in a message when the app gives it `onQuote`, and passes the text as Markdown. `quotePrompt` puts it before a draft, and PromptEditor then keeps the caret at its place in the draft.
+- 05af38e: A thread in Comments takes a `target`, and `places` get it as well as the id of the thread. Threads beside a screen also follow what they are about while it is animated or a fold opens.
+- a6d73fe: Diagrams in Markdown and MCP apps in a frame follow a change of contrast.
+- ed492f3: DataGrid takes `columnResize` and `columnMove`. People drag the edge of a header to change the width of its column, drag the header to move it, or do both from the new Column options menu with the keyboard or by touch. `columnOrder` and `columnWidths` hold the result, each with a default and a callback, so an app can save them. Set `minWidth`, `resizable` or `movable` on a column to limit it.
+
+  `arrangeColumns` of `@culmen/core/engines/grid` now needs a `key` on each column.
+
+- ae4681e: DataGrid takes `exportFormats` and `toolbar`. With `exportFormats`, an Export button writes every row that passes the filters to a CSV or Excel file, also the rows that are not loaded yet, or only the rows of the selected range. `exportValue` on a column says what goes into the file, `exportName` names it, `exportLimit` sets the most rows, and `onExport` lets the app make the file itself. `toolbar` puts controls such as a FilterBar above the headers. `grid.exportTable` gives the same rows to `writeExport` without the component.
+- f444af8: DataGrid shows a gray bar in each cell of a row that is still loading.
+- 5ff3e2d: DataTable takes `columnResize` and `columnMove`. People drag the edge of a header to resize its column and the header itself to move it, or use the options button in the header, which also works by keyboard and touch. Keep the result with `columnOrder` and `columnWidths`, set a first `width` and a `minWidth` on a column, and set `resizable` or `movable` to false on one that must stay.
+- 9a01e7a: DataTable takes `exportFormats`. A button in the toolbar writes the rows to a CSV or Excel file, all of them or only the selected ones, as they are filtered, sorted, grouped and nested, with the columns that are shown. A manual table takes `exportRows` to read the rows of every page, `onExport` lets an app make the file itself, and a column takes `type` so that a day is exported without a time.
+- 42fd39d: DataTable fits a phone. Set `essential` on the columns that must stay, and when the table is narrower than `--culmen-data-table-breakpoint`, 40rem unless you set it, the other columns fold into a list of names and values under each row. A Sort by field sorts by the folded columns, and their totals get a row of their own.
+- d99bade: DatePicker and DateRangePicker open their calendar as a sheet from the bottom edge on a phone, with days large enough for a finger.
+- fffc7c0: Heatmap colors values on both sides of 0 on a two-sided scale: 0 is neutral, two colors mark below and above, and both sides use the same size of step.
+- 8c7ce72: Add JsonView, which shows a JSON value as a tree that opens one branch at a time, with a button that copies all of it. A large value opens at once, and values that JSON cannot hold show as they are.
+- 688f8b2: Markdown takes `headingIds`, which gives each heading an id made of that text and the words of the heading, so a link or a TableOfContents can point at it. Without it, headings have no ids, as before.
+- 996f3f3: MessageFeed takes `loadFailed`. It says that earlier messages did not load and offers to try again, and scrolling asks for nothing until then.
+- a120493: Meter takes `shape="arc"`, which draws a gauge with the value inside it. `--culmen-meter-size` and `--culmen-meter-thickness` set its size.
+- 738994f: In development, the console names the import when a component is on the page without its stylesheet or the design tokens, and says when it is outside an element with the class `culmen`. A production build holds none of this.
+- 07380e1: DataTable takes `getSubRows`, which puts rows under a row, to any depth. They open from the first cell, sort inside their parent, are selected with it, and a filter keeps the rows above a match. Set `--culmen-data-table-indent` to change how far each level moves in.
+- ce24585: PageHeader takes `start`, a control before the title, and `children`, a row for what must stay in reach, such as a search field and a view switch. Around an ActionGroup, its actions stay beside the title on a phone.
+- 49f8bcc: The title and description of Dialog, AlertDialog, Drawer and Popover take an id, data attributes and every other attribute of their element. So do the roots of Chart, CommandPalette, DataGrid, DataTable, PivotTable, Tour and Coachmark, the segments of TimeField, and the button of FileUpload.
+- acd8b7b: Progress takes `shape="ring"`, which draws a ring with the value inside it. `--culmen-progress-size` and `--culmen-progress-thickness` set its size.
+- 4b173d9: PromptEditor offers a choice of effort beside the model picker when the app gives it `efforts`, and passes the pick with each prompt as `effort`.
+- 2085567: PromptEditor offers prompt templates in its `/` list when the app gives it `templates`. Picking one selects its first `{{blank}}` and a status counts the blanks left. `promptBlanks` lists the blanks of a prompt.
+- bcdade6: Describe props and components in the published types, so an editor shows what a prop does and which values it takes.
+- 31ce380: Add ChangeHistory, which shows who changed what on one record, and when, grouped by day, week or month. It shows each value before and after, folds long text to the words that changed, never shows the value of a secret field, and can ask to put the earlier values back.
+- fcaf21f: Add ChatWidget, a chat that waits behind a round button in the bottom corner of every page. Its panel can grow, dock to the side of the page or shrink back to its button, and covers the screen on a phone. The button shows a count of unread messages and a short greeting.
+- 08a6456: Add DataImport, which takes the rows of a CSV, TSV or .xlsx file into the app. The person chooses the file and, when a spreadsheet has several, the sheet, matches its columns to your fields, fixes or skips wrong rows and sees what was imported. It sends the rows in batches, goes on after a failed one, and with the `list` of a JobTray it keeps going when the page changes.
+- 33758f2: Add `DateTimeField`, a date and a time under one label whose value is one UTC instant, shown in the time zone of the browser or in one you name.
+- 1205be3: Add FieldList, which repeats a group of fields. A person adds, removes and reorders the rows, from a menu or with Alt and an arrow key.
+- d89e866: Add Form, which draws an app's own form from a list of fields. It checks the answers, shows server errors and conflicts, saves on submit or on change, splits into steps with a review, and lets an agent fill it in. `controls` draws a field with any other component, and its parts fit in a Dialog or a Drawer.
+- 987a044: Add JobTray, a header button that counts the work an app does in the background and opens a list of it. `JobTray.List` shows the list in the page. It follows a list from `createJobList`, or jobs that a server runs, with cancel, try again, dismiss and the result of each job.
+- 80eb6f2: Add `PageHeader`, the top of a page with its title, which takes focus when the person arrives on the page.
+- 3a66e40: Add RecordList, a list of records that people search, filter, group, arrange, save as views and act on in bulk. It draws the DataTable or DataGrid that you give it, takes rows in memory or a source, and shows loading, failures and "Nothing matches".
+- b11c7a0: Add ReorderList, a list whose rows people put in their own order by dragging a handle, with Alt and an arrow key or from a menu. A row can hold anything, and a field in it keeps its text and the focus when the row moves. The app can refuse each move, and its details hold enough to undo it.
+
+  The menu button of a row in Sidebar, `Sidebar.ItemMenu`, takes `align`.
+
+- 77774e3: Add `Time`, a date in the person's language and time zone or how long ago it was, and `useFormat` for dates, numbers and lists in the language of `LocaleProvider`.
+- 09346eb: People can move the items of a Tree by dragging a row with a mouse or a pen, with Alt and an arrow key, or from a menu that opens on a right click, on Shift with F10 and when a finger holds a row. Give Tree `onItemsChange` to turn it on, with `items` or the new `defaultItems`. `accepts` says where an item may go, and the app can refuse each move, whose details hold enough to undo it.
+
+  Without `onItemsChange`, a Tree works as before. With it, Alt with the left or right arrow moves an item and no longer opens or closes a whole branch.
+
+- 132e938: Add `TreeSelect`, a field that chooses one item, or several with `multiple`, from a tree in a popup.
+- 0accfa8: Add Sankey, a flow diagram whose bands are as wide as the amount that moves from one stage to the next. It has the tooltip, the keys, the data table and the picture of Chart.
+- eabc059: Scheduler has an agenda, a list of the days ahead that is easy to read on a phone and with a screen reader. `agendaDays` sets how many days it lists, 7 unless it is set. The new view is in the toggle unless `views` leaves it out, and `onViewChange` can now give `"agenda"`.
+- 06331ff: Events of Scheduler and ResourceTimeline can repeat. `repeat` takes a rule such as `FREQ=WEEKLY;BYDAY=TU`, and each occurrence shows on its day at the same clock time, also when summer time starts or ends. Moving an occurrence asks whether to change only this one, this and later ones, or all of them, and `onEventsChange` is called once with the answer. Set `repeatable` to put RepeatField in the form of an event.
+
+  `onEventPress`, `editable` and `children` get the occurrence that was pressed, with an id of its own and the id of its event in `series`.
+
+- e176b23: `SidebarSections` moves a group with Alt and an arrow key on its handle, and says when the group cannot go further or the app refuses the move. A move builds on the one before it, also when the app stores that one late. `@culmen/core/engines/reorder-primitive` replaces `@culmen/core/engines/sidebar-primitive`.
+- 710f8d3: Add AccessList, which lists who can open something and with which role, invites people by email and shows the reason when a change is refused.
+- 54de3aa: Add CommentLayer, which marks the parts of a screen that have comments and lets a person pick any part to comment on.
+- 4be820b: Add CopyButton. A refused clipboard write now says Not copied on it, and on CodeBlock and MessageActions, instead of failing with an unhandled error.
+- 918cf85: Add LoadState, which shows the placeholder, failure, empty, no match, updating and out of date views of data that loads.
+- aba4831: Add PeriodPicker, a field for one month, quarter or year that a person types or picks from a grid. It submits `2026-12`, `2026-Q4` or `2026`.
+- 6dd3bfd: Add PhoneField, a field for a phone number from any country that a person types, pastes or lets the browser fill in. The app gets it as `+14155552671`. It needs `libphonenumber-js`, which the app installs and passes as `numbers`.
+- 45f0ccf: Add RepeatField, a field for how often something repeats, such as every second Tuesday until June. It says the rule in words and submits it as RRULE text. A rule it does not cover shows as Custom and stays as it is.
+- ce7320e: Add SignIn, the whole sign-in screen: email and password, a passkey, a one-time code and other accounts, with its steps, failures and waiting times.
+- 4591435: Add UndoDeadline, which says whether an action can still be undone and until when, and reports a press on Undo.
+- ed08223: UndoDeadline takes `items`, so one press undoes everything a request did. The line says how many can still be undone and how many were. `onUndo` and `onExtend` get the ids of those items before the details.
+- 8df91fa: Add Whiteboard: a board without edges for notes, text, shapes and frames, which people add, write, move, resize and undo by pointer, by key or from a menu.
+- 886ba43: Sources shows the `score` of a source in words after its site, such as 82% match. A source without one looks as before.
+- 881b3c6: Add TableOfContents, a list of links to the sections of a long page or panel. It marks the section the person is reading, the last one at the end of the page, and a pressed one at once. The links work without a script.
+- f2750c8: TextField takes `groups`, which shows a long number such as an IBAN or a card number with a space between groups. The value and the submitted form carry no spaces.
+- c753d92: Add Treemap, a box cut into one cell for each row with an area in proportion to its value. Rows can share a color by group, and it has the tooltip, the keys, the data table and the picture of Chart.
+- 8fb3f4a: `microphone` on VoiceInput and VoiceSession names the microphone to use. When it is not connected, the browser takes the default one.
+- 0d00ec2: Whiteboard has connectors: lines with corners, curved or straight, that join two objects and follow them. People draw them, join them to another object and write on them by pointer or by key.
+- 67ab926: Whiteboard copies, cuts, pastes and duplicates objects, also from one board to another, and turns pasted text into a note.
+- 67ab926: Whiteboard groups objects, so that people select, move, change and copy them together.
+- 631daa5: Whiteboard holds images. Given `uploadImage`, people choose, paste or drop them, and `resolveImage` says which addresses may load.
+- 85cfdd8: Whiteboard takes `kinds`: an app's own objects, such as a task card, each with a tool, a drawing and something that opens it.
+- 77887cb: Whiteboard has a pen: people draw by hand in the colors of the board and three thicknesses, and move, resize, copy and undo a drawing like any other object.
+- 1ad4f80: Whiteboard shows other people. `people` says where each one points and what they have selected, and `onPointerChange` tells the app where this person points.
+- a8b6be9: Whiteboard stays quick with thousands of objects in view: when more than 400 are, it paints them as one picture, and pressing, dragging and the keyboard work the same on it.
+- 57f60e6: Whiteboard keeps both edits when two people change different places of one text at the same time.
+
+### Patch Changes
+
+- 5ce21a7: A date in a RequestForm or an A2UI surface is a DatePicker, and a time alone in an A2UI surface is a TimeField. Each loads when it first shows.
+- 5d2727e: Form fields keep the `id` and `aria-describedby` that the app gives them, beside their own label, help text and error. `Field` takes the two in its new `control` prop.
+- 17ad7f1: CommandPalette runs the action a person chose from the model's answer when the app gives no `onResults`. Before, it did nothing.
+- 6c6e743: In a screen reader, the arrow keys of Chart work. The screen reader kept them for itself before.
+- 2a6f5dc: Charts work out their own scales and ticks instead of loading d3-scale, so an app with a chart is about 9 kB smaller. Every chart looks the same.
+- 90895e2: The tooltip of Chart stands at its mark on a page that reads from right to left, and no longer at the mirrored place.
+- aeaa1bd: Copy, cut and paste work in DataGrid and PivotTable in Firefox when a person reached the cell with the keyboard.
+- 5b31087: ImageCropper reports `data-shape="box"`, the value of its `shape`.
+- 49bfde9: Resetting a form takes the unread text and its message out of DatePicker and DateRangePicker, and goes back to the first date, also when the field has no name.
+- e099d59: Calendar, DatePicker and DateRangePicker follow the locale of LocaleProvider. A `locale` prop still wins.
+- 7c55b61: Dialog, AlertDialog and Drawer show the field that the focus wraps around to. A bottom Drawer opens at the start of its long text, and one with a handle draws a single focus ring.
+- fba1b70: Send in PromptInput is gray while there is nothing to send, as it is in PromptEditor. It carries `aria-disabled="true"` then, so copy the new markup if you use the CSS alone.
+- 04b4285: A link in ErrorSummary finds a FileUpload, and a TagsInput with or without tags, by its `name`.
+- 75e5405: VirtualList keeps the row a person reads in view when a filter leaves out other rows, and the next row when it leaves out that one.
+- 56608ba: VirtualList forgets the measured heights of rows that left the list, so a live log no longer slows down or takes more memory as old rows go.
+- 0181193: IconButton with `tooltip={false}` no longer loads the code of the tooltip.
+- 49cb596: A screen reader no longer reads a response in Conversation again for each new word when the page was slow to start.
+- 463ae91: ColorPicker in Firefox reports a color that is typed again after the app refused it, and corrects text that is no color each time.
+- 4c482b2: A required Checkbox, Switch, RadioGroup, SegmentedControl, Rating or NativeSelect no longer reads as invalid to a screen reader before a person has answered. The controls now carry `aria-invalid="false"` until `invalid` is set, so copy the new markup if you use the CSS alone.
+- ddd7936: While a group of `SidebarSections` is dragged, the other groups move aside to show where it will land.
+- 40d5988: Sidebar loads its drawer when it first becomes narrow, and its tooltips when one first shows, so an app that shows only the sidebar loads far less. While only icons show, `tooltip` names the entry through `aria-label`.
+- 3c14adb: SignaturePad keeps a stroke when a second finger leaves the screen.
+- 604fcdf: The tokens package carries the MIT license beside the font's own license, and the framework packages leave out files that only their tests use.
+- b132d1a: Tour shows its card in the middle of the screen when the target of a step is hidden.
+- 4542c06: TextArea and PromptInput keep what a person types over their first text before the page is ready.
+- aeaa1bd: Typing a letter on a choice cell of DataGrid in Safari's engine selects the option that starts with it.
+- Updated dependencies [4895822]
+- Updated dependencies [89f396c]
+- Updated dependencies [5ce21a7]
+- Updated dependencies [5d2727e]
+- Updated dependencies [ec4a23f]
+- Updated dependencies [9d8b4e5]
+- Updated dependencies [5639716]
+- Updated dependencies [0dbd930]
+- Updated dependencies [cb5c7e9]
+- Updated dependencies [6c6e743]
+- Updated dependencies [2a6f5dc]
+- Updated dependencies [c4cbd1c]
+- Updated dependencies [c53a96d]
+- Updated dependencies [aeaa1bd]
+- Updated dependencies [657a462]
+- Updated dependencies [857ce21]
+- Updated dependencies [3e483ab]
+- Updated dependencies [31ce380]
+- Updated dependencies [a896e11]
+- Updated dependencies [cd0a23f]
+- Updated dependencies [230268b]
+- Updated dependencies [836198a]
+- Updated dependencies [9db8b7a]
+- Updated dependencies [fcaf21f]
+- Updated dependencies [961b6da]
+- Updated dependencies [017d27c]
+- Updated dependencies [686fb08]
+- Updated dependencies [54de3aa]
+- Updated dependencies [05af38e]
+- Updated dependencies [4be820b]
+- Updated dependencies [08a6456]
+- Updated dependencies [33758f2]
+- Updated dependencies [55ffd85]
+- Updated dependencies [1205be3]
+- Updated dependencies [c7e65dd]
+- Updated dependencies [d89e866]
+- Updated dependencies [688f8b2]
+- Updated dependencies [5732e00]
+- Updated dependencies [987a044]
+- Updated dependencies [a0964d8]
+- Updated dependencies [8c7ce72]
+- Updated dependencies [918cf85]
+- Updated dependencies [8fb3f4a]
+- Updated dependencies [b744121]
+- Updated dependencies [80eb6f2]
+- Updated dependencies [aba4831]
+- Updated dependencies [9b146d6]
+- Updated dependencies [6dd3bfd]
+- Updated dependencies [3a66e40]
+- Updated dependencies [d2d70e4]
+- Updated dependencies [b11c7a0]
+- Updated dependencies [2cde2d0]
+- Updated dependencies [45f0ccf]
+- Updated dependencies [b8c83fe]
+- Updated dependencies [0accfa8]
+- Updated dependencies [eabc059]
+- Updated dependencies [0a18ea0]
+- Updated dependencies [40d5988]
+- Updated dependencies [909ad13]
+- Updated dependencies [886ba43]
+- Updated dependencies [881b3c6]
+- Updated dependencies [f2750c8]
+- Updated dependencies [77774e3]
+- Updated dependencies [dc29ed0]
+- Updated dependencies [09346eb]
+- Updated dependencies [132e938]
+- Updated dependencies [c753d92]
+- Updated dependencies [4591435]
+- Updated dependencies [ed08223]
+- Updated dependencies [a6d73fe]
+- Updated dependencies [a7a1d7e]
+- Updated dependencies [94a097b]
+- Updated dependencies [72c8693]
+- Updated dependencies [1f4b157]
+- Updated dependencies [857ce21]
+- Updated dependencies [31ce380]
+- Updated dependencies [a896e11]
+- Updated dependencies [230268b]
+- Updated dependencies [836198a]
+- Updated dependencies [9db8b7a]
+- Updated dependencies [fcaf21f]
+- Updated dependencies [54de3aa]
+- Updated dependencies [4be820b]
+- Updated dependencies [08a6456]
+- Updated dependencies [33758f2]
+- Updated dependencies [1205be3]
+- Updated dependencies [d89e866]
+- Updated dependencies [987a044]
+- Updated dependencies [8c7ce72]
+- Updated dependencies [918cf85]
+- Updated dependencies [80eb6f2]
+- Updated dependencies [aba4831]
+- Updated dependencies [6dd3bfd]
+- Updated dependencies [3a66e40]
+- Updated dependencies [b11c7a0]
+- Updated dependencies [45f0ccf]
+- Updated dependencies [0accfa8]
+- Updated dependencies [eabc059]
+- Updated dependencies [06331ff]
+- Updated dependencies [ce7320e]
+- Updated dependencies [886ba43]
+- Updated dependencies [881b3c6]
+- Updated dependencies [77774e3]
+- Updated dependencies [09346eb]
+- Updated dependencies [132e938]
+- Updated dependencies [c753d92]
+- Updated dependencies [4591435]
+- Updated dependencies [17bd172]
+- Updated dependencies [544f608]
+- Updated dependencies [ed492f3]
+- Updated dependencies [ae4681e]
+- Updated dependencies [f444af8]
+- Updated dependencies [5ff3e2d]
+- Updated dependencies [9a01e7a]
+- Updated dependencies [42fd39d]
+- Updated dependencies [d99bade]
+- Updated dependencies [49bfde9]
+- Updated dependencies [e099d59]
+- Updated dependencies [6adf1ca]
+- Updated dependencies [b6e412c]
+- Updated dependencies [7c55b61]
+- Updated dependencies [726e2af]
+- Updated dependencies [fba1b70]
+- Updated dependencies [04b4285]
+- Updated dependencies [bb13b04]
+- Updated dependencies [0a49999]
+- Updated dependencies [75e5405]
+- Updated dependencies [018f3d8]
+- Updated dependencies [dd27a6d]
+- Updated dependencies [56608ba]
+- Updated dependencies [6d627f6]
+- Updated dependencies [262b419]
+- Updated dependencies [fffc7c0]
+- Updated dependencies [60a5e24]
+- Updated dependencies [7e56a5f]
+- Updated dependencies [996f3f3]
+- Updated dependencies [a120493]
+- Updated dependencies [738994f]
+- Updated dependencies [d6b71fc]
+- Updated dependencies [07380e1]
+- Updated dependencies [ce24585]
+- Updated dependencies [acd8b7b]
+- Updated dependencies [4b173d9]
+- Updated dependencies [2085567]
+- Updated dependencies [591bf14]
+- Updated dependencies [4c482b2]
+- Updated dependencies [d812c29]
+- Updated dependencies [0e8cef0]
+- Updated dependencies [e176b23]
+- Updated dependencies [e6cbf09]
+- Updated dependencies [bcdade6]
+- Updated dependencies [a6d73fe]
+- Updated dependencies [75e137c]
+- Updated dependencies [d8015cf]
+- Updated dependencies [116d4e7]
+- Updated dependencies [32bdb52]
+- Updated dependencies [0d00ec2]
+- Updated dependencies [67ab926]
+- Updated dependencies [f08a4d8]
+- Updated dependencies [67ab926]
+- Updated dependencies [631daa5]
+- Updated dependencies [85cfdd8]
+- Updated dependencies [ee62929]
+- Updated dependencies [77887cb]
+- Updated dependencies [1ad4f80]
+- Updated dependencies [a8b6be9]
+- Updated dependencies [57f60e6]
+  - @culmen/core@0.7.0
+  - @culmen/css@0.7.0
+  - @culmen/icons@0.7.0
+
 ## 0.6.0
 
 ### Minor Changes
