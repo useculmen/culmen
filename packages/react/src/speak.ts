@@ -2,6 +2,7 @@ import {
   announce,
   announceChanges,
   announceContents,
+  muteLiveRegion,
   readableText,
   type RegionOptions,
   type SpeechOptions,
@@ -41,6 +42,7 @@ export function useNotice<E extends HTMLElement>(
   const region = useRef<E>(null);
   const textOf = useEffectEvent(text);
   const optionsOf = useEffectEvent(options);
+  useLayoutEffect(() => muteLiveRegion(region.current!), []);
   useEffect(() => {
     const element = region.current!;
     return announceContents(

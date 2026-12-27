@@ -1,7 +1,7 @@
 "use client";
 
 import { announceContents, loaderDelay, muteLiveRegion } from "@culmen/core";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { classes } from "../classes.ts";
 import { mergeRefs } from "../refs.ts";
 import type { SpinnerProps } from "./types.ts";
@@ -9,9 +9,9 @@ import type { SpinnerProps } from "./types.ts";
 export function Spinner({ size = "md", label, className, ref, ...rest }: SpinnerProps) {
   const root = useRef<HTMLSpanElement>(null);
   const attach = useMemo(() => mergeRefs(root, ref), [ref]);
+  useLayoutEffect(() => muteLiveRegion(root.current!), []);
   useEffect(() => {
     const element = root.current!;
-    muteLiveRegion(element);
     let withdraw: (() => void) | undefined;
     const timer = setTimeout(() => {
       if (element.closest("[aria-hidden='true'], [inert]")) return;
