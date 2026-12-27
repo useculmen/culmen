@@ -1,5 +1,146 @@
 # @culmen/core
 
+## 0.7.0
+
+### Minor Changes
+
+- 4895822: Add ActionGroup, a row of buttons from a list of actions. In a narrow place the main action stays and the rest folds into a More menu.
+- 89f396c: ActivityLog shows an UndoDeadline on each entry with `undo`, and reports a press to `onUndo` or `onExtend`. An entry with an `id` keeps its row and its focus when it changes.
+- cb5c7e9: ChangeReview takes `staged`, such as the `changes` of an operator, and then follows it, keeps and undoes in it, and shows only while a change waits.
+- c4cbd1c: Combobox and the search in Select, ModelPicker and ScopeSwitcher find a name with letters left out, as CommandPalette does, and put an exact match or one at the start first. One or two letters still match only as written.
+- c53a96d: Conversation shows a Quote button beside text selected in a message when the app gives it `onQuote`, and passes the text as Markdown. `quotePrompt` puts it before a draft, and PromptEditor then keeps the caret at its place in the draft.
+- 657a462: Add the AccessList spec as `@culmen/core/specs/access-list` and its logic as `@culmen/core/engines/access`, which reads pasted email addresses, checks an invitation, keeps the changes of each entry in order and lets an agent draft an invitation.
+- 857ce21: Add the AiLabel spec as `@culmen/core/specs/ai-label`, and its text.
+- 3e483ab: Add `browserStore`, which keeps a value in the browser's storage and in step between tabs.
+- 31ce380: Add the ChangeHistory spec as `@culmen/core/specs/change-history`, and `@culmen/core/engines/history` with the entries it shows. `restorePreview` tells which fields a restore puts back and which stay, and `changeText` writes one change as a sentence. An agent cannot press Restore.
+- a896e11: `@culmen/core/picture` turns a chart on the page into a PNG or an SVG with its title, legend, colors and font, in light or dark mode.
+- cd0a23f: Each category of a chart layout has a `row`, the place of its row in the data.
+- 230268b: Chart layouts gain the `scatter` kind, whose code `loadChartLayout` loads. `chartSpot` finds what is nearest to a point in a chart of any kind.
+- 836198a: Chart layouts gain the `waterfall` kind, whose code `loadChartLayout` loads, and Chart has text for its legend and its running total.
+- 9db8b7a: `@culmen/core/chart-zoom` works out which rows of a chart a range shows, zooms and moves that range, and follows the wheel, the pointer and the keys on a plot.
+- fcaf21f: Add the ChatWidget spec as `@culmen/core/specs/chat-widget`, its messages, and the Support chat block.
+- 961b6da: Add the Checklist spec as `@culmen/core/specs/checklist`, `checklistProgress`, which counts the tasks that are done, and `checklist.css`.
+- 017d27c: Add the Coachmark spec as `@culmen/core/specs/coachmark`, and `coachmark.css`.
+- 686fb08: Add `@culmen/core/engines/columns`, which moves and resizes the columns of a table, and `urlWidths`, which keeps their widths in the address.
+- 54de3aa: Add the CommentLayer spec as `@culmen/core/specs/comment-layer`, with `commentTarget` to name the parts of a screen people can comment on and `createCommentPlaces` to line Comments up with them.
+- 05af38e: A thread in Comments takes a `target`, and `places` get it as well as the id of the thread. Threads beside a screen also follow what they are about while it is animated or a fold opens.
+- 4be820b: Add the CopyButton spec as `@culmen/core/specs/copy-button` and its built-in text.
+- 08a6456: Add the DataImport spec as `@culmen/core/specs/data-import`. The import engine says why a file could not be read as `reading.code`, takes a skipped row from its rows, and has the texts of each step in both frameworks.
+- 33758f2: Add the DateTimeField spec as `@culmen/core/specs/date-time-field`, and `settleDateTime`, `shownDateTime` and `describeDateTimeProblem` in `@culmen/core/controls`, which turn a date and a time in a time zone into one UTC instant and say what is wrong with it.
+- 55ffd85: Add `@culmen/core/engines/export`, which writes the rows of a table to a CSV or Excel file page by page, and `@culmen/core/engines/zip`, which it uses. A DataTable column takes `exportValue` to say what goes into the file.
+- 1205be3: Add the FieldList spec as `@culmen/core/specs/field-list`, and its texts as `fieldListMessages`.
+- c7e65dd: Add `@culmen/core/engines/form`, the logic of a form without a framework: `defineFields` with the types of its values, `readFormData` for a server, `fieldText`, and a session that holds values, problems, saves, steps, list rows and conflicts, and offers the form to an agent. A field of RequestForm can now say in its own words what is wrong, with `problems`.
+- d89e866: Add the Form spec as `@culmen/core/specs/form`. The form engine finishes a save made on change when the form goes away, names the required answers that such a save waits for, and tells the app that nothing is unsaved as soon as `onSave` has the changes. In a conflict it saves an answer over theirs only once the person decides. A list field can name its rows with `rowLabel` and its button with `addLabel`.
+- 688f8b2: `parseMarkdown` and `createMarkdownStream` take `headingIds`, a text that starts the id of every heading.
+- 5732e00: Add `@culmen/core/engines/import`, the logic of a data import without a framework: it reads CSV and TSV files in slices, matches columns to fields, finds the problems in each row, never guesses an unclear date or number, and sends the rows in batches that are never sent again once the app took them. `separatorOf` is now exported.
+- 987a044: Add the JobTray spec as `@culmen/core/specs/job-tray`. A job list tells of endings that come close together once with `tell`, and marks a job that was asked to stop with `isCanceling`. An agent cannot press the buttons of the tray.
+- a0964d8: Add `@culmen/core/engines/jobs`, a list of the work that an app does in the background. It follows progress, cancels and retries, holds the page while a job would be lost, can keep ended jobs in the browser, and lets an agent read it.
+- 8c7ce72: Add `jsonTree`, `jsonRows`, `jsonSummary` and `writeJson`, which read and write a JSON value for JsonView, and the JsonView spec as `@culmen/core/specs/json-view`.
+- 918cf85: Add `loadView`, the LoadState spec as `@culmen/core/specs/load-state` and its built-in text.
+- 8fb3f4a: Add `watchMicrophones`, which gives the ids and names of the connected microphones and never asks for permission. The voice engines take a `microphone`.
+- b744121: `offerGrid` takes `filtersOf`, which gives the filters in effect for a view, and `changeView`, which applies a sort or a filter to a view. With `recordFilters` and `changeRecordView`, an agent reads and counts only the rows that the search of a RecordList leaves, gets the query with them, and starts at page 1 after a change.
+- 80eb6f2: Add `focusHeading`, which moves focus to the title of a page, and the PageHeader spec as `@culmen/core/specs/page-header`.
+- aba4831: Add the PeriodPicker spec as `@culmen/core/specs/period-picker` and its text.
+- 9b146d6: Add `readPeriod`, `periodOf`, `shiftPeriod`, `periodRange` and `isPeriod`, which read and step through months, quarters and years written as `2026-12`, `2026-Q4` and `2026`.
+- 6dd3bfd: Add the PhoneField spec as `@culmen/core/specs/phone-field` and its text. `@culmen/core/phone` reads, groups and shows a phone number with the `libphonenumber-js` build that the app loads.
+- 3a66e40: Add the RecordList spec as `@culmen/core/specs/record-list`.
+- d2d70e4: Add `@culmen/core/engines/records`, the logic of a list of records without a framework: views that people change, save and keep in the address, search and filters, actions that run on many rows in parts, and rows that load page by page from a source.
+- b11c7a0: Add the ReorderList spec as `@culmen/core/specs/reorder-list`, and its messages.
+- 2cde2d0: Add `@culmen/core/engines/reorder`, which moves items in a list or a tree. Each function returns the new items and a move that can be undone, and leaves the given items as they are.
+- 45f0ccf: Add the RepeatField spec as `@culmen/core/specs/repeat-field`, its text and the text of a rule in words.
+- b8c83fe: `@culmen/core/engines/time` reads, writes and describes how an event repeats. `readRepeat` takes RRULE text from RFC 5545, such as `FREQ=WEEKLY;INTERVAL=2;BYDAY=TU`, and returns nothing for a rule it does not cover, so a rule never changes its meaning. `writeRepeat` writes it back, `describeRepeat` puts it in words, `repeatDays` gives its days in a range, and `nextStarts` gives the next times it starts, across months, leap years and daylight saving.
+- 0accfa8: Add `sankeyLayout` and `sankeySpot` as `@culmen/core/sankey`, and the Sankey spec as `@culmen/core/specs/sankey`.
+- eabc059: `@culmen/core/engines/time` lays out an agenda: `agendaDates`, `layoutAgenda`, `shownAgenda`, `describeAgendaTime` and `formatAgendaDay`. `schedulerViews` and `SchedulerView` name the views of Scheduler, while `scheduleViews` keeps the three that ResourceTimeline has.
+- 0a18ea0: Events in `@culmen/core/engines/time` can repeat. `ScheduledEvent` takes `repeat`, `except`, `timeZone`, `series` and `occurrence`, and `occurrencesIn` gives the occurrences that show in a range, on the clock of the event across time zones and daylight saving. `moveEvent` and `changeEvents` take a change to one occurrence with a `scope` of `one`, `following` or `all`, and `repeatScopes` says which of these a change can mean. An `EventMoveRequest` can also set or stop the repeat.
+
+  `EventMove` gains `occurrence`, `scope` and `added`, and its `event` is always the id of a stored event. `landedEvent` now takes the shown events, the move and the time zone.
+
+- 909ad13: Add `@culmen/core/engines/sign-in`, which runs the steps of signing in with a password, a passkey, a one-time code or another account. It also has `getPasskey`, which asks the browser for a passkey with JSON in and out. The spec is `@culmen/core/specs/sign-in`.
+- 886ba43: `Source` takes `score`, from 0 to 1, for how well a source matches, and `sourceMatch` writes it as a percentage.
+- 881b3c6: Add `headingItems`, which reads the items for TableOfContents from the headings on a page, `watchHeadings`, which says which heading the person has reached, and the TableOfContents spec as `@culmen/core/specs/table-of-contents`.
+- f2750c8: The TextField spec describes `groups`. `@culmen/core/text-groups` groups a text and watches an input that shows one.
+- 77774e3: Add `formatDate`, `formatNumber` and `formatList`, and the Time spec as `@culmen/core/specs/time`.
+- dc29ed0: The specs of TerminalOutput and SegmentedBar say how to show a stack trace and the result of a test run.
+- 09346eb: Add `@culmen/core/engines/tree-move`, which moves the items of a Tree and says what happened, and the messages of Tree.
+- 132e938: Add the TreeSelect spec as `@culmen/core/specs/tree-select`, and `createTreeChoices` in `@culmen/core/controls`, which names what is chosen in a tree.
+- c753d92: Add `treemapLayout` and `treemapSpot` as `@culmen/core/treemap`, and the Treemap spec as `@culmen/core/specs/treemap`.
+- 4591435: Add the UndoDeadline spec as `@culmen/core/specs/undo-deadline`, and `undoTime`, `undoText`, `undoRefresh`, `canUndo` and `speakUndo`, which work out what it shows and says. Agents that operate a page do not see UndoDeadline.
+- ed08223: UndoDeadline can cover a request that did several things. `undoSum` works out from its `items` how many can still be undone, until when and with what result.
+- a6d73fe: Diagrams in Markdown and MCP apps in a frame follow a change of contrast.
+- a7a1d7e: Add the Whiteboard spec as `@culmen/core/specs/whiteboard`, and `@culmen/core/engines/whiteboard-primitive`: how a whiteboard pans, zooms, selects, moves, resizes and edits.
+- 94a097b: The import engine reads .xlsx files. `readFileTable` takes a CSV, TSV or .xlsx file and loads the code for spreadsheets only when it needs it. An import session names the visible sheets as `sheets`, reads another one with `setSheet`, keeps long numbers that a person agrees with through `keepNumbers`, and says how many hidden rows, columns and sheets there are. `openZip` checks the checksum, the place and the packing of each entry, refuses encrypted and zip64 files, and takes `maxUnpacked` and `maxEntries` for files that people upload. Without them it now refuses a file with more than 10,000 entries or 1 GB of unpacked data. `readXmlText` and `readStoredText` turn escaped text back.
+- ed492f3: DataGrid takes `columnResize` and `columnMove`. People drag the edge of a header to change the width of its column, drag the header to move it, or do both from the new Column options menu with the keyboard or by touch. `columnOrder` and `columnWidths` hold the result, each with a default and a callback, so an app can save them. Set `minWidth`, `resizable` or `movable` on a column to limit it.
+
+  `arrangeColumns` of `@culmen/core/engines/grid` now needs a `key` on each column.
+
+- ae4681e: DataGrid takes `exportFormats` and `toolbar`. With `exportFormats`, an Export button writes every row that passes the filters to a CSV or Excel file, also the rows that are not loaded yet, or only the rows of the selected range. `exportValue` on a column says what goes into the file, `exportName` names it, `exportLimit` sets the most rows, and `onExport` lets the app make the file itself. `toolbar` puts controls such as a FilterBar above the headers. `grid.exportTable` gives the same rows to `writeExport` without the component.
+- 5ff3e2d: DataTable takes `columnResize` and `columnMove`. People drag the edge of a header to resize its column and the header itself to move it, or use the options button in the header, which also works by keyboard and touch. Keep the result with `columnOrder` and `columnWidths`, set a first `width` and a `minWidth` on a column, and set `resizable` or `movable` to false on one that must stay.
+- 9a01e7a: DataTable takes `exportFormats`. A button in the toolbar writes the rows to a CSV or Excel file, all of them or only the selected ones, as they are filtered, sorted, grouped and nested, with the columns that are shown. A manual table takes `exportRows` to read the rows of every page, `onExport` lets an app make the file itself, and a column takes `type` so that a day is exported without a time.
+- 42fd39d: DataTable fits a phone. Set `essential` on the columns that must stay, and when the table is narrower than `--culmen-data-table-breakpoint`, 40rem unless you set it, the other columns fold into a list of names and values under each row. A Sort by field sorts by the folded columns, and their totals get a row of their own.
+- bb13b04: Add a set of error pages to `blocks`.
+- 6d627f6: `gridViewText` says a grid's filters, sorting and groups in words. Give it to an operator as the `text` of the view's state, and ChangeReview shows an agent's change of the view in those words.
+- fffc7c0: Heatmap colors values on both sides of 0 on a two-sided scale: 0 is neutral, two colors mark below and above, and both sides use the same size of step.
+- 996f3f3: MessageFeed takes `loadFailed`. It says that earlier messages did not load and offers to try again, and scrolling asks for nothing until then.
+- a120493: Meter takes `shape="arc"`, which draws a gauge with the value inside it. `--culmen-meter-size` and `--culmen-meter-thickness` set its size.
+- 738994f: In development, the console names the import when a component is on the page without its stylesheet or the design tokens, and says when it is outside an element with the class `culmen`. A production build holds none of this.
+- d6b71fc: Add a monitoring dashboard to `blocks`.
+- 07380e1: DataTable takes `getSubRows`, which puts rows under a row, to any depth. They open from the first cell, sort inside their parent, are selected with it, and a filter keeps the rows above a match. Set `--culmen-data-table-indent` to change how far each level moves in.
+- ce24585: PageHeader takes `start`, a control before the title, and `children`, a row for what must stay in reach, such as a search field and a view switch. Around an ActionGroup, its actions stay beside the title on a phone.
+- acd8b7b: Progress takes `shape="ring"`, which draws a ring with the value inside it. `--culmen-progress-size` and `--culmen-progress-thickness` set its size.
+- 4b173d9: PromptEditor offers a choice of effort beside the model picker when the app gives it `efforts`, and passes the pick with each prompt as `effort`.
+- 2085567: PromptEditor offers prompt templates in its `/` list when the app gives it `templates`. Picking one selects its first `{{blank}}` and a status counts the blanks left. `promptBlanks` lists the blanks of a prompt.
+- d812c29: The MCP search finds a component by the other names people use for it, such as modal for Dialog.
+- e176b23: `SidebarSections` moves a group with Alt and an arrow key on its handle, and says when the group cannot go further or the app refuses the move. A move builds on the one before it, also when the app stores that one late. `@culmen/core/engines/reorder-primitive` replaces `@culmen/core/engines/sidebar-primitive`.
+- e6cbf09: Every spec says in `since` which version its component arrived in. The docs, `search_components` and the outline of `get_component` show it, so an agent does not offer an app a component that its version lacks.
+- bcdade6: Add `other`, `notInside` and `since` to component specs, and `propText`, which gives the sentence for a prop.
+- 32bdb52: An agent can work on a Whiteboard. `offerWhiteboard` makes the actions that read, add, change and remove objects, for `operator.offer`, and a person keeps or undoes each change in ChangeReview. `agentsOnBoard` returns the agents whose changes wait, for the `people` of Whiteboard. The new block "Whiteboard with an agent" shows both.
+- 0d00ec2: Whiteboard has connectors: lines with corners, curved or straight, that join two objects and follow them. People draw them, join them to another object and write on them by pointer or by key.
+- 67ab926: Whiteboard copies, cuts, pastes and duplicates objects, also from one board to another, and turns pasted text into a note.
+- f08a4d8: Add `@culmen/core/engines/whiteboard`: what a whiteboard holds, edits to it as changes that people can send to each other, and an undo that keeps what others did since.
+- 67ab926: Whiteboard groups objects, so that people select, move, change and copy them together.
+- 631daa5: Whiteboard holds images. Given `uploadImage`, people choose, paste or drop them, and `resolveImage` says which addresses may load.
+- 85cfdd8: Whiteboard takes `kinds`: an app's own objects, such as a task card, each with a tool, a drawing and something that opens it.
+- ee62929: `whiteboardOutline` lists the objects of a Whiteboard for a Tree, with frames as branches.
+- 77887cb: Whiteboard has a pen: people draw by hand in the colors of the board and three thicknesses, and move, resize, copy and undo a drawing like any other object.
+- 1ad4f80: Whiteboard shows other people. `people` says where each one points and what they have selected, and `onPointerChange` tells the app where this person points.
+- a8b6be9: Whiteboard stays quick with thousands of objects in view: when more than 400 are, it paints them as one picture, and pressing, dragging and the keyboard work the same on it.
+- 57f60e6: Whiteboard keeps both edits when two people change different places of one text at the same time.
+
+### Patch Changes
+
+- 5ce21a7: A date in a RequestForm or an A2UI surface is a DatePicker, and a time alone in an A2UI surface is a TimeField. Each loads when it first shows.
+- 5d2727e: Form fields keep the `id` and `aria-describedby` that the app gives them, beside their own label, help text and error. `Field` takes the two in its new `control` prop.
+- ec4a23f: The Allow of a high-risk ApprovalRequest is an outlined danger button until the first press, and filled while it asks for the second.
+- 5639716: The blocks list SegmentedControl where a person switches the view, and the FilterBar spec sends that job to it.
+- 6c6e743: In a screen reader, the arrow keys of Chart work. The screen reader kept them for itself before.
+- 2a6f5dc: Charts work out their own scales and ticks instead of loading d3-scale, so an app with a chart is about 9 kB smaller. Every chart looks the same.
+- aeaa1bd: Copy, cut and paste work in DataGrid and PivotTable in Firefox when a person reached the cell with the keyboard.
+- 40d5988: The Sidebar spec says when the drawer and the tooltips load.
+- 72c8693: Expanding repeating events in a time zone is about four times faster.
+- 544f608: The current link of a LinkList is tinted blue like every other selected row, and `--culmen-link-list-current-fg` sets the color of its text.
+- f444af8: DataGrid shows a gray bar in each cell of a row that is still loading.
+- d99bade: DatePicker and DateRangePicker open their calendar as a sheet from the bottom edge on a phone, with days large enough for a finger.
+- 49bfde9: Resetting a form takes the unread text and its message out of DatePicker and DateRangePicker, and goes back to the first date, also when the field has no name.
+- e099d59: Calendar, DatePicker and DateRangePicker follow the locale of LocaleProvider. A `locale` prop still wins.
+- b6e412c: The docs of Pagination list what it takes, the docs of AlertDialog say how its buttons work, and a page whose component has no look props says where its other props are.
+- 7c55b61: Dialog, AlertDialog and Drawer show the field that the focus wraps around to. A bottom Drawer opens at the start of its long text, and one with a handle draws a single focus ring.
+- 726e2af: The checklists in a DocumentEditor have the look of Checkbox.
+- fba1b70: Send in PromptInput is gray while there is nothing to send, as it is in PromptEditor. It carries `aria-disabled="true"` then, so copy the new markup if you use the CSS alone.
+- 04b4285: A link in ErrorSummary finds a FileUpload, and a TagsInput with or without tags, by its `name`.
+- 0a49999: A voice recording that ends right after it starts gives its result within half a second in Firefox.
+- 75e5405: VirtualList keeps the row a person reads in view when a filter leaves out other rows, and the next row when it leaves out that one.
+- 018f3d8: Gantt and ResourceTimeline in Solid keep the keyboard focus in Safari's engine when a redraw moves the row or event that holds it.
+- 56608ba: VirtualList forgets the measured heights of rows that left the list, so a live log no longer slows down or takes more memory as old rows go.
+- 262b419: Two calls of `connectRows` on one worker no longer take each other's answers.
+- 60a5e24: Replacing a whole long list in a live region no longer compares every old item with every new one.
+- 591bf14: When an app refuses a choice in NativeSelect, PromptInput or the page size of DataTable, Safari's engine reports the same choice again the next time.
+- 4c482b2: A required Checkbox, Switch, RadioGroup, SegmentedControl, Rating or NativeSelect no longer reads as invalid to a screen reader before a person has answered. The controls now carry `aria-invalid="false"` until `invalid` is set, so copy the new markup if you use the CSS alone.
+- 0e8cef0: A voice recording that ends right after it starts no longer waits forever in Firefox.
+- 75e137c: Toggles in a row have the border of the other controls, and a pressed one has a blue edge. The ToggleGroup spec sends a switch between views to SegmentedControl.
+- d8015cf: ToolCall and ToolCallGroup show a call that waits for a person in the warning color and as "Waiting for you", as AgentStatus does.
+- 116d4e7: A browser agent that calls a tool which the app has since replaced gets an error, and the new tool does not run in its place.
+- @culmen/icons@0.7.0
+
 ## 0.6.0
 
 ### Minor Changes

@@ -1,5 +1,17 @@
 # @culmen/tokens
 
+## 0.7.0
+
+### Minor Changes
+
+- a6d73fe: A `.culmen` root shows high contrast colors, in light and dark mode, when the device asks for more contrast. Text reaches 7:1 on every background and lines reach 3:1. Set `data-contrast="more"` on the root to always use them or `data-contrast="standard"` to never do so. An app that overrides a color by hand sets its high contrast value too. `defineTheme` works both out. An app that loads `tokens.css` alone adds `@culmen/tokens/contrast.css`. The filled part of Slider, RangeSlider, Rating and AudioClip takes `--culmen-color-accent-filled`, which is the text color in high contrast. An invalid slider takes `--culmen-color-danger-filled`.
+
+### Patch Changes
+
+- a7304c8: Safari's engine downloads the small Mona Sans file for text of normal width, and not the larger one for other widths.
+- f031f04: Numbers in tables, charts, calendars and prices have zeros without a slash and keep tabular figures. The font tokens name Culmen Zero, a zero-only font made from Mona Sans, before Mona Sans.
+- 604fcdf: The tokens package carries the MIT license beside the font's own license, and the framework packages leave out files that only their tests use.
+
 ## 0.6.0
 
 ### Minor Changes
