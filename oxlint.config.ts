@@ -29,6 +29,10 @@ export default defineConfig({
       },
     },
     {
+      files: ["apps/team-whiteboard/src/sync/tabs.ts"],
+      rules: { "unicorn/require-post-message-target-origin": "off" },
+    },
+    {
       files: ["packages/react/src/file-viewer/pdf.tsx"],
       plugins: ["react"],
       rules: { "react/iframe-missing-sandbox": "off" },
