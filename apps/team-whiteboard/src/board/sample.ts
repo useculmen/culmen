@@ -1,0 +1,127 @@
+import type { WhiteboardItem } from "@culmen/core/engines/whiteboard";
+import * as Y from "yjs";
+import { openBoard } from "../sync/board-doc.ts";
+
+const objects: readonly WhiteboardItem[] = [
+  {
+    id: "heard",
+    kind: "frame",
+    order: "a0",
+    x: 0,
+    y: 0,
+    width: 440,
+    height: 472,
+    text: "What new customers say",
+  },
+  {
+    id: "invite",
+    kind: "note",
+    order: "a0",
+    parent: "heard",
+    x: 24,
+    y: 32,
+    width: 184,
+    height: 184,
+    text: "I did not know that I could invite my team",
+    color: "yellow",
+  },
+  {
+    id: "import",
+    kind: "note",
+    order: "a1",
+    parent: "heard",
+    x: 232,
+    y: 32,
+    width: 184,
+    height: 184,
+    text: "The import worked on the first try",
+    color: "green",
+  },
+  {
+    id: "empty",
+    kind: "note",
+    order: "a2",
+    parent: "heard",
+    x: 24,
+    y: 240,
+    width: 184,
+    height: 184,
+    text: "The first screen was empty, so I left",
+    color: "yellow",
+  },
+  {
+    id: "flow",
+    kind: "frame",
+    order: "a1",
+    x: 504,
+    y: 0,
+    width: 424,
+    height: 472,
+    text: "The first day",
+  },
+  {
+    id: "sign-up",
+    kind: "shape",
+    form: "rectangle",
+    order: "a0",
+    parent: "flow",
+    x: 536,
+    y: 40,
+    width: 160,
+    height: 80,
+    text: "Sign up",
+    color: "blue",
+  },
+  {
+    id: "has-data",
+    kind: "shape",
+    form: "diamond",
+    order: "a1",
+    parent: "flow",
+    x: 536,
+    y: 184,
+    width: 160,
+    height: 144,
+    text: "Has data?",
+    color: "orange",
+  },
+  {
+    id: "sample",
+    kind: "shape",
+    form: "rectangle",
+    order: "a2",
+    parent: "flow",
+    x: 744,
+    y: 216,
+    width: 160,
+    height: 80,
+    text: "Show a sample",
+    color: "teal",
+  },
+  {
+    id: "to-question",
+    kind: "connector",
+    order: "a3",
+    parent: "flow",
+    from: { object: "sign-up", x: 0.5, y: 1 },
+    to: { object: "has-data", x: 0.5, y: 0 },
+  },
+  {
+    id: "to-sample",
+    kind: "connector",
+    order: "a4",
+    parent: "flow",
+    from: { object: "has-data", x: 1, y: 0.5 },
+    to: { object: "sample", x: 0, y: 0.5 },
+    text: "No",
+  },
+];
+
+export const sampleUpdate = () => {
+  const doc = new Y.Doc();
+  doc.clientID = 1;
+  openBoard(doc).write({
+    objects: objects.map((after) => ({ type: "added", id: after.id, after })),
+  });
+  return Y.encodeStateAsUpdate(doc);
+};

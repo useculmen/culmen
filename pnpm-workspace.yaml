@@ -84,6 +84,8 @@ catalog:
   "vitest": 5.1.2
   "wrangler": 4.176.0
   "zod": 4.6.7
+  "y-protocols": 1.0.7
+  "yjs": 13.6.33
 catalogs:
   peers:
     "@solidjs/web": "^2.0.0"
