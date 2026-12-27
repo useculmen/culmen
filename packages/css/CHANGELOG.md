@@ -1,5 +1,95 @@
 # @culmen/css
 
+## 0.7.0
+
+### Minor Changes
+
+- 4895822: Add ActionGroup, a row of buttons from a list of actions. In a narrow place the main action stays and the rest folds into a More menu.
+- 89f396c: ActivityLog shows an UndoDeadline on each entry with `undo`, and reports a press to `onUndo` or `onExtend`. An entry with an `id` keeps its row and its focus when it changes.
+- c53a96d: Conversation shows a Quote button beside text selected in a message when the app gives it `onQuote`, and passes the text as Markdown. `quotePrompt` puts it before a draft, and PromptEditor then keeps the caret at its place in the draft.
+- 961b6da: Add the Checklist spec as `@culmen/core/specs/checklist`, `checklistProgress`, which counts the tasks that are done, and `checklist.css`.
+- 017d27c: Add the Coachmark spec as `@culmen/core/specs/coachmark`, and `coachmark.css`.
+- 1f4b157: Add `access-list.css`.
+- 857ce21: Add `ai-label.css`, which styles a label for content that AI wrote, edited or made.
+- 31ce380: Add `change-history.css` for the changes of one record, with the values before and after.
+- a896e11: Style the menu that saves a chart.
+- 230268b: Style the points of a scatter chart.
+- 836198a: Style a waterfall chart, with filled increases and outlined decreases.
+- 9db8b7a: Style the zoom controls of a chart.
+- fcaf21f: Add `chat-widget.css`. Toasts in the same bottom corner stay clear of a chat widget.
+- 54de3aa: Add `comment-layer.css`, the pins and outlines of the parts of a screen that have comments.
+- 4be820b: Add `copy-button.css`.
+- 08a6456: Add `data-import.css` for the steps of an import.
+- 33758f2: Add the DateTimeField stylesheet as `@culmen/css/date-time-field.css`.
+- 1205be3: Add `field-list.css`.
+- d89e866: Add `form.css` for Form, with the stylesheets of the controls it draws.
+- 987a044: Add `job-tray.css` for the button and the list of background work.
+- 8c7ce72: Add `json-view.css`.
+- 918cf85: Add `load-state.css`.
+- 80eb6f2: Add the PageHeader stylesheet as `@culmen/css/page-header.css`.
+- aba4831: Add `period-picker.css`. The field looks like DatePicker and uses its CSS variables.
+- 6dd3bfd: Add `phone-field.css`. The field looks like InputGroup and uses its CSS variables.
+- 3a66e40: Add `record-list.css`, which also loads the styles of the search field, filters, saved views and notices of a RecordList. Load `data-table.css` or `data-grid.css` beside it.
+- b11c7a0: Add `reorder-list.css`.
+- 45f0ccf: Add `repeat-field.css`. The controls inside use the styles and variables of their own components.
+- 0accfa8: Style Sankey. `--culmen-sankey-flow` and `--culmen-sankey-node` set its colors.
+- eabc059: `scheduler.css` styles the agenda of Scheduler, with its days, headings and empty lines.
+- 06331ff: `scheduler.css` styles the mark of an event that repeats and the question which occurrences a change means. It imports `repeat-field.css` for the form.
+- ce7320e: Add `sign-in.css`.
+- 886ba43: `sources.css` styles the score of a source.
+- 881b3c6: Add `table-of-contents.css`.
+- 77774e3: Add the Time stylesheet as `@culmen/css/time.css`.
+- 09346eb: `tree.css` loads the styles of Menu for the menu of moves, and keeps the text of a row from being selected while its item can move. It also shows where a dragged item lands.
+- 132e938: Add the TreeSelect stylesheet as `@culmen/css/tree-select.css`.
+- c753d92: Style Treemap, with colors that keep the names of its cells readable and an outline for each cell in forced colors.
+- 4591435: Add `undo-deadline.css`, for an Undo button with the time that is left.
+- 17bd172: Add `whiteboard.css`: the look of a whiteboard with its notes, text, shapes and frames.
+- ed492f3: DataGrid takes `columnResize` and `columnMove`. People drag the edge of a header to change the width of its column, drag the header to move it, or do both from the new Column options menu with the keyboard or by touch. `columnOrder` and `columnWidths` hold the result, each with a default and a callback, so an app can save them. Set `minWidth`, `resizable` or `movable` on a column to limit it.
+
+  `arrangeColumns` of `@culmen/core/engines/grid` now needs a `key` on each column.
+
+- ae4681e: DataGrid takes `exportFormats` and `toolbar`. With `exportFormats`, an Export button writes every row that passes the filters to a CSV or Excel file, also the rows that are not loaded yet, or only the rows of the selected range. `exportValue` on a column says what goes into the file, `exportName` names it, `exportLimit` sets the most rows, and `onExport` lets the app make the file itself. `toolbar` puts controls such as a FilterBar above the headers. `grid.exportTable` gives the same rows to `writeExport` without the component.
+- f444af8: DataGrid shows a gray bar in each cell of a row that is still loading.
+- 5ff3e2d: DataTable takes `columnResize` and `columnMove`. People drag the edge of a header to resize its column and the header itself to move it, or use the options button in the header, which also works by keyboard and touch. Keep the result with `columnOrder` and `columnWidths`, set a first `width` and a `minWidth` on a column, and set `resizable` or `movable` to false on one that must stay.
+- 9a01e7a: DataTable takes `exportFormats`. A button in the toolbar writes the rows to a CSV or Excel file, all of them or only the selected ones, as they are filtered, sorted, grouped and nested, with the columns that are shown. A manual table takes `exportRows` to read the rows of every page, `onExport` lets an app make the file itself, and a column takes `type` so that a day is exported without a time.
+- 42fd39d: DataTable fits a phone. Set `essential` on the columns that must stay, and when the table is narrower than `--culmen-data-table-breakpoint`, 40rem unless you set it, the other columns fold into a list of names and values under each row. A Sort by field sorts by the folded columns, and their totals get a row of their own.
+- fffc7c0: Heatmap colors values on both sides of 0 on a two-sided scale: 0 is neutral, two colors mark below and above, and both sides use the same size of step.
+- 996f3f3: MessageFeed takes `loadFailed`. It says that earlier messages did not load and offers to try again, and scrolling asks for nothing until then.
+- a120493: Meter takes `shape="arc"`, which draws a gauge with the value inside it. `--culmen-meter-size` and `--culmen-meter-thickness` set its size.
+- 07380e1: DataTable takes `getSubRows`, which puts rows under a row, to any depth. They open from the first cell, sort inside their parent, are selected with it, and a filter keeps the rows above a match. Set `--culmen-data-table-indent` to change how far each level moves in.
+- ce24585: PageHeader takes `start`, a control before the title, and `children`, a row for what must stay in reach, such as a search field and a view switch. Around an ActionGroup, its actions stay beside the title on a phone.
+- acd8b7b: Progress takes `shape="ring"`, which draws a ring with the value inside it. `--culmen-progress-size` and `--culmen-progress-thickness` set its size.
+- 2085567: PromptEditor offers prompt templates in its `/` list when the app gives it `templates`. Picking one selects its first `{{blank}}` and a status counts the blanks left. `promptBlanks` lists the blanks of a prompt.
+- a6d73fe: A `.culmen` root shows high contrast colors, in light and dark mode, when the device asks for more contrast. Text reaches 7:1 on every background and lines reach 3:1. Set `data-contrast="more"` on the root to always use them or `data-contrast="standard"` to never do so. An app that overrides a color by hand sets its high contrast value too. `defineTheme` works both out. An app that loads `tokens.css` alone adds `@culmen/tokens/contrast.css`. The filled part of Slider, RangeSlider, Rating and AudioClip takes `--culmen-color-accent-filled`, which is the text color in high contrast. An invalid slider takes `--culmen-color-danger-filled`.
+- 0d00ec2: Whiteboard has connectors: lines with corners, curved or straight, that join two objects and follow them. People draw them, join them to another object and write on them by pointer or by key.
+- 631daa5: Whiteboard holds images. Given `uploadImage`, people choose, paste or drop them, and `resolveImage` says which addresses may load.
+- 85cfdd8: Whiteboard takes `kinds`: an app's own objects, such as a task card, each with a tool, a drawing and something that opens it.
+- 77887cb: Whiteboard has a pen: people draw by hand in the colors of the board and three thicknesses, and move, resize, copy and undo a drawing like any other object.
+- 1ad4f80: Whiteboard shows other people. `people` says where each one points and what they have selected, and `onPointerChange` tells the app where this person points.
+- a8b6be9: Whiteboard stays quick with thousands of objects in view: when more than 400 are, it paints them as one picture, and pressing, dragging and the keyboard work the same on it.
+
+### Patch Changes
+
+- 5ce21a7: A date in a RequestForm or an A2UI surface is a DatePicker, and a time alone in an A2UI surface is a TimeField. Each loads when it first shows.
+- ec4a23f: The Allow of a high-risk ApprovalRequest is an outlined danger button until the first press, and filled while it asks for the second.
+- 9d8b4e5: ArtifactPanel draws one line under its views in place of two.
+- 0dbd930: Button and ButtonLink keep their padding in a row that is too narrow, so let such a row wrap.
+- 544f608: The current link of a LinkList is tinted blue like every other selected row, and `--culmen-link-list-current-fg` sets the color of its text.
+- d99bade: DatePicker and DateRangePicker open their calendar as a sheet from the bottom edge on a phone, with days large enough for a finger.
+- 6adf1ca: Dialog and AlertDialog have the large corners that Card, Alert and Toast have.
+- 7c55b61: Dialog, AlertDialog and Drawer show the field that the focus wraps around to. A bottom Drawer opens at the start of its long text, and one with a handle draws a single focus ring.
+- 726e2af: The checklists in a DocumentEditor have the look of Checkbox.
+- fba1b70: Send in PromptInput is gray while there is nothing to send, as it is in PromptEditor. It carries `aria-disabled="true"` then, so copy the new markup if you use the CSS alone.
+- dd27a6d: A pressed Toggle, a selected table row and the progress of a Gantt task can be read in high contrast mode.
+- 7e56a5f: The label of a question or a group of controls fits the screen in Safari's engine after a phone turns from landscape to portrait.
+- 75e137c: Toggles in a row have the border of the other controls, and a pressed one has a blue edge. The ToggleGroup spec sends a switch between views to SegmentedControl.
+- d8015cf: ToolCall and ToolCallGroup show a call that waits for a person in the warning color and as "Waiting for you", as AgentStatus does.
+- Updated dependencies [a7304c8]
+- Updated dependencies [f031f04]
+- Updated dependencies [604fcdf]
+- Updated dependencies [a6d73fe]
+  - @culmen/tokens@0.7.0
+
 ## 0.6.0
 
 ### Minor Changes
