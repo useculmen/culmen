@@ -1,6 +1,12 @@
 "use client";
 
-import { announceMessages, conversationMessages, followScroll, scrollToEnd } from "@culmen/core";
+import {
+  announceMessages,
+  conversationMessages,
+  followScroll,
+  muteLiveRegion,
+  scrollToEnd,
+} from "@culmen/core";
 import { arrowDownIcon } from "@culmen/icons";
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { classes } from "../classes.ts";
@@ -43,6 +49,7 @@ export function Conversation({
       setAway(false);
     };
   }, []);
+  useLayoutEffect(() => muteLiveRegion(viewport.current!), []);
   useEffect(() => announceMessages(content.current!, translate as typeof words.t, localeNow), []);
   useEffect(() => {
     if (!isQuotable) return;

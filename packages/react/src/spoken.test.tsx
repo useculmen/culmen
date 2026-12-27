@@ -8,7 +8,7 @@ import {
   type LiveViewStatus,
   type ToolCallStatus,
 } from "@culmen/core";
-import type { ReactNode } from "react";
+import { useLayoutEffect, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -68,6 +68,31 @@ const hear = async (change: () => unknown) => {
     .history()
     .map(({ text, priority }) => `${priority}: ${text}`);
 };
+
+test("a live region is off before the browser first draws it", () => {
+  const regions: (string | null)[] = [];
+  const Page = () => {
+    useLayoutEffect(() => {
+      for (const region of document.querySelectorAll(
+        "[role='log'], [role='status']:not([data-culmen-announcer])",
+      ))
+        regions.push(region.getAttribute("aria-live"));
+    }, []);
+    return (
+      <>
+        <Conversation aria-label="Chat">
+          <Message author="Agent" streaming>
+            One
+          </Message>
+        </Conversation>
+        <Spinner label="Loading" />
+        <FileViewer name="lease.docx" />
+      </>
+    );
+  };
+  show(undefined, () => <Page />);
+  expect(regions).toEqual(["off", "off", "off"]);
+});
 
 test("a tool reports only trouble, and every step at the level full", async () => {
   const set = show<"preparing" | "running" | "done" | "failed">("preparing", (status) => (
