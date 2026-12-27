@@ -4,4 +4,4 @@
 "@culmen/react": patch
 ---
 
-In a screen reader, the arrow and zoom keys of Chart, Treemap and Sankey work. The screen reader kept them for itself before.
+In a screen reader, the arrow keys of Chart work. The screen reader kept them for itself before.
