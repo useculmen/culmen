@@ -35,6 +35,7 @@ export * from "./permission-rules.ts";
 export * from "./undo-deadline.ts";
 export * from "./handoff.ts";
 export * from "./run-tree.ts";
+export * from "./org-chart.ts";
 export { holdTreeKeys, isTreeMoveKey } from "./tree-keys.ts";
 export * from "./usage-budget.ts";
 export * from "./alert.ts";

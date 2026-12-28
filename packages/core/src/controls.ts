@@ -21,6 +21,7 @@ export { watchClipboard } from "./focused-clipboard.ts";
 export { enterChatPanel, leaveChatPanel, watchChatPanel } from "./chat-panel.ts";
 export * from "./date-time-field.ts";
 export * from "./tree-select.ts";
+export { createOrgChartView } from "./org-chart-view.ts";
 export { rowResult, rowStep, rowTarget, type RowRequest } from "./field-list.ts";
 export {
   enteredBefore,
