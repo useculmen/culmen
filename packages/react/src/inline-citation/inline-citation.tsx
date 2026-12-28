@@ -17,11 +17,14 @@ const reveal = (event: MouseEvent, href: string) => {
   focusable.scrollIntoView({ block: "nearest" });
 };
 
-export function InlineCitation({ source, className, ...rest }: InlineCitationProps) {
+export function InlineCitation({ source, className, onClick, ...rest }: InlineCitationProps) {
   const link = {
     ...rest,
     className: classes("culmen-citation", className),
-    onClick: (event: MouseEvent) => reveal(event, rest.href),
+    onClick: (event: MouseEvent<HTMLAnchorElement>) => {
+      onClick?.(event);
+      if (!event.defaultPrevented) reveal(event, rest.href);
+    },
   };
   if (!source) return <a {...link} />;
   return (

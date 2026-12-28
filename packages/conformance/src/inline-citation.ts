@@ -10,6 +10,7 @@ export interface InlineCitationContract {
   "aria-label": string;
   children: string;
   class?: string;
+  onClick?: (event: { preventDefault: () => void }) => void;
 }
 
 export type Render = (props: InlineCitationContract, container: HTMLElement) => () => void;
@@ -102,6 +103,13 @@ export function describeInlineCitation(render: Render, { scripted = true } = {})
       await userEvent.click(root);
       expect(list.open).toBe(true);
       expect(document.activeElement).toBe(list.querySelector("#cite-target a"));
+    });
+
+    test("leaves the list alone when the app opens the source itself", async () => {
+      const { root, list } = mount({ onClick: (event) => event.preventDefault() });
+      await userEvent.click(root);
+      expect(list.open).toBe(false);
+      expect(document.activeElement).toBe(root);
     });
   });
 

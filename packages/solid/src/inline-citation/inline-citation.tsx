@@ -1,11 +1,12 @@
 import { omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { sourceLink, type Source } from "@culmen/core";
+import { callHandler } from "../change.ts";
 import { HoverCard, type HoverCardTriggerProps } from "../hover-card/hover-card.tsx";
 
 export interface InlineCitationProps extends Omit<
   JSX.AnchorHTMLAttributes<HTMLAnchorElement>,
-  "href" | "onClick"
+  "href"
 > {
   href: `#${string}`;
   "aria-label": string;
@@ -25,8 +26,11 @@ const reveal = (event: MouseEvent, href: string) => {
 };
 
 export function InlineCitation(props: InlineCitationProps) {
-  const rest = omit(props, "class", "children", "source");
-  const onClick = (event: MouseEvent) => reveal(event, props.href);
+  const rest = omit(props, "class", "children", "source", "onClick");
+  const onClick = (event: MouseEvent) => {
+    callHandler(props.onClick, event);
+    if (!event.defaultPrevented) reveal(event, props.href);
+  };
   return (
     <Show
       when={props.source}
