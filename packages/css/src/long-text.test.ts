@@ -74,6 +74,8 @@ const freeText = {
   "memory-panel": ".culmen-memory-panel__title, .culmen-memory-panel__text",
   markdown: ".culmen-markdown",
   meter: ".culmen-meter__label",
+  "notification-settings":
+    ".culmen-notification-settings__label, .culmen-notification-settings__detail, .culmen-notification-settings__heading, .culmen-notification-settings__reason, .culmen-notification-settings__way .culmen-checkbox__label",
   "page-header": ".culmen-page-header__title, .culmen-page-header__description",
   "permission-rules": ".culmen-permission-rules__rule, .culmen-permission-rules__detail",
   plan: ".culmen-plan__title, .culmen-plan__label",

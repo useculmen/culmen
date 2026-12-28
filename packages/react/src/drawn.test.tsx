@@ -41,6 +41,7 @@ import { Comments } from "./comments/comments.tsx";
 import { DocumentEditor } from "./document-editor/document-editor.tsx";
 import { Markdown } from "./markdown/markdown.tsx";
 import { MemoryPanel } from "./memory-panel/memory-panel.tsx";
+import { NotificationSettings } from "./notification-settings/notification-settings.tsx";
 import { MessageActions } from "./message-actions/message-actions.tsx";
 import { MessageFeed } from "./message-feed/message-feed.tsx";
 import { MessageParts } from "./message-parts/message-parts.tsx";
@@ -583,6 +584,28 @@ test("PermissionRules draws only the rule that changes", async () => {
     <PermissionRules items={rules(decision)} onDecisionChange={() => {}} onRemove={() => {}} />
   ));
   expect(timesDrawn(await set("deny"), "Rule")).toEqual([1]);
+});
+
+const noticeTopics = (isOn: boolean) =>
+  ten.map((id) => ({
+    id: `${id}`,
+    label: `Topic ${id}`,
+    choices: [{ way: "email", isOn: id === 3 && isOn }],
+  }));
+
+test("NotificationSettings draws only the topic that changes or that a person presses", async () => {
+  const set = await show(false, (isOn) => (
+    <NotificationSettings
+      label="Notifications"
+      ways={[{ value: "email", label: "Email" }]}
+      topics={noticeTopics(isOn)}
+      onChoiceChange={() => new Promise(() => {})}
+    />
+  ));
+  expect(timesDrawn(await set(false), "Topic")).toEqual([0]);
+  expect(timesDrawn(await set(true), "Topic")).toEqual([1]);
+  const pressed = await componentsDrawn(() => host.querySelector("input")!.click());
+  expect(timesDrawn(pressed, "Topic")).toEqual([1]);
 });
 
 test("MemoryPanel draws only the memory that changes", async () => {

@@ -9,9 +9,9 @@ import "@culmen/css/filter-bar.css";
 import "@culmen/css/icon.css";
 import "@culmen/css/icon-button.css";
 import "@culmen/css/input-group.css";
+import "@culmen/css/notification-settings.css";
 import "@culmen/css/pagination.css";
 import "@culmen/css/radio-group.css";
-import "@culmen/css/switch.css";
 import "@culmen/css/table.css";
 import "@culmen/css/tabs.css";
 import "@culmen/css/text-area.css";
@@ -26,6 +26,11 @@ import {
   type Member,
 } from "@culmen/conformance/samples/admin";
 import { withInvited, without, withRole } from "@culmen/conformance/samples/access-list";
+import {
+  notificationTopics,
+  notificationWays,
+  withChoice,
+} from "@culmen/conformance/samples/notification-settings";
 import { matchesFilters, type GridFilter } from "@culmen/core/filter";
 import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -39,8 +44,8 @@ import { FilterBar } from "../filter-bar/filter-bar.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { InputGroup } from "../input-group/input-group.tsx";
+import { NotificationSettings } from "../notification-settings/notification-settings.tsx";
 import { RadioGroup } from "../radio-group/radio-group.tsx";
-import { Switch } from "../switch/switch.tsx";
 import { Tabs } from "../tabs/index.ts";
 import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
@@ -254,6 +259,21 @@ export const MembersByRole: Story = { render: () => membersPage(<Members groupBy
 
 export const InviteMembers: Story = { render: () => membersPage(<Members />, true) };
 
+function Notifications() {
+  const [topics, setTopics] = useState(notificationTopics);
+  return (
+    <NotificationSettings
+      label="Notifications"
+      headingLevel={2}
+      ways={notificationWays}
+      topics={topics}
+      onChoiceChange={(change) => {
+        setTopics((all) => withChoice(all, change));
+      }}
+    />
+  );
+}
+
 export const SettingsTabs: Story = {
   render: () =>
     page(
@@ -273,13 +293,7 @@ export const SettingsTabs: Story = {
         </Tabs.Panel>
         <Tabs.Panel value="notifications">
           <form style={{ ...stack, maxInlineSize: "32rem", paddingBlockStart: "1.25rem" }}>
-            <Switch name="mentions" defaultChecked>
-              Mentions and replies
-            </Switch>
-            <Switch name="reviews" defaultChecked>
-              Review requests
-            </Switch>
-            <Switch name="product">Product news</Switch>
+            <Notifications />
             <RadioGroup
               label="Email summary"
               description="We only send it when something happened."
