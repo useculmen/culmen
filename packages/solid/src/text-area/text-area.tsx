@@ -1,7 +1,7 @@
 import { createEffect, createSignal, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { textAreaMessages, type ChangeDetails, type SpecProps } from "@culmen/core";
-import { setRefusal } from "@culmen/core/controls";
+import { setRefusal, submitForm } from "@culmen/core/controls";
 import type spec from "@culmen/core/specs/text-area";
 import { Field } from "../field/field.tsx";
 import { callHandler, createResetEffect, createTextChange, textChangeKeys } from "../change.ts";
@@ -30,15 +30,6 @@ export interface TextAreaProps
 }
 
 const announceDelay = 1000;
-
-const submitForm = (form: HTMLFormElement | null) => {
-  const button = [...(form?.elements ?? [])].find(
-    (element): element is HTMLButtonElement | HTMLInputElement =>
-      element.matches("button, input") && (element as HTMLButtonElement).type === "submit",
-  );
-  if (button) button.click();
-  else form?.requestSubmit();
-};
 
 export function TextArea(props: TextAreaProps) {
   const merged = merge(

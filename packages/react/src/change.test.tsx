@@ -81,6 +81,7 @@ import { Switch } from "./switch/switch.tsx";
 import { TerminalOutput } from "./terminal-output/terminal-output.tsx";
 import { Tabs } from "./tabs/index.ts";
 import { TagsInput } from "./tags-input/tags-input.tsx";
+import { CodeField } from "./code-field/code-field.tsx";
 import { TextArea } from "./text-area/text-area.tsx";
 import { TextField } from "./text-field/text-field.tsx";
 import { ToggleGroup } from "./toggle-group/toggle-group.tsx";
@@ -878,6 +879,11 @@ start();`)}
     shown: text,
     press: pressTargets.button,
     ...view((change) => <TagsInput label="Tags" defaultValue={["css"]} onValueChange={change} />),
+  },
+  {
+    name: "CodeField",
+    ...typed,
+    ...view((change) => <CodeField label="Query" defaultValue="Ada" onValueChange={change} />),
   },
   {
     name: "TextArea",

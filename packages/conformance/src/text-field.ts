@@ -1,5 +1,6 @@
 import textFieldSpec from "@culmen/core/specs/text-field";
 import type { ComponentSpec, SpecProps } from "@culmen/core";
+import type { Structure } from "./markup.ts";
 import { describeField, type FieldContract, type Render } from "./field.ts";
 import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
@@ -43,9 +44,17 @@ export function describeTextField(
     scripted = true,
     spec = textFieldSpec as ComponentSpec,
     renderChanging,
-  }: { scripted?: boolean; spec?: ComponentSpec; renderChanging?: Changing } = {},
+    contract,
+    boundary = (control) => control,
+  }: {
+    scripted?: boolean;
+    spec?: ComponentSpec;
+    renderChanging?: Changing;
+    contract?: (node: Structure) => Structure;
+    boundary?: (control: HTMLElement) => Element;
+  } = {},
 ) {
-  describeField(render, spec);
+  describeField(render, spec, contract);
 
   const disposers: (() => void)[] = [];
 
@@ -101,7 +110,7 @@ export function describeTextField(
       async () => {
         await commands.emulateForcedColors(true);
         try {
-          const style = getComputedStyle(mount({ label: "Name" }));
+          const style = getComputedStyle(boundary(mount({ label: "Name" })));
           expect(style.borderTopStyle).toBe("solid");
           expect(Number.parseFloat(style.borderTopWidth)).toBeGreaterThanOrEqual(1);
           expect(style.borderTopColor).not.toBe("rgba(0, 0, 0, 0)");

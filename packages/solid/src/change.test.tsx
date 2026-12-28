@@ -93,6 +93,7 @@ import { Slider } from "./slider/slider.tsx";
 import { Switch } from "./switch/switch.tsx";
 import { Tabs } from "./tabs/tabs.tsx";
 import { TerminalOutput } from "./terminal-output/terminal-output.tsx";
+import { CodeField } from "./code-field/code-field.tsx";
 import { TextArea } from "./text-area/text-area.tsx";
 import { TextField } from "./text-field/text-field.tsx";
 import { ToggleGroup } from "./toggle-group/toggle-group.tsx";
@@ -382,6 +383,11 @@ start();`)}
     press: pressTargets.button,
     shown: (container) => container.querySelector("input")!.type,
     ...view((change) => <PasswordField label="Password" onVisibleChange={change} />),
+  },
+  {
+    name: "CodeField",
+    ...typed,
+    ...view((change) => <CodeField label="Query" defaultValue="Ada" onValueChange={change} />),
   },
   {
     name: "TextArea",

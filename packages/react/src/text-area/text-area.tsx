@@ -1,7 +1,7 @@
 "use client";
 
 import { textAreaMessages } from "@culmen/core";
-import { setRefusal } from "@culmen/core/controls";
+import { setRefusal, submitForm } from "@culmen/core/controls";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { classes } from "../classes.ts";
 import { Field } from "../field/field.tsx";
@@ -13,15 +13,6 @@ import { useTextChange } from "../text-change.ts";
 import type { TextAreaProps } from "./types.ts";
 
 const announceDelay = 1000;
-
-const submitForm = (form: HTMLFormElement | null) => {
-  const button = [...(form?.elements ?? [])].find(
-    (element): element is HTMLButtonElement | HTMLInputElement =>
-      element.matches("button, input") && (element as HTMLButtonElement).type === "submit",
-  );
-  if (button) button.click();
-  else form?.requestSubmit();
-};
 
 export function TextArea({
   size = "md",

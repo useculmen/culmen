@@ -32,6 +32,7 @@ import { Select } from "./select/select.tsx";
 import { SignIn } from "./sign-in/sign-in.tsx";
 import { Slider } from "./slider/slider.tsx";
 import { Switch } from "./switch/switch.tsx";
+import { CodeField } from "./code-field/code-field.tsx";
 import { TextArea } from "./text-area/text-area.tsx";
 import { TextField } from "./text-field/text-field.tsx";
 import { TimeField } from "./time-field/time-field.tsx";
@@ -73,6 +74,13 @@ const controls = [
   [
     "TextField",
     () => <TextField label="Field" defaultValue="Apollo" />,
+    "setValue",
+    "Apollo",
+    "Atlas",
+  ],
+  [
+    "CodeField",
+    () => <CodeField label="Field" defaultValue="Apollo" />,
     "setValue",
     "Apollo",
     "Atlas",

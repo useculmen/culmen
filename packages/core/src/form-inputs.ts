@@ -75,6 +75,15 @@ export const sendsOnEnter = (target: EventTarget | null, form: HTMLFormElement) 
   target.form === form &&
   ![...form.elements].some((element) => (element as HTMLButtonElement).type === "submit");
 
+export const submitForm = (form: HTMLFormElement | null) => {
+  const button = [...(form?.elements ?? [])].find(
+    (element): element is HTMLButtonElement | HTMLInputElement =>
+      element.matches("button, input") && (element as HTMLButtonElement).type === "submit",
+  );
+  if (button) button.click();
+  else form?.requestSubmit();
+};
+
 const anyDate: Partial<Record<string, string>> = {
   date: "2000-01-01",
   "datetime-local": "2000-01-01T00:00",

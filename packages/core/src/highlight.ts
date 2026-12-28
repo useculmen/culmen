@@ -64,6 +64,17 @@ const sql: Grammar = {
   caseless: true,
 };
 
+const formula: Grammar = {
+  rules: [
+    ["string", `"(?:[^"]|"")*"?`],
+    ["attribute", String.raw`\[[^\]\r\n]*\]|\$?[a-z]{1,3}\$?[1-9]\d*(?![\w(])`],
+    ["number", number],
+    ["word", String.raw`[a-z_][\w.]*`],
+  ],
+  keywords: words("true false"),
+  caseless: true,
+};
+
 const json: Grammar = {
   rules: [
     ["attribute", `${double}(?=\\s*:)`],
@@ -106,6 +117,7 @@ const languages: readonly (readonly [string, Grammar])[] = [
     hash,
   ],
   ["sql", sql],
+  ["formula", formula],
   ["json jsonc", json],
   ["css scss less", css],
   ["html htm xml svg vue svelte", markup],

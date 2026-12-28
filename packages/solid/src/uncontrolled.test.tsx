@@ -14,6 +14,7 @@ import { Rating } from "./rating/rating.tsx";
 import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
 import { Slider } from "./slider/slider.tsx";
 import { Switch } from "./switch/switch.tsx";
+import { CodeField } from "./code-field/code-field.tsx";
 import { TextArea } from "./text-area/text-area.tsx";
 import { TextField } from "./text-field/text-field.tsx";
 
@@ -27,6 +28,7 @@ test.each<
   [string, (invalid: () => boolean) => JSX.Element, (control: Control) => Promise<unknown>]
 >([
   ["TextField", (invalid) => <TextField label="Name" invalid={invalid()} />, type],
+  ["CodeField", (invalid) => <CodeField label="Name" invalid={invalid()} />, type],
   ["TextArea", (invalid) => <TextArea label="Name" invalid={invalid()} />, type],
   ["InputGroup", (invalid) => <InputGroup label="Name" invalid={invalid()} />, type],
   ["PasswordField", (invalid) => <PasswordField label="Name" invalid={invalid()} />, type],
@@ -112,6 +114,7 @@ test.each<
 
 test.each<[string, (ref: (element: HTMLElement) => void) => JSX.Element]>([
   ["TextField", (ref) => <TextField label="Name" ref={ref} />],
+  ["CodeField", (ref) => <CodeField label="Name" ref={ref} />],
   ["TextArea", (ref) => <TextArea label="Name" ref={ref} />],
   ["InputGroup", (ref) => <InputGroup label="Name" ref={ref} />],
   ["Checkbox", (ref) => <Checkbox ref={ref}>Terms</Checkbox>],
@@ -130,6 +133,7 @@ test.each<[string, (ref: (element: HTMLElement) => void) => JSX.Element]>([
 
 test.each<[string, () => JSX.Element]>([
   ["TextField", () => <TextField label="Name" defaultValue="Ada" />],
+  ["CodeField", () => <CodeField label="Name" defaultValue="Ada" />],
   ["TextArea", () => <TextArea label="Name" defaultValue="Ada" />],
   ["InputGroup", () => <InputGroup label="Name" defaultValue="Ada" />],
   ["Checkbox", () => <Checkbox defaultChecked>Terms</Checkbox>],
