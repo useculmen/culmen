@@ -56,6 +56,7 @@ import { RecordList } from "./record-list/record-list.tsx";
 import { RequestForm } from "./request-form/request-form.tsx";
 import { RequestInbox } from "./request-inbox/request-inbox.tsx";
 import { RunTimeline } from "./run-timeline/run-timeline.tsx";
+import { OrgChart } from "./org-chart/org-chart.tsx";
 import { RunTree } from "./run-tree/run-tree.tsx";
 import { CodeField } from "./code-field/code-field.tsx";
 import { componentsDrawn, settle } from "./story-support/drawn.ts";
@@ -185,6 +186,21 @@ test("Tree draws the folders that a move changes and the item that comes in", as
   await settle();
   expect(timesDrawn(await press("1-5", "ArrowUp"), "Item")).toEqual([1]);
   expect(timesDrawn(await press("1-5", "ArrowLeft"), "Item")).toEqual([2]);
+});
+
+const team = (title: string) => [
+  { id: "lead", name: "Lead" },
+  ...Array.from({ length: 10 }, (_, index) => ({
+    id: `${index}`,
+    name: `Person ${index}`,
+    title: index === 4 ? title : "Engineer",
+    managerId: "lead",
+  })),
+];
+
+test("OrgChart draws the person who changed and the manager above", async () => {
+  const set = await show(team("Engineer"), (people) => <OrgChart people={people} />);
+  expect(timesDrawn(await set(team("Designer")), "Tree", "PersonView")).toEqual([0, 2]);
 });
 
 test("RunTree draws the run that changed and the group around it", async () => {

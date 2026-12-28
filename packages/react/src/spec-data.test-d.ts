@@ -126,6 +126,7 @@ import type usageBudget from "@culmen/core/specs/usage-budget";
 import type dataTableSpec from "@culmen/core/specs/data-table";
 import type paginationSpec from "@culmen/core/specs/pagination";
 import type tableSpec from "@culmen/core/specs/table";
+import type orgChartSpec from "@culmen/core/specs/org-chart";
 import type runTreeSpec from "@culmen/core/specs/run-tree";
 import type messageFeedSpec from "@culmen/core/specs/message-feed";
 import type artifactPanelSpec from "@culmen/core/specs/artifact-panel";
@@ -270,6 +271,7 @@ import type { TourProps } from "./tour/types.ts";
 import type { VoiceInputProps } from "./voice-input/types.ts";
 import type { RunTimelineProps } from "./run-timeline/types.ts";
 import type { TreeRootProps } from "./tree/types.ts";
+import type { OrgChartProps } from "./org-chart/types.ts";
 import type { RunTreeProps } from "./run-tree/types.ts";
 import type { MessageFeedProps } from "./message-feed/types.ts";
 import type { ArtifactPanelProps } from "./artifact-panel/types.ts";
@@ -416,6 +418,7 @@ export type SpecDataMatchesProps = AllMatch<{
   Tour: Matches<typeof tourSpec, TourProps>;
   VoiceInput: Matches<typeof voiceInputSpec, VoiceInputProps>;
   RunTimeline: Matches<typeof runTimelineSpec, RunTimelineProps>;
+  OrgChart: Matches<typeof orgChartSpec, OrgChartProps>;
   RunTree: Matches<typeof runTreeSpec, RunTreeProps>;
   MessageFeed: Matches<
     typeof messageFeedSpec,
@@ -481,6 +484,7 @@ export type SpecStateMatchesProps = AllMatch<{
   NumberField: Controls<typeof numberField, NumberFieldProps>;
   QueryBuilder: Controls<typeof queryBuilderSpec, QueryBuilderProps>;
   RadioGroup: Controls<typeof radioGroup, RadioGroupProps>;
+  OrgChart: Controls<typeof orgChartSpec, OrgChartProps>;
   RunTree: Controls<typeof runTreeSpec, RunTreeProps>;
   SignaturePad: Controls<typeof signaturePadSpec, SignaturePadProps>;
   Coachmark: Controls<typeof coachmarkSpec, CoachmarkProps>;
