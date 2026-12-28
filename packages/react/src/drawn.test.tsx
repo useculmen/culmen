@@ -50,6 +50,8 @@ import { Message } from "./message/message.tsx";
 import { PermissionRules } from "./permission-rules/permission-rules.tsx";
 import { PromptEditor } from "./prompt-editor/prompt-editor.tsx";
 import { PivotTable } from "./pivot-table/pivot-table.tsx";
+import { agreement, loadPdfLibrary } from "@culmen/conformance/samples/pdf";
+import { PdfViewer } from "./pdf-viewer/pdf-viewer.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { ReorderList } from "./reorder-list/reorder-list.tsx";
 import { RecordList } from "./record-list/record-list.tsx";
@@ -77,6 +79,7 @@ import "@culmen/css/color-picker.css";
 import "@culmen/css/conversation.css";
 import "@culmen/css/data-grid.css";
 import "@culmen/css/data-table.css";
+import "@culmen/css/pdf-viewer.css";
 import "@culmen/css/document-editor.css";
 import "@culmen/css/log-viewer.css";
 import "@culmen/css/message-feed.css";
@@ -423,6 +426,18 @@ test("CodeField draws only the line that changed", async () => {
     field.dispatchEvent(new InputEvent("input", { bubbles: true }));
   });
   expect(timesDrawn(drawn, "CodeField", "Line")).toEqual([1, 1]);
+});
+
+test("PdfViewer draws its search for a letter, and not its page field", async () => {
+  await show(null, () => (
+    <PdfViewer name="agreement.pdf" src={agreement()} library={loadPdfLibrary} />
+  ));
+  await expect.poll(() => host.querySelector(".culmen-pdf-viewer__text span")).not.toBeNull();
+  host.querySelector<HTMLElement>(".culmen-pdf-viewer__find")!.click();
+  await expect.poll(isQuiet).toBe(true);
+  const drawn = await componentsDrawn(() => document.execCommand("insertText", false, "a"));
+  expect(drawn).toContain("PdfSearch");
+  expect(drawn).not.toContain("PageField");
 });
 
 const choices = () => ten.map((index) => ({ value: `${index}`, label: `Choice ${index}` }));
