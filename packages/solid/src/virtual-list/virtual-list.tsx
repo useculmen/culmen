@@ -106,7 +106,7 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
 
   const keys = createMemo(() => {
     const { items, itemKey } = merged;
-    const next = untrack(() => items.map(itemKey));
+    const next = items.map(itemKey);
     followReader();
     place &&= layout.placeAmong(place, next, viewport?.clientHeight ?? 0);
     layout.setRows(next);
