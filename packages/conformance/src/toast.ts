@@ -104,7 +104,7 @@ export function describeToast(render: Render, { scripted = true } = {}) {
     test("shows a named region whose toast is named by its title and described by its description", async () => {
       const { region, toast } = await mount();
       await expect.poll(toast).not.toBeNull();
-      expect(region()).toHaveAccessibleName("Notifications");
+      expect(region()).toHaveAccessibleName("Notices");
       expect(toast()).toHaveAccessibleName("Message sent");
       expect(toast()).toHaveAccessibleDescription("Delivered to 3 people.");
     });

@@ -35,6 +35,7 @@ export default defineSpec({
     expanded: { type: "boolean", default: false },
   },
   other: {
+    "aria-label": 'The name of the region that holds the toasts; default "Notices"',
     closeLabel: 'The name of the close button of each toast; default "Dismiss"',
   },
   spoken: {
@@ -50,7 +51,7 @@ export default defineSpec({
     },
   },
   markup: {
-    html: `<section class="culmen-toast-region" role="region" aria-label="Notifications" popover="manual"><ol><li class="culmen-toast" tabindex="0" aria-labelledby="toast-title" aria-describedby="toast-description"><svg class="culmen-icon culmen-toast__icon" data-size="md" aria-hidden="true"><use href="#${toastIcons.default.name}"></use></svg><div class="culmen-toast__content"><div class="culmen-toast__title" id="toast-title"></div><div class="culmen-toast__description" id="toast-description"></div></div></li></ol></section>`,
+    html: `<section class="culmen-toast-region" role="region" aria-label="Notices" popover="manual"><ol><li class="culmen-toast" tabindex="0" aria-labelledby="toast-title" aria-describedby="toast-description"><svg class="culmen-icon culmen-toast__icon" data-size="md" aria-hidden="true"><use href="#${toastIcons.default.name}"></use></svg><div class="culmen-toast__content"><div class="culmen-toast__title" id="toast-title"></div><div class="culmen-toast__description" id="toast-description"></div></div></li></ol></section>`,
     slots: { title: ".culmen-toast__title", description: ".culmen-toast__description" },
     attributes: {
       side: "data-side",
@@ -75,7 +76,7 @@ export default defineSpec({
     Escape: "dismiss the focused toast",
   },
   a11y: { role: "region", wcag: ["1.3.1", "1.4.3", "2.1.1", "2.2.1", "2.4.3", "4.1.2", "4.1.3"] },
-  searchWords: ["success message", "snackbar", "notification", "flash message"],
+  searchWords: ["success message", "snackbar", "flash message"],
   useWhen: ["Confirming that an action finished, such as a sent message, with an optional Undo"],
   doNotUseWhen: [
     "The user must respond before continuing: use AlertDialog",
