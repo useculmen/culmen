@@ -10,7 +10,7 @@ import { LogViewer } from "./log-viewer.tsx";
 const meta = {
   title: "Components/Data display/LogViewer",
   component: LogViewer,
-  parameters: { spec, phoneHeight: 640 },
+  parameters: { spec, screenshot: { width: 960, height: 640 }, phoneHeight: 640 },
   args: {
     "aria-label": "Shop server",
     lines: serverLog,
