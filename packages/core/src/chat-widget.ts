@@ -8,11 +8,9 @@ export type ChatWidgetOpenReason =
   | "close-press"
   | "escape-key";
 
-const mostUnread = 9;
-
-export const unreadBadge = (count: number, locale?: string) => {
+export const unreadBadge = (count: number, locale?: string, most = 9) => {
   const number = new Intl.NumberFormat(locale);
-  return count > mostUnread ? `${number.format(mostUnread)}+` : number.format(count);
+  return count > most ? `${number.format(most)}+` : number.format(count);
 };
 
 export interface ChatWidgetNews {
