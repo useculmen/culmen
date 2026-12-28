@@ -772,6 +772,7 @@ export const culmenSamples: Readonly<Record<string, Record<string, unknown>>> = 
   DiffView: { patch: "@@ -1 +1 @@\n-Sofa\n+Seat" },
   CodeBlock: { code: "Seat" },
   TerminalOutput: { output: "Seat" },
+  LogViewer: { "aria-label": "Seat", lines: [{ id: "a", text: "Seat" }] },
   ArtifactPanel: {
     items: [{ id: "a", title: "Trip", kind: "document", versions: [{ version: 1 }] }],
     children: "seat",
