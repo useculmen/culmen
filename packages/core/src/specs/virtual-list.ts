@@ -52,13 +52,14 @@ export default defineSpec({
   a11y: { role: "list", wcag: ["1.3.1", "2.1.1", "2.4.3", "2.4.7", "4.1.2"] },
   searchWords: ["infinite scroll", "windowing", "long list", "virtualized"],
   useWhen: [
-    "A list of hundreds or thousands of rows that is slow when every row is in the page, such as an activity feed, a log or search results",
+    "A list of hundreds or thousands of rows that is slow when every row is in the page, such as an activity feed or search results",
     "Rows that load as the person scrolls: load older ones in onStartReached or later ones in onEndReached",
     "Inside a container with a set height, because the list fills it and scrolls",
   ],
   doNotUseWhen: [
     "A list of up to about a hundred rows: render them all, so find in page and printing work",
     "A chat: use MessageFeed",
+    "The log of an app or a server: use LogViewer",
     "Records with columns to compare, sort or select: use DataTable",
     "Picking one option from many: use Combobox",
   ],

@@ -99,3 +99,4 @@ export * from "./load-state.ts";
 export * from "./page-focus.ts";
 export * from "./table-of-contents.ts";
 export * from "./json-tree.ts";
+export * from "./log-viewer.ts";

@@ -101,6 +101,7 @@ export * from "./permission-rules.ts";
 export * from "./tour.ts";
 export * from "./emoji-picker.ts";
 export * from "./link-preview.ts";
+export * from "./log-viewer.ts";
 export * from "./audio-clip.ts";
 export * from "./media-viewer.ts";
 export * from "./message-feed.ts";
