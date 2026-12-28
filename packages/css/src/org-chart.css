@@ -159,6 +159,7 @@
     box-sizing: border-box;
     position: relative;
     block-size: var(--culmen-space-6);
+    margin-inline-start: auto;
     padding-inline: var(--culmen-space-2);
     border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-control);
     border-radius: var(--culmen-space-6);
