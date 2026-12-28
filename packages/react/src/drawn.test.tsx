@@ -55,6 +55,7 @@ import { RequestForm } from "./request-form/request-form.tsx";
 import { RequestInbox } from "./request-inbox/request-inbox.tsx";
 import { RunTimeline } from "./run-timeline/run-timeline.tsx";
 import { RunTree } from "./run-tree/run-tree.tsx";
+import { CodeField } from "./code-field/code-field.tsx";
 import { componentsDrawn, settle } from "./story-support/drawn.ts";
 import { mountWith } from "./story-support/mount.tsx";
 import { JsonView } from "./json-view/json-view.tsx";
@@ -391,6 +392,17 @@ test("PromptInput draws nothing inside it for a letter", async () => {
   );
   expect(timesDrawn(drawn, "PromptInput")).toEqual([1]);
   expect(next).toEqual(["PromptInput"]);
+});
+
+test("CodeField draws only the line that changed", async () => {
+  const code = ten.map((index) => `line ${index}`).join("\n");
+  await show(null, () => <CodeField label="Query" language="sql" defaultValue={code} />);
+  const field = host.querySelector("textarea")!;
+  const drawn = await componentsDrawn(() => {
+    field.value = `${code}0`;
+    field.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  });
+  expect(timesDrawn(drawn, "CodeField", "Line")).toEqual([1, 1]);
 });
 
 const choices = () => ten.map((index) => ({ value: `${index}`, label: `Choice ${index}` }));

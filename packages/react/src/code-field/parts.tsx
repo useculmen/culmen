@@ -1,0 +1,118 @@
+"use client";
+
+import { codeFieldMessages } from "@culmen/core";
+import type {
+  CodeLine,
+  CodePart,
+  CodeProblem,
+  CodeSession,
+  CodeSuggestions,
+} from "@culmen/core/engines/code";
+import { memo, useLayoutEffect, useRef } from "react";
+import { useMessages } from "../locale/locale.tsx";
+
+const Part = ({ text, kind, problem }: CodePart) =>
+  kind || problem ? (
+    <span data-token={kind ?? undefined} data-problem={problem ?? undefined}>
+      {text}
+    </span>
+  ) : (
+    text
+  );
+
+const Line = memo(function Line({ parts, problem }: Pick<CodeLine, "parts" | "problem">) {
+  return (
+    <div className="culmen-code-field__line" data-problem={problem ?? undefined}>
+      {parts.map((part, index) => (
+        <Part key={index} {...part} />
+      ))}
+    </div>
+  );
+});
+
+export function DrawnCode({ lines }: { lines: readonly CodeLine[] }) {
+  return (
+    <div
+      className="culmen-code-block__code culmen-code-field__code"
+      aria-hidden="true"
+      translate="no"
+    >
+      {lines.map(({ id, parts, problem }) => (
+        <Line key={id} parts={parts} problem={problem} />
+      ))}
+    </div>
+  );
+}
+
+export function Suggestions({
+  id,
+  session,
+  suggestions: { items, active },
+}: {
+  id: string;
+  session: CodeSession;
+  suggestions: CodeSuggestions;
+}) {
+  const { t } = useMessages(codeFieldMessages);
+  const list = useRef<HTMLUListElement>(null);
+  useLayoutEffect(() => session.mountList(list.current!), [session]);
+  return (
+    <ul
+      ref={list}
+      className="culmen-combobox__content culmen-code-field__options"
+      id={`${id}-options`}
+      popover="manual"
+      role="listbox"
+      aria-label={t("codeField.suggestions")}
+    >
+      {items.map((item, index) => (
+        <li
+          key={index}
+          className="culmen-combobox__item culmen-code-field__option"
+          id={`${id}-option-${index}`}
+          role="option"
+          aria-selected={index === active}
+          data-highlighted={index === active ? "" : undefined}
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={() => session.choose(item)}
+        >
+          <span className="culmen-code-field__option-label">{item.label}</span>
+          {item.detail && <span className="culmen-code-field__option-detail">{item.detail}</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Problems({
+  id,
+  session,
+  problems,
+}: {
+  id: string;
+  session: CodeSession;
+  problems: readonly CodeProblem[];
+}) {
+  const { t } = useMessages(codeFieldMessages);
+  return (
+    <ul className="culmen-code-field__problems" id={id} aria-label={t("codeField.problems")}>
+      {problems.map((problem, index) => (
+        <li key={index}>
+          <button
+            className="culmen-code-field__problem"
+            type="button"
+            data-level={problem.level ?? "error"}
+            onClick={() => session.goTo(problem)}
+          >
+            <span className="culmen-code-field__place">
+              {t(problem.level === "warning" ? "codeField.warning" : "codeField.error", {
+                line: problem.line,
+              })}
+            </span>
+            {problem.message}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}

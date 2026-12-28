@@ -1,6 +1,7 @@
 import { appIdProps, describeAppIds } from "@culmen/conformance/app-ids";
 import type { ReactNode } from "react";
 import { TextField } from "./text-field/index.ts";
+import { CodeField } from "./code-field/index.ts";
 import { TextArea } from "./text-area/index.ts";
 import { InputGroup } from "./input-group/index.ts";
 import { NumberField } from "./number-field/index.ts";
@@ -39,6 +40,7 @@ const show = (element: ReactNode) => (container: HTMLElement) => mount(element, 
 
 describeAppIds({
   TextField: show(<TextField {...appIdProps} />),
+  CodeField: show(<CodeField {...appIdProps} />),
   TextArea: show(<TextArea {...appIdProps} />),
   InputGroup: show(<InputGroup {...appIdProps} />),
   NumberField: show(<NumberField {...appIdProps} />),

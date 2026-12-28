@@ -105,6 +105,10 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
   Switch: {
     load: () => Promise.all([import("@culmen/core/specs/switch"), import("../switch/index.ts")]),
   },
+  CodeField: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/code-field"), import("../code-field/index.ts")]),
+  },
   TextArea: {
     load: () =>
       Promise.all([import("@culmen/core/specs/text-area"), import("../text-area/index.ts")]),
