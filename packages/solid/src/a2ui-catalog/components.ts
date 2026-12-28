@@ -437,6 +437,13 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../terminal-output/terminal-output.tsx"),
       ]),
   },
+  LogViewer: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/log-viewer"),
+        import("../log-viewer/log-viewer.tsx"),
+      ]),
+  },
   ArtifactPanel: {
     slots: ["children"],
     load: () =>

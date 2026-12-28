@@ -57,6 +57,7 @@ import { RequestForm } from "./request-form/request-form.tsx";
 import { RequestInbox } from "./request-inbox/request-inbox.tsx";
 import { RunTimeline } from "./run-timeline/run-timeline.tsx";
 import { OrgChart } from "./org-chart/org-chart.tsx";
+import { LogViewer } from "./log-viewer/log-viewer.tsx";
 import { RunTree } from "./run-tree/run-tree.tsx";
 import { CodeField } from "./code-field/code-field.tsx";
 import { componentsDrawn, settle } from "./story-support/drawn.ts";
@@ -77,6 +78,7 @@ import "@culmen/css/conversation.css";
 import "@culmen/css/data-grid.css";
 import "@culmen/css/data-table.css";
 import "@culmen/css/document-editor.css";
+import "@culmen/css/log-viewer.css";
 import "@culmen/css/message-feed.css";
 import "@culmen/css/message.css";
 import "@culmen/css/period-picker.css";
@@ -569,7 +571,18 @@ test("VirtualList draws the rows that scroll into view and the row that is now f
   ));
   const list = host.querySelector<HTMLElement>(".culmen-virtual-list")!;
   const drawn = await componentsDrawn(() => list.scrollBy({ top: 80, behavior: "instant" }));
-  expect(timesDrawn(drawn, "VirtualList", "ListRow", "RowContent")).toEqual([1, 3, 2]);
+  expect(timesDrawn(drawn, "VirtualRows", "ListRow", "RowContent")).toEqual([1, 3, 2]);
+});
+
+const jobLines = (count: number) =>
+  Array.from({ length: count }, (_, id) => ({ id: `${id}`, text: `Job ${id}` }));
+
+test("LogViewer draws only the lines that arrive or hold the search", async () => {
+  const set = await show({ count: 10, query: "" }, ({ count, query }) => (
+    <LogViewer live aria-label="Jobs" lines={jobLines(count)} query={query} />
+  ));
+  expect(timesDrawn(await set({ count: 11, query: "" }), "LogViewer", "Line")).toEqual([1, 1]);
+  expect(timesDrawn(await set({ count: 11, query: "10" }), "Part")).toEqual([2]);
 });
 
 const rules = (decision: "ask" | "deny") =>

@@ -33,6 +33,7 @@ const testedOtherwiseInReact: Record<string, readonly string[]> = {
     "a provider's message replaces the built-in string, and a prop still wins",
     "strings follow the provider when its messages change",
   ],
+  "log-viewer": ["searches the text that a store writes into a line in place"],
   markdown: [
     "gives the app what PromptEditor wrote",
     "leaves the alignment of what the app draws alone",
@@ -61,6 +62,7 @@ const testedOtherwiseInReact: Record<string, readonly string[]> = {
     "a controlled open returns to the prop after a toggle until the prop changes",
   ],
   "tree-select": ["stays open after a choice when its props come from one reactive object"],
+  "virtual-list": ["follows rows that a store changes in place"],
   "voice-session": ["closes the sound once when the person stops while it starts"],
 };
 

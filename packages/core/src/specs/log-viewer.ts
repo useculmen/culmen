@@ -1,0 +1,156 @@
+import { defineSpec } from "../spec.ts";
+import { logLevels } from "../log-viewer.ts";
+
+export default defineSpec({
+  name: "LogViewer",
+  category: "data-display",
+  status: "beta",
+  since: "0.8",
+  summary:
+    "Shows the log of an app, a build or a server, up to tens of thousands of lines, with search, filters by level and source, and a view that follows new lines.",
+  behavior: [
+    "Only the lines near the view are in the page. A long line wraps, and a line that holds several, such as a stack trace, shows them all.",
+    "Search marks each match and counts the lines that hold one. Enter goes to the next of these lines and Shift with Enter to the one before. A button beside them leaves out every other line. Search reads the text of a line and not its time, level or source.",
+    "The filters offer the levels and the sources that the lines have. Sources show once there are two. A filter in use stays in reach when no line has its level or source any more. A line without a level is left out while a filter asks for one.",
+    "With `live`, the log opens at its last line and follows new ones. Scrolling up, selecting text, going to a match or pressing Follow stops that, and the view then holds still while lines arrive. A button counts the new lines and goes back to the end. Scrolling to the end follows again.",
+    "Text selected from inside the log stays selected when it scrolls out of the page, and the copy holds every line between its ends. When the selection runs past the log, the copy holds the lines up to that end of the log and nothing outside it. When the app drops selected lines, the rest stay selected. The command to select everything takes all the lines that the search and filters leave.",
+    "Terminal colors in the text are kept. Times show to the millisecond in the time zone of the person, with the date when the log runs over more than one day.",
+    "The app decides how many lines it keeps. When it drops the oldest, the line at the top of the view stays where it is.",
+    "It is 30rem high. Set `--culmen-log-viewer-block-size` to change that, for example to 100% to fill its container.",
+    "Lines out of view are not in the page, so the find command of the browser moves to the search field while the focus is inside. Pressing it again there opens the browser's own.",
+  ],
+  parts: {
+    root: { element: "div" },
+    header: { element: "div" },
+    search: { element: "div" },
+    found: { element: "span" },
+    filters: { element: "div" },
+    count: { element: "span" },
+    follow: { element: "button" },
+    body: { element: "div" },
+    lines: { element: "div" },
+    line: { element: "div" },
+    time: { element: "time" },
+    level: { element: "span" },
+    source: { element: "span" },
+    text: { element: "span" },
+    mark: { element: "mark" },
+    empty: { element: "p" },
+    jump: { element: "button" },
+  },
+  props: {
+    live: { type: "boolean", default: false },
+  },
+  data: {
+    "aria-label": { type: "string", required: true, holds: "What the log is of" },
+    lines: {
+      type: "list",
+      required: true,
+      of: {
+        id: { type: "string", required: true, holds: "What tells the line apart from every other" },
+        text: {
+          type: "string",
+          required: true,
+          holds: "What the line says, with its terminal color codes",
+        },
+        level: { type: "option", options: logLevels, holds: "How serious it is" },
+        time: { type: "string", holds: "When it was written, as an ISO 8601 date and time" },
+        source: { type: "string", holds: "What wrote it, such as a service" },
+      },
+      holds: "The lines, oldest first",
+    },
+  },
+  state: {
+    query: { type: "string", holds: "The text to search for", view: true },
+    filters: {
+      type: "readonly GridFilter[]",
+      holds: "The set filters, each with the field level or source, a condition and its values",
+      view: true,
+    },
+    matchesOnly: {
+      type: "boolean",
+      holds: "Whether lines without the searched text are left out",
+      view: true,
+    },
+    following: {
+      type: "boolean",
+      holds: "Whether a live log stays at its last line. It does at first",
+      view: true,
+    },
+  },
+  other: {
+    timeZone: "An IANA time zone for the times, such as UTC, in place of the person's own",
+    actions: "The app's own controls beside the filters, such as a button that downloads the log",
+    onStartReached:
+      "Runs when the first line comes into view, also at first, once for each number of lines shown; load earlier lines here",
+  },
+  spoken: {
+    "A search or a filter changes": {
+      says: { holds: "How many lines match, or how many are left" },
+      priority: "next",
+      level: "quiet",
+    },
+    "Enter or an arrow button goes to a match": {
+      says: { holds: "Which match it is, and the text of its line" },
+      priority: "next",
+      level: "quiet",
+    },
+  },
+  markup: {
+    html: '<div class="culmen-log-viewer"><div class="culmen-log-viewer__header"><div class="culmen-log-viewer__search" role="search"><div class="culmen-field"><label class="culmen-field__label" id="label" for="control"><span class="culmen-visually-hidden">Search the log</span></label><div class="culmen-input-group" data-size="sm"><span class="culmen-input-group__addon" data-position="start" id="start"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#search"></use></svg></span><input placeholder="Search the log" type="search" id="control" aria-labelledby="label" class="culmen-input-group__input" aria-describedby="start end"><span class="culmen-input-group__addon" data-position="end" id="end"><span class="culmen-log-viewer__found">1 match</span></span></div></div><button aria-label="Previous match" type="button" class="culmen-button culmen-icon-button" data-variant="ghost" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#chevron-up"></use></svg></span></button><button aria-label="Next match" type="button" class="culmen-button culmen-icon-button" data-variant="ghost" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#chevron-down"></use></svg></span></button><button aria-label="Only matching lines" class="culmen-toggle" data-variant="ghost" data-size="sm" type="button" aria-pressed="false"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#filter"></use></svg></button></div><div role="group" aria-label="Log filters" class="culmen-filter-bar culmen-log-viewer__filters"><ul class="culmen-filter-bar__list" role="list"><li class="culmen-filter-bar__item"><button class="culmen-button culmen-filter-bar__trigger" data-variant="outline" data-size="sm" id="level-filter" aria-haspopup="dialog" aria-expanded="false" data-closed type="button"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#add"></use></svg><span class="culmen-filter-bar__text">Level</span></button></li><li class="culmen-filter-bar__item"><button class="culmen-button culmen-filter-bar__trigger" data-variant="outline" data-size="sm" id="source-filter" aria-haspopup="dialog" aria-expanded="false" data-closed type="button"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#add"></use></svg><span class="culmen-filter-bar__text">Source</span></button></li></ul></div><span class="culmen-log-viewer__count">2 lines</span></div><div class="culmen-log-viewer__body"><div aria-label="Shop server" class="culmen-virtual-list culmen-log-viewer__lines" role="list" tabindex="0"><div class="culmen-virtual-list__content" role="presentation"><div class="culmen-virtual-list__item" role="listitem" aria-posinset="1" aria-setsize="2"><div class="culmen-log-viewer__line" data-level="info"><time class="culmen-log-viewer__time" datetime="2027-01-14T09:41:03.120Z">09:41:03.120</time> <span class="culmen-log-viewer__level">Info</span> <span class="culmen-log-viewer__source">api</span> <span class="culmen-log-viewer__text">GET /orders 200 in 18 ms</span></div></div><div class="culmen-virtual-list__item" role="listitem" aria-posinset="2" aria-setsize="2"><div class="culmen-log-viewer__line" data-level="error"><time class="culmen-log-viewer__time" datetime="2027-01-14T09:41:04.530Z">09:41:04.530</time> <span class="culmen-log-viewer__level">Error</span> <span class="culmen-log-viewer__source">worker</span> <span class="culmen-log-viewer__text">The <mark class="culmen-log-viewer__mark">bank</mark> did not answer</span></div></div></div></div></div></div>',
+    slots: {},
+    attributes: { live: "data-live" },
+  },
+  dataAttributes: [
+    "data-live",
+    "data-level",
+    "data-current",
+    "data-count",
+    "data-color",
+    "data-bold",
+    "data-dim",
+  ],
+  cssVars: [
+    "--culmen-log-viewer-block-size",
+    "--culmen-log-viewer-bg",
+    "--culmen-log-viewer-border",
+    "--culmen-log-viewer-time-size",
+    "--culmen-log-viewer-level-size",
+    "--culmen-log-viewer-source-size",
+  ],
+  keyboard: {
+    Tab: "move through the search, the filters and Follow, then focus the lines",
+    "Enter / Shift+Enter": "in the search field, go to the next or the previous match",
+    "Ctrl+F / Cmd+F": "focus the search field",
+    "Ctrl+A / Cmd+A": "with the focus on the lines, select all of them",
+    "ArrowDown / ArrowUp": "scroll the lines",
+    "PageDown / PageUp": "scroll by a page",
+    "Home / End": "go to the first or the last line",
+  },
+  a11y: {
+    role: "list",
+    wcag: [
+      "1.3.1",
+      "1.4.1",
+      "1.4.3",
+      "1.4.10",
+      "2.1.1",
+      "2.2.2",
+      "2.4.3",
+      "2.4.7",
+      "4.1.2",
+      "4.1.3",
+    ],
+  },
+  searchWords: ["logs", "log stream", "tail", "console", "server logs", "build log", "stack trace"],
+  useWhen: [
+    "Reading the log of a service, a deployment or a job, where people look for one line among thousands",
+    "Watching lines as they arrive, with a way to hold the view still",
+  ],
+  doNotUseWhen: [
+    "What one command printed, in up to about a thousand lines: use TerminalOutput",
+    "What an agent did, in words that anyone should read: use ActivityLog",
+    "Events with fields to sort or compare: use DataTable or DataGrid",
+    "Which fields of a record changed: use ChangeHistory",
+  ],
+});

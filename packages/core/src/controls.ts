@@ -18,6 +18,7 @@ export {
 } from "./export-control.ts";
 export { closeTab } from "./tab-close.ts";
 export { watchClipboard } from "./focused-clipboard.ts";
+export { isFindKey, watchLogSelection, type LogSelection } from "./log-selection.ts";
 export { enterChatPanel, leaveChatPanel, watchChatPanel } from "./chat-panel.ts";
 export * from "./date-time-field.ts";
 export * from "./tree-select.ts";

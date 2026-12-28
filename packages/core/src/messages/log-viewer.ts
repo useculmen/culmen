@@ -1,0 +1,27 @@
+import type { MessageGroup } from "../translate.ts";
+
+export const logViewerMessages = {
+  "logViewer.search": "Search the log",
+  "logViewer.matches": { one: "{count} match", other: "{count} matches" },
+  "logViewer.match": "{at} of {count}",
+  "logViewer.noMatch": "No matches",
+  "logViewer.previous": "Previous match",
+  "logViewer.next": "Next match",
+  "logViewer.matchesOnly": "Only matching lines",
+  "logViewer.filters": "Log filters",
+  "logViewer.level": "Level",
+  "logViewer.source": "Source",
+  "logViewer.lines": { one: "{count} line", other: "{count} lines" },
+  "logViewer.linesOf": { one: "{shown} of {count} line", other: "{shown} of {count} lines" },
+  "logViewer.follow": "Follow",
+  "logViewer.jump": "Jump to the latest line",
+  "logViewer.newLines": { one: "{count} new line", other: "{count} new lines" },
+  "logViewer.empty": "No lines yet",
+  "logViewer.nothingLeft": "No line matches the search and filters",
+  "logViewer.trace": "Trace",
+  "logViewer.debug": "Debug",
+  "logViewer.info": "Info",
+  "logViewer.warn": "Warn",
+  "logViewer.error": "Error",
+  "logViewer.fatal": "Fatal",
+} as const satisfies MessageGroup;

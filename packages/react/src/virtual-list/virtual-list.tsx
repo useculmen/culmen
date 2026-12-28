@@ -2,6 +2,7 @@
 
 import {
   memo,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useReducer,
@@ -10,11 +11,24 @@ import {
   type CSSProperties,
   type FocusEvent,
   type ReactNode,
+  type Ref,
 } from "react";
 import { classes } from "../classes.ts";
 import { mergeRefs } from "../refs.ts";
 import { createListView, type Rows } from "./list-view.ts";
 import type { VirtualListProps } from "./types.ts";
+
+export interface RowsView {
+  topKey: () => string | undefined;
+  scrollTo: (key: string) => void;
+}
+
+export interface VirtualRowsProps<T> extends VirtualListProps<T> {
+  held?: readonly string[];
+  following?: boolean;
+  onFollowingChange?: (following: boolean) => void;
+  view?: Ref<RowsView>;
+}
 
 interface ContentProps<T> {
   item: T;
@@ -68,7 +82,9 @@ const isSame = (before: readonly string[], after: readonly string[]) =>
   before === after ||
   (before.length === after.length && before.every((key, index) => key === after[index]));
 
-export function VirtualList<T>({
+const noKeys: readonly string[] = [];
+
+export function VirtualRows<T>({
   startAt = "start",
   items,
   itemKey,
@@ -77,15 +93,19 @@ export function VirtualList<T>({
   overscan = 4,
   onStartReached,
   onEndReached,
+  held = noKeys,
+  following,
+  onFollowingChange,
+  view,
   className,
   onKeyDown,
   ref,
   ...rest
-}: VirtualListProps<T>) {
+}: VirtualRowsProps<T>) {
   const [, redraw] = useReducer((count: number) => count + 1, 0);
   const [kept, setKept] = useState<string>();
   const [list] = useState(() =>
-    createListView({ estimateSize, startsAtEnd: startAt === "end", redraw }),
+    createListView({ estimateSize, startsAtEnd: startAt === "end", following, redraw }),
   );
   const viewport = useRef<HTMLDivElement>(null);
   const attach = useMemo(() => mergeRefs(viewport, ref), [ref]);
@@ -102,12 +122,25 @@ export function VirtualList<T>({
   const { start, end } = range;
   const total = layout.size();
   const visible = Array.from({ length: end - start }, (_, at) => start + at);
-  const place = kept === undefined ? -1 : keys.indexOf(kept);
-  if (place !== -1 && place < start) visible.unshift(place);
-  if (place >= end) visible.push(place);
+  const places = [...new Set(kept === undefined ? held : [kept, ...held])]
+    .map((key) => keys.indexOf(key))
+    .toSorted((a, b) => a - b);
+  visible.unshift(...places.filter((index) => index !== -1 && index < start));
+  visible.push(...places.filter((index) => index >= end));
 
   useLayoutEffect(() => list.attach(viewport.current!), [list]);
-  useLayoutEffect(() => list.show({ rows, range, overscan, onStartReached, onEndReached }));
+  useLayoutEffect(() =>
+    list.show({
+      rows,
+      range,
+      overscan,
+      following,
+      onFollowingChange,
+      onStartReached,
+      onEndReached,
+    }),
+  );
+  useImperativeHandle(view, () => ({ topKey: list.topKey, scrollTo: list.scrollTo }), [list]);
 
   return (
     <div
@@ -149,4 +182,8 @@ export function VirtualList<T>({
       </div>
     </div>
   );
+}
+
+export function VirtualList<T>(props: VirtualListProps<T>) {
+  return <VirtualRows {...props} />;
 }

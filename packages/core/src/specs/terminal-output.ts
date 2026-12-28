@@ -108,6 +108,7 @@ export default defineSpec({
     "Showing a test run: set status, and give statusLabel the result in words, such as 2 of 48 failed. SegmentedBar shows the totals",
   ],
   doNotUseWhen: [
+    "Showing the log of a service or a job, to search, filter or follow over thousands of lines: use LogViewer",
     "Showing source code to read or copy: use CodeBlock",
     "Showing what changed in a file: use DiffView",
     "Showing a tool call that is not a shell command: use ToolCall",

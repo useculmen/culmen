@@ -26,6 +26,7 @@ export interface RowLayout {
   placeAt: (scrollTop: number) => RowPlace | undefined;
   placeAmong: (place: RowPlace, next: readonly string[], viewportSize: number) => RowPlace;
   scrollTopFor: (place: RowPlace) => number | undefined;
+  placeInView: (key: string, scrollTop: number, viewportSize: number) => RowPlace | undefined;
 }
 
 const spareSizes = 1000;
@@ -89,6 +90,12 @@ export function createRowLayout({ estimate }: { estimate: number }): RowLayout {
 
   const size = () => offsetOf(keys.length);
 
+  const placeAt = (scrollTop: number): RowPlace | undefined => {
+    if (keys.length === 0) return undefined;
+    const index = indexAt(scrollTop);
+    return { key: keys[index]!, offset: scrollTop - offsetOf(index) };
+  };
+
   return {
     setRows,
     measure,
@@ -101,10 +108,14 @@ export function createRowLayout({ estimate }: { estimate: number }): RowLayout {
       const end = Math.min(keys.length, indexAt(scrollTop + viewportSize) + 1 + overscan);
       return { start, end, before: offsetOf(start), after: size() - offsetOf(end) };
     },
-    placeAt: (scrollTop) => {
-      if (keys.length === 0) return undefined;
-      const index = indexAt(scrollTop);
-      return { key: keys[index]!, offset: scrollTop - offsetOf(index) };
+    placeAt,
+    placeInView: (key, scrollTop, viewportSize) => {
+      const index = indexes.get(key);
+      if (index === undefined) return undefined;
+      const top = offsetOf(index);
+      const bottom = offsetOf(index + 1);
+      if (top >= scrollTop && bottom <= scrollTop + viewportSize) return placeAt(scrollTop);
+      return { key, offset: -Math.max(0, (viewportSize - bottom + top) / 2) };
     },
     placeAmong: (place, next, viewportSize) => {
       const index = indexes.get(place.key);
