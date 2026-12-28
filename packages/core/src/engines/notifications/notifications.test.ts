@@ -213,11 +213,15 @@ describe("marking all beside other changes", () => {
     void session.setUnread("a", true, send("dropped"));
     void session.readAll(items("b", "a"), send("read all", all.promise));
     expect(session.unread(items("b", "a"))).toBe(0);
+    await settled();
+    expect(sent).toEqual(["read a"]);
     first.resolve();
     await settled();
     expect(sent).toEqual(["read a", "read all"]);
     void session.setUnread("b", true, send("unread b"));
     expect(session.unread(items("b", "a"))).toBe(1);
+    await settled();
+    expect(sent).toEqual(["read a", "read all"]);
     all.resolve();
     await settled();
     expect(sent).toEqual(["read a", "read all", "unread b"]);
@@ -349,6 +353,17 @@ describe("agents", () => {
     });
     await settled();
     expect(unread()).toEqual(["c", "b", "a"]);
+  });
+
+  test("mark at most 50 at a time", async () => {
+    const ids = Array.from({ length: 51 }, (_, index) => `n${index}`);
+    const { run, unread } = setUp(items(...ids));
+    expect(await run("markNotificationsRead", { ids })).toMatchObject({
+      ok: false,
+      error: "Mark at most 50 at a time.",
+    });
+    expect(unread()).toHaveLength(51);
+    expect(await run("markNotificationsRead", { ids: ids.slice(1) })).toMatchObject({ ok: true });
   });
 
   test("hear why the app refused, and which ids are not there", async () => {
