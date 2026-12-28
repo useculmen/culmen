@@ -273,11 +273,11 @@ export function describeOrgChart(render: Render, { scripted = true } = {}) {
     });
 
     test("starts with the selected person in the middle of a chart that scrolls", () => {
-      const { box, view } = mount({ defaultValue: "jun", defaultExpanded: everyone }, "44rem");
+      const { box, view } = mount({ defaultValue: "lea", defaultExpanded: everyone }, "40rem");
       const room = view.getBoundingClientRect();
       expect(view.scrollWidth).toBeGreaterThan(view.clientWidth);
-      expect(box("jun").left).toBeGreaterThanOrEqual(room.left);
-      expect(box("jun").right).toBeLessThanOrEqual(room.right);
+      expect(box("lea").left).toBeGreaterThanOrEqual(room.left);
+      expect(box("lea").right).toBeLessThanOrEqual(room.right);
     });
 
     test("keeps a card in place while its reports open and the chart grows", async () => {
