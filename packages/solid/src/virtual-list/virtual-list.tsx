@@ -3,6 +3,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  flush,
   merge,
   omit,
   onCleanup,
@@ -31,6 +32,18 @@ export interface VirtualListProps<T>
   onEndReached?: () => void;
 }
 
+export interface RowsView {
+  topKey: () => string | undefined;
+  scrollTo: (key: string) => void;
+}
+
+export interface VirtualRowsProps<T> extends VirtualListProps<T> {
+  held?: readonly string[];
+  following?: boolean;
+  onFollowingChange?: (following: boolean) => void;
+  view?: (view: RowsView) => void;
+}
+
 function Item(props: {
   key: string;
   position: number;
@@ -55,7 +68,7 @@ function Item(props: {
   );
 }
 
-export function VirtualList<T>(props: VirtualListProps<T>) {
+export function VirtualRows<T>(props: VirtualRowsProps<T>) {
   const merged = merge({ startAt: "start", estimateSize: 40, overscan: 4 } as const, props);
   const rest = omit(
     merged,
@@ -67,6 +80,10 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
     "overscan",
     "onStartReached",
     "onEndReached",
+    "held",
+    "following",
+    "onFollowingChange",
+    "view",
     "class",
   );
   const layout = createRowLayout({ estimate: untrack(() => merged.estimateSize) });
@@ -76,14 +93,15 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
   let viewport!: HTMLDivElement;
   let applied = 0;
   let place: RowPlace | undefined;
+  const sticks = untrack(() => merged.following !== undefined || merged.startAt === "end");
   let endOf: readonly string[] | null | undefined = untrack(() =>
-    merged.startAt === "end" ? null : undefined,
+    sticks && merged.following !== false ? null : undefined,
   );
 
   let shown: readonly string[] = [];
   let hidden = true;
   const target = (all: readonly string[]) =>
-    (untrack(() => merged.startAt) === "end" ? endOf !== undefined : endOf === all)
+    (sticks ? endOf !== undefined : endOf === all)
       ? Math.max(0, layout.size() - (viewport?.clientHeight ?? 0))
       : place && layout.scrollTopFor(place);
   const followReader = () => {
@@ -101,8 +119,28 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
     place = layout.placeAt(top);
     endOf = layout.size() - top - viewport.clientHeight <= 2 ? shown : undefined;
     applied = top;
+    report();
     return true;
   };
+
+  const follow = (following: boolean | undefined) => {
+    if (following === undefined || following === (endOf !== undefined)) return;
+    endOf = following ? shown : undefined;
+    if (!following && !hidden) place = layout.placeAt(viewport.scrollTop);
+    setMeasures((count) => count + 1);
+  };
+  const given = () => untrack(() => merged.following);
+  const tellFollowing = () => {
+    const isAtEnd = endOf !== undefined;
+    if (disposed || isAtEnd === given()) return;
+    props.onFollowingChange?.(isAtEnd);
+    flush();
+    follow(given());
+  };
+  const report = () => {
+    if (given() !== undefined) queueMicrotask(tellFollowing);
+  };
+  createEffect(() => merged.following, follow);
 
   const keys = createMemo(() => {
     const { items, itemKey } = merged;
@@ -128,10 +166,11 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
       overscan: merged.overscan,
     });
     const indexes = Array.from({ length: end - start }, (_, at) => start + at);
-    const key = focused();
-    const kept = key === null ? -1 : all.indexOf(key);
-    if (kept !== -1 && kept < start) indexes.unshift(kept);
-    if (kept >= end) indexes.push(kept);
+    const kept = [...new Set([focused(), ...(merged.held ?? [])])]
+      .map((key) => (key === null ? -1 : all.indexOf(key)))
+      .toSorted((a, b) => a - b);
+    indexes.unshift(...kept.filter((index) => index !== -1 && index < start));
+    indexes.push(...kept.filter((index) => index >= end));
     const rows = indexes.map((index, at) => ({
       key: all[index]!,
       item: merged.items[index]!,
@@ -170,11 +209,25 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
     if (event.target !== viewport || modified || !["Home", "End"].includes(event.key)) return;
     event.preventDefault();
     followReader();
-    const fits = layout.size() <= viewport.clientHeight;
+    const fits = layout.size() <= viewport.clientHeight && merged.following === undefined;
     endOf = event.key === "End" || fits ? shown : undefined;
     place = shown.length > 0 ? { key: shown[0]!, offset: 0 } : undefined;
     setView({ size: viewport.clientHeight });
+    report();
   };
+
+  untrack(() => merged.view)?.({
+    topKey: () => layout.placeAt(viewport.scrollTop)?.key,
+    scrollTo: (key) => {
+      followReader();
+      const wanted = layout.placeInView(key, viewport.scrollTop, viewport.clientHeight);
+      if (hidden || !wanted) return;
+      endOf = undefined;
+      place = wanted;
+      setView({ size: viewport.clientHeight });
+      report();
+    },
+  });
 
   const names = new WeakMap<Element, string>();
   let sizes: ResizeObserver | undefined;
@@ -285,4 +338,8 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
       </div>
     </div>
   );
+}
+
+export function VirtualList<T>(props: VirtualListProps<T>) {
+  return <VirtualRows {...props} />;
 }

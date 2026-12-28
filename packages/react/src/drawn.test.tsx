@@ -569,7 +569,7 @@ test("VirtualList draws the rows that scroll into view and the row that is now f
   ));
   const list = host.querySelector<HTMLElement>(".culmen-virtual-list")!;
   const drawn = await componentsDrawn(() => list.scrollBy({ top: 80, behavior: "instant" }));
-  expect(timesDrawn(drawn, "VirtualList", "ListRow", "RowContent")).toEqual([1, 3, 2]);
+  expect(timesDrawn(drawn, "VirtualRows", "ListRow", "RowContent")).toEqual([1, 3, 2]);
 });
 
 const rules = (decision: "ask" | "deny") =>

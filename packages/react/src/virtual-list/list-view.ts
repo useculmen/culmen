@@ -21,6 +21,8 @@ export interface ShownList {
   rows: Rows;
   range: RowRange;
   overscan: number;
+  following: boolean | undefined;
+  onFollowingChange: ((following: boolean) => void) | undefined;
   onStartReached: (() => void) | undefined;
   onEndReached: (() => void) | undefined;
 }
@@ -28,6 +30,7 @@ export interface ShownList {
 export interface ListViewOptions {
   estimateSize: number;
   startsAtEnd: boolean;
+  following: boolean | undefined;
   redraw: () => void;
 }
 
@@ -35,7 +38,8 @@ const mostRedraws = 20;
 
 const isShort = (distance: number) => Math.abs(distance) < 1;
 
-export function createListView({ estimateSize, startsAtEnd, redraw }: ListViewOptions) {
+export function createListView({ estimateSize, startsAtEnd, following, redraw }: ListViewOptions) {
+  const sticks = following !== undefined || startsAtEnd;
   const sizes = new Map<string, number>();
   const fresh = new Map<HTMLElement, string>();
   const names = new WeakMap<Element, string>();
@@ -47,7 +51,7 @@ export function createListView({ estimateSize, startsAtEnd, redraw }: ListViewOp
   let revision = 0;
   let applied = 0;
   let place: RowPlace | undefined;
-  let endOf: Rows | "opening" | undefined = startsAtEnd ? "opening" : undefined;
+  let endOf: Rows | "opening" | undefined = sticks && following !== false ? "opening" : undefined;
   let asked = { start: 0, end: 0 };
   let resizes: ResizeObserver | undefined;
   let scheduled = 0;
@@ -60,7 +64,7 @@ export function createListView({ estimateSize, startsAtEnd, redraw }: ListViewOp
       : place;
 
   const topIn = (rows: Rows) => {
-    const isAtEnd = startsAtEnd ? endOf !== undefined : endOf === rows;
+    const isAtEnd = sticks ? endOf !== undefined : endOf === rows;
     const held = placeIn(rows);
     const wanted = isAtEnd ? undefined : ((held && rows.layout.scrollTopFor(held)) ?? applied);
     const last = Math.max(0, rows.layout.size() - size);
@@ -90,7 +94,26 @@ export function createListView({ estimateSize, startsAtEnd, redraw }: ListViewOp
     place = layout.placeAt(top);
     endOf = layout.size() - top - height <= 2 ? shown.rows : undefined;
     applied = top;
+    report();
     return true;
+  };
+
+  const follow = () => {
+    const { rows, following: wanted } = shown;
+    if (wanted === undefined || wanted === (endOf !== undefined)) return false;
+    endOf = wanted ? rows : undefined;
+    if (!wanted && !hidden) place = rows.layout.placeAt(viewport.scrollTop);
+    return true;
+  };
+
+  const report = () => {
+    if (shown.following === undefined) return;
+    queueMicrotask(() => {
+      const isAtEnd = endOf !== undefined;
+      if (!attached || isAtEnd === shown.following) return;
+      flushSync(() => shown.onFollowingChange?.(isAtEnd));
+      if (follow()) flushSync(redraw);
+    });
   };
 
   const measure = (key: string, height: number) => {
@@ -169,7 +192,9 @@ export function createListView({ estimateSize, startsAtEnd, redraw }: ListViewOp
       const isStale = shown?.rows !== next.rows && next.rows.revision !== revision;
       followReader();
       place = placeIn(next.rows);
+      const wasFollowing = shown?.following;
       shown = next;
+      if (wasFollowing !== next.following) follow();
       dropOldSizes(sizes, next.rows.keys);
       const added = [...fresh];
       fresh.clear();
@@ -224,12 +249,24 @@ export function createListView({ estimateSize, startsAtEnd, redraw }: ListViewOp
     jump: (to: "Home" | "End") => {
       followReader();
       if (hidden) return;
-      const { rows } = shown;
-      const fits = rows.layout.size() <= size;
+      const { rows, following: wanted } = shown;
+      const fits = rows.layout.size() <= size && wanted === undefined;
       endOf = to === "End" || fits ? rows : undefined;
       place = rows.keys.length > 0 ? { key: rows.keys[0]!, offset: 0 } : undefined;
       if (needsDrawing()) redraw();
       else settle();
+      report();
+    },
+    topKey: () => shown.rows.layout.placeAt(viewport.scrollTop)?.key,
+    scrollTo: (key: string) => {
+      followReader();
+      const wanted = shown.rows.layout.placeInView(key, viewport.scrollTop, size);
+      if (hidden || !wanted) return;
+      endOf = undefined;
+      place = wanted;
+      if (needsDrawing()) redraw();
+      else settle();
+      report();
     },
   };
 }
