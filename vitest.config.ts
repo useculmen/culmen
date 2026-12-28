@@ -274,6 +274,7 @@ const sharedModules = [
   "@culmen/core > prosemirror-view",
   "libphonenumber-js/min",
   "mermaid",
+  "pdfjs-dist/legacy/build/pdf.mjs",
   "temml",
   ...storyModules,
   "@culmen/core > qr",
@@ -375,6 +376,7 @@ export default defineConfig({
       },
       {
         root: "packages/css",
+        optimizeDeps: { include: ["@culmen/conformance > pdfjs-dist/legacy/build/pdf.mjs"] },
         plugins: [direct],
         test: { name: "css", include: ["src/**/*.test.ts"], browser: browser() },
       },

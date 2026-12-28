@@ -59,6 +59,7 @@
     "@tanstack/form-core": "catalog:",
     "libphonenumber-js": "catalog:",
     "mermaid": "catalog:",
+    "pdfjs-dist": "catalog:",
     "solid-js": "catalog:",
     "storybook": "catalog:",
     "storybook-solidjs-vite": "catalog:",
@@ -69,6 +70,7 @@
     "@tanstack/form-core": "catalog:peers",
     "libphonenumber-js": "catalog:peers",
     "mermaid": "catalog:peers",
+    "pdfjs-dist": "catalog:peers",
     "solid-js": "catalog:peers",
     "temml": "catalog:peers"
   },
@@ -80,6 +82,9 @@
       "optional": true
     },
     "mermaid": {
+      "optional": true
+    },
+    "pdfjs-dist": {
       "optional": true
     },
     "temml": {

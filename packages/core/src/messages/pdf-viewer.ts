@@ -1,0 +1,26 @@
+import type { MessageGroup } from "../translate.ts";
+
+export const pdfViewerMessages = {
+  "pdfViewer.loading": "Loading {name}",
+  "pdfViewer.failed": "{name} did not load.",
+  "pdfViewer.locked": "{name} needs a password.",
+  "pdfViewer.download": "Download",
+  "pdfViewer.page": "Page",
+  "pdfViewer.pageCount": "of {count}",
+  "pdfViewer.pageLabel": "Page {page}",
+  "pdfViewer.broken": "This page cannot be shown.",
+  "pdfViewer.link": "Go to another place in the file",
+  "pdfViewer.zoomOut": "Zoom out",
+  "pdfViewer.zoomIn": "Zoom in",
+  "pdfViewer.fit": "{zoom}, fit the page",
+  "pdfViewer.find": "Find in the file",
+  "pdfViewer.searching": "{count} so far",
+  "pdfViewer.position": "{at} of {count}",
+  "pdfViewer.none": "No results",
+  "pdfViewer.noText": "This file has no text to search.",
+  "pdfViewer.previous": "Previous result",
+  "pdfViewer.next": "Next result",
+  "pdfViewer.closeFind": "Close find",
+  "pdfViewer.shown": "The passage is on page {page}.",
+  "pdfViewer.missing": "The passage was not found in this file.",
+} as const satisfies MessageGroup;

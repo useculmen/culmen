@@ -62,6 +62,7 @@
     "babel-plugin-react-compiler": "catalog:",
     "libphonenumber-js": "catalog:",
     "mermaid": "catalog:",
+    "pdfjs-dist": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "storybook": "catalog:",
@@ -70,6 +71,7 @@
   "peerDependencies": {
     "libphonenumber-js": "catalog:peers",
     "mermaid": "catalog:peers",
+    "pdfjs-dist": "catalog:peers",
     "react": "catalog:peers",
     "react-dom": "catalog:peers",
     "temml": "catalog:peers"
@@ -79,6 +81,9 @@
       "optional": true
     },
     "mermaid": {
+      "optional": true
+    },
+    "pdfjs-dist": {
       "optional": true
     },
     "temml": {
