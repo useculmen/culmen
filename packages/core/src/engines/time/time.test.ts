@@ -271,4 +271,11 @@ describe("timeline events", () => {
     ]);
     expect(timelineSections([], { groupBy: "none" })).toEqual([]);
   });
+
+  test("gives a day that comes back a key of its own", () => {
+    const keys = timelineSections(
+      ["2026-03-12", "2026-03-11", "2026-03-12"].map((time) => ({ time })),
+    ).map(({ key }) => key);
+    expect(new Set(keys).size).toBe(3);
+  });
 });

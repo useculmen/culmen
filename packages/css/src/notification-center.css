@@ -1,0 +1,259 @@
+@import "./avatar.css";
+@import "./button.css";
+@import "./heading.css";
+@import "./icon.css";
+@import "./icon-button.css";
+@import "./load-state.css";
+@import "./popover.css";
+@import "./visually-hidden.css";
+
+@layer culmen.components {
+  .culmen-notification-center {
+    --culmen-notification-center-gap: var(--culmen-space-3);
+    --culmen-notification-center-list-size: none;
+    --culmen-notification-center-unread: var(--culmen-color-accent-border);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-space-3);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+    overflow-wrap: anywhere;
+
+    .culmen-popover > & {
+      --culmen-notification-center-list-size: min(30rem, 60vb);
+
+      inline-size: 100%;
+    }
+  }
+
+  .culmen-popover.culmen-notification-center__popover {
+    --culmen-popover-width: 26rem;
+  }
+
+  .culmen-notification-center__trigger .culmen-button__label {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-1);
+  }
+
+  .culmen-notification-center__count {
+    min-inline-size: 1.25rem;
+    padding-inline: var(--culmen-space-1);
+    box-sizing: border-box;
+    border-radius: 999rem;
+    background: var(--culmen-color-accent-bg);
+    color: var(--culmen-color-accent-fg);
+    font-size: var(--culmen-font-size-100);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25rem;
+    text-align: center;
+
+    @media (forced-colors: active) {
+      background: ButtonText;
+      color: ButtonFace;
+      forced-color-adjust: none;
+    }
+  }
+
+  .culmen-notification-center__header {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-1);
+    min-block-size: var(--culmen-size-control-sm);
+  }
+
+  .culmen-notification-center__name {
+    flex: 1;
+    min-inline-size: 0;
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  .culmen-notification-center__read-all,
+  .culmen-notification-center__settings {
+    flex: none;
+  }
+
+  .culmen-button.culmen-notification-center__read-all {
+    padding-inline: var(--culmen-space-2);
+  }
+
+  .culmen-notification-center__new {
+    justify-self: center;
+  }
+
+  .culmen-notification-center__body {
+    max-block-size: var(--culmen-notification-center-list-size);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    & > .culmen-load-state__content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--culmen-space-4);
+    }
+
+    .culmen-popover & :focus-visible {
+      outline-offset: calc(-1 * var(--culmen-focus-ring-width));
+    }
+  }
+
+  .culmen-heading.culmen-notification-center__day {
+    color: var(--culmen-color-fg-muted);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-notification-center__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .culmen-notification-center__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--culmen-space-2) minmax(0, 1fr) auto;
+    column-gap: var(--culmen-space-2);
+    align-items: start;
+    padding-block: var(--culmen-notification-center-gap);
+
+    .culmen-notification-center__body:has(.culmen-notification-center__avatar) & {
+      grid-template-columns: var(--culmen-space-2) 1.5rem minmax(0, 1fr) auto;
+    }
+
+    & + & {
+      border-block-start: var(--culmen-border-width-hairline) solid
+        var(--culmen-color-border-default);
+    }
+
+    &[aria-busy="true"] {
+      cursor: progress;
+    }
+  }
+
+  .culmen-notification-center__dot {
+    grid-area: 1 / 1;
+    inline-size: var(--culmen-space-2);
+    block-size: var(--culmen-space-2);
+    margin-block-start: calc((1lh - var(--culmen-space-2)) / 2);
+    border-radius: 50%;
+    background: var(--culmen-notification-center-unread);
+
+    @media (forced-colors: active) {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+
+  .culmen-notification-center__avatar {
+    grid-area: 1 / 2;
+  }
+
+  .culmen-notification-center__content {
+    grid-area: 1 / -3;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .culmen-notification-center__title,
+  .culmen-notification-center__detail {
+    unicode-bidi: isolate;
+  }
+
+  .culmen-notification-center__title {
+    [data-unread] & {
+      font-weight: var(--culmen-font-weight-semibold);
+    }
+  }
+
+  .culmen-notification-center__link {
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--culmen-radius-control);
+      content: "";
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    &:active {
+      color: var(--culmen-color-fg-muted);
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+        outline-offset: calc(-1 * var(--culmen-focus-ring-width));
+      }
+    }
+  }
+
+  .culmen-notification-center__detail,
+  .culmen-notification-center__time,
+  .culmen-notification-center__empty {
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-notification-center__detail,
+  .culmen-notification-center__time,
+  .culmen-notification-center__problem {
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-notification-center__time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .culmen-notification-center__problem {
+    margin: 0;
+    color: var(--culmen-color-danger-text);
+  }
+
+  .culmen-notification-center__actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--culmen-space-2);
+    margin-block-start: var(--culmen-space-2);
+  }
+
+  .culmen-notification-center__read {
+    z-index: 1;
+    grid-area: 1 / -2;
+    margin-block-start: calc((1lh - var(--culmen-size-control-sm)) / 2);
+  }
+
+  .culmen-notification-center__empty {
+    margin: 0;
+    padding-block: var(--culmen-space-2);
+  }
+
+  .culmen-notification-center__load-more {
+    justify-self: start;
+  }
+
+  @media (hover: hover) and (not (any-pointer: coarse)) {
+    .culmen-notification-center__item:not(:hover, :focus-within) .culmen-notification-center__read {
+      opacity: 0;
+    }
+  }
+}

@@ -1,0 +1,189 @@
+@import "./checkbox.css";
+@import "./heading.css";
+@import "./load-state.css";
+
+@layer culmen.components {
+  .culmen-notification-settings {
+    --culmen-notification-settings-gap: var(--culmen-space-6);
+    --culmen-notification-settings-column: min(5rem, 14cqi);
+
+    container-type: inline-size;
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-notification-settings__header {
+    display: none;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    text-align: center;
+  }
+
+  .culmen-notification-settings__group + .culmen-notification-settings__group {
+    margin-block-start: var(--culmen-notification-settings-gap);
+  }
+
+  .culmen-heading.culmen-notification-settings__heading {
+    padding-block-end: var(--culmen-space-2);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-notification-settings__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .culmen-notification-settings__topic {
+    padding-block: var(--culmen-space-3);
+    border-block-start: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+
+    &[aria-busy="true"] {
+      cursor: progress;
+    }
+  }
+
+  .culmen-notification-settings__row {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--culmen-space-5);
+  }
+
+  .culmen-notification-settings__text,
+  .culmen-notification-settings__reason,
+  .culmen-notification-settings__problem {
+    flex: 1 0 100%;
+    min-inline-size: 0;
+  }
+
+  .culmen-notification-settings__label,
+  .culmen-notification-settings__detail {
+    display: block;
+  }
+
+  .culmen-notification-settings__label {
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-notification-settings__detail,
+  .culmen-notification-settings__reason,
+  .culmen-notification-settings__problem,
+  .culmen-notification-settings__empty {
+    margin: 0;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-notification-settings__problem {
+    color: var(--culmen-color-danger-text);
+  }
+
+  .culmen-checkbox.culmen-notification-settings__way {
+    min-block-size: var(--culmen-size-control-sm);
+
+    [aria-busy="true"] & {
+      cursor: progress;
+    }
+
+    &:has(> [aria-disabled="true"]) {
+      --culmen-checkbox-checked-bg: var(--culmen-color-fg-muted);
+      --culmen-checkbox-checked-border: var(--culmen-color-fg-muted);
+
+      cursor: not-allowed;
+
+      & > .culmen-checkbox__input:not(:checked) {
+        background: var(--culmen-color-border-default);
+      }
+    }
+  }
+
+  .culmen-notification-settings__none {
+    display: none;
+    color: var(--culmen-color-fg-muted);
+  }
+
+  @container (inline-size < 30rem) {
+    .culmen-notification-settings__header
+      + .culmen-notification-settings__group
+      > .culmen-notification-settings__list:first-child
+      > .culmen-notification-settings__topic:first-child {
+      padding-block-start: 0;
+      border-block-start: 0;
+    }
+  }
+
+  @container (inline-size >= 30rem) {
+    .culmen-notification-settings__header,
+    .culmen-notification-settings__row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-columns: var(--culmen-notification-settings-column);
+      column-gap: 0;
+    }
+
+    .culmen-notification-settings__header {
+      align-items: end;
+      padding-block-end: var(--culmen-space-2);
+
+      &::before {
+        content: "";
+        grid-area: 1 / 1;
+      }
+
+      &:has(+ .culmen-notification-settings__group > .culmen-notification-settings__heading) {
+        margin-block-end: calc(
+          -1 *
+            (
+              var(--culmen-font-size-300) * var(--culmen-font-line-height-normal) +
+                var(--culmen-space-2)
+            )
+        );
+      }
+    }
+
+    .culmen-notification-settings__heading {
+      max-inline-size: 44cqi;
+    }
+
+    .culmen-notification-settings__column {
+      grid-row: 1;
+      padding-inline: var(--culmen-space-1);
+    }
+
+    .culmen-notification-settings__text {
+      grid-area: 1 / 1;
+      align-self: center;
+      padding-inline-end: var(--culmen-space-4);
+    }
+
+    .culmen-checkbox.culmen-notification-settings__way,
+    .culmen-notification-settings__none {
+      grid-row: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .culmen-notification-settings__way {
+      position: relative;
+
+      & > .culmen-checkbox__label {
+        position: absolute;
+        inline-size: var(--culmen-border-width-hairline);
+        block-size: var(--culmen-border-width-hairline);
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    }
+
+    .culmen-notification-settings__reason,
+    .culmen-notification-settings__problem {
+      grid-column: 1;
+      padding-inline-end: var(--culmen-space-4);
+    }
+  }
+}

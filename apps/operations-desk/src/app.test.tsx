@@ -408,3 +408,16 @@ test("the person sees how the assistant arranged the orders, and undoes it", asy
   await userEvent.tab();
   await expect.element(page.getByText("Nothing left to review")).not.toBeInTheDocument();
 });
+
+test("the bell counts what is unread and opens the order that a notification is about", async () => {
+  open("?page=customers");
+  await page.getByRole("button", { name: "Notifications: 2 unread" }).click();
+  await page.getByRole("link", { name: /has a payment that failed/ }).click();
+  await expect.element(page.getByRole("heading", { level: 1, name: /^Order / })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Notifications: 1 unread" })).toBeVisible();
+  await page.getByRole("button", { name: "Notifications: 1 unread" }).click();
+  await page.getByRole("button", { name: "Mark all as read" }).click();
+  await expect.element(page.getByRole("dialog", { name: "Notifications" })).toBeVisible();
+  expect(await screenProblems()).toEqual([]);
+  await expect.poll(() => document.querySelector(".culmen-notification-center__count")).toBeNull();
+});

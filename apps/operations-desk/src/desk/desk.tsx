@@ -6,6 +6,7 @@ import { createAssistant } from "../assistant/assistant.ts";
 import { DeskContext, type Desk } from "./context.ts";
 import { createCustomers } from "./customers.ts";
 import { createOrderExport } from "./export-orders.ts";
+import { createNotifications } from "./notifications.ts";
 import { createOrders } from "./orders.ts";
 import { createRoute } from "./route.ts";
 import { createView } from "./views.ts";
@@ -15,6 +16,7 @@ export function DeskProvider(props: { children: JSX.Element }) {
   const desk: Desk = {
     ...createRoute(),
     jobs,
+    notifications: createNotifications(),
     customers: createCustomers(),
     orders: createOrders(),
     orderExport: createOrderExport(jobs),

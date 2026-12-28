@@ -31,6 +31,7 @@ export function Toaster({
   toaster = toast,
   className,
   closeLabel,
+  "aria-label": label,
   ...rest
 }: ToasterProps) {
   const { t } = useMessages(toastMessages);
@@ -43,6 +44,7 @@ export function Toaster({
       side={side}
       align={align}
       toaster={toaster}
+      aria-label={label ?? t("toast.region")}
       className={classes("culmen-toast-region", className)}
     >
       {(shown) => (

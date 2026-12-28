@@ -3,7 +3,7 @@ import type { BlockSpec } from "./index.ts";
 export default {
   name: "Data and settings",
   summary:
-    "A members table with filters, groups, column choice, actions on selected rows and a dialog to invite people, and settings in tabs with switches, choices and text fields.",
+    "A members table with filters, groups, column choice, actions on selected rows and a dialog to invite people, and settings in tabs with notification choices, a radio group and text fields.",
   components: [
     "access-list",
     "badge",
@@ -14,8 +14,8 @@ export default {
     "icon",
     "icon-button",
     "input-group",
+    "notification-settings",
     "radio-group",
-    "switch",
     "tabs",
     "text-area",
     "text-field",

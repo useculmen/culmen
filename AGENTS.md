@@ -48,6 +48,7 @@ Specs, props, stories and docs use one word for each idea.
 - A **suggestion** is a whole prompt offered for one click. A **template** is a prompt with **blanks** that a person fills in, written {{name}}. A **change** is what an agent edited or wants to edit, and a person keeps or undoes it.
 - A **run** is one piece of work by an agent. A **request** is an approval, a question or a form that waits for a person, and an **answer** is what the person decides.
 - A **task** is something that a person does, and Checklist lists tasks. An agent's Plan has **steps**. A **hint** is the text of a Tooltip, and a **coachmark** is a dot that opens a card about something new.
+- A **notification** tells a person that something happened while they were elsewhere, and stays in a list. A **topic** is what notifications are about, such as mentions, and a **way** is how one reaches the person, such as email.
 - A **job** is work that the app does in the background, such as an import or an export.
 - A **tool** is something an agent may use, such as web search. To **queue** a message is to hold it until the response is done, and to **steer** is to send it into the response that is still being written.
 - An event **repeats** by a rule, and each time it happens is an **occurrence**. All of them together, like one run of values in a chart, are a **series**. A **period** is one whole month, quarter or year.

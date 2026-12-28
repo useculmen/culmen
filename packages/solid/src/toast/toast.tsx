@@ -57,6 +57,7 @@ export function Toaster(props: ToasterProps) {
     <ToastRegion
       {...rest}
       toaster={merged.toaster ?? toast}
+      aria-label={merged["aria-label"] ?? t("toast.region")}
       class={["culmen-toast-region", merged.class]}
     >
       {(shown) => (

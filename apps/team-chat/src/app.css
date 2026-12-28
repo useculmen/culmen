@@ -130,10 +130,6 @@ main.center {
   white-space: nowrap;
 }
 
-.found-title[data-unread] {
-  font-weight: 600;
-}
-
 .found-time,
 .found-text {
   color: var(--culmen-color-fg-muted);

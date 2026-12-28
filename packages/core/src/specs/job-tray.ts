@@ -145,6 +145,7 @@ export default defineSpec({
     "The person waits for one task on this page: use Progress",
     "Showing the runs of an agent: use RunTree or AgentStatus",
     "Listing what people have to do: use Checklist",
+    "Telling a person what others did, such as a mention: use NotificationCenter",
     "Saying that something small was done: use Toast",
   ],
 });

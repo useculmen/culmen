@@ -3,6 +3,7 @@ import "@culmen/css/breadcrumb.css";
 import "@culmen/css/button.css";
 import "@culmen/css/command-palette.css";
 import "@culmen/css/job-tray.css";
+import "@culmen/css/notification-center.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/split-view.css";
 import "@culmen/css/toast.css";
@@ -14,6 +15,7 @@ import { Button } from "@culmen/solid/button";
 import { CommandPalette } from "@culmen/solid/command-palette";
 import { Icon } from "@culmen/solid/icon";
 import { JobTray } from "@culmen/solid/job-tray";
+import { NotificationCenter } from "@culmen/solid/notification-center";
 import { Sidebar } from "@culmen/solid/sidebar";
 import { SplitView } from "@culmen/solid/split-view";
 import { ThemeProvider, useTheme } from "@culmen/solid/theme";
@@ -91,7 +93,7 @@ function Missing(props: { what: string }) {
 }
 
 function Desk() {
-  const { route, go, linkTo, orders, customers, jobs } = useContext(DeskContext);
+  const { route, go, linkTo, orders, customers, jobs, notifications } = useContext(DeskContext);
   const [isAssistantOpen, setAssistantOpen] = createUrlState("assistant", urlFlag, {
     source: device,
   });
@@ -133,6 +135,12 @@ function Desk() {
               </Show>
             </Breadcrumb.Root>
             <JobTray list={jobs} />
+            <NotificationCenter
+              items={notifications.items()}
+              onReadChange={notifications.mark}
+              onReadAll={notifications.readAll}
+              onOpen={(id, { event }) => linkTo({ page: "order", id }).onClick(event)}
+            />
             <Button
               ref={(element: HTMLButtonElement) => (assistantButton = element)}
               variant="outline"

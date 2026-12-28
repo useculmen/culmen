@@ -124,5 +124,6 @@ export default defineSpec({
     "Showing one request with its answer buttons: use ApprovalRequest, Question or RequestForm",
     "Showing which runs exist and how they nest: use RunTree",
     "A list of links to pages or messages: use LinkList",
+    "Telling a person what happened, with nothing to decide: use NotificationCenter",
   ],
 });

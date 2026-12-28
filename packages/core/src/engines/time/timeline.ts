@@ -56,8 +56,14 @@ export const timelineSections = <T extends { time: string }>(
     return events.length === 0
       ? []
       : [{ key: "all", label: undefined, dateTime: undefined, rows: events.map(rowOf) }];
+  const uses = new Map<number | undefined, number>();
+  const keyOf = (start: number | undefined) => {
+    const used = uses.get(start) ?? 0;
+    uses.set(start, used + 1);
+    return used === 0 ? String(start) : `${start}-${used}`;
+  };
   return groupByTime(events, { unit: groupBy }, { timeZone }).map(({ start, events: group }) => ({
-    key: String(start),
+    key: keyOf(start),
     label: start === undefined ? undefined : heading.format(start),
     dateTime:
       start === undefined
