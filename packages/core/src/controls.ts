@@ -239,3 +239,8 @@ export function valueOnTrack(
   const ratio = style.direction === "rtl" ? 1 - fraction : fraction;
   return Math.min(min + Math.round((ratio * (max - min)) / step) * step, max);
 }
+
+export const hasCommandKey = (event: KeyboardEvent) =>
+  /Mac|iPhone|iPad|iPod/.test(navigator.platform)
+    ? event.metaKey && !event.ctrlKey
+    : event.ctrlKey && !event.metaKey;

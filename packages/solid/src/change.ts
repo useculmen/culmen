@@ -2,7 +2,13 @@ import { attributeChange, type ChangeDetails } from "@culmen/core";
 import { changeFrom, createKept, createTextRestore, type TextControl } from "@culmen/core/controls";
 import { createEffect, merge } from "solid-js";
 
-export { attributed, changeFrom, createKept, createTextRestore } from "@culmen/core/controls";
+export {
+  attributed,
+  changeFrom,
+  createKept,
+  createTextRestore,
+  hasCommandKey,
+} from "@culmen/core/controls";
 
 type ChangeCallback = (value: never, details: never) => void;
 
@@ -23,11 +29,6 @@ export const callHandler = (handler: unknown, event: Event) => {
   if (typeof handler === "function") handler(event);
   else if (Array.isArray(handler)) handler[0](handler[1], event);
 };
-
-export const hasCommandKey = (event: KeyboardEvent) =>
-  /Mac|iPhone|iPad|iPod/.test(navigator.platform)
-    ? event.metaKey && !event.ctrlKey
-    : event.ctrlKey && !event.metaKey;
 
 export const givenProp = <const Name extends "value" | "checked", V>(
   name: Name,
