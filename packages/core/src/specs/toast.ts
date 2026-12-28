@@ -35,7 +35,6 @@ export default defineSpec({
     expanded: { type: "boolean", default: false },
   },
   other: {
-    "aria-label": 'The name of the region that holds the toasts; default "Notices"',
     closeLabel: 'The name of the close button of each toast; default "Dismiss"',
   },
   spoken: {
@@ -81,5 +80,6 @@ export default defineSpec({
   doNotUseWhen: [
     "The user must respond before continuing: use AlertDialog",
     "The message belongs to a section of the page, such as a form error: use Alert",
+    "The person may be elsewhere and has to find it later: use NotificationCenter",
   ],
 });

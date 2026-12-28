@@ -96,9 +96,10 @@ export const createNotificationSession = (onRefused: (refusal: Refusal) => void)
       });
       return outcome;
     },
-    itemStates: (items: readonly NotificationItem[]) => itemStates(items, state),
-    unread: (items: readonly NotificationItem[], given?: number) =>
-      shownUnread(items, given, state),
+    itemStates: (items: readonly NotificationItem[], from: CenterState = state) =>
+      itemStates(items, from),
+    unread: (items: readonly NotificationItem[], given?: number, from: CenterState = state) =>
+      shownUnread(items, given, from),
   };
 };
 

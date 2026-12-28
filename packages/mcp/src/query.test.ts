@@ -18,7 +18,7 @@ describe("search", () => {
     ["modal", "Dialog"],
     ["dropdown", "Menu"],
     ["snackbar", "Toast"],
-    ["notifications", "Toast"],
+    ["notifications", "NotificationCenter"],
     ["confirm delete", "AlertDialog"],
     ["divider", "Separator"],
     ["wizard", "Stepper"],

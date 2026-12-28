@@ -41,6 +41,7 @@ import { Comments } from "./comments/comments.tsx";
 import { DocumentEditor } from "./document-editor/document-editor.tsx";
 import { Markdown } from "./markdown/markdown.tsx";
 import { MemoryPanel } from "./memory-panel/memory-panel.tsx";
+import { List as NotificationList } from "./notification-center/notification-center.tsx";
 import { NotificationSettings } from "./notification-settings/notification-settings.tsx";
 import { MessageActions } from "./message-actions/message-actions.tsx";
 import { MessageFeed } from "./message-feed/message-feed.tsx";
@@ -584,6 +585,31 @@ test("PermissionRules draws only the rule that changes", async () => {
     <PermissionRules items={rules(decision)} onDecisionChange={() => {}} onRemove={() => {}} />
   ));
   expect(timesDrawn(await set("deny"), "Rule")).toEqual([1]);
+});
+
+const newsItems = (unread: number) =>
+  ten.map((id) => ({
+    id: `${id}`,
+    title: `Item ${id}`,
+    time: "2026-03-12T10:00:00Z",
+    isUnread: id === unread,
+  }));
+
+test("NotificationCenter draws only the notification that changes", async () => {
+  const set = await show(0, (unread) => (
+    <NotificationList
+      items={newsItems(unread)}
+      onReadChange={() => new Promise(() => {})}
+      onReadAll={() => {}}
+      onAction={() => {}}
+    />
+  ));
+  expect(timesDrawn(await set(0), "Row")).toEqual([0]);
+  expect(timesDrawn(await set(-1), "Row")).toEqual([1]);
+  const pressed = await componentsDrawn(() =>
+    host.querySelector<HTMLElement>(".culmen-notification-center__read")!.click(),
+  );
+  expect(timesDrawn(pressed, "Row")).toEqual([1]);
 });
 
 const noticeTopics = (isOn: boolean) =>

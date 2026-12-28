@@ -91,4 +91,4 @@ export const describeArrivals = (
     : t("notificationCenter.arrived", { count: arrived.length });
 
 export const refusalText = (refusal: Refusal, t: NotificationTranslate) =>
-  refusal.message ?? t("notificationCenter.notSaved");
+  refusal.message || t("notificationCenter.notSaved");

@@ -1,4 +1,9 @@
-export { mostActions, type NotificationAction, type NotificationItem } from "./item.ts";
+export {
+  mostActions,
+  type LinkPressDetails,
+  type NotificationAction,
+  type NotificationItem,
+} from "./item.ts";
 export {
   canceled,
   createChanges,

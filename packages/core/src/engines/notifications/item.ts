@@ -1,3 +1,4 @@
+import type { ChangeDetails } from "../../change.ts";
 import type { Actor } from "../runs/events.ts";
 
 export interface NotificationAction {
@@ -19,3 +20,5 @@ export interface NotificationItem {
 export const mostActions = 2;
 
 export const isUnread = (item: NotificationItem) => item.isUnread === true;
+
+export type LinkPressDetails = ChangeDetails<"link-press"> & { event: MouseEvent };
