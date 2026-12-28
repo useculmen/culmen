@@ -30,14 +30,7 @@ export const mostChanges = 5;
 export const historySections = (
   entries: readonly HistoryEntry[],
   options: TimelineOptions,
-): TimelineSection<HistoryEntry>[] => {
-  const uses = new Map<string, number>();
-  return timelineSections(entries, options).map((section) => {
-    const used = uses.get(section.key) ?? 0;
-    uses.set(section.key, used + 1);
-    return used === 0 ? section : { ...section, key: `${section.key}-${used}` };
-  });
-};
+): TimelineSection<HistoryEntry>[] => timelineSections(entries, options);
 
 export const entryTime = (time: string, timeZone: string): string | number | undefined => {
   const read = readTime(time, { timeZone });
