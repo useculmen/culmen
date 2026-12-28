@@ -26,6 +26,8 @@ const changesAfterMount: Record<string, string> = {
   ".culmen-date-time-field[aria-busy]":
     "shows its value once the time zone of the browser is known",
   ".culmen-message-feed": "shows the turns that fit its measured height, scrolled to the end",
+  ".culmen-code-field__sheet":
+    "draws the colored code once a script keeps it the same as the text in the field",
   ".culmen-comment-layer__marks, .culmen-comment-layer__picks":
     "stand on parts of the app, which it can only measure in the browser",
   ".culmen-data-grid": "loads and shows the rows that fit its measured height",

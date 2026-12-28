@@ -4,7 +4,7 @@ const matches = (target: unknown, selector: string) =>
   Boolean(document.querySelector(String(target))?.closest(selector));
 
 const exempt: Record<string, string> = {
-  "color-contrast": ".culmen-input-group:has(> :disabled)",
+  "color-contrast": ".culmen-input-group:has(> :disabled), .culmen-code-field:has(:disabled)",
   "label-content-name-mismatch": '[role="treeitem"]',
 };
 

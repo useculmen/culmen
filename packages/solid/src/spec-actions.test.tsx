@@ -31,6 +31,7 @@ import { TagsInput } from "./tags-input/tags-input.tsx";
 import { Select } from "./select/select.tsx";
 import { Slider } from "./slider/slider.tsx";
 import { Switch } from "./switch/switch.tsx";
+import { CodeField } from "./code-field/code-field.tsx";
 import { TextArea } from "./text-area/text-area.tsx";
 import { TextField } from "./text-field/text-field.tsx";
 import { TreeSelect } from "./tree-select/tree-select.tsx";
@@ -66,6 +67,7 @@ const views: Record<string, () => JSX.Element> = {
   "color-picker": () => <ColorPicker label="Field" />,
   "text-field": () => <TextField label="Field" />,
   "inline-edit": () => <InlineEdit label="Field" defaultEditing />,
+  "code-field": () => <CodeField label="Field" />,
   "text-area": () => <TextArea label="Field" />,
   "input-group": () => <InputGroup label="Field" />,
   "password-field": () => <PasswordField label="Field" />,
