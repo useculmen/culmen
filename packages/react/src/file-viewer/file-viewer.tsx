@@ -18,7 +18,7 @@ import { Link } from "../link/link.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { useNotice } from "../speak.ts";
 import type { FileViewerProps } from "./types.ts";
-import { loadView, type View } from "./views.tsx";
+import { loadPdf, loadView, type View } from "./views.tsx";
 
 const isMedia = (kind: FileKind) => kind === "image" || kind === "video" || kind === "audio";
 
@@ -69,6 +69,7 @@ export function FileViewer({
   view,
   streaming,
   domains,
+  pdf,
   className,
   ...rest
 }: FileViewerProps) {
@@ -78,10 +79,11 @@ export function FileViewer({
   const bytes = text !== undefined && (isMedia(kind) || isLarge) ? text : undefined;
   const made = useMemo(() => (bytes === undefined ? undefined : new Blob([bytes])), [bytes]);
   const source = made ?? src;
-  const given = isGiven && !isLarge;
+  const drawsPdf = kind === "pdf" && pdf !== undefined;
+  const given = (isGiven && !isLarge) || drawsPdf;
   const request = useMemo(
-    () => ({ kind, given, name, mediaType, source }),
-    [kind, given, name, mediaType, source],
+    () => ({ kind, given, drawsPdf, name, mediaType, source }),
+    [kind, given, drawsPdf, name, mediaType, source],
   );
   const [loaded, setLoaded] = useState<OpenedFile & { request: object; draw?: View }>();
 
@@ -99,7 +101,7 @@ export function FileViewer({
       const next =
         result.problem || wanted === "other"
           ? { ...result, request }
-          : await loadView(wanted).then(
+          : await (request.drawsPdf ? loadPdf() : loadView(wanted)).then(
               (draw) => ({ ...result, request, draw }),
               () => ({ ...result, request, problem: "failed" as const }),
             );
@@ -141,6 +143,8 @@ export function FileViewer({
           text: text ?? current.text ?? "",
           url: current.url ?? "",
           domains,
+          src,
+          pdf,
         })
       ) : (
         <Notice name={name} state={state} url={opened?.url} />

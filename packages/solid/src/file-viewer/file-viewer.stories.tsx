@@ -1,5 +1,6 @@
 import "@culmen/css/file-viewer.css";
 import { csvFixture, htmlFixture, pdfFixture } from "@culmen/conformance/file-fixtures";
+import { agreement, loadPdfLibrary } from "@culmen/conformance/samples/pdf";
 import spec from "@culmen/core/specs/file-viewer";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { chartPicture } from "../story-support/pictures.ts";
@@ -34,6 +35,14 @@ export const HtmlSource: Story = {
 };
 
 export const Pdf: Story = { args: { name: "upload-report.pdf", src: pdfFixture() } };
+
+export const PdfInPdfViewer: Story = {
+  args: { name: "agreement.pdf", src: agreement(), pdf: { library: loadPdfLibrary } },
+  parameters: {
+    ready: ".culmen-pdf-viewer__link",
+    screenshot: { width: 960, height: 640 },
+  },
+};
 
 export const Csv: Story = { args: { name: "uploads.csv", text: csvFixture } };
 

@@ -1,8 +1,10 @@
+import type { PdfLoader, PdfMark } from "@culmen/core/engines/pdf";
 import spec from "@culmen/core/specs/file-viewer";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { csvFixture, htmlFixture, pdfFixture } from "./file-fixtures.ts";
 import { renderMarkup } from "./markup.ts";
+import { agreement, loadPdfLibrary } from "./samples/pdf.ts";
 import { describeStatic } from "./static.ts";
 
 export interface FileViewerContract {
@@ -14,6 +16,7 @@ export interface FileViewerContract {
   view?: string;
   streaming?: boolean;
   domains?: readonly string[];
+  pdf?: { library: PdfLoader; marks?: readonly PdfMark[]; mark?: string };
 }
 
 export type Render = (props: FileViewerContract, container: HTMLElement) => () => void;
@@ -164,6 +167,23 @@ export function describeFileViewer(render: Render, { scripted = true } = {}) {
     test("never links to an address that runs a script", async () => {
       const root = await open({ name: "a.docx", src: "javascript:alert(1)" }, "unsupported");
       expect(root.querySelector("a")).toBeNull();
+    });
+
+    test("shows a PDF in PdfViewer when it gets the library, also where the browser has none", async () => {
+      vi.spyOn(navigator, "pdfViewerEnabled", "get").mockReturnValue(false);
+      const root = await open({
+        name: "agreement.pdf",
+        src: agreement(),
+        pdf: {
+          library: loadPdfLibrary,
+          marks: [{ id: "notice", quote: "period of 90 days" }],
+          mark: "notice",
+        },
+      });
+      await expect.poll(() => root.querySelector("[data-current]")).not.toBeNull();
+      expect(root.querySelector("iframe")).toBeNull();
+      const viewer = root.querySelector<HTMLElement>(".culmen-pdf-viewer")!;
+      expect(viewer.offsetHeight).toBe(root.offsetHeight);
     });
 
     test("shows a PDF in the browser's viewer, and offers it where there is none", async () => {

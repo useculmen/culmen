@@ -16,6 +16,7 @@ export default defineSpec({
     "A page with a strict content security policy passes that policy on to the HTML, whose scripts may then not run. For HTML and PDF, such a policy must allow `blob:` in `frame-src`.",
     "While `streaming` is true, HTML and SVG show as code, so that half a page does not run. Markdown, CSV and code grow as `text` does.",
     "A PDF shows in the browser's own viewer, with its search, zoom and print. A browser without one, such as most on phones, offers the download instead.",
+    "Give `pdf` the library that PdfViewer takes to show a PDF in PdfViewer instead, which works on every phone and opens at a cited passage. It also takes the `assets`, `marks`, `mark` and `onMarkChange` of PdfViewer.",
     "A file of text above about 1 MB offers the download instead. A long table shows only its start and says so.",
     "Each kind of file loads its part of the code when it first shows.",
     "In ArtifactPanel it fills the panel. Elsewhere HTML, PDF, images and video are `--culmen-file-viewer-height` high, and the rest is as high as its content.",
@@ -42,6 +43,7 @@ export default defineSpec({
       "Whether the content is still arriving, so HTML and SVG show as code until it is done",
     domains:
       "Addresses an HTML file may load from and send data to, such as https://cdn.example.com; none by default",
+    pdf: "The library of PdfViewer, with its assets and marks, to show a PDF in PdfViewer and not in the browser's own viewer",
   },
   spoken: {
     "The file cannot be shown": {
@@ -71,6 +73,7 @@ export default defineSpec({
     "The content of ArtifactPanel is a file whose type is known only when it arrives",
   ],
   doNotUseWhen: [
+    "The file is always a PDF: use PdfViewer",
     "A small picture stands for a file beside its name: use FilePreview",
     "People look through several images: use MediaViewer",
     "An MCP server sends the interface of a tool: use McpAppFrame",
