@@ -26,7 +26,13 @@ import { fileTypeIcon } from "@culmen/icons";
 import { Icon } from "../icon/icon.tsx";
 import { Link } from "../link/link.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import type { PdfViewerProps } from "../pdf-viewer/pdf-viewer.tsx";
 import { createNotice } from "../speaker.ts";
+
+export type FilePdf = Pick<
+  PdfViewerProps,
+  "library" | "assets" | "marks" | "mark" | "onMarkChange"
+>;
 
 export interface FileViewerProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
   name: string;
@@ -37,6 +43,7 @@ export interface FileViewerProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>
   view?: "preview" | "source" | (string & {}) | null | undefined;
   streaming?: boolean | undefined;
   domains?: readonly string[] | undefined;
+  pdf?: FilePdf | undefined;
 }
 
 interface PartProps {
@@ -46,6 +53,8 @@ interface PartProps {
   text: string;
   url: string;
   domains: readonly string[] | undefined;
+  src: string | Blob | undefined;
+  pdf: FilePdf | undefined;
 }
 
 type Part = Component<PartProps>;
@@ -78,6 +87,11 @@ const Pdf: Part = (props) => (
     src={`${props.url}#navpanes=0&view=FitH`}
   />
 );
+
+const loadPdf = async (): Promise<Part> => {
+  const { PdfViewer } = await import("../pdf-viewer/pdf-viewer.tsx");
+  return (props) => <PdfViewer {...props.pdf!} name={props.name} src={props.src} />;
+};
 
 const loadMedia = async (type: "image" | "video"): Promise<Part> => {
   const { MediaViewer } = await import("../media-viewer/media-viewer.tsx");
@@ -129,6 +143,7 @@ export function FileViewer(props: FileViewerProps) {
     "view",
     "streaming",
     "domains",
+    "pdf",
     "class",
   );
   const [loaded, setLoaded] = createSignal<OpenedFile & { Part?: Part | undefined }>();
@@ -154,6 +169,8 @@ export function FileViewer(props: FileViewerProps) {
     props.text !== undefined && (isMedia(kind()) || isLarge()) ? new Blob([props.text]) : props.src,
   );
 
+  const drawsPdf = createMemo(() => kind() === "pdf" && props.pdf !== undefined);
+
   const opened = () => {
     const src = source();
     return (
@@ -170,17 +187,18 @@ export function FileViewer(props: FileViewerProps) {
   createEffect(
     () => ({
       shown: kind(),
-      given: isGiven() && !isLarge(),
+      given: (isGiven() && !isLarge()) || drawsPdf(),
+      load: drawsPdf() ? loadPdf : undefined,
       file: { name: name(), mediaType: mediaType(), src: source() },
     }),
-    ({ shown, given, file: wanted }) => {
+    ({ shown, given, load, file: wanted }) => {
       let closed = false;
       const file = given ? undefined : openFile(shown, wanted);
       const show = async (result: OpenedFile) => {
         const next =
           result.problem || shown === "other"
             ? result
-            : await parts[shown]().then(
+            : await (load ?? parts[shown])().then(
                 (Loaded) => ({ ...result, Part: Loaded }),
                 () => ({ ...result, problem: "failed" as const }),
               );
@@ -244,6 +262,8 @@ export function FileViewer(props: FileViewerProps) {
             text={props.text ?? opened()?.text ?? ""}
             url={opened()?.url ?? ""}
             domains={props.domains}
+            src={props.src}
+            pdf={props.pdf}
           />
         )}
       </Show>

@@ -3,6 +3,7 @@
 @import "./link.css";
 @import "./markdown.css";
 @import "./media-viewer.css";
+@import "./pdf-viewer.css";
 @import "./table.css";
 
 @layer culmen.components {
@@ -32,7 +33,7 @@
       }
     }
 
-    & > .culmen-media-viewer {
+    & > :is(.culmen-media-viewer, .culmen-pdf-viewer) {
       block-size: 100%;
     }
   }
@@ -48,7 +49,9 @@
     block-size: 100%;
   }
 
-  .culmen-artifact-panel__content:has(> .culmen-file-viewer > .culmen-file-viewer__frame) {
+  .culmen-artifact-panel__content:has(
+    > .culmen-file-viewer > :is(.culmen-file-viewer__frame, .culmen-pdf-viewer)
+  ) {
     padding: 0;
   }
 

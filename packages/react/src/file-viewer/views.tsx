@@ -4,6 +4,7 @@ import { highlightCode, languageOf, type FileKind } from "@culmen/core";
 import type { ReactNode } from "react";
 import { Page } from "./page.tsx";
 import { Pdf } from "./pdf.tsx";
+import type { FilePdf } from "./types.ts";
 
 export interface ViewProps {
   name: string;
@@ -12,6 +13,8 @@ export interface ViewProps {
   text: string;
   url: string;
   domains: readonly string[] | undefined;
+  src: string | Blob | undefined;
+  pdf: FilePdf | undefined;
 }
 
 export type View = (props: ViewProps) => ReactNode;
@@ -23,6 +26,11 @@ const loadMedia = async (type: "image" | "video"): Promise<View> => {
   return ({ name, alt, url }) => (
     <MediaViewer aria-label={name} items={[{ id: url, src: url, alt, name, type }]} />
   );
+};
+
+export const loadPdf = async (): Promise<View> => {
+  const { PdfViewer } = await import("../pdf-viewer/pdf-viewer.tsx");
+  return ({ name, src, pdf }) => <PdfViewer {...pdf!} name={name} src={src} />;
 };
 
 export function loadView(kind: Exclude<FileKind, "other">): Promise<View> {

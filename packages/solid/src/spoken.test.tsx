@@ -21,6 +21,8 @@ import { DataTable } from "./data-table/data-table.tsx";
 import { DocumentEditor } from "./document-editor/document-editor.tsx";
 import { FileUpload } from "./file-upload/file-upload.tsx";
 import { FileViewer } from "./file-viewer/file-viewer.tsx";
+import { PdfViewer } from "./pdf-viewer/pdf-viewer.tsx";
+import { agreement, loadPdfLibrary } from "@culmen/conformance/samples/pdf";
 import { FilterBar } from "./filter-bar/filter-bar.tsx";
 import { MediaViewer } from "./media-viewer/media-viewer.tsx";
 import { Spinner } from "./spinner/spinner.tsx";
@@ -545,6 +547,42 @@ test("a file that cannot be shown is said after one that can", async () => {
   expect(await hear(() => setName("lease.docx"))).toEqual([
     expect.stringMatching(/^next: .*lease\.docx/),
   ]);
+});
+
+const agreementFile = { name: "agreement.pdf", src: agreement(), library: loadPdfLibrary };
+
+const passages = [
+  { id: "notice", quote: "a notice period of 90 days" },
+  { id: "gone", quote: "These words are in no file." },
+];
+
+const said = (words: unknown) =>
+  vi.waitFor(
+    async () => {
+      expect(await hear(() => {})).toContainEqual(words);
+    },
+    { timeout: 10_000 },
+  );
+
+test("a PDF says where a passage is, that one is missing, and what a search found", async () => {
+  const [mark, setMark] = createSignal<string | null>("notice");
+  show(() => <PdfViewer {...agreementFile} marks={passages} mark={mark()} />);
+  await said("next: The passage is on page 4.");
+  setMark("gone");
+  flush();
+  await said("next: The passage was not found in this file.");
+  document.querySelector<HTMLElement>(".culmen-pdf-viewer__find")!.click();
+  flush();
+  const query = document.querySelector<HTMLInputElement>(".culmen-pdf-viewer__query")!;
+  query.value = "notice period";
+  query.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  flush();
+  await said(expect.stringMatching(/^next: 1 of \d+$/));
+});
+
+test("a PDF that does not load says so", async () => {
+  show(() => <PdfViewer {...agreementFile} src={new Blob(["no PDF"])} />);
+  await said("next: agreement.pdf did not load.");
 });
 
 test("a spinner in a part that is hidden from screen readers is silent", async () => {

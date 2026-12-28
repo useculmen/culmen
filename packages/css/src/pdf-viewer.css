@@ -1,0 +1,335 @@
+@import "./button-link.css";
+@import "./icon-button.css";
+@import "./link.css";
+@import "./text-field.css";
+
+@layer culmen.components {
+  .culmen-pdf-viewer {
+    --culmen-pdf-viewer-height: 32rem;
+    --culmen-pdf-viewer-border: var(--culmen-color-border-default);
+    --culmen-pdf-viewer-mark: var(--culmen-color-warning-border);
+    --culmen-pdf-viewer-match-bg: var(--culmen-color-accent-bg);
+    --culmen-pdf-viewer-scale: 1;
+    --culmen-pdf-viewer-page-width: 612;
+    --culmen-pdf-viewer-page-height: 792;
+    --culmen-pdf-viewer-user-unit: 1;
+
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    container-type: inline-size;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: var(--culmen-pdf-viewer-height);
+    overflow: hidden;
+    border: var(--culmen-border-width-hairline) solid var(--culmen-pdf-viewer-border);
+    border-radius: var(--culmen-radius-control);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+
+    .culmen-artifact-panel__content > .culmen-file-viewer > & {
+      border: 0;
+      border-radius: 0;
+    }
+
+    .culmen-artifact-panel__content > & {
+      min-block-size: 16rem;
+      block-size: 100%;
+      border: 0;
+      border-radius: 0;
+    }
+  }
+
+  .culmen-artifact-panel__content:has(> .culmen-pdf-viewer) {
+    block-size: 100%;
+    padding: 0;
+  }
+
+  .culmen-pdf-viewer__bar,
+  .culmen-pdf-viewer__search {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--culmen-space-1);
+    padding: var(--culmen-space-1-5) var(--culmen-space-2);
+    border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-pdf-viewer-border);
+    background: var(--culmen-color-bg-surface);
+  }
+
+  .culmen-pdf-viewer__bar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .culmen-pdf-viewer__place {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-2);
+  }
+
+  .culmen-pdf-viewer__field.culmen-text-field {
+    inline-size: 3.5rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .culmen-pdf-viewer__count,
+  .culmen-pdf-viewer__result {
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .culmen-pdf-viewer__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-1);
+  }
+
+  .culmen-pdf-viewer__zoom {
+    font-variant-numeric: tabular-nums;
+
+    @container (inline-size < 24rem) {
+      &:is(.culmen-button) {
+        display: none;
+      }
+    }
+  }
+
+  .culmen-pdf-viewer__query.culmen-text-field {
+    flex: 1;
+    inline-size: auto;
+  }
+
+  .culmen-pdf-viewer__result {
+    padding-inline: var(--culmen-space-1);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .culmen-pdf-viewer__stage {
+    position: relative;
+    flex: 1;
+    min-block-size: 0;
+    background: var(--culmen-color-bg-hover);
+  }
+
+  .culmen-pdf-viewer__viewport {
+    position: relative;
+    box-sizing: border-box;
+    block-size: 100%;
+    overflow: auto;
+    overflow-anchor: none;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: calc(-1 * var(--culmen-focus-ring-width));
+    }
+  }
+
+  .culmen-pdf-viewer__pages {
+    display: grid;
+    justify-items: center;
+    gap: var(--culmen-space-3);
+    box-sizing: border-box;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    padding: var(--culmen-space-3);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .culmen-pdf-viewer__page {
+    position: relative;
+    inline-size: calc(var(--culmen-pdf-viewer-scale) * var(--culmen-pdf-viewer-page-width) * 1px);
+    block-size: calc(var(--culmen-pdf-viewer-scale) * var(--culmen-pdf-viewer-page-height) * 1px);
+    box-shadow: 0 0 0 var(--culmen-border-width-hairline) var(--culmen-pdf-viewer-border);
+    background: Canvas;
+    color-scheme: light;
+    direction: ltr;
+    forced-color-adjust: none;
+    user-select: none;
+  }
+
+  .culmen-pdf-viewer__broken {
+    margin: 0;
+    padding: var(--culmen-space-4);
+    color: CanvasText;
+  }
+
+  .culmen-pdf-viewer__canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .culmen-pdf-viewer__marks {
+    position: absolute;
+    inset: 0;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+
+  .culmen-pdf-viewer__mark,
+  .culmen-pdf-viewer__match {
+    position: absolute;
+  }
+
+  .culmen-pdf-viewer__mark {
+    border-block-end: var(--culmen-focus-ring-width) dotted var(--culmen-pdf-viewer-mark);
+    background: color-mix(in oklab, var(--culmen-pdf-viewer-mark) 16%, transparent);
+
+    &[data-current] {
+      border-block-end-style: solid;
+      background: color-mix(in oklab, var(--culmen-pdf-viewer-mark) 40%, transparent);
+    }
+  }
+
+  .culmen-pdf-viewer__match {
+    border-radius: var(--culmen-space-0-5);
+    background: color-mix(in oklab, var(--culmen-pdf-viewer-match-bg) 20%, transparent);
+
+    &[data-current] {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-pdf-viewer-match-bg);
+      background: color-mix(in oklab, var(--culmen-pdf-viewer-match-bg) 40%, transparent);
+    }
+  }
+
+  .culmen-pdf-viewer__text {
+    --total-scale-factor: calc(var(--culmen-pdf-viewer-scale) * var(--culmen-pdf-viewer-user-unit));
+    --scale-round-x: 1px;
+    --scale-round-y: 1px;
+    --min-font-size: 1;
+
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    line-height: 1;
+    text-align: initial;
+    text-size-adjust: none;
+    transform-origin: 0 0;
+    user-select: text;
+
+    &[data-main-rotation="90"] {
+      transform: rotate(90deg) translateY(-100%);
+    }
+
+    &[data-main-rotation="180"] {
+      transform: rotate(180deg) translate(-100%, -100%);
+    }
+
+    &[data-main-rotation="270"] {
+      transform: rotate(270deg) translateX(-100%);
+    }
+
+    &::after {
+      position: absolute;
+      inset: 100% 0 0;
+      content: "";
+      user-select: none;
+    }
+
+    &:active::after {
+      inset-block-start: 0;
+    }
+
+    & :is(span, br) {
+      position: absolute;
+      color: transparent;
+      cursor: text;
+      transform-origin: 0 0;
+      white-space: pre;
+    }
+
+    & span {
+      --font-height: 0;
+      --scale-x: 1;
+      --rotate: 0deg;
+
+      z-index: 1;
+      font-size: calc(var(--total-scale-factor) * var(--min-font-size) * var(--font-height));
+      transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(calc(1 / var(--min-font-size)));
+    }
+
+    & ::selection {
+      background: color-mix(in srgb, Highlight 40%, transparent);
+      color: transparent;
+    }
+  }
+
+  .culmen-pdf-viewer__link {
+    position: absolute;
+    z-index: 2;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+
+    @media (hover: hover) {
+      &:hover {
+        background: color-mix(in oklab, var(--culmen-pdf-viewer-match-bg) 12%, transparent);
+      }
+    }
+
+    &:active {
+      background: color-mix(in oklab, var(--culmen-pdf-viewer-match-bg) 24%, transparent);
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+    }
+  }
+
+  .culmen-pdf-viewer__notice {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: var(--culmen-space-2);
+    padding: var(--culmen-space-4);
+    text-align: center;
+
+    [data-state="loading"] & {
+      animation: culmen-pdf-viewer-wait 1ms linear var(--culmen-duration-loader-delay) backwards;
+    }
+  }
+
+  .culmen-pdf-viewer__message {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin: 0;
+    color: var(--culmen-color-fg-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-pdf-viewer__missing {
+    position: absolute;
+    inset-block-end: var(--culmen-space-3);
+    inset-inline: var(--culmen-space-3);
+    inline-size: fit-content;
+    margin: 0;
+    margin-inline: auto;
+    padding: var(--culmen-space-2) var(--culmen-space-3);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-pdf-viewer-border);
+    border-radius: var(--culmen-radius-control);
+    box-shadow: var(--culmen-shadow-overlay);
+    background: var(--culmen-color-bg-surface);
+  }
+
+  @keyframes culmen-pdf-viewer-wait {
+    from {
+      opacity: 0;
+    }
+  }
+}

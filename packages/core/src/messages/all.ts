@@ -61,6 +61,7 @@ export * from "./model-picker.ts";
 export * from "./number-field.ts";
 export * from "./pagination.ts";
 export * from "./password-field.ts";
+export * from "./pdf-viewer.ts";
 export * from "./period-picker.ts";
 export * from "./pivot-table.ts";
 export * from "./plan-review.ts";

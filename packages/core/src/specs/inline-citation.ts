@@ -9,6 +9,7 @@ export default defineSpec({
     "A small numbered link inside a response that points to the source a sentence came from in the Sources list.",
   behavior: [
     "Given the source, scripted bindings preview its title, site and supporting passage in a HoverCard on hover and keyboard focus.",
+    "`onClick` runs first. Call `preventDefault` in it to open the source yourself, such as at the cited passage in PdfViewer.",
   ],
   parts: {
     root: { element: "a" },
