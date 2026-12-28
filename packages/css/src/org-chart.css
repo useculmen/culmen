@@ -1,0 +1,317 @@
+@import "./avatar.css";
+@import "./combobox.css";
+
+@layer culmen.components {
+  .culmen-org-chart {
+    --culmen-org-chart-card-size: 14rem;
+    --culmen-org-chart-gap: var(--culmen-space-5);
+    --culmen-org-chart-line: var(--culmen-color-border-control);
+
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-space-3);
+    container-type: inline-size;
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-tight);
+  }
+
+  .culmen-org-chart__find {
+    max-inline-size: 20rem;
+  }
+
+  .culmen-org-chart__view {
+    isolation: isolate;
+    grid-row: 2;
+    overflow: auto;
+  }
+
+  .culmen-org-chart__empty {
+    margin: 0;
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-org-chart__tree {
+    --culmen-org-chart-layout: list;
+    --culmen-org-chart-indent: var(--culmen-space-5);
+    --culmen-org-chart-rise: var(--culmen-space-2);
+
+    display: grid;
+    gap: var(--culmen-space-2);
+    box-sizing: border-box;
+    padding: var(--culmen-space-1);
+
+    @container (inline-size >= 40rem) {
+      --culmen-org-chart-layout: chart;
+
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: var(--culmen-org-chart-gap);
+      inline-size: max-content;
+      min-inline-size: 100%;
+      padding-block-end: var(--culmen-space-4);
+    }
+  }
+
+  .culmen-org-chart__person {
+    position: relative;
+    outline: none;
+
+    &:focus-visible > .culmen-org-chart__card {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: calc(-1 * var(--culmen-focus-ring-width));
+    }
+
+    @container (inline-size >= 40rem) {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+
+  .culmen-org-chart__card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    box-sizing: border-box;
+    min-inline-size: 11rem;
+    padding: var(--culmen-space-2) var(--culmen-space-3) var(--culmen-space-2) var(--culmen-space-2);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+    border-radius: calc(2 * var(--culmen-radius-control));
+    background: var(--culmen-color-bg-surface);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--culmen-color-bg-hover);
+      }
+    }
+
+    &:active {
+      background: var(--culmen-color-bg-pressed);
+    }
+
+    &[data-selected] {
+      border-color: var(--culmen-color-accent-border);
+      background: var(--culmen-color-accent-subtle);
+      color: var(--culmen-color-accent-text);
+    }
+
+    @media (forced-colors: active) {
+      &[data-selected] {
+        border-color: Highlight;
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+      }
+    }
+
+    @container (inline-size >= 40rem) {
+      inline-size: var(--culmen-org-chart-card-size);
+
+      &[data-branch] {
+        padding-block-end: var(--culmen-space-4);
+      }
+    }
+  }
+
+  .culmen-org-chart__text {
+    display: grid;
+    flex: 1;
+    gap: var(--culmen-space-1);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-org-chart__name {
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-org-chart__title {
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+
+    .culmen-org-chart__card[data-selected] & {
+      color: inherit;
+    }
+  }
+
+  .culmen-org-chart__count {
+    position: absolute;
+    inline-size: var(--culmen-border-width-hairline);
+    block-size: var(--culmen-border-width-hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .culmen-org-chart__toggle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--culmen-space-1);
+    box-sizing: border-box;
+    position: relative;
+    block-size: var(--culmen-space-6);
+    margin-inline-start: auto;
+    padding-inline: var(--culmen-space-2);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-control);
+    border-radius: var(--culmen-space-6);
+    background: var(--culmen-color-bg-surface);
+    color: var(--culmen-color-fg-default);
+    font-size: var(--culmen-font-size-200);
+    font-variant-numeric: tabular-nums;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: calc((var(--culmen-space-6) - var(--culmen-size-target)) / 2);
+    }
+
+    &::after {
+      content: "";
+      box-sizing: border-box;
+      inline-size: 0.5em;
+      block-size: 0.5em;
+      border-block-end: calc(var(--culmen-border-width-hairline) * 2) solid currentColor;
+      border-inline-end: calc(var(--culmen-border-width-hairline) * 2) solid currentColor;
+      rotate: 45deg;
+      translate: 0 -25%;
+    }
+
+    &:dir(rtl)::after {
+      rotate: -45deg;
+    }
+
+    &[data-expanded]::after {
+      rotate: 225deg;
+      translate: 0 25%;
+    }
+
+    &[data-expanded]:dir(rtl)::after {
+      rotate: 135deg;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--culmen-color-bg-hover);
+      }
+    }
+
+    &:active {
+      background: var(--culmen-color-bg-pressed);
+    }
+
+    @container (inline-size >= 40rem) {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: calc(var(--culmen-space-6) / -2);
+      z-index: 1;
+      inline-size: fit-content;
+      margin-inline: auto;
+    }
+  }
+
+  .culmen-org-chart__group {
+    display: grid;
+    gap: var(--culmen-space-2);
+    padding-block-start: var(--culmen-space-2);
+    padding-inline-start: var(--culmen-org-chart-indent);
+
+    > .culmen-org-chart__person > .culmen-org-chart__card::before {
+      content: "";
+      position: absolute;
+      inset-block: calc(-1 * var(--culmen-org-chart-rise) - var(--culmen-border-width-hairline)) 50%;
+      inset-inline: calc(
+          -0.5 * var(--culmen-org-chart-indent) - var(--culmen-border-width-hairline)
+        )
+        100%;
+      border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-org-chart-line);
+      border-inline-start: var(--culmen-border-width-hairline) solid var(--culmen-org-chart-line);
+      pointer-events: none;
+    }
+
+    > .culmen-org-chart__person:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(-0.5 * var(--culmen-org-chart-indent));
+      border-inline-start: var(--culmen-border-width-hairline) solid var(--culmen-org-chart-line);
+      pointer-events: none;
+    }
+
+    @container (inline-size >= 40rem) {
+      &[data-stacked] {
+        box-sizing: border-box;
+        inline-size: var(--culmen-org-chart-card-size);
+        padding-block-start: var(--culmen-org-chart-gap);
+
+        > .culmen-org-chart__person {
+          display: block;
+
+          &:first-child {
+            --culmen-org-chart-rise: var(--culmen-org-chart-gap);
+          }
+
+          > .culmen-org-chart__card {
+            inline-size: auto;
+          }
+        }
+      }
+
+      &:not([data-stacked]) {
+        position: relative;
+        display: flex;
+        gap: 0;
+        padding-block-start: calc(2 * var(--culmen-org-chart-gap));
+        padding-inline-start: 0;
+
+        &::before {
+          content: "";
+          position: absolute;
+          inset-block-start: 0;
+          inset-inline-start: 50%;
+          block-size: var(--culmen-org-chart-gap);
+          border-inline-start: var(--culmen-border-width-hairline) solid
+            var(--culmen-org-chart-line);
+        }
+
+        > .culmen-org-chart__person {
+          --culmen-org-chart-rise: var(--culmen-org-chart-gap);
+
+          padding-inline: calc(var(--culmen-org-chart-gap) / 2);
+
+          &::before {
+            content: "";
+            position: absolute;
+            inset-block: calc(-1 * var(--culmen-org-chart-gap)) auto;
+            inset-inline: 0;
+            border: 0;
+            border-block-start: var(--culmen-border-width-hairline) solid
+              var(--culmen-org-chart-line);
+          }
+
+          &:first-child::before {
+            inset-inline-start: 50%;
+          }
+
+          &:last-child::before {
+            inset-inline-end: 50%;
+          }
+
+          > .culmen-org-chart__card::before {
+            inset-block-end: 100%;
+            inset-inline: 50% auto;
+            border-block-end: 0;
+          }
+        }
+      }
+    }
+  }
+}

@@ -109,5 +109,6 @@ export default defineSpec({
     "A flat list that people put in order: use ReorderList",
     "Site navigation with one level of groups: use Sidebar",
     "Steps an agent works through: use Plan",
+    "People and who they report to: use OrgChart",
   ],
 });

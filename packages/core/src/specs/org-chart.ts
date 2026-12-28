@@ -1,0 +1,146 @@
+import { defineSpec } from "../spec.ts";
+
+export default defineSpec({
+  name: "OrgChart",
+  category: "data-display",
+  status: "beta",
+  since: "0.8",
+  summary:
+    "Shows who reports to whom, as cards joined by lines. People open and close the reports of each manager, and find anyone by name or job title.",
+  behavior: [
+    "Give it a flat list of people. Each one names their manager in `managerId`, and people with the same manager show in the order of the list.",
+    "A person without a manager, or with one who is not in the list, shows at the top. People who report to each other in a circle all show, and the first link that would close the circle is left out.",
+    "The people at the top start open, and so does every manager above the selected person. `defaultExpanded` replaces both.",
+    "Reports sit side by side below their manager. When none of them has reports, they stack in a column instead, so a wide team stays narrow.",
+    "A chart wider than its container scrolls sideways, and the card a person opens or closes stays where it is.",
+    "In a container narrower than 40rem, the chart is an indented list. The keys follow, so there the arrow keys work as in Tree.",
+    "Choosing someone in the search selects them, opens the managers above them and moves the focus to their card. When the app changes `value`, the chart does the same without moving the focus.",
+    "The number on a card counts the direct reports. Pressing it opens or closes them, and pressing the rest of the card selects the person.",
+    "`renderPerson` draws the inside of a card. The card is one control, so draw no buttons or links in it.",
+    "Only open branches are drawn, so a chart of thousands of people stays fast.",
+  ],
+  parts: {
+    root: { element: "div" },
+    find: { element: "div" },
+    view: { element: "div" },
+    tree: { element: "div" },
+    person: { element: "div" },
+    card: { element: "span" },
+    text: { element: "span" },
+    name: { element: "span" },
+    title: { element: "span" },
+    count: { element: "span" },
+    toggle: { element: "span" },
+    group: { element: "div" },
+    empty: { element: "p" },
+  },
+  props: {
+    searchable: { type: "boolean", default: true },
+  },
+  data: {
+    people: {
+      type: "list",
+      required: true,
+      of: {
+        id: {
+          type: "string",
+          required: true,
+          holds: "What tells the person apart from all others",
+        },
+        name: { type: "string", required: true, holds: "The name of the person" },
+        title: { type: "string", holds: "Their job title" },
+        src: { type: "url", loads: "image", holds: "Their picture" },
+        managerId: { type: "string", holds: "The id of the person they report to" },
+      },
+      holds: "Everyone in the chart, in the order that people with the same manager show",
+    },
+  },
+  state: {
+    value: { type: "string | null", holds: "The id of the selected person" },
+    expanded: { type: "string[]", holds: "The ids of the managers whose reports show" },
+  },
+  actions: {
+    select: {
+      summary: "Selects a person and opens the managers above them, so they show",
+      inputs: { value: { type: "string", required: true, holds: "The id of the person" } },
+      effect: "change",
+    },
+    expand: {
+      summary: "Shows the reports of exactly these managers and hides all others",
+      inputs: {
+        expanded: {
+          type: "list",
+          of: "string",
+          required: true,
+          holds: "The ids of the managers whose reports show",
+        },
+      },
+      effect: "change",
+    },
+  },
+  other: {
+    renderPerson: "Draws the inside of a person's card; default their picture, name and job title",
+  },
+  markup: {
+    html: '<div class="culmen-org-chart"><div class="culmen-field culmen-org-chart__find"><label class="culmen-field__label" id="find-label" for="find">Find a person</label><div class="culmen-combobox" data-size="md"><input aria-labelledby="find-label" class="culmen-combobox__input" role="combobox" id="find" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-autocomplete="list" aria-expanded="false"><button class="culmen-combobox__trigger" aria-label="Show options" type="button" aria-expanded="false"></button></div></div><div class="culmen-org-chart__view"><div class="culmen-org-chart__tree" aria-label="Org chart" role="tree"><div class="culmen-org-chart__person" data-person="ada" role="treeitem" id="item-ada" tabindex="-1" aria-labelledby="label-ada" aria-level="1" aria-posinset="1" aria-setsize="1" aria-expanded="true" aria-selected="false" data-level="1" data-branch data-expanded><span class="culmen-org-chart__card" id="label-ada" data-level="1" data-branch data-expanded><span aria-hidden="true" role="img" aria-label="Ada Reyes" class="culmen-avatar" data-size="md"><span class="culmen-avatar__fallback">AR</span></span><span class="culmen-org-chart__text"><span class="culmen-org-chart__name">Ada Reyes</span><span class="culmen-org-chart__title">Chief executive</span></span><span class="culmen-org-chart__count">2 direct reports</span><span class="culmen-org-chart__toggle" aria-hidden="true" data-level="1" data-branch data-expanded>2</span></span><div class="culmen-org-chart__group" role="group" id="group-ada" data-open><div class="culmen-org-chart__person" data-person="ben" role="treeitem" id="item-ben" tabindex="0" aria-labelledby="label-ben" aria-level="2" aria-posinset="1" aria-setsize="2" aria-expanded="false" aria-selected="true" data-level="2" data-branch data-selected><span class="culmen-org-chart__card" id="label-ben" data-level="2" data-branch data-selected><span aria-hidden="true" role="img" aria-label="Ben Ito" class="culmen-avatar" data-size="md"><span class="culmen-avatar__fallback">BI</span></span><span class="culmen-org-chart__text"><span class="culmen-org-chart__name">Ben Ito</span><span class="culmen-org-chart__title">Head of engineering</span></span><span class="culmen-org-chart__count">2 direct reports</span><span class="culmen-org-chart__toggle" aria-hidden="true" data-level="2" data-branch data-selected>2</span></span></div><div class="culmen-org-chart__person" data-person="cal" role="treeitem" id="item-cal" tabindex="-1" aria-labelledby="label-cal" aria-level="2" aria-posinset="2" aria-setsize="2" aria-expanded="true" aria-selected="false" data-level="2" data-branch data-expanded><span class="culmen-org-chart__card" id="label-cal" data-level="2" data-branch data-expanded><span aria-hidden="true" role="img" aria-label="Cal Okoye" class="culmen-avatar" data-size="md"><span class="culmen-avatar__fallback">CO</span></span><span class="culmen-org-chart__text"><span class="culmen-org-chart__name">Cal Okoye</span><span class="culmen-org-chart__title">Head of design</span></span><span class="culmen-org-chart__count">1 direct report</span><span class="culmen-org-chart__toggle" aria-hidden="true" data-level="2" data-branch data-expanded>1</span></span><div class="culmen-org-chart__group" data-stacked role="group" id="group-cal" data-open><div class="culmen-org-chart__person" data-person="lea" role="treeitem" id="item-lea" tabindex="-1" aria-labelledby="label-lea" aria-level="3" aria-posinset="1" aria-setsize="1" aria-selected="false" data-level="3"><span class="culmen-org-chart__card" id="label-lea" data-level="3"><span aria-hidden="true" role="img" aria-label="Lea Moreau" class="culmen-avatar" data-size="md"><span class="culmen-avatar__fallback">LM</span></span><span class="culmen-org-chart__text"><span class="culmen-org-chart__name">Lea Moreau</span><span class="culmen-org-chart__title">Product designer</span></span></span></div></div></div></div></div></div></div></div>',
+    slots: {},
+    attributes: {},
+  },
+  dataAttributes: [
+    "data-person",
+    "data-stacked",
+    "data-level",
+    "data-branch",
+    "data-expanded",
+    "data-selected",
+    "data-open",
+  ],
+  cssVars: ["--culmen-org-chart-card-size", "--culmen-org-chart-gap", "--culmen-org-chart-line"],
+  keyboard: {
+    ArrowDown: "show the reports, focus the first one, or go to the next person in a column",
+    ArrowUp: "focus the previous person in a column, or the manager",
+    "Left and Right arrow":
+      "focus the nearest person on that side, first of those at the same level",
+    "Alt + Up arrow": "hide everyone below the person",
+    "Alt + Down arrow": "show everyone below the person",
+    Home: "focus the first person",
+    End: "focus the last person that shows",
+    Enter: "select the person",
+    Space: "select the person, or clear the selection",
+    "*": "show the reports of everyone with the same manager",
+    Typing: "focus the next person whose name starts with that text",
+  },
+  a11y: {
+    role: "tree",
+    wcag: [
+      "1.3.1",
+      "1.4.1",
+      "1.4.3",
+      "1.4.10",
+      "1.4.11",
+      "2.1.1",
+      "2.4.3",
+      "2.4.7",
+      "2.5.8",
+      "4.1.2",
+    ],
+  },
+  searchWords: [
+    "organization chart",
+    "organisation chart",
+    "organogram",
+    "reporting lines",
+    "hierarchy chart",
+    "company structure",
+  ],
+  useWhen: [
+    "Showing the reporting lines of a company or a team",
+    "Picking a person by their place in the company, with their profile beside the chart",
+  ],
+  doNotUseWhen: [
+    "Files, pages or categories: use Tree",
+    "Links that are not from one manager to their reports: use FlowCanvas",
+    "Agents that start other agents: use RunTree",
+    "A flat list of people: use Table or RecordList",
+  ],
+});

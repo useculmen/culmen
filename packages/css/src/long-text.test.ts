@@ -95,6 +95,7 @@ const freeText = {
   treemap: ".culmen-chart__legend-item",
   "resource-timeline": ".culmen-resource-timeline__name",
   "response-compare": ".culmen-response-compare__name, .culmen-response-compare__body",
+  "org-chart": ".culmen-org-chart__name, .culmen-org-chart__title",
   "run-tree": ".culmen-run-tree__title",
   rating: ".culmen-rating__label, .culmen-rating__description",
   "scope-switcher": ".culmen-scope-switcher__name",

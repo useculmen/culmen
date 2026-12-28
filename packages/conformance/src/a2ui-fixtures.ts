@@ -745,6 +745,12 @@ export const culmenSamples: Readonly<Record<string, Record<string, unknown>>> = 
       },
     ],
   },
+  OrgChart: {
+    people: [
+      { id: "a", name: "Trip" },
+      { id: "b", name: "Seat", title: "Flight", managerId: "a" },
+    ],
+  },
   RunTree: {
     items: [
       {

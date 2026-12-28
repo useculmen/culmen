@@ -288,6 +288,10 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
     load: () =>
       Promise.all([import("@culmen/core/specs/run-timeline"), import("../run-timeline/index.ts")]),
   },
+  OrgChart: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/org-chart"), import("../org-chart/index.ts")]),
+  },
   RunTree: {
     load: () =>
       Promise.all([import("@culmen/core/specs/run-tree"), import("../run-tree/index.ts")]),

@@ -78,6 +78,7 @@ import { RadioGroup } from "./radio-group/radio-group.tsx";
 import { RangeSlider } from "./range-slider/range-slider.tsx";
 import { Reasoning } from "./reasoning/reasoning.tsx";
 import { RunTimeline, type RunTimelineProps } from "./run-timeline/run-timeline.tsx";
+import { OrgChart, type OrgChartProps } from "./org-chart/org-chart.tsx";
 import { RunTree, type RunTreeProps } from "./run-tree/run-tree.tsx";
 import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { PhoneField } from "./phone-field/phone-field.tsx";
@@ -204,6 +205,17 @@ const runTimeline = (props: Partial<RunTimelineProps>) => (
   />
 );
 
+const orgCard = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-org-chart__name")!;
+const orgChart = (props: Partial<OrgChartProps>) => (
+  <OrgChart
+    people={[
+      { id: "ada", name: "Ada" },
+      { id: "ben", name: "Ben", managerId: "ada" },
+    ]}
+    {...props}
+  />
+);
 const runRow = (container: HTMLElement) =>
   container.querySelector<HTMLElement>(".culmen-run-tree__run")!;
 const runTree = (props: Partial<RunTreeProps>) => (
@@ -1213,6 +1225,24 @@ start();`)}
     name: "RunTimeline moment",
     ...stepped,
     ...view((change) => runTimeline({ onTimeChange: change })),
+  },
+  {
+    name: "OrgChart",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(orgCard(container)),
+    press: orgCard,
+    shown: (container) => container.querySelector("[role=treeitem]")!.getAttribute("aria-selected"),
+    ...view((change) => orgChart({ onValueChange: change })),
+  },
+  {
+    name: "OrgChart reports",
+    reason: "trigger-press",
+    source: "mouse",
+    act: (container) =>
+      userEvent.click(container.querySelector<HTMLElement>(".culmen-org-chart__toggle")!),
+    shown: (container) => container.querySelector("[role=treeitem]")!.getAttribute("aria-expanded"),
+    ...view((change) => orgChart({ onExpandedChange: change })),
   },
   {
     name: "RunTree",
