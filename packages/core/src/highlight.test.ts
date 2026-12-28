@@ -42,6 +42,20 @@ describe("highlightCode", () => {
     ]);
   });
 
+  it("marks functions, cells and fields in a formula", () => {
+    expect(
+      kinds(highlightCode('IF([Net price] > $B$2, LOG10(a1), "a ""b""", true)', "formula")),
+    ).toEqual([
+      "function:IF",
+      "attribute:[Net price]",
+      "attribute:$B$2",
+      "function:LOG10",
+      "attribute:a1",
+      'string:"a ""b"""',
+      "keyword:true",
+    ]);
+  });
+
   it("keeps every character and returns null for an unknown language", () => {
     const code = "SELECT name FROM t WHERE id = 'x' -- one\n";
     expect(
