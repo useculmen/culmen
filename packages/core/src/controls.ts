@@ -33,6 +33,7 @@ export {
   sendsOnEnter,
   setRefusal,
   showText,
+  submitForm,
 } from "./form-inputs.ts";
 
 if (typeof document !== "undefined") {
