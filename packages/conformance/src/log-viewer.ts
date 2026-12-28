@@ -76,7 +76,8 @@ const saidFrom = (from: number, count: number) =>
 
 const copied = (list: HTMLElement) => {
   const clipboardData = new DataTransfer();
-  const event = new ClipboardEvent("copy", { clipboardData, bubbles: true, cancelable: true });
+  const event = new ClipboardEvent("copy", { bubbles: true, cancelable: true });
+  Object.defineProperty(event, "clipboardData", { value: clipboardData });
   list.dispatchEvent(event);
   return clipboardData.getData("text/plain");
 };
@@ -214,8 +215,8 @@ export function describeLogViewer(render: Render, { scripted = true } = {}) {
       expect(part("found")!.textContent).toBe(found(count));
       const line = root.querySelector("[data-current]")!.getBoundingClientRect();
       const view = part("lines")!.getBoundingClientRect();
-      expect(line.top).toBeGreaterThanOrEqual(view.top);
-      expect(line.bottom).toBeLessThanOrEqual(view.bottom);
+      const offCenter = line.top + line.height / 2 - (view.top + view.height / 2);
+      expect(Math.abs(offCenter)).toBeLessThan(view.height / 8);
       await userEvent.keyboard("{Enter}");
       await settle();
       expect(part("found")!.textContent).toBe(found(1));
