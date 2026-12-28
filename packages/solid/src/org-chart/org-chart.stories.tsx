@@ -12,10 +12,11 @@ const meta = {
   parameters: {
     spec,
     layout: "padded",
-    screenshot: { width: 1100, height: 800 },
+    screenshot: { width: 1100, height: 640 },
     phoneHeight: 760,
   },
   args: { people: orgPeople, defaultValue: "ben" },
+  decorators: [(Story) => <div style={{ "inline-size": "calc(100vw - 2rem)" }}>{Story()}</div>],
 } satisfies Meta<typeof OrgChart>;
 
 export default meta;
@@ -25,6 +26,7 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 
 export const EveryoneOpen: Story = {
+  parameters: { phoneHeight: 1110 },
   args: { defaultExpanded: ["ada", "ben", "cal", "dia", "eli", "fay"], defaultValue: "hana" },
 };
 
@@ -49,5 +51,6 @@ export const OwnCards: Story = {
 };
 
 export const LargeCompany: Story = {
+  parameters: { screenshot: { width: 1100, height: 830 }, phoneHeight: 1380 },
   args: { people: manyPeople(400), defaultValue: "100" },
 };
