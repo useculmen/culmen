@@ -118,6 +118,18 @@ const read = (messages: unknown[], surfaceId?: string) =>
 
 test("says which message is wrong, and which surfaces there are", () => {
   expect(read([create("a"), { version: "1.0", hello: {} }])).toContain("Message 2 is not valid.");
+  const oneBad = [
+    { id: "b-1", component: "Text" },
+    { id: "root", component: "Text" },
+  ];
+  expect(
+    read([
+      create("a"),
+      { version: "1.0", updateComponents: { surfaceId: "a", components: oneBad } },
+    ]),
+  ).toBe(
+    "Message 2 is not valid. id must start with a letter or underscore and hold only letters, digits and underscores.",
+  );
   expect(read([create("a"), create("b")])).toBe("Name one surface in surfaceId. There is a, b.");
   expect(read([create("a"), create("b")], "b")).toBeUndefined();
 });

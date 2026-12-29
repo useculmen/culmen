@@ -124,6 +124,51 @@ describe("A2UI surfaces", () => {
     );
   });
 
+  it("keeps the good components of a message, and says which to send again", () => {
+    const good = { id: "root", component: "Text", text: "Hi" };
+    const bad = { id: "b-1", component: "Text", text: "No" };
+    const created = receiveA2uiMessage(
+      {},
+      {
+        version,
+        createSurface: {
+          surfaceId,
+          catalogId: a2uiBasicCatalogId,
+          components: [bad, good, { id: "a" }],
+        },
+      },
+    );
+    expect(created.surfaces[surfaceId]!.components).toEqual({ root: good });
+    expect(created.reply).toMatchObject({
+      error: {
+        code: "VALIDATION_FAILED",
+        path: "/components/0/id",
+        message:
+          "/components/0/id: id must start with a letter or underscore and hold only letters, digits and underscores. /components/2/component: component must name a component of the catalog. The rest was kept, so correct only these components and send them with updateComponents.",
+      },
+    });
+    const next = { id: "note", component: "Text", text: "New" };
+    const updated = receiveA2uiMessage(created.surfaces, {
+      version,
+      updateComponents: { surfaceId, components: [{ ...good, "@checked": 1 }, next] },
+    });
+    expect(updated.surfaces[surfaceId]!.components).toEqual({ root: good, note: next });
+    expect(updated.reply).toMatchObject({ error: { code: "INVALID_RESERVED_KEY" } });
+  });
+
+  it("changes nothing when no component of a message is good, or its surface is missing", () => {
+    const bad = { id: "b-1", component: "Text" };
+    const root = { id: "root", component: "Text" };
+    const createSurface = { surfaceId, catalogId: a2uiBasicCatalogId, components: [bad] };
+    expect(receiveA2uiMessage({}, { version, createSurface })).toMatchObject({
+      surfaces: {},
+      reply: { error: { code: "VALIDATION_FAILED", surfaceId } },
+    });
+    expect(
+      receiveA2uiMessage({}, { version, updateComponents: { surfaceId, components: [bad, root] } }),
+    ).toMatchObject({ surfaces: {}, reply: { error: { code: "INTEGRITY_ERROR" } } });
+  });
+
   it("writes data without touching a prototype or leaving holes in a list", () => {
     expect(writeA2uiData({}, "/form/name", "Ada")).toEqual({ form: { name: "Ada" } });
     expect(writeA2uiData({ list: [1] }, "/list/9", 2)).toEqual({ list: [1] });

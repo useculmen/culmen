@@ -652,18 +652,15 @@ export interface A2uiReceived {
   readonly reply?: A2uiRendererMessage | Promise<A2uiRendererMessage>;
 }
 
-export const receiveA2uiMessage = (
+const answerMessage = (
   surfaces: A2uiSurfaces,
-  input: unknown,
-  logics: A2uiCatalogLogics = a2uiBasicLogics,
+  message: A2uiAgentMessage,
+  logics: A2uiCatalogLogics,
 ): A2uiReceived => {
   const refuse = (error: A2uiError): A2uiReceived => ({
     surfaces,
     reply: { version: a2uiVersion, error },
   });
-  const reading = readA2uiMessage(input);
-  if ("error" in reading) return refuse(reading.error);
-  const { message } = reading;
   if ("callRendererFunction" in message)
     return { surfaces, reply: answerCall(message.callRendererFunction, surfaces, logics) };
   if ("createSurface" in message) {
@@ -694,6 +691,22 @@ export const receiveA2uiMessage = (
       message: `There is no surface ${updated}. Create it first.`,
     });
   return { surfaces: applyA2uiMessage(surfaces, message) };
+};
+
+export const receiveA2uiMessage = (
+  surfaces: A2uiSurfaces,
+  input: unknown,
+  logics: A2uiCatalogLogics = a2uiBasicLogics,
+): A2uiReceived => {
+  const reading = readA2uiMessage(input);
+  if (!("error" in reading)) return answerMessage(surfaces, reading.message, logics);
+  const { error, usable } = reading;
+  if (!usable) return { surfaces, reply: { version: a2uiVersion, error } };
+  const received = answerMessage(surfaces, usable.message, logics);
+  if (received.reply) return received;
+  const leftOut = usable.leftOut.map(({ path, message }) => `${path}: ${message}`).join(" ");
+  const message = `${leftOut} The rest was kept, so correct only these components and send them with updateComponents.`;
+  return { ...received, reply: { version: a2uiVersion, error: { ...error, message } } };
 };
 
 export const a2uiDataModel = (surfaces: A2uiSurfaces) => ({

@@ -111,7 +111,20 @@ export type A2uiRendererMessage = Versioned<
   | { readonly error: A2uiError }
 >;
 
-export type A2uiReading = { readonly message: A2uiAgentMessage } | { readonly error: A2uiError };
+export interface A2uiLeftOut {
+  readonly path: string;
+  readonly message: string;
+}
+
+export type A2uiReading =
+  | { readonly message: A2uiAgentMessage }
+  | {
+      readonly error: A2uiError;
+      readonly usable?: {
+        readonly message: A2uiAgentMessage;
+        readonly leftOut: readonly A2uiLeftOut[];
+      };
+    };
 
 interface Problem {
   readonly code?: "INVALID_RESERVED_KEY";
@@ -174,7 +187,7 @@ const component = (value: unknown, index: number): Problem[] => {
 
 const components = ({ components: list }: A2uiFields) =>
   Array.isArray(list) && list.length > 0
-    ? list.flatMap(component)
+    ? []
     : wrong("/components", "components must list at least one component.");
 
 const call = ({ callFunction }: A2uiFields) => {
@@ -239,11 +252,34 @@ const nestsDeeper = (value: unknown, left: number): boolean =>
   value !== null &&
   (left === 0 || Object.values(value).some((item) => nestsDeeper(item, left - 1)));
 
-const fail = ({ code, path, message }: Problem, surfaceId = ""): A2uiReading => ({
+const fail = ({ code, path, message }: Problem, surfaceId = "") => ({
   error: code
     ? { code, surfaceId, message }
-    : { code: "VALIDATION_FAILED", surfaceId, path, message },
+    : { code: "VALIDATION_FAILED" as const, surfaceId, path, message },
 });
+
+const readComponents = (
+  input: A2uiFields,
+  kind: "createSurface" | "updateComponents",
+  fields: A2uiFields,
+): A2uiReading => {
+  const list = Array.isArray(fields["components"]) ? fields["components"] : [];
+  const bad = new Map(
+    list.flatMap((value: unknown, index) => component(value, index).map((found) => [index, found])),
+  );
+  const [first] = bad.values();
+  if (!first) return { message: input as A2uiAgentMessage };
+  const refused = fail(first, String(fields["surfaceId"]));
+  if (bad.size === list.length) return refused;
+  const kept = list.filter((_, index) => !bad.has(index));
+  return {
+    ...refused,
+    usable: {
+      message: { ...input, [kind]: { ...fields, components: kept } } as unknown as A2uiAgentMessage,
+      leftOut: [...bad.values()].map(({ path, message }) => ({ path, message })),
+    },
+  };
+};
 
 export const readA2uiMessage = (input: unknown): A2uiReading => {
   if (!isRecord(input)) return fail({ path: "", message: "A message must be an object." });
@@ -261,7 +297,10 @@ export const readA2uiMessage = (input: unknown): A2uiReading => {
   const fields = input[kind];
   if (!isRecord(fields)) return fail({ path: "", message: `${kind} must be an object.` });
   const [problem] = checks[kind]!(fields);
-  if (!problem) return { message: input as A2uiAgentMessage };
+  if (!problem)
+    return kind === "createSurface" || kind === "updateComponents"
+      ? readComponents(input, kind, fields)
+      : { message: input as A2uiAgentMessage };
   if (typeof fields["functionCallId"] === "string")
     return {
       error: {
