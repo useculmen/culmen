@@ -8,6 +8,16 @@ let viewer: IconViewer;
 
 const nextFrame = () => new Promise(requestAnimationFrame);
 
+const holdTime = () => {
+  let now = performance.now();
+  const request = requestAnimationFrame;
+  vi.spyOn(performance, "now").mockImplementation(() => now);
+  vi.stubGlobal("requestAnimationFrame", (draw: FrameRequestCallback) => request(() => draw(now)));
+  return (time: number) => {
+    now += time;
+  };
+};
+
 const picture = async () => {
   await nextFrame();
   const copy = document.createElement("canvas");
@@ -45,6 +55,8 @@ beforeEach(async () => {
 afterEach(async () => {
   viewer.dispose();
   canvas.remove();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   await commands.emulateReducedMotion(false);
 });
 
@@ -86,10 +98,11 @@ test.each([approvalIcon, deleteIcon, visibleIcon])(
     await commands.emulateReducedMotion(false);
     viewer.update({ icon });
     const rest = await settled();
+    const passTime = holdTime();
     viewer.play();
-    await new Promise((resolve) => setTimeout(resolve, 420));
+    passTime(420);
     expect(difference(rest, await picture())).toBeGreaterThan(0.2);
-    await new Promise((resolve) => setTimeout(resolve, 700));
+    passTime(700);
     expect(difference(rest, await settled())).toBe(0);
   },
 );
@@ -111,5 +124,4 @@ test("keeps its size on a sharp screen when the page sets none", async () => {
   for (let frames = 0; frames < 6; frames++) await nextFrame();
   expect([canvas.clientWidth, canvas.clientHeight]).toEqual([clientWidth, clientHeight]);
   expect([canvas.width, canvas.height]).toEqual([2 * clientWidth, 2 * clientHeight]);
-  vi.unstubAllGlobals();
 });
