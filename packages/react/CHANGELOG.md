@@ -1,5 +1,43 @@
 # @culmen/react
 
+## 0.8.0
+
+### Minor Changes
+
+- dcfc94a: Add CodeField, a field for writing SQL, formulas, JSON and other code. It colors the code, suggests completions at the cursor and marks problems on their lines.
+- a424544: FileViewer takes `pdf` with the library of PdfViewer, and then shows a PDF in PdfViewer, also on phones without a PDF viewer of their own.
+- 9c2c910: InlineCitation takes `onClick`. Call `preventDefault` in it to open the source yourself, such as at the cited passage in PdfViewer.
+- 3799662: Add LogViewer. It shows a log of tens of thousands of lines with search, filters by level and source, and a view that follows new lines. Selected text stays selected and is copied whole when its lines scroll out of the page.
+- 5d86ac3: Add NotificationCenter, a bell in the header that counts the unread notifications and opens a list of them, grouped by day. A person follows a link to what happened, marks one or all as read, and can answer in the list. What arrives while the list shows waits behind a button, so no row moves. `NotificationCenter.List` shows the same list in a page.
+- 83d551a: Add NotificationSettings, which lets a person choose which notifications reach them and how, with a checkbox for each way, such as email, beside each topic. A choice shows at once and goes back with the reason when the server refuses it. A choice can be fixed with a reason, and a topic can leave a way out.
+- 89228ba: Add OrgChart, which shows who reports to whom. People open and close the reports of each manager and find anyone by name or job title.
+- 8ef7e4a: Add PdfViewer, which shows a PDF with search, zoom and marked passages, and opens at the passage that an agent cites. It needs `pdfjs-dist`, which downloads only when a PDF opens.
+- fe1341c: Name the region that holds the toasts "Notices", and let an app translate it with the text `toast.region` or replace it with `aria-label`. It was "Notifications", which now names the list of a NotificationCenter.
+
+### Patch Changes
+
+- 70b65a4: Keep every group of a Timeline when its events are not in order and a day or month comes back.
+- Updated dependencies [2e458ab]
+- Updated dependencies [6ea9ffd]
+- Updated dependencies [dcfc94a]
+- Updated dependencies [ed59878]
+- Updated dependencies [5d86ac3]
+- Updated dependencies [83d551a]
+- Updated dependencies [ed777c1]
+- Updated dependencies [463ff3c]
+- Updated dependencies [72cace7]
+- Updated dependencies [5d86ac3]
+- Updated dependencies [83d551a]
+- Updated dependencies [ed777c1]
+- Updated dependencies [463ff3c]
+- Updated dependencies [fea4df3]
+- Updated dependencies [ee632e7]
+- Updated dependencies [70b65a4]
+- Updated dependencies [fe1341c]
+  - @culmen/core@0.8.0
+  - @culmen/css@0.8.0
+  - @culmen/icons@0.8.0
+
 ## 0.7.0
 
 ### Minor Changes
