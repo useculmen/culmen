@@ -1,5 +1,26 @@
 # @culmen/core
 
+## 0.8.0
+
+### Minor Changes
+
+- 2e458ab: When an A2UI message holds a component that is not valid, `receiveA2uiMessage` leaves out only that one and keeps the others. The reply is still an error, and says what to send again. To refuse the whole message, as A2UI's strict mode does, call `readA2uiMessage` first and send its error. The tool of `@culmen/mcp` that writes a surface as source still refuses the whole message.
+- 6ea9ffd: `checkGenerativeMarkdown(response, specs)` from `@culmen/core/adapters/generative-markdown` lists each tag and attribute of a response that GenerativeMarkdown could not use, with its line and what to write instead. Send the messages to the agent to have the response corrected.
+- dcfc94a: Add CodeField, a field for writing SQL, formulas, JSON and other code. It colors the code, suggests completions at the cursor and marks problems on their lines.
+- ed59878: Add the LogViewer spec as `@culmen/core/specs/log-viewer`, and the logic that searches, filters and formats log lines.
+- 5d86ac3: Add the NotificationCenter spec as `@culmen/core/specs/notification-center`, and `@culmen/core/engines/notifications` with its types, the changes that show at once and come back when refused, and the tools for agents.
+- 83d551a: Add the NotificationSettings spec as `@culmen/core/specs/notification-settings`. An agent can read which notifications reach the person, and cannot press the checkboxes.
+- ed777c1: Add the OrgChart spec as `@culmen/core/specs/org-chart`, and `createOrgChart`, which nests a flat list of people under their managers.
+- 463ff3c: Add the PdfViewer spec as `@culmen/core/specs/pdf-viewer`, and the engine behind it as `@culmen/core/engines/pdf`: it draws the pages near the view, searches the file and finds a passage by its words. `@culmen/core/controls` exports `hasCommandKey`, which tells whether Ctrl or Cmd is held.
+- fea4df3: `highlightCode` colors spreadsheet formulas with the language `formula`: functions, cell references and field names in brackets.
+- ee632e7: `generativeMarkdownGuide` takes `data`, a sentence for each path of data that the app already has, so the agent shows it by its path instead of writing it out. The guide also explains `checks`, which test what a person enters, and names the icons once.
+- fe1341c: Name the region that holds the toasts "Notices", and let an app translate it with the text `toast.region` or replace it with `aria-label`. It was "Notifications", which now names the list of a NotificationCenter.
+
+### Patch Changes
+
+- 70b65a4: Keep every group of a Timeline when its events are not in order and a day or month comes back.
+- @culmen/icons@0.8.0
+
 ## 0.7.0
 
 ### Minor Changes

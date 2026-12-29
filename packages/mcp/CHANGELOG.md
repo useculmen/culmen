@@ -1,5 +1,26 @@
 # @culmen/mcp
 
+## 0.8.0
+
+### Patch Changes
+
+- 2e458ab: When an A2UI message holds a component that is not valid, `receiveA2uiMessage` leaves out only that one and keeps the others. The reply is still an error, and says what to send again. To refuse the whole message, as A2UI's strict mode does, call `readA2uiMessage` first and send its error. The tool of `@culmen/mcp` that writes a surface as source still refuses the whole message.
+- Updated dependencies [2e458ab]
+- Updated dependencies [6ea9ffd]
+- Updated dependencies [dcfc94a]
+- Updated dependencies [ed59878]
+- Updated dependencies [5d86ac3]
+- Updated dependencies [83d551a]
+- Updated dependencies [ed777c1]
+- Updated dependencies [463ff3c]
+- Updated dependencies [fea4df3]
+- Updated dependencies [ee632e7]
+- Updated dependencies [70b65a4]
+- Updated dependencies [fe1341c]
+  - @culmen/core@0.8.0
+  - @culmen/icons@0.8.0
+  - @culmen/tokens@0.8.0
+
 ## 0.7.0
 
 ### Minor Changes
