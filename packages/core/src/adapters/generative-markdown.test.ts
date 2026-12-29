@@ -1,7 +1,11 @@
 import { describe, expect, test } from "vitest";
 import { defineSpec, type ComponentSpec } from "../index.ts";
 import { createA2uiCatalog } from "./a2ui-catalog.ts";
-import { generativeMarkdownGuide, parseGenerativeMarkdown } from "./generative-markdown.ts";
+import {
+  checkGenerativeMarkdown,
+  generativeMarkdownGuide,
+  parseGenerativeMarkdown,
+} from "./generative-markdown.ts";
 
 const names = new Set(["Badge", "Button", "Card", "Chart", "Tabs"]);
 const slots = { Card: ["children", "footer"], Tabs: ["items/*/content"] };
@@ -228,5 +232,109 @@ test("the guide says what each attribute takes", () => {
   });
   expect(generativeMarkdownGuide([spec]).split("\n").at(-1)).toBe(
     '- <Plan title="text" [seats={number}] [columns={[{key: string, align?: "start"|"end"}] up to 5}] [rows={row[] up to 100}] [size="sm"|"md"]>Markdown and components <Plan.Footer>…</Plan.Footer></Plan> One plan.',
+  );
+});
+
+const problems = (source: string) =>
+  checkGenerativeMarkdown(source, specs).map(({ message }) => message);
+
+describe("checkGenerativeMarkdown", () => {
+  test("names the tag, the line and what to write instead, in the order of the response", () => {
+    expect(
+      problems(`Hi
+
+<Crad title="A">x</Crad>
+<Card titel="A">
+  <Badge variant="nope">New</Badge>
+</Card>
+<Button>Go</Button>`),
+    ).toEqual([
+      "<Crad> on line 3: There is no such component. Use only the components of the guide.",
+      "<Card> on line 4: titel is not known. Known: aria-label, title, description, footer.",
+      '<Badge> on line 5: variant takes one of neutral, accent, success, warning, danger, not "nope".',
+      "<Button> on line 7: action is required: a string. Presses the button, as a click does.",
+    ]);
+  });
+
+  test.each([
+    ["<Badge a={1 + 1}>New</Badge>", 'cannot be read from "+ 1}>New</Badge>" on'],
+    ["Hi\n<Alert title={[1,", "The tag does not end."],
+    ["<Card>\nOpen", "End it with </Card>."],
+    ["<Card>\n<Card.Footer>Open\n</Card>", "<Card.Footer> on line 2: The tag is never closed."],
+    ["<Badge>New", "End it with </Badge>."],
+    ["<Card><Card.Item>x</Card.Item></Card>", "There is no such part here."],
+    ["<Separator>x</Separator>", "It takes nothing between its tags."],
+    ["<Badge />", "It needs text between its tags."],
+    [
+      '<Tabs label="Plans" items={[{"value": "a", "content": "x"}]} />',
+      "items[0].label is required",
+    ],
+    ['<Button action="a" error="No">Go</Button>', "error is not known."],
+    ["<Button action>Go</Button>", "action takes a name"],
+    ["<Button action={null}>Go</Button>", "action is required"],
+    ['<Button action={{"event": "buy"}}>Go</Button>', "action takes a name"],
+    ['<Button action="a" checks="required">Go</Button>', "checks takes a list"],
+    [
+      '<Button action="a" checks={[{"condition": {"@call": "minLength"}, "message": "No"}]}>Go</Button>',
+      'There is no "minLength" function.',
+    ],
+    ['<Tabs label="Plans" items={{"@path": "/tabs"}} />', "items takes a list that is written out"],
+    ["<Badge><Icon /> New</Badge>", "so <Icon> shows as text"],
+    ["<Card footer={5}>x</Card>", "footer takes text here"],
+    [
+      "<Card><Card.Footer>A</Card.Footer><Card.Footer>B</Card.Footer></Card>",
+      "only the last one shows",
+    ],
+    ['<Card><Card.Footer align="end">A</Card.Footer></Card>', "takes no attributes"],
+    ['<Card children="hello" />', "children is not known"],
+    ['<NumberField label="Seats" value="many" />', 'value takes a number, not "many"'],
+    [
+      '<Tabs label="A" items={[{"value": {"@path": "/v"}, "label": "A", "content": "x"}, {"value": "b", "content": "y"}]} />',
+      "items[1].label is required",
+    ],
+  ])("reports %j", (source, message) => {
+    expect(problems(source)).toEqual([expect.stringContaining(message)]);
+  });
+
+  test("takes the functions of an app's own catalog", () => {
+    const source = '<Badge variant={{"@call": "toneOf", "args": {}}}>New</Badge>';
+    expect(checkGenerativeMarkdown(source, specs, { functions: { toneOf: {} } })).toEqual([]);
+    expect(problems(source)).toHaveLength(1);
+  });
+
+  test("keeps the report short", () => {
+    const long = problems(`<Badge variant="${"a".repeat(5000)}">New</Badge>\n`.repeat(60));
+    expect(long).toHaveLength(50);
+    expect(long[0]!.length).toBeLessThan(500);
+  });
+
+  test("reports a tag inside 40 others", () => {
+    const source = `${"<Card>".repeat(40)}<Badge>New</Badge>${"</Card>".repeat(40)}`;
+    expect(problems(source)).toEqual([expect.stringContaining("inside 40 others")]);
+  });
+
+  test.each([
+    "Use `<Crad>` or a <Crad> here",
+    "```html\n<Crad>New</Crad>\n```",
+    '<NumberField label="Seats" min="1" max={10} value={{"@path": "/seats"}} />',
+    '<TextField aria-label="Name" value={{"@path": "/name"}} />',
+    '<Badge variant={{"@path": "/tone"}}>New</Badge>',
+    '<Card title="Team">\n  Ten people.\n  <Card.Footer>Ends soon</Card.Footer>\n</Card>',
+    '<Tabs label="Plans"><Tabs.Item value="a" label="A">*One*</Tabs.Item></Tabs>',
+    '<Button action={{"event": {"name": "buy"}}} aria-label="Buy" size={null}>Buy</Button>',
+    '<Button action="buy" disabled="True" loading={0}>Buy</Button>',
+    '<Card footer="Ends soon">x</Card>',
+    "<Badge>`<Icon />`</Badge>",
+  ])("reports nothing for %j", (source) => {
+    expect(problems(source)).toEqual([]);
+  });
+
+  test.each(["<Crad ", "<Badge>", "<Card>", "<Badge a={!}>\n", "<Badge/>"])(
+    "checks 200,000 characters of %j in time",
+    (part) => {
+      const started = performance.now();
+      checkGenerativeMarkdown(part.repeat(Math.ceil(200_000 / part.length)), specs);
+      expect(performance.now() - started).toBeLessThan(2000);
+    },
   );
 });

@@ -168,7 +168,7 @@ const losesInput = (spec: ComponentSpec) => {
 export const isGenerative = (spec: ComponentSpec) =>
   spec.data !== undefined && !spec.needsApp && !losesInput(spec);
 
-const checkable = (spec: ComponentSpec) =>
+export const checkable = (spec: ComponentSpec) =>
   Object.hasOwn(spec.props, "invalid") || spec.actions?.["press"] !== undefined;
 
 const accessibleName = "aria-label";

@@ -1,9 +1,10 @@
-import type { DataSpec } from "../contract.ts";
-import type { ComponentSpec } from "../spec.ts";
-import { isGenerative } from "./a2ui-catalog.ts";
+import { checkData, type DataSpec } from "../contract.ts";
+import type { ComponentSpec, StateSpec } from "../spec.ts";
+import { a2uiFunctionSpecs, checkable, isGenerative } from "./a2ui-catalog.ts";
 import type { A2uiComponent } from "./a2ui-messages.ts";
+import { a2uiSlots } from "./a2ui-props.ts";
 import type { A2uiCatalogLogic } from "./a2ui.ts";
-import { isRecord } from "./a2ui-values.ts";
+import { isRecord, own, toA2uiBoolean, toA2uiNumber } from "./a2ui-values.ts";
 
 export const generativeText = "#text";
 export const generativeRoot = "#root";
@@ -146,8 +147,16 @@ const propsOf = (given: Readonly<Record<string, unknown>>) => {
   };
 };
 
+type Fault = "bare" | "broken" | "deep" | "repeated" | "unclosed" | "unfinished" | "unknown";
+
+interface Watcher {
+  readonly fault: (fault: Fault, name: string, at: number, from?: number) => void;
+  readonly placed: (id: string, at: number, given: Readonly<Record<string, unknown>>) => void;
+}
+
 interface Frame {
   readonly name: string;
+  readonly begin: number;
   readonly id: string;
   readonly props: Record<string, unknown>;
   readonly target: string[] | undefined;
@@ -185,9 +194,10 @@ const fillSlots = (value: unknown, path: readonly string[], put: (text: string) 
   return fill(value, path) as Record<string, unknown>;
 };
 
-export const parseGenerativeMarkdown = (
+const read = (
   source: string,
   { names, slots = {}, streaming = false }: GenerativeMarkdownOptions,
+  watcher?: Watcher,
 ): GenerativeMarkdown => {
   const components: Record<string, A2uiComponent> = {};
   const top: string[] = [];
@@ -215,13 +225,17 @@ export const parseGenerativeMarkdown = (
     if (written.trim() === "") return;
     place(add(generativeText, { text: written, ...(growing && { streaming: true }) }));
   };
+  const leaveOpen = (depth: number) => {
+    for (const { name, begin } of frames.slice(depth)) watcher?.fault("unclosed", name, begin);
+  };
   const close = (depth: number) => {
     flush();
+    leaveOpen(depth + 1);
     frames.length = depth;
   };
 
-  const start = (name: string, begin: number) => {
-    const reader = createReader(source, begin);
+  const start = (name: string, begin: number, end: number) => {
+    const reader = createReader(source, end);
     const { given, closed } = reader.attributes();
     const props = propsOf(given);
     flush();
@@ -233,15 +247,18 @@ export const parseGenerativeMarkdown = (
       const pattern = owner!.slots.find((slot) => slot === key || slot.startsWith(`${key}s/*/`));
       const [listName, , held] = pattern!.split("/");
       const target: string[] = [];
-      if (held === undefined) owner!.props[key] = target;
-      else {
+      if (held === undefined) {
+        if (Object.hasOwn(owner!.props, key)) watcher?.fault("repeated", name, begin);
+        if (Object.keys(given).length > 0) watcher?.fault("bare", name, begin);
+        owner!.props[key] = target;
+      } else {
         const items = owner!.props[listName!];
         owner!.props[listName!] = [
           ...(Array.isArray(items) ? items : []),
           { ...given, [held]: target },
         ];
       }
-      if (!closed) frames.push({ name, id: owner!.id, props: {}, target, slots: [] });
+      if (!closed) frames.push({ name, begin, id: owner!.id, props: {}, target, slots: [] });
       return;
     }
     const patterns = Object.hasOwn(slots, name) ? slots[name]! : [];
@@ -257,16 +274,18 @@ export const parseGenerativeMarkdown = (
     const record: Record<string, unknown> = { ...filled, id, component: name };
     if (target) record["children"] = target;
     components[id] = record as unknown as A2uiComponent;
+    watcher?.placed(id, begin, given);
     place(id);
     if (closed) return;
     if (patterns.length > 0) {
-      frames.push({ name, id, props: record, target, slots: patterns });
+      frames.push({ name, begin, id, props: record, target, slots: patterns });
       return;
     }
-    const end = source.indexOf(`</${name}>`, at);
-    const written = source.slice(at, end === -1 ? undefined : end);
-    at = end === -1 ? source.length : end + name.length + 3;
-    const content = (end === -1 && streaming ? dropUnfinished(written) : written).trim();
+    const closing = source.indexOf(`</${name}>`, at);
+    if (closing === -1) watcher?.fault("unclosed", name, begin);
+    const written = source.slice(at, closing === -1 ? undefined : closing);
+    at = closing === -1 ? source.length : closing + name.length + 3;
+    const content = (closing === -1 && streaming ? dropUnfinished(written) : written).trim();
     if (content !== "") record["children"] = content.replace(/\s+/g, " ");
   };
 
@@ -290,21 +309,27 @@ export const parseGenerativeMarkdown = (
   };
 
   while (at < source.length) {
-    if (fence === undefined && frames.length < nestingLimit) {
+    if (fence === undefined) {
       openTag.lastIndex = at;
       const [tag, name] = openTag.exec(source) ?? [];
-      if (tag !== undefined && name !== undefined && known(name)) {
+      if (name !== undefined && !known(name)) watcher?.fault("unknown", name, at);
+      else if (name !== undefined && frames.length >= nestingLimit)
+        watcher?.fault("deep", name, at);
+      else if (tag !== undefined && name !== undefined) {
+        const begin = at;
         try {
-          start(name, at + tag.length);
+          start(name, begin, begin + tag.length);
           continue;
         } catch (error) {
           if (!(error instanceof Malformed)) throw error;
           const isCutOff = error.at >= source.length;
           if (isCutOff && (streaming || !blankLine.test(source.slice(at)))) {
+            watcher?.fault("unfinished", name, begin);
             flush();
             if (streaming) place(idIn(holder()?.id ?? ""));
             return finish();
           }
+          watcher?.fault(isCutOff ? "unfinished" : "broken", name, begin, error.at);
           text += source.slice(at, error.at);
           at = error.at;
         }
@@ -334,6 +359,7 @@ export const parseGenerativeMarkdown = (
   return finish();
 
   function finish(): GenerativeMarkdown {
+    leaveOpen(0);
     components["root"] = {
       id: "root",
       component: generativeRoot,
@@ -341,6 +367,242 @@ export const parseGenerativeMarkdown = (
     } as unknown as A2uiComponent;
     return { components };
   }
+};
+
+export const parseGenerativeMarkdown = (
+  source: string,
+  options: GenerativeMarkdownOptions,
+): GenerativeMarkdown => read(source, options);
+
+export interface GenerativeMarkdownProblem {
+  readonly component: string;
+  readonly line: number;
+  readonly message: string;
+}
+
+const faults: Readonly<Record<Fault, (name: string, rest: string) => string>> = {
+  bare: () => "This part takes no attributes.",
+  broken: (_, rest) =>
+    `The tag cannot be read from ${JSON.stringify(rest)} on. Write text in quotes and any other value as JSON in braces.`,
+  deep: () => `The tag is inside ${nestingLimit} others, so it shows as text.`,
+  repeated: () => "This part is here twice, so only the last one shows.",
+  unclosed: (name) => `The tag is never closed. End it with </${name}>.`,
+  unfinished: () => "The tag does not end.",
+  unknown: (name) =>
+    name.includes(".")
+      ? "There is no such part here. Write a part directly inside its component."
+      : "There is no such component. Use only the components of the guide.",
+};
+
+const isPath = (value: Readonly<Record<string, unknown>>) => typeof value["@path"] === "string";
+const isCall = (value: Readonly<Record<string, unknown>>) => typeof value["@call"] === "string";
+
+const sample = (spec: DataSpec): unknown => {
+  if (spec.type === "option") return spec.options[0];
+  if (spec.type === "number") return 0;
+  if (spec.type === "boolean") return false;
+  return spec.type === "list" ? [] : "";
+};
+
+const toBoolean = (value: unknown) =>
+  typeof value === "number" || (typeof value === "string" && /^(?:true|false)$/i.test(value))
+    ? toA2uiBoolean(value)
+    : value;
+
+const mapped = <T, U>(given: Readonly<Record<string, T>>, change: (item: T, name: string) => U) =>
+  Object.fromEntries(Object.entries(given).map(([name, item]) => [name, change(item, name)]));
+
+const asDrawn = (spec: DataSpec, value: unknown): unknown => {
+  if (value === null) return undefined;
+  if (isRecord(value) && (isPath(value) || isCall(value))) return sample(spec);
+  if (spec.type === "number") return toA2uiNumber(value) ?? value;
+  if (spec.type === "string") return typeof value === "object" ? value : String(value);
+  if (spec.type === "boolean") return toBoolean(value);
+  if (spec.type !== "list") return value;
+  const { of } = spec;
+  const item = (given: unknown) => {
+    if (of === "string" || of === "number") return asDrawn({ type: of, holds: "" }, given);
+    if (!isRecord(given)) return given;
+    return mapped(given, (field, name) => {
+      if (of === "row") return isRecord(field) && (isPath(field) || isCall(field)) ? null : field;
+      const known = own(of, name);
+      return known ? asDrawn(known, field) : field;
+    });
+  };
+  return Array.isArray(value) ? value.map(item) : spec.single ? item(value) : value;
+};
+
+const unchecked = { type: "content", holds: "" } as const;
+
+const stateSpec = ({ type, holds }: StateSpec): DataSpec => {
+  if (type.startsWith("boolean")) return { type: "boolean", holds };
+  if (type.includes("[")) {
+    const isSingle = !type.includes(", ") && { single: true as const };
+    return { type: "list", of: type.includes("number") ? "number" : "string", ...isSingle, holds };
+  }
+  if (type.startsWith("number")) return { type: "number", holds };
+  return type.startsWith("string") ? { type: "string", holds } : unchecked;
+};
+
+const attributeSpecs = (spec: ComponentSpec): Record<string, DataSpec> => {
+  const press = spec.actions?.["press"];
+  const { children: _, error: __, ...data } = spec.data ?? {};
+  const { invalid: ___, ...props } = spec.props;
+  return {
+    ...mapped(props, ({ type }): DataSpec =>
+      type === "boolean" ? { type, holds: "" } : { type: "option", options: type, holds: "" },
+    ),
+    ...mapped(spec.state ?? {}, stateSpec),
+    "aria-label": unchecked,
+    ...(checkable(spec) && { checks: unchecked }),
+    ...(press && { action: { type: "string", required: true, holds: press.summary } }),
+    ...data,
+  };
+};
+
+const tagInText = /(`+)[^`]*\1|<([A-Z][\w.]*)(?=[\s/>])/g;
+
+const contentProblems = (spec: ComponentSpec, body: unknown) => {
+  const children = spec.data?.["children"];
+  const isEmpty = body === undefined || (Array.isArray(body) && body.length === 0);
+  if (isEmpty) {
+    if (!children?.required) return [];
+    const wanted = children.type === "content" ? "text" : "Markdown or components";
+    return [`It needs ${wanted} between its tags.`];
+  }
+  if (!children) return ["It takes nothing between its tags."];
+  if (typeof body !== "string") return [];
+  const [tag] = [...body.matchAll(tagInText)].flatMap(([, , name]) => name ?? []);
+  return tag === undefined
+    ? []
+    : [`It takes only text between its tags, so <${tag}> shows as text.`];
+};
+
+const slotProblems = (spec: ComponentSpec, given: Readonly<Record<string, unknown>>) =>
+  a2uiSlots(spec).flatMap((slot) => {
+    const [name = "", ...rest] = slot.split("/");
+    const value = own(given, name);
+    if (name === "children" || value === undefined || value === null) return [];
+    if (rest.length > 0)
+      return Array.isArray(value)
+        ? []
+        : [`${name} takes a list that is written out, not a path or another value.`];
+    const texts: unknown[] = Array.isArray(value) ? value : [value];
+    const part = `${spec.name}.${name[0]!.toUpperCase()}${name.slice(1)}`;
+    return texts.every((text) => typeof text === "string")
+      ? []
+      : [`${name} takes text here. Write anything else inside <${part}>.`];
+  });
+
+const isAction = (value: unknown) => {
+  if (typeof value === "string") return true;
+  if (!isRecord(value)) return false;
+  const { event, functionCall } = value;
+  return isRecord(functionCall) || (isRecord(event) && typeof event["name"] === "string");
+};
+
+const isCheck = (value: unknown) => isRecord(value) && Object.hasOwn(value, "condition");
+
+const callsIn = (value: unknown): string[] => {
+  if (Array.isArray(value)) return value.flatMap(callsIn);
+  if (!isRecord(value)) return [];
+  const name = value["@call"];
+  return [
+    ...(typeof name === "string" && !name.startsWith("@") ? [name] : []),
+    ...Object.values(value).flatMap(callsIn),
+  ];
+};
+
+const attributeProblems = (
+  spec: ComponentSpec,
+  given: Readonly<Record<string, unknown>>,
+  written: A2uiComponent,
+  functions: Readonly<Record<string, unknown>>,
+): string[] => {
+  const specs = attributeSpecs(spec);
+  const { action, checks, "aria-label": label } = given;
+  const { id: _, component: __, children: ___, ...props } = written;
+  const values = {
+    ...(label !== undefined && Object.hasOwn(specs, "label") && { label }),
+    ...Object.fromEntries(Object.entries(props).filter(([name]) => !name.startsWith("@"))),
+    ...given,
+  };
+  const drawn = mapped(values, (value, name) => {
+    if (name === "action" && value !== null) return "";
+    const item = own(specs, name);
+    const isExtended = Array.isArray(props[name]);
+    return item ? asDrawn(item, isExtended ? props[name] : value) : value;
+  });
+  const missing = [...new Set(callsIn(given))].filter((name) => !Object.hasOwn(functions, name));
+  return [
+    ...checkData(specs, drawn).map(({ message }) => message),
+    ...slotProblems(spec, given),
+    ...(specs["action"] && action !== undefined && action !== null && !isAction(action)
+      ? ['action takes a name, such as action="buy".']
+      : []),
+    ...(specs["checks"] &&
+    checks !== undefined &&
+    checks !== null &&
+    !(Array.isArray(checks) && checks.every(isCheck))
+      ? ["checks takes a list of objects, each with a condition and a message."]
+      : []),
+    ...missing.map(
+      (name) =>
+        `There is no ${JSON.stringify(name)} function. Known: ${Object.keys(functions).join(", ")}.`,
+    ),
+  ];
+};
+
+const problemLimit = 50;
+const messageLimit = 400;
+
+const shorten = (message: string) =>
+  message.length > messageLimit ? `${message.slice(0, messageLimit)}…` : message;
+
+export interface GenerativeMarkdownCheckOptions {
+  readonly functions?: Readonly<Record<string, unknown>> | undefined;
+}
+
+export const checkGenerativeMarkdown = (
+  source: string,
+  specs: readonly ComponentSpec[],
+  { functions = a2uiFunctionSpecs }: GenerativeMarkdownCheckOptions = {},
+): GenerativeMarkdownProblem[] => {
+  const usable = new Map(specs.filter(isGenerative).map((spec) => [spec.name, spec]));
+  const found: { component: string; at: number; message: string }[] = [];
+  const placed: { id: string; at: number; given: Readonly<Record<string, unknown>> }[] = [];
+  const { components } = read(
+    source,
+    {
+      names: new Set(usable.keys()),
+      slots: Object.fromEntries([...usable].map(([name, spec]) => [name, a2uiSlots(spec)])),
+    },
+    {
+      fault: (fault, component, at, from = at) => {
+        const rest = source.slice(from, from + 20).split("\n", 1)[0]!;
+        found.push({ component, at, message: faults[fault](component, rest) });
+      },
+      placed: (id, at, given) => placed.push({ id, at, given }),
+    },
+  );
+  for (const { id, at, given } of placed) {
+    const written = components[id]!;
+    const spec = usable.get(written.component)!;
+    for (const message of [
+      ...attributeProblems(spec, given, written, functions),
+      ...contentProblems(spec, written["children"]),
+    ])
+      found.push({ component: spec.name, at, message });
+  }
+  let line = 1;
+  let counted = 0;
+  return found
+    .toSorted((a, b) => a.at - b.at)
+    .slice(0, problemLimit)
+    .map(({ component, at, message }) => {
+      for (; counted < at; counted += 1) if (source[counted] === "\n") line += 1;
+      return { component, line, message: `<${component}> on line ${line}: ${shorten(message)}` };
+    });
 };
 
 const viewState = new Set(["open", "month"]);
