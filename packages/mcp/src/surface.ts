@@ -1,5 +1,6 @@
 import type { ComponentSpec } from "@culmen/core";
 import { receiveA2uiMessage, type A2uiSurfaces } from "@culmen/core/adapters/a2ui";
+import { readA2uiMessage } from "@culmen/core/adapters/a2ui-messages";
 import {
   a2uiLogics,
   a2uiSource,
@@ -23,8 +24,10 @@ export const exportSurface = (
   let surfaces: A2uiSurfaces = {};
   for (const [index, message] of messages.entries()) {
     const { surfaces: next, reply } = receiveA2uiMessage(surfaces, message, logics);
-    if (reply && "error" in reply)
-      return { problem: `Message ${index + 1} is not valid. ${reply.error.message}` };
+    const reading = readA2uiMessage(message);
+    const refused = "error" in reading ? reading : reply;
+    if (refused && "error" in refused)
+      return { problem: `Message ${index + 1} is not valid. ${refused.error.message}` };
     surfaces = next;
   }
   const all = Object.values(surfaces);

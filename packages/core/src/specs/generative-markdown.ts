@@ -9,6 +9,9 @@ export default defineSpec({
     "Renders an agent's Markdown with Culmen components in it, written as tags such as `<Card>`, while it streams.",
   behavior: [
     "Give the agent `generativeMarkdownGuide(specs)`, from `@culmen/core/adapters/generative-markdown`. It says how to write the tags and lists the components, in a fraction of the tokens of the A2UI catalogue.",
+    'When the app already has data that the answer can show, list its paths in the guide, as in `generativeMarkdownGuide(specs, { data: { "/orders": "A row for each order: month, sales" } })`, and pass the same data as `data` or `defaultData`. The agent then writes `rows={{"@path": "/orders"}}` instead of every row.',
+    "Once the response is complete, `checkGenerativeMarkdown(response, specs)` lists each tag and attribute that could not be used, with its line and what to write instead. Send the messages to the agent to have it corrected. It returns the first 50, and leaves out a closing tag with no start, which shows as text. It runs on a server too, and needs the same specs as the guide. When the catalog has functions of its own, pass them all in `functions`.",
+    "A field with `checks` is invalid while one fails and shows the message of the first. A Switch has no place for the message. A button with `checks` is disabled until all of its own pass.",
     "An attribute is text in quotes or a JSON value in braces. The agent's output never runs as code, so an expression such as `{1 + 1}` leaves the tag as text.",
     "A tag counts only at the start of a line or right after another tag, and only when the catalog has its component. In a sentence, a list or code it stays text, and so does a tag inside 40 others.",
     "While `streaming`, a tag that is not complete shows a placeholder, and a component that is still open shows what it holds so far. A person can use a field before the rest arrives.",
