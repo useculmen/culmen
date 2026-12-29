@@ -157,7 +157,7 @@ describe("what a person enters before React hydrates", () => {
 });
 
 const countryField = () => (
-  <PhoneField {...own} numbers={() => import("libphonenumber-js/min")} defaultCountry="US" />
+  <PhoneField {...own} numbers={() => new Promise(() => {})} defaultCountry="US" />
 );
 
 test("a country is named in the language of the browser, not of the server", async () => {
