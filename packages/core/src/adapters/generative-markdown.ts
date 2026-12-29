@@ -1,4 +1,5 @@
 import { checkData, type DataSpec } from "../contract.ts";
+import { iconChoice } from "../icon-data.ts";
 import type { ComponentSpec, StateSpec } from "../spec.ts";
 import { a2uiFunctionSpecs, checkable, isGenerative } from "./a2ui-catalog.ts";
 import type { A2uiComponent } from "./a2ui-messages.ts";
@@ -607,6 +608,8 @@ export const checkGenerativeMarkdown = (
 
 const viewState = new Set(["open", "month"]);
 
+const iconName = "ICON";
+
 const choices = (options: readonly (string | number)[]) =>
   options.map((option) => (typeof option === "number" ? `{${option}}` : `"${option}"`)).join("|");
 
@@ -627,7 +630,7 @@ const shape = (spec: DataSpec): string => {
     case "url":
       return '"address"';
     case "option":
-      return choices(spec.options);
+      return spec.options === iconChoice.options ? iconName : choices(spec.options);
     case "list": {
       const most = spec.most === undefined ? "" : ` up to ${spec.most}`;
       if (typeof spec.of === "string") return `{${spec.of}[]${most}}`;
@@ -678,14 +681,40 @@ const signature = (spec: ComponentSpec) => {
   return `${start}${inside === "" ? " />" : `>${inside}</${spec.name}>`} ${/^.*?\.(?=\s|$)/.exec(spec.summary)?.[0]}`;
 };
 
-export const generativeMarkdownGuide = (specs: readonly ComponentSpec[]): string =>
-  [
+const checksIn = () => {
+  const functions = Object.entries(a2uiFunctionSpecs)
+    .filter(([, { returnType }]) => returnType === "validationResult")
+    .map(([name, { args }]) => `${name}(${Object.keys(args).join(", ")})`);
+  return `An input or a button also takes checks={[{"condition": {"@call": "required", "args": {"value": {"@path": "/email"}}}, "message": "Enter your email."}]}. A check that fails marks an input as wrong, and most inputs show its message. A button works only once its own checks pass. The checks are ${functions.join(", ")}.`;
+};
+
+export interface GenerativeMarkdownGuideOptions {
+  readonly data?: Readonly<Record<string, string>> | undefined;
+}
+
+export const generativeMarkdownGuide = (
+  specs: readonly ComponentSpec[],
+  { data = {} }: GenerativeMarkdownGuideOptions = {},
+): string => {
+  const usable = specs.filter((spec) => isGenerative(spec) && spec.name !== plainMarkdown);
+  const signatures = usable.map((spec) => `- ${signature(spec)}`);
+  const paths = Object.entries(data).map(([path, holds]) => `- ${path}: ${holds}`);
+  return [
     "Answer in Markdown. Where a component says it better than text, write its tag on a line of its own, outside lists, tables and code. Use only the components below, with only these attributes.",
     'Write text as name="text" and any other value as JSON in braces, such as max={10} or items={[{"value": "a", "label": "A"}]}. There is no JavaScript: no expressions, no variables, no functions.',
     'A row is an object with a text, number, boolean or null for each field, such as {"month": "May", "sales": 12}.',
     'Bind what the person can change to the data, such as value={{"@path": "/email"}}. An input without a path loses what the person enters.',
+    ...(usable.some(checkable) ? [checksIn()] : []),
     "Plain text is the right answer to most questions. Do not wrap a whole answer in a component.",
-    ...specs
-      .filter((spec) => isGenerative(spec) && spec.name !== plainMarkdown)
-      .map((spec) => `- ${signature(spec)}`),
+    ...(paths.length > 0
+      ? [
+          'The app already has the data below. Show it by its path, such as rows={{"@path": "/orders"}}, and do not copy it into the answer. Only a list with a component in its items takes no path.',
+          ...paths,
+        ]
+      : []),
+    ...(signatures.some((line) => line.includes(iconName))
+      ? [`${iconName} is one of ${choices(iconChoice.options)}.`]
+      : []),
+    ...signatures,
   ].join("\n");
+};

@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { defineSpec, type ComponentSpec } from "../index.ts";
 import { createA2uiCatalog } from "./a2ui-catalog.ts";
+import { a2uiBasicFunctions } from "./a2ui-functions.ts";
+import { resolveA2uiSurface } from "./a2ui.ts";
 import {
   checkGenerativeMarkdown,
   generativeMarkdownGuide,
@@ -233,6 +235,39 @@ test("the guide says what each attribute takes", () => {
   expect(generativeMarkdownGuide([spec]).split("\n").at(-1)).toBe(
     '- <Plan title="text" [seats={number}] [columns={[{key: string, align?: "start"|"end"}] up to 5}] [rows={row[] up to 100}] [size="sm"|"md"]>Markdown and components <Plan.Footer>…</Plan.Footer></Plan> One plan.',
   );
+});
+
+test("the guide names the icons once", () => {
+  expect(generativeMarkdownGuide(specs).split('"external-link"')).toHaveLength(2);
+  expect(generativeMarkdownGuide(specs.filter(({ name }) => name === "Badge"))).not.toContain(
+    "ICON",
+  );
+});
+
+test("the guide lists the data of the app, and explains checks only when a component takes them", () => {
+  const badge = specs.filter(({ name }) => name === "Badge");
+  expect(generativeMarkdownGuide(badge)).not.toMatch(/already has|checks=/);
+  expect(
+    generativeMarkdownGuide(badge, { data: { "/orders": "A row for each order: month, sales" } }),
+  ).toContain("\n- /orders: A row for each order: month, sales\n- <Badge");
+  expect(generativeMarkdownGuide(specs)).toContain(
+    "required(value), regex(value, pattern), length(value, min, max), numeric(value, min, max), email(value)",
+  );
+});
+
+test("the check the guide shows disables a button until the data passes", () => {
+  const guide = generativeMarkdownGuide(specs);
+  const checks = /checks=\{(\[.*?\])\}\./.exec(guide)![0].slice(0, -1);
+  const source = `<Button action="send" ${checks}>Send</Button>`;
+  const { components } = parseGenerativeMarkdown(source, { names });
+  const send = (email: string) =>
+    resolveA2uiSurface(
+      { id: "s", catalogId: "c", sendDataModel: false, data: { email }, components },
+      { c: { functions: a2uiBasicFunctions, slots: { "#root": ["children"] } } },
+    ).root!.slots["children"]![0]!;
+  expect(send("")).toMatchObject({ valid: false, errors: ["Enter your email."] });
+  expect(send("ada@example.com").valid).toBe(true);
+  expect(checkGenerativeMarkdown(source, specs)).toEqual([]);
 });
 
 const problems = (source: string) =>
