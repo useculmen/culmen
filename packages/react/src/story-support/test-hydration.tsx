@@ -1,3 +1,4 @@
+import { overlays } from "@ui-sdk/core/overlays";
 import { composeStories, setProjectAnnotations } from "@storybook/react-vite";
 import { act, type ComponentType } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
@@ -28,6 +29,7 @@ export default (path: string, module: Parameters<typeof composeStories>[0]) => {
     host.innerHTML = html;
     const first = host.firstElementChild;
     expect(first).not.toBeNull();
+    overlays.entries().forEach(({ id }) => overlays.unmount(id));
     const reports = [vi.spyOn(console, "warn"), vi.spyOn(console, "error")];
     const recovered = vi.fn();
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
