@@ -117,7 +117,7 @@ export const createServer = (
     {
       title: "Check a plan",
       description:
-        "Check a planned tree of components, their parts and prop values against the published types and the specs before writing code. Returns errors to fix and notes.",
+        "Check a planned tree of components, their parts and prop values against the published types and the specs before writing code. It also finds dialogs without a name and controls inside controls. Returns errors to fix and notes.",
       inputSchema: z.object({ plan: z.array(planNode).min(1), framework: appFramework }),
       annotations: { readOnlyHint: true },
     },

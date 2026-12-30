@@ -168,11 +168,12 @@ interface Place {
   name: string;
   parts: readonly Part[];
   bare: boolean;
+  props: Record<string, unknown>;
 }
 
 const placeOf = (
   catalog: readonly Entry[],
-  name: string,
+  { component: name, props = {} }: PlanNode,
   framework: Framework,
 ): Place | undefined => {
   const entry = find(catalog, name);
@@ -182,11 +183,43 @@ const placeOf = (
   const full = inner === undefined ? entry.spec.name : `${entry.spec.name}.${inner}`;
   const exact = all.filter((part) => part.name.toLowerCase() === full.toLowerCase());
   const bare = exact.length === 0 && inner === undefined;
-  return { entry, name: exact[0]?.name ?? full, parts: bare ? all : exact, bare };
+  return { entry, name: exact[0]?.name ?? full, parts: bare ? all : exact, bare, props };
 };
 
 const isOuter = ({ entry, name, bare }: Place) =>
   bare || name === entry.spec.name || name === `${entry.spec.name}.Root`;
+
+const isWhole = ({ entry, name, bare }: Place) => bare || name === entry.spec.name;
+
+const controlElements = new Set(["a", "button"]);
+
+const controlRoles = new Set([
+  "button",
+  "checkbox",
+  "combobox",
+  "link",
+  "listbox",
+  "radiogroup",
+  "slider",
+  "switch",
+  "textbox",
+]);
+
+const isControlElement = (place: Place) => {
+  const { entry, name, parts, props } = place;
+  if (isWhole(place)) return controlElements.has(entry.spec.parts["root"]?.element ?? "");
+  const inner = name.slice(name.indexOf(".") + 1);
+  const element = entry.spec.parts[`${inner[0]?.toLowerCase()}${inner.slice(1)}`]?.element;
+  if (element && controlElements.has(element)) return true;
+  if (element === "input") return false;
+  const attributes = parts[0]?.attributes?.map((attribute) => attribute.toLowerCase()) ?? [];
+  return attributes.includes("href")
+    ? props["href"] !== undefined
+    : attributes.includes("formaction") && !attributes.includes("checked");
+};
+
+const isControl = (place: Place) =>
+  isControlElement(place) || (isWhole(place) && controlRoles.has(place.entry.spec.a11y.role));
 
 const holderOf = ({ api, spec }: Entry, framework: Framework) =>
   [`${spec.name}.Provider`, `${spec.name}.Root`].find((name) =>
@@ -308,6 +341,9 @@ const checkNesting = (
   const avoided = isOuter(place)
     ? outer.filter(isOuter).find((each) => entry.spec.notInside?.includes(each.entry.spec.name))
     : undefined;
+  const around = isControl(place)
+    ? outer.findLast((each) => isControlElement(each) && each.props["render"] === undefined)
+    : undefined;
   const holder = holderOf(entry, framework);
   const isLoose =
     !place.bare &&
@@ -318,8 +354,57 @@ const checkNesting = (
     !outer.some((each) => each.entry === entry && (each.bare || each.name === holder));
   return [
     ...(avoided ? [`${entry.spec.name} does not go inside ${avoided.entry.spec.name}.`] : []),
+    ...(around
+      ? [
+          `${name} does not go inside ${around.name}, which is a control itself. Put them side by side, or keep one of them.`,
+        ]
+      : []),
     ...(isLoose ? [`${name} goes inside ${holder}.`] : []),
   ];
+};
+
+const textElements = new Set(["button", "h2", "label", "p", "span"]);
+
+const inlineElements = new Set([...textElements, "a", "kbd", "svg", "time"]);
+
+const checkFit = (place: Place, holder: Place | undefined): string[] => {
+  if (!holder || !isWhole(holder) || !isOuter(place) || holder.props["as"] !== undefined) return [];
+  const { spec } = holder.entry;
+  const { name, category, parts } = place.entry.spec;
+  const element = parts["root"]?.element;
+  return spec.data?.["children"]?.type === "content" &&
+    textElements.has(spec.parts["root"]?.element ?? "") &&
+    category !== "overlays" &&
+    element !== undefined &&
+    !inlineElements.has(element)
+    ? [`${spec.name} holds text, and ${name} is a block. Put ${name} beside it.`]
+    : [];
+};
+
+const labelProps = ["aria-label", "aria-labelledby"];
+
+const checkTitle = (
+  catalog: readonly Entry[],
+  { entry, name, props }: Place,
+  children: readonly PlanNode[],
+  framework: Framework,
+): string[] => {
+  const { spec, api } = entry;
+  const title = `${spec.name}.Title`;
+  const needsName =
+    name === `${spec.name}.Content` &&
+    spec.a11y.role.endsWith("dialog") &&
+    api[framework]?.some((part) => part.name === title);
+  if (!needsName || labelProps.some((prop) => props[prop] !== undefined)) return [];
+  const isTitled = (nodes: readonly PlanNode[]): boolean =>
+    nodes.some((node) => {
+      const inner = placeOf(catalog, node, framework);
+      if (!inner || inner.name === title) return true;
+      return !(inner.entry === entry && isOuter(inner)) && isTitled(node.children ?? []);
+    });
+  return isTitled(children)
+    ? []
+    : [`${name} has no name. Add ${title}, or an aria-label when no title shows.`];
 };
 
 export const checkPlan = (
@@ -329,7 +414,7 @@ export const checkPlan = (
   framework: Framework = "solid",
   outer: readonly Place[] = [],
 ): Finding[] => {
-  const place = placeOf(catalog, node.component, framework);
+  const place = placeOf(catalog, node, framework);
   const children = (node.children ?? []).flatMap((child, index) =>
     checkPlan(
       catalog,
@@ -367,6 +452,12 @@ export const checkPlan = (
   };
   return [
     ...errors(checkNesting(place, outer, framework, node.props?.["controller"] !== undefined)),
+    ...errors(checkTitle(catalog, place, node.children ?? [], framework)),
+    ...checkFit(place, outer.at(-1)).map((message): Finding => ({
+      path,
+      severity: "note",
+      message,
+    })),
     ...props
       .filter(([name]) => !Object.hasOwn(data, name))
       .flatMap(([name, value]) =>
