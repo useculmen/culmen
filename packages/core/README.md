@@ -119,8 +119,9 @@ const transport = operateByVoice(voiceTransport, {
 });
 ```
 
+- This is in beta. The agent can misread what a person points at, so propose every change with `stage`, show it in ChangeReview and let nothing keep it but the person. Do not turn that off.
 - `thingAt` says which thing an element belongs to. A pointer that rests on it, a press and keyboard focus all count as pointing. A press still does what it does in the app. For things picked in another way, such as a selection, call `pointing.point(references)`.
-- The agent reads what was said with a mark such as `⟨1⟩` where the person pointed, and the things at each mark, through a tool named `readPointing`. It can be wrong when a pointer drifts, so propose changes with `stage` and show them in ChangeReview.
+- The agent reads what was said with a mark such as `⟨1⟩` where the person pointed, and the things at each mark, through a tool named `readPointing`.
 - The things that count get `data-culmen-pointed`, which `voice-session.css` outlines, and their labels follow the caption in brackets.
 - Only offered actions are given to the agent, and not the tools for single controls. While the person speaks, and after they press Stop speaking, no call is taken. A change that is still running stops. An action that waits for a person's press goes on waiting.
 - An adapter for a voice service sends `tool-call` events, tells the service which `tools` there are and returns each result through `answer`. `createWebRtcVoice` has `offer` and `answer` for this.
