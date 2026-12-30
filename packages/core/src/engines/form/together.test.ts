@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import * as Y from "yjs";
 import { yjsRecords } from "../../adapters/yjs.ts";
 import { createRecordSteps } from "../together/index.ts";
@@ -85,6 +85,29 @@ test("quick changes are one step when the app groups them", () => {
   expect(you.steps.canUndo()).toBe(false);
   you.steps.redo();
   expect(you.read().title).toBe("Dinner at 8");
+});
+
+test("undo takes back both of a person's words when another word came between them", () => {
+  const { you, tom, meet } = open();
+  you.answer({ title: "Dinner at" });
+  you.answer({ title: "Dinner at eight" });
+  meet();
+  tom.answer({ title: "Dinner at about eight" });
+  meet();
+  you.steps.undo();
+  expect(you.read().title).toBe("Dinner at about");
+  you.steps.undo();
+  expect(you.read().title).toBe("Dinner about");
+});
+
+test("letters typed in one step are taken back as one change", () => {
+  const { you } = open(60_000);
+  for (const title of ["Dinner ", "Dinner f", "Dinner fo", "Dinner for", "Dinner for 6"])
+    you.answer({ title });
+  const change = vi.spyOn(you.forms, "change");
+  you.steps.undo();
+  expect(you.read().title).toBe("Dinner");
+  expect(change.mock.calls.flatMap(([patches]) => patches)).toHaveLength(1);
 });
 
 test("a change writes only the answers that changed", () => {

@@ -36,6 +36,20 @@ export const changedFields = <T extends { id: string }>(
   return { type: "changed", id: now.id, before: pick(now), after: pick(next) };
 };
 
+const joined = <T extends { id: string }>(
+  step: readonly RecordPatch<T>[],
+  patch: RecordPatch<T>,
+): readonly RecordPatch<T>[] => {
+  const last = step.at(-1);
+  if (last?.type !== "changed" || patch.type !== "changed" || last.id !== patch.id)
+    return [...step, patch];
+  const namesIn = ({ before, after }: typeof patch) =>
+    [...new Set([...Object.keys(before), ...Object.keys(after)])].toSorted();
+  const isNext =
+    sameValue(namesIn(last), namesIn(patch)) && sameValue({ ...last.after }, { ...patch.before });
+  return isNext ? [...step.slice(0, -1), { ...patch, before: last.before }] : [...step, patch];
+};
+
 export const createRecordSteps = <T extends { id: string }>(
   shared: SharedRecords<T>,
   { textFields = [], together = [], groupWithin = 0, most = 100 }: RecordStepsOptions<T> = {},
@@ -98,7 +112,8 @@ export const createRecordSteps = <T extends { id: string }>(
     change: (patches) => {
       if (patches.length === 0) return;
       const now = performance.now();
-      if (now - changedAt < groupWithin && done.length > 0) done.push([...done.pop()!, ...patches]);
+      if (now - changedAt < groupWithin && done.length > 0)
+        done.push(patches.reduce(joined<T>, done.pop()!));
       else done.push(patches);
       changedAt = now;
       if (done.length > most) done.shift();
