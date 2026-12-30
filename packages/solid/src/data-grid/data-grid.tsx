@@ -188,6 +188,7 @@ function Editor<T extends object>(props: {
   column: GridColumn<T>;
   editor: GridEditor<T>;
   message: string;
+  people: string | undefined;
   onType: (text: string, incomplete: boolean) => void;
 }) {
   const type = () => columnType(props.column);
@@ -197,6 +198,7 @@ function Editor<T extends object>(props: {
     "aria-label": columnTitle(props.column),
     "aria-invalid": props.editor.problem === null ? undefined : ("true" as const),
     "aria-describedby": props.editor.problem === null ? undefined : props.message,
+    "aria-description": props.editor.problem === null ? props.people : undefined,
   });
   const read = (event: Event & { currentTarget: HTMLInputElement | HTMLSelectElement }) =>
     props.onType(event.currentTarget.value, event.currentTarget.validity.badInput);
@@ -1184,6 +1186,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
                         column={at().column}
                         editor={open()}
                         message={messageId}
+                        people={activePeople()}
                         onType={grid.type}
                       />
                     )}

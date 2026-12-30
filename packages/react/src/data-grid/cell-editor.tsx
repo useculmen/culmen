@@ -6,14 +6,16 @@ import { useState, type InputEvent } from "react";
 export interface CellEditorProps<T extends object> {
   column: GridColumn<T>;
   text: string;
-  describedBy: string | undefined;
+  problem: string | undefined;
+  people: string | undefined;
   onType: (text: string, incomplete: boolean) => void;
 }
 
 export function CellEditor<T extends object>({
   column,
   text,
-  describedBy,
+  problem,
+  people,
   onType,
 }: CellEditorProps<T>) {
   const [opened] = useState(text);
@@ -21,8 +23,9 @@ export function CellEditor<T extends object>({
   const common = {
     className: "culmen-data-grid__editor",
     "aria-label": columnTitle(column),
-    "aria-invalid": describedBy === undefined ? undefined : ("true" as const),
-    "aria-describedby": describedBy,
+    "aria-invalid": problem === undefined ? undefined : ("true" as const),
+    "aria-describedby": problem,
+    "aria-description": problem === undefined ? people : undefined,
     defaultValue: opened,
     onInput: ({ currentTarget }: InputEvent<HTMLInputElement | HTMLSelectElement>) =>
       onType(currentTarget.value, currentTarget.validity.badInput),

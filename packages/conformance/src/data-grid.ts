@@ -2160,6 +2160,7 @@ export function describeSharedGrid(render: RenderShared) {
       tom.people.moveTo({ row: "lids", column: "shelf" });
       await userEvent.click(cell(2, 2));
       await userEvent.keyboard("{Enter}");
+      expect(document.activeElement!.getAttribute("aria-description")).toBe("Also here: Tom");
       await userEvent.keyboard("{Control>}a{/Control}B7");
       tom.write("lids", { shelf: "B9" });
       await userEvent.keyboard("{Enter}");

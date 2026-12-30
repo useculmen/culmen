@@ -396,7 +396,8 @@ export function DataGrid<T extends object>({
                     key={`${editor.record.id}-${editor.key}`}
                     column={layerColumn}
                     text={editor.text}
-                    describedBy={openProblem === null ? undefined : messageId}
+                    problem={openProblem === null ? undefined : messageId}
+                    people={here && describe(here.names)}
                     onType={grid.type}
                   />
                 )}
