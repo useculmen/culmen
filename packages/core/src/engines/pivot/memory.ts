@@ -22,7 +22,7 @@ const newGroup = (path: readonly PivotValue[]): Group => ({
   tallies: new Map(),
 });
 
-const groupValue = (value: unknown): PivotValue => {
+export const groupValue = (value: unknown): PivotValue => {
   if (isMissing(value)) return null;
   if (value instanceof Date) return value.toISOString();
   return typeof value === "number" || typeof value === "boolean" ? value : String(value);

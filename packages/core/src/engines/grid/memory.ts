@@ -10,6 +10,7 @@ import type {
   GridRow,
   RowSource,
 } from "./source.ts";
+import { compareValues, isMissing } from "./value-order.ts";
 
 export interface MemoryRowsOptions<T extends object> {
   rows: readonly T[];
@@ -31,15 +32,6 @@ interface Found {
 
 const orderKeys = ["filters", "sorts", "groupBy", "collapsedGroups"] as const;
 
-const text = new Intl.Collator(undefined, { numeric: true });
-
-const isMissing = (value: unknown) => value === undefined || value === null || value === "";
-
-const compare = (a: unknown, b: unknown) =>
-  (typeof a === "number" && typeof b === "number") || (a instanceof Date && b instanceof Date)
-    ? Number(a) - Number(b)
-    : text.compare(String(a), String(b));
-
 export function createMemoryRows<T extends object>(options: MemoryRowsOptions<T>): MemoryRows<T> {
   const getValue =
     options.getValue ?? ((row: T, key: string) => (row as Record<string, unknown>)[key]);
@@ -59,7 +51,7 @@ export function createMemoryRows<T extends object>(options: MemoryRowsOptions<T>
       const right = getValue(b.data, key);
       const missing = Number(isMissing(left)) - Number(isMissing(right));
       if (missing !== 0) return missing;
-      const order = isMissing(left) ? 0 : compare(left, right);
+      const order = isMissing(left) ? 0 : compareValues(left, right);
       if (order !== 0) return direction === "descending" ? -order : order;
     }
     return 0;
