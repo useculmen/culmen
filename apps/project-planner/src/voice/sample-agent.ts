@@ -86,6 +86,13 @@ const monthIn = (said: string) => {
   return `${year}-${String(month + 1).padStart(2, "0")}-01`;
 };
 
+const plain = ({ said }: PointedSpeech) => said.replace(/⟨\d+⟩ ?/g, "").toLowerCase();
+
+const spacingIn = (said: string) => {
+  if (/\b(distances?|apart)\b/.test(said)) return "keep distances";
+  return /\b(same day|together|all start)\b/.test(said) ? "same start" : undefined;
+};
+
 const listed = new Intl.ListFormat("en-US");
 
 const sayMoves = (moves: readonly Move[]) => {
@@ -104,12 +111,26 @@ const askWhich = "Which task do you mean? Point at it while you say this.";
 export const respond = async (call: CallTool): Promise<string | undefined> => {
   const pointing = await call("readPointing", {});
   if (!pointing.ok) return undefined;
-  const speech = (pointing["speeches"] as readonly PointedSpeech[]).at(-1);
-  if (!speech) return undefined;
-  const said = speech.said.replace(/⟨\d+⟩ ?/g, "").toLowerCase();
+  const [last, newest] = (pointing["speeches"] as readonly PointedSpeech[]).slice(-2);
+  const latest = newest ?? last;
+  if (!latest) return undefined;
+  const spacing = spacingIn(plain(latest));
+  const isAnswer =
+    newest &&
+    last &&
+    spacing &&
+    !/\b(this|these|those|here)\b/.test(plain(newest)) &&
+    !monthIn(plain(newest)) &&
+    monthIn(plain(last));
+  const speech = isAnswer ? last : latest;
+  const said = plain(speech);
   const groups = tasksAtWords(speech);
   const isCorrected = /\b(no|sorry|i mean|wait)\b(?! for)/.test(said);
-  const tasks = (isCorrected ? groups.at(-1) : groups[0]) ?? [];
+  const isJoined = /\b(this|that|these|those) and (this|that|these|those)\b/.test(said);
+  const isMissing = groups.some(({ length }) => length === 0);
+  const joined = isMissing ? [] : [...new Set(groups.flat())];
+  const named = isJoined ? joined : groups[0];
+  const tasks = (isCorrected ? groups.at(-1) : named) ?? [];
 
   const act = async (tool: string, input: Record<string, unknown>, done: string) => {
     const result = await call(tool, input);
@@ -137,5 +158,9 @@ export const respond = async (call: CallTool): Promise<string | undefined> => {
   if (tasks.length === 0) return askWhich;
   if (owner) return act("editTasks", { tasks, owner: owner.id }, waiting);
   if (status) return act("editTasks", { tasks, status }, waiting);
-  return act("moveTasks", { tasks, ...(start ? { start } : { days }) }, waiting);
+  return act(
+    "moveTasks",
+    { tasks, ...(start ? { start, ...(spacing && { spacing }) } : { days }) },
+    waiting,
+  );
 };

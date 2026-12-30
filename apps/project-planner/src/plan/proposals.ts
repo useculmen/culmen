@@ -71,6 +71,8 @@ const taskIds = { type: "list", of: "string", holds: "The ids of the tasks" } as
 
 const neededTaskIds = { ...taskIds, required: true } as const;
 
+export const askSpacing = "Should they all start on that day, or keep the distances between them?";
+
 const startsTooEarly = (tasks: readonly Task[], id: string) =>
   planTasks(tasks, calendar).row(id)?.startsBeforeEndOf ?? [];
 
@@ -253,12 +255,18 @@ export const createProposals = (planner: Planner) => {
           start: {
             type: "string",
             holds:
-              "The new first day of the earliest of the tasks, as YYYY-MM-DD, in place of days. The others keep their distance from it",
+              "The new first day, as YYYY-MM-DD, in place of days. With several tasks, give spacing too",
+          },
+          spacing: {
+            type: "option",
+            options: ["same start", "keep distances"],
+            holds:
+              "What start means for several tasks: they all start that day, or the earliest does and the others keep their distance from it. Leave it out unless the person said which. The call then fails, and you ask them",
           },
         },
         effect: "change",
       },
-      async ({ tasks: ids, days, start }, { stage }) => {
+      async ({ tasks: ids, days, start, spacing }, { stage }) => {
         const saved = planner.tasks();
         const asked = known(ids)
           .map((id) => saved.find((task) => task.id === id)!)
@@ -267,11 +275,15 @@ export const createProposals = (planner: Planner) => {
         const shift = from === undefined ? days : from - dayOf(asked[0]!.start)!;
         if (shift === undefined || !Number.isInteger(shift))
           throw new Error("Give days as a whole number, or start as YYYY-MM-DD.");
+        const isSpread = asked.some((task) => task.start !== asked[0]!.start);
+        if (from !== undefined && isSpread && spacing === undefined) throw new Error(askSpacing);
+        const startOf = (task: Task) =>
+          from !== undefined && spacing === "same start" ? from : dayOf(task.start)! + shift;
         const next = await propose(
           asked.map((task) => ({
             task: task.id,
             part: "dates",
-            value: firstWorkday(dateOfDay(dayOf(task.start)! + shift)),
+            value: firstWorkday(dateOfDay(startOf(task))),
           })),
           (changes) => stage(staged, changes),
         );

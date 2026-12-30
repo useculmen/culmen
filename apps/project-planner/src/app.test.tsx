@@ -8,6 +8,7 @@ import { page, userEvent } from "vitest/browser";
 import { screenProblems } from "../../screens.ts";
 import { App } from "./app.tsx";
 import { inWeek } from "./plan/days.ts";
+import { askSpacing } from "./plan/proposals.ts";
 import { showDates } from "./plan/task.ts";
 import { respond } from "./voice/sample-agent.ts";
 
@@ -203,7 +204,7 @@ const createScriptedVoice = () => {
       };
     },
   });
-  const say = async (text: string, points: readonly string[]) => {
+  const say = async (text: string, points: readonly (string | readonly string[])[]) => {
     const id = `person-${++count}`;
     const start = performance.now() / 1000;
     const words: { text: string; start: number; end: number }[] = [];
@@ -212,9 +213,10 @@ const createScriptedVoice = () => {
     const pointAt = [...points];
     for (const [index, word] of spoken.entries()) {
       if (pointAt.length > 0 && /^(this|that|these)$/.test(spoken[index]!)) {
-        const task = row(pointAt.shift()!).getByRole("cell").nth(1);
-        await userEvent.hover(task);
-        await new Promise((resolve) => setTimeout(resolve, 300));
+        for (const name of [pointAt.shift()!].flat()) {
+          await userEvent.hover(row(name).getByRole("cell").nth(1));
+          await new Promise((resolve) => setTimeout(resolve, 300));
+        }
       }
       const now = performance.now() / 1000 - start + 0.3;
       words.push({ text: word, start: now, end: now });
@@ -233,6 +235,8 @@ const createScriptedVoice = () => {
   };
   return { voice, say };
 };
+
+const pause = () => new Promise((resolve) => setTimeout(resolve, 1600));
 
 const review = () => page.getByRole("region", { name: /changes? to review/ });
 
@@ -300,7 +304,7 @@ test("a proposal for a task that was deleted leaves the review with the next req
   await expect.element(page.getByRole("button", { name: "Keep: Launch: owner" })).toBeVisible();
   await row("Launch").getByRole("button", { name: "Launch" }).click();
   await press("Delete task");
-  await new Promise((resolve) => setTimeout(resolve, 1600));
+  await pause();
   await say("give this to Mona", ["Build the pages"]);
   await expect
     .element(page.getByRole("button", { name: "Keep: Build the pages: owner" }))
@@ -308,4 +312,23 @@ test("a proposal for a task that was deleted leaves the review with the next req
   await expect
     .element(page.getByRole("button", { name: "Keep: Launch: owner" }))
     .not.toBeInTheDocument();
+});
+
+test("one date for several tasks asks what it means before it proposes anything", async () => {
+  const { voice, say } = createScriptedVoice();
+  open("?view=list", voice);
+  await press("Start talking");
+  await expect.element(page.getByText("Listening")).toBeVisible();
+  const month = new Date(new Date().getFullYear(), new Date().getMonth() + 2, 1).toLocaleDateString(
+    "en-US",
+    { month: "long" },
+  );
+  const request = `move these to ${month}`;
+  expect(await say(request, [["Draw the pages", "Write the copy"]])).toBe(askSpacing);
+  await expect.element(review()).not.toBeInTheDocument();
+  await pause();
+  expect(await say("they all start together", [])).toContain("I would move");
+  await expect
+    .element(page.getByRole("button", { name: "Keep: Write the copy: dates" }))
+    .toBeVisible();
 });
