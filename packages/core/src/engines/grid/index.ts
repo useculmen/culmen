@@ -23,3 +23,4 @@ export { offerGrid } from "./offers.ts";
 export type { GridOffer, GridPatch } from "./offers.ts";
 export { gridViewText } from "./view-text.ts";
 export type { GridArrangement, GridViewTextOptions } from "./view-text.ts";
+export * from "./shared.ts";

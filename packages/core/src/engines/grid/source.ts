@@ -45,7 +45,7 @@ export interface CellEdit {
 }
 
 export type EditResult =
-  | { status: "saved"; version: string }
+  | { status: "saved"; version: string; from?: string }
   | { status: "conflict"; current: unknown; version: string }
   | { status: "rejected"; message: string };
 

@@ -112,7 +112,8 @@ export const finishSaving = (
   const saved = new Map<string, { from: string; to: string }>();
   for (const [at, { rowId, version }] of edits.entries()) {
     const result = results[at];
-    if (result?.status === "saved") saved.set(rowId, { from: version, to: result.version });
+    if (result?.status === "saved")
+      saved.set(rowId, { from: result.from ?? version, to: result.version });
   }
   const settled = updateCells(drafts, edits, (draft, edit, at) => {
     const result = results[at];
