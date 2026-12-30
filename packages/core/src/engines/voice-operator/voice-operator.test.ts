@@ -51,7 +51,10 @@ const setup = async (tools: Partial<AgentTool>[] = []) => {
   ).connect({
     microphone: {} as MediaStream,
     signal: controller.signal,
-    onEvent: (event) => passed.push(event),
+    onEvent: (event) => {
+      passed.push(event);
+      if (event.type === "interrupted") call.cut(heard);
+    },
   });
   const send = (event: VoiceEvent) => connection.onEvent(event);
   const rest = (id: string, from: number, to?: number) =>
@@ -248,14 +251,39 @@ test("a spoken word does not end or answer a wait for a person's press", async (
   expect(answers.size).toBe(0);
 });
 
+test("an interruption stops a running change", async () => {
+  const { say, send, use, answers } = await setup([offered("move", "change", untilStopped)]);
+  await say("p1", "Move this");
+  await use("move");
+  expect(answers.size).toBe(0);
+  send({ type: "interrupted" });
+  await vi.advanceTimersByTimeAsync(0);
+  expect(answers.get("call-0")).toMatchObject({ ok: false });
+});
+
+test("counts what was pointed at just before and just after the sentence", async () => {
+  const { rest, say, read } = await setup();
+  const now = performance.now();
+  rest("too early", now - 1600, now - 1300);
+  rest("early", now - 1400, now - 1100);
+  rest("late", now + 2900, now + 3200);
+  rest("too late", now + 3100, now + 3400);
+  await say("p", "Move these");
+  await vi.advanceTimersByTimeAsync(1500);
+  expect((await read())[0]!.pointed.map(({ label }) => label)).toEqual(["early", "late"]);
+});
+
 test("Stop holds back every call until the person speaks, and an interruption does not", async () => {
   const run = vi.fn(async () => ({ ok: true }));
-  const { call, cut, say, use } = await setup([offered("move", "change", run)]);
+  const { call, cut, say, send, use } = await setup([offered("move", "change", run)]);
   await say("p1", "Move this");
   call.cut(heard);
   expect(cut).toHaveBeenCalledExactlyOnceWith(heard);
   expect((await use("move"))!.error).toMatch(/^The person stopped you/);
   await say("p2", "Go on");
+  expect(await use("move")).toEqual({ ok: true });
+  send({ type: "interrupted" });
+  expect(cut).toHaveBeenCalledTimes(2);
   expect(await use("move")).toEqual({ ok: true });
 });
 
