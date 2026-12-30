@@ -1,7 +1,7 @@
 const contextLines = 3;
 const mostChanges = 1000;
 
-type Edit = readonly [sign: " " | "-" | "+", line: string];
+export type Edit = readonly [sign: " " | "-" | "+", line: string];
 
 const linesOf = (text: string) => {
   if (text === "") return [];
@@ -65,7 +65,7 @@ const shortestEdits = (old: readonly string[], next: readonly string[]): Edit[] 
 
 const same = (line: string): Edit => [" ", line];
 
-const editsBetween = (old: readonly string[], next: readonly string[]): Edit[] => {
+export const editsBetween = (old: readonly string[], next: readonly string[]): Edit[] => {
   const shorter = Math.min(old.length, next.length);
   let head = 0;
   while (head < shorter && old[head] === next[head]) head += 1;

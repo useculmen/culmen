@@ -1,10 +1,8 @@
 import { sameValue } from "../../same-value.ts";
+import type { RecordPatch } from "../together/index.ts";
 import type { WhiteboardContent, WhiteboardObject } from "./contract.ts";
 
-export type WhiteboardPatch<O extends WhiteboardObject = WhiteboardObject> =
-  | { type: "added"; id: string; after: O }
-  | { type: "removed"; id: string; before: O }
-  | { type: "changed"; id: string; before: Partial<O>; after: Partial<O> };
+export type WhiteboardPatch<O extends WhiteboardObject = WhiteboardObject> = RecordPatch<O>;
 
 export interface WhiteboardChange<O extends WhiteboardObject = WhiteboardObject> {
   objects: readonly WhiteboardPatch<O>[];
