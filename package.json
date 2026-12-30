@@ -22,6 +22,7 @@
   },
   "devDependencies": {
     "@changesets/cli": "catalog:",
+    "@culmen/test": "workspace:*",
     "@solidjs/vite-plugin": "catalog:",
     "@types/node": "catalog:",
     "@vitest/browser-playwright": "catalog:",

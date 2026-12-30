@@ -93,6 +93,24 @@ Follow these rules for motion you add:
 
 Components never read or write the URL. To deep-link a component's state, bind its state props, the prop, its `default…` prop and its `on…Change` callback, to your router's search params.
 
+## Test the app
+
+`@culmen/test` runs in Vitest browser mode and names things as a person reads them, so a test needs no selector.
+
+```tsx
+const person = await openApp((root) => render(() => <App />, root));
+await person.press("New order");
+await person.enter({ Customer: "Ada Okafor", Delivery: "Express", "Gift wrap": true });
+await person.in("Orders").editCell({ row: "SO-12", column: "Note", value: "Call first" });
+await person.answer("Allow");
+await person.sees("The order was sent");
+expect(await screenProblems()).toEqual([]);
+```
+
+- The person uses real keys, so a step fails when Tab does not reach a control, or when something covers it. With `with: "pointer"`, the person clicks instead.
+- When a step fails, its message lists what is on the screen. Read it before you look at the code.
+- When two things have the same name, say where with `in()`, such as `person.in("Order history").press("Undo")`.
+
 ## Before you finish
 
 - Run the project's type check and build. The types name every part and prop, so most mistakes show up there.

@@ -16,6 +16,7 @@
   "dependencies": {
     "@culmen/core": "workspace:*",
     "@culmen/icons": "workspace:*",
+    "@culmen/test": "workspace:*",
     "@culmen/tokens": "workspace:*",
     "axe-core": "catalog:",
     "libphonenumber-js": "catalog:",

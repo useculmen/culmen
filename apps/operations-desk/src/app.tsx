@@ -203,7 +203,7 @@ function Desk() {
             : go({ page: "order", id: value.slice("order/".length) })
         }
       />
-      <Toaster side="bottom" align="end" />
+      <Toaster side="bottom" align="center" />
     </AppShell.Root>
   );
 }

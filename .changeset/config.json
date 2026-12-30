@@ -10,7 +10,8 @@
       "@culmen/icons",
       "@culmen/solid",
       "@culmen/react",
-      "@culmen/mcp"
+      "@culmen/mcp",
+      "@culmen/test"
     ]
   ]
 }

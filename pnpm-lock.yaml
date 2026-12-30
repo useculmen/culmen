@@ -408,6 +408,10 @@ catalogs:
     zod:
       specifier: 4.6.7
       version: 4.6.7
+  peers:
+    vitest:
+      specifier: ^5.1.0
+      version: 5.1.2
 
 importers:
 
@@ -416,6 +420,9 @@ importers:
       '@changesets/cli':
         specifier: 'catalog:'
         version: 3.2.0
+      '@culmen/test':
+        specifier: workspace:*
+        version: link:packages/test
       '@solidjs/vite-plugin':
         specifier: 'catalog:'
         version: 3.0.1(@babel/core@7.29.21(supports-color@10.2.2))(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -597,6 +604,9 @@ importers:
         specifier: 'catalog:'
         version: 2.0.5
     devDependencies:
+      '@culmen/test':
+        specifier: workspace:*
+        version: link:../../packages/test
       '@solidjs/vite-plugin':
         specifier: 'catalog:'
         version: 3.0.1(@babel/core@7.29.21(supports-color@10.2.2))(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -763,6 +773,9 @@ importers:
       '@culmen/icons':
         specifier: workspace:*
         version: link:../icons
+      '@culmen/test':
+        specifier: workspace:*
+        version: link:../test
       '@culmen/tokens':
         specifier: workspace:*
         version: link:../tokens
@@ -1054,6 +1067,18 @@ importers:
       temml:
         specifier: 'catalog:'
         version: 0.14.1
+
+  packages/test:
+    dependencies:
+      '@culmen/core':
+        specifier: workspace:*
+        version: link:../core
+      axe-core:
+        specifier: 'catalog:'
+        version: 4.14.1
+      vitest:
+        specifier: catalog:peers
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
 
   packages/tokens:
     devDependencies:
