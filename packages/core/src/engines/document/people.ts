@@ -30,9 +30,13 @@ const lettersOf = ({ node, at }: DocumentPart): Letter[] => {
   return letters;
 };
 
+const readParts = new WeakMap<DocumentPart, (Letter & { offset: number })[]>();
+
 const matched = (part: DocumentPart, source: string) => {
+  const known = readParts.get(part);
+  if (known) return known;
   let read = part.from;
-  return lettersOf(part).map((letter) => {
+  const letters = lettersOf(part).map((letter) => {
     let at = read;
     const isSame = (written: string) =>
       written === letter.text || (isSpace(letter.text) && isSpace(written));
@@ -40,6 +44,8 @@ const matched = (part: DocumentPart, source: string) => {
     if (at < part.to) read = at + 1;
     return { ...letter, offset: read };
   });
+  readParts.set(part, letters);
+  return letters;
 };
 
 export const offsetAt = ({ source, parts }: DocumentText, position: number): number => {
