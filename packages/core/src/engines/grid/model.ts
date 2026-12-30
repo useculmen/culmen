@@ -235,8 +235,6 @@ const replaces = (key: GridKey) =>
   !key.metaKey &&
   ((!key.ctrlKey && !key.altKey) || key.getModifierState("AltGraph"));
 
-const isModifier = ({ key }: GridKey) => ["Shift", "Control", "Alt", "Meta"].includes(key);
-
 export const cellStatus = (
   row: ReadonlyMap<string, CellDraft> | undefined,
   key: string,
@@ -391,7 +389,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
       !openEditor &&
       activeId !== undefined &&
       lineOf(activeId) === undefined &&
-      last >= 0;
+      rowAt(blocks, lines.rowAt(activeRow) ?? -1) !== undefined;
     update({
       order,
       blocks,
@@ -813,12 +811,20 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     });
   };
 
+  const arrive = () => {
+    isRowGone = false;
+  };
+
+  const goTo = (active: GridCell) => {
+    arrive();
+    update({ active });
+  };
+
   const activate = (cell: GridCell, details: ChangeDetails): boolean => {
     const { active, editor } = state;
-    isRowGone = false;
     if (editor && (editor.row !== cell.row || editor.key !== cell.key) && !saveEditor(details))
       return false;
-    if (active.row !== cell.row || active.key !== cell.key) update({ active: cell });
+    if (active.row !== cell.row || active.key !== cell.key) goTo(cell);
     return true;
   };
 
@@ -830,6 +836,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     const type = columnType(column);
     const value = shownValue(column, row);
     const opened = { text: editText(column, value), value };
+    arrive();
     const text = typed && (type === "text" || type === "number") ? "" : opened.text;
     update({
       range: null,
@@ -1042,6 +1049,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   };
 
   const select = (anchor: GridCell, end: GridCell) => {
+    arrive();
     const same = anchor.row === end.row && anchor.key === end.key;
     update({ range: same ? null : { anchor, end } });
   };
@@ -1539,7 +1547,6 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     const { active } = state;
     const writes = replaces(key) || key.key === "Delete" || key.key === "Backspace";
     if (writes && refusesInNextRow()) return "done";
-    if (!isModifier(key)) isRowGone = false;
     if (state.notice !== "") update({ notice: "" });
     const ranged = pressForRange(key, make, rtl);
     if (ranged) return ranged;
@@ -1552,7 +1559,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     const jump = key.ctrlKey || key.metaKey;
     const to = move(key.key, { jump, rtl });
     if (to) {
-      update({ active: to });
+      goTo(to);
       return "done";
     }
     const handled =
@@ -1706,6 +1713,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     },
     top: scroll.shownTop,
     activate,
+    arrive,
     extendTo,
     collapse: () => {
       if (state.range) update({ range: null });

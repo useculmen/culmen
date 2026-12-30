@@ -2203,8 +2203,24 @@ export function describeSharedGrid(render: RenderShared) {
       await expect
         .element(page.getByText(/^The row you were on is no longer here/).first())
         .toBeVisible();
+      await userEvent.keyboard("{Control>}x{/Control}{Control>}v");
+      clipboard("paste", "Cup lids");
+      await userEvent.keyboard("{/Control}");
+      expect(row(2)).toEqual(["Coffee beans", "B2", "36"]);
       await userEvent.keyboard("{ArrowUp}{ArrowDown}Beans{Enter}");
       await expect.poll(() => row(2)).toEqual(["Beans", "B2", "36"]);
+    });
+
+    test("typing changes nothing when the last row was removed, until a press", async () => {
+      const { tom, cell, row } = await open();
+      await userEvent.click(cell(4, 1));
+      tom.items.change([{ type: "removed", id: "milk", before: tom.items.records()[3]! }]);
+      await expect.poll(() => cell(4, 1)).toBeNull();
+      await userEvent.keyboard("Rice milk");
+      expect(row(3)).toEqual(["Coffee beans", "B2", "36"]);
+      await userEvent.click(cell(3, 1));
+      await userEvent.keyboard("Beans{Enter}");
+      await expect.poll(() => row(3)).toEqual(["Beans", "B2", "36"]);
     });
 
     test("a cell shows who is on it, and tells the others where the person is", async () => {

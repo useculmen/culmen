@@ -606,6 +606,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   };
 
   const onFocusIn = (event: FocusEvent) => {
+    if (!holdsFocus) grid.arrive();
     holdsFocus = true;
     setInside(true);
     const cell = cellOf(event);
@@ -694,6 +695,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   const onPointerDown = (event: PointerEvent) => {
     grid.forget();
     const cell = cellOf(event);
+    if (cell) grid.arrive();
     if (keepsRange(event, cell)) return;
     const { active: at } = grid.state();
     if (cell?.row === headerRow && event.isPrimary && event.button === 0) {
