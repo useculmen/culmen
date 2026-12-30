@@ -18,7 +18,7 @@ Any MCP client can run `npx -y @culmen/mcp` as a stdio server.
 | `get_tokens`         | Lists design token custom properties by name or everyday word, such as spacing   |
 | `export_surface`     | Turns an A2UI surface into the source of a Solid or React component              |
 
-`search_components`, `compare_components`, `get_component` and `check_plan` answer for Solid, or for React with `framework` set to `react`.
+`search_components`, `get_component`, `compare_components`, `check_plan` and `export_surface` need `framework`: `solid` when the app depends on `@culmen/solid`, or `react` when it depends on `@culmen/react`. There is no default, and each answer names the framework it is for.
 
 The server also serves the docs indexes, `culmen://llms.txt` for Solid and `culmen://react/llms.txt` for React, the page of each component that they link to, such as `culmen://components/button.md`, and `culmen://skill/SKILL.md`, the rules for building with Culmen. The skill ships in this package under `skills/culmen`, and in `@culmen/solid` and `@culmen/react`, where pnpm and skill installers find it beside a copy of the docs.
 

@@ -27,7 +27,7 @@ The docs that ship in `@culmen/<framework>` match the installed version:
 
 If the package has no `docs` folder, the docs site serves the same files.
 
-If the `culmen` MCP server is connected, use its tools instead, in this order. In a React app, set `framework` to `react` in the first four.
+If the `culmen` MCP server is connected, use its tools instead, in this order. The first four, and `export_surface`, need `framework`: `solid` when the app's `package.json` lists `@culmen/solid`, or `react` when it lists `@culmen/react`.
 
 1. `search_components` with one query for each part of the screen.
 2. `compare_components` when two or more results could fit.

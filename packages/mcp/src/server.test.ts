@@ -1,6 +1,7 @@
+import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
 import { InMemoryTransport, type JSONRPCMessage } from "@modelcontextprotocol/server";
 import { expect, test } from "vitest";
-import { inFramework, loadCatalog } from "./catalog.ts";
+import { frameworks, inFramework, loadCatalog, type Framework } from "./catalog.ts";
 import { createServer } from "./server.ts";
 
 const catalog = await loadCatalog();
@@ -32,7 +33,13 @@ const connect = async () => {
       ? (answer.result as { contents: { text: string }[] }).contents[0]!.text
       : undefined;
   };
-  return { read };
+  const call = async (name: string, input: Record<string, unknown>) => {
+    const answer = await ask("tools/call", { name, arguments: input });
+    if (!("result" in answer)) return JSON.stringify(answer);
+    const { content } = answer.result as { content: { text: string }[] };
+    return content.map(({ text }) => text).join("\n\n");
+  };
+  return { read, call };
 };
 
 test.each([
@@ -52,4 +59,64 @@ test.each([
 test("a page that does not exist is an error", async () => {
   const { read } = await connect();
   expect(await read("culmen://components/nothing.md")).toBeUndefined();
+});
+
+const button = { component: "Button", props: { children: "Save" } };
+
+const surface = {
+  version: "1.0",
+  createSurface: {
+    surfaceId: "s",
+    catalogId: a2uiSurfaceFixture.catalogId,
+    components: Object.values(a2uiSurfaceFixture.components),
+    dataModel: a2uiSurfaceFixture.data,
+  },
+};
+
+const calls: [string, Record<string, unknown>, Record<Framework, string>][] = [
+  [
+    "search_components",
+    { queries: ["modal"] },
+    { solid: '"framework": "solid"', react: '"framework": "react"' },
+  ],
+  [
+    "get_component",
+    { name: "Button" },
+    { solid: '"framework": "solid"', react: '"framework": "react"' },
+  ],
+  [
+    "get_component",
+    { name: "Button", sections: ["overview"] },
+    { solid: "For Solid, from @culmen/solid.", react: "For React, from @culmen/react." },
+  ],
+  [
+    "compare_components",
+    { names: ["Dialog", "Drawer"] },
+    { solid: "For Solid, from @culmen/solid.", react: "For React, from @culmen/react." },
+  ],
+  [
+    "check_plan",
+    { plan: [button] },
+    {
+      solid: "No problems found in names, props and nesting for Solid.",
+      react: "No problems found in names, props and nesting for React.",
+    },
+  ],
+  [
+    "check_plan",
+    { plan: [{ ...button, children: [button] }] },
+    { solid: '"framework": "solid"', react: '"framework": "react"' },
+  ],
+  [
+    "export_surface",
+    { messages: [surface] },
+    { solid: "For Solid, from @culmen/solid.", react: "For React, from @culmen/react." },
+  ],
+];
+
+test.each(calls)("%s needs a framework and names it: %j", async (name, input, says) => {
+  const { call } = await connect();
+  expect(await call(name, input)).toContain("package.json lists @culmen/solid");
+  for (const framework of frameworks)
+    expect(await call(name, { ...input, framework })).toContain(says[framework]);
 });
