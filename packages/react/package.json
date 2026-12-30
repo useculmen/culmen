@@ -26,6 +26,7 @@
   "exports": {
     "./*": {
       "types": "./dist/*/index.d.ts",
+      "react-server": "./dist/server/*/index.js",
       "default": "./dist/*/index.js"
     }
   },

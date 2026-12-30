@@ -1,5 +1,3 @@
-"use client";
-
 import { classes } from "../classes.ts";
 import type { SkeletonProps } from "./types.ts";
 

@@ -1,5 +1,3 @@
-"use client";
-
 import { findMatches, markPassages } from "@culmen/core";
 import { classes } from "../classes.ts";
 import type { HighlightProps } from "./types.ts";

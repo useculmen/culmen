@@ -1,5 +1,3 @@
-"use client";
-
 import { qrCode } from "@culmen/core/qr-code";
 import { useMemo, type CSSProperties } from "react";
 import { classes } from "../classes.ts";

@@ -1,5 +1,3 @@
-"use client";
-
 import { classes } from "../classes.ts";
 import type { LinkProps } from "./types.ts";
 

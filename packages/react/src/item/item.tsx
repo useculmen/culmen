@@ -1,5 +1,3 @@
-"use client";
-
 import { classes } from "../classes.ts";
 import { present } from "../present.ts";
 import type { ItemDescriptionProps, ItemPartProps, ItemProps, ItemRootProps } from "./types.ts";
