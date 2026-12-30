@@ -17,9 +17,9 @@ const addressStart = new RegExp(
   `(?:^|[^a-z])(?:${["https", "mailto", "tel", "www"].flatMap(startsOf).join("|")})$`,
   "i",
 );
-const wholeLink = /\(https?:\/\/[^\s<>\\]*\s/gi;
-const loneSlash = /^\s*[/\\]\s*$/;
-const slashFirst = /^\s*[/\\]/;
+const wholeLink = /\(https?:\/\/[^\s<>\\]*[ \t\n\r]/gi;
+const loneSlash = /^[^!-~]*[/\\][^!-~]*$/;
+const slashFirst = /^[^!-~]*[/\\]/;
 
 const textsIn = (value: unknown): string[] => {
   if (typeof value === "string") return [value];
