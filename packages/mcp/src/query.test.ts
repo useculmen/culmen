@@ -47,6 +47,15 @@ const nested = (outer: string, inner: string): PlanNode => ({
 const checkValue = (component: string, props: Record<string, unknown>) =>
   messages({ component, props: { children: "Agree", ...props } });
 
+const inside = (inner: string, outer: string) => [
+  `${inner} does not go inside ${outer}, which is a control itself. Put them side by side, or keep one of them.`,
+];
+
+const holding = (outer: PlanNode, ...children: PlanNode[]) => messages({ ...outer, children });
+
+const inBadge = (component: string, props = {}) =>
+  checkPlan(catalog, { component: "Badge", children: [{ component, props }] });
+
 describe("checkPlan", () => {
   test("accepts a plan that matches the specs", () => {
     expect(
@@ -59,6 +68,7 @@ describe("checkPlan", () => {
             component: "Dialog.Content",
             props: { size: "sm" },
             children: [
+              { component: "Dialog.Title", props: { children: "Edit profile" } },
               {
                 component: "Button",
                 props: { children: "Save", variant: "outline", loading: true, onClick: "save" },
@@ -140,6 +150,88 @@ describe("checkPlan", () => {
     expect(messages(nested("Card.Root", "Card.Root"))).toEqual(["Card does not go inside Card."]);
     expect(messages(nested("Card.Root", "Card.Content"))).toEqual([]);
     expect(messages(nested("Dialog.Root", "Dialog.Root"))).toEqual([]);
+  });
+
+  test.each(["Dialog", "AlertDialog", "Drawer", "Popover"])("asks for the name of a %s", (name) => {
+    const plan = (props: Record<string, unknown>, ...children: PlanNode[]): PlanNode => ({
+      component: `${name}.Root`,
+      children: [
+        { component: `${name}.Trigger`, props: { children: "Open" } },
+        { component: `${name}.Content`, props, children },
+      ],
+    });
+    const title = { component: `${name}.Title`, props: { children: "Edit" } };
+    const unnamed = [
+      `${name}.Content has no name. Add ${name}.Title, or an aria-label when no title shows.`,
+    ];
+    for (const framework of frameworks) {
+      expect(messages(plan({}), framework)).toEqual(unnamed);
+      expect(messages(plan({}, plan({}, title)), framework)).toEqual(unnamed);
+      expect(messages(plan({}, title), framework)).toEqual([]);
+      expect(messages(plan({}, { component: "Stack", children: [title] }), framework)).toEqual([]);
+      expect(messages(plan({ "aria-label": "Edit" }), framework)).toEqual([]);
+      expect(messages(plan({ "aria-labelledby": "edit" }), framework)).toEqual([]);
+    }
+    expect(messages({ component: name, children: [{ component: "Icon" }] })).toEqual([]);
+  });
+
+  test("refuses a control in a button or a link", () => {
+    const label = { children: "Save" };
+    const button = { component: "Button", props: label };
+    const link = { component: "Link", props: { ...label, href: "/" } };
+    expect(holding(button, button)).toEqual(inside("Button", "Button"));
+    expect(holding(link, button)).toEqual(inside("Button", "Link"));
+    expect(holding(button, link)).toEqual(inside("Link", "Button"));
+    expect(holding(link, { component: "Icon" }, { component: "Text", children: [button] })).toEqual(
+      inside("Button", "Link"),
+    );
+    expect(holding(link, { component: "Checkbox", props: label })).toEqual(
+      inside("Checkbox", "Link"),
+    );
+    const tooltip = (trigger: PlanNode) => holding({ component: "Tooltip.Root" }, trigger);
+    expect(tooltip({ component: "Tooltip.Trigger", children: [button] })).toEqual(
+      inside("Button", "Tooltip.Trigger"),
+    );
+    const menu = {
+      component: "Menu.Root",
+      children: [{ component: "Menu.Trigger", props: label }],
+    };
+    expect(holding(button, menu)).toEqual(inside("Menu.Trigger", "Button"));
+  });
+
+  test("allows a control beside a trigger, in a holder and where render replaces the button", () => {
+    const button = { component: "Button", props: { children: "Save" } };
+    const holders: PlanNode[] = [
+      { component: "Card.Root", children: [button] },
+      { component: "Toolbar.Root", props: { "aria-label": "Edit" }, children: [button] },
+      {
+        component: "Checkbox",
+        children: [{ component: "Link", props: { href: "/", children: "Terms" } }],
+      },
+      { component: "Toggle", props: { render: "link" }, children: [button] },
+      {
+        component: "Breadcrumb.Root",
+        children: [
+          {
+            component: "Breadcrumb.Item",
+            children: [{ component: "Menu.Root", children: [{ component: "Menu.Trigger" }] }],
+          },
+        ],
+      },
+    ];
+    for (const holder of holders) expect(messages(holder)).toEqual([]);
+  });
+
+  test("notes a block in a component that holds text", () => {
+    expect(inBadge("Card")).toEqual([
+      {
+        path: "Badge > Card[0]",
+        severity: "note",
+        message: "Badge holds text, and Card is a block. Put Card beside it.",
+      },
+    ]);
+    expect(inBadge("Icon")).toEqual([]);
+    expect(inBadge("Text", { children: "New" })).toEqual([]);
   });
 
   test("flags values outside the spec and suggests a component for a typo", () => {

@@ -1,26 +1,36 @@
 import { readFile } from "node:fs/promises";
 import { McpServer, ResourceNotFoundError, ResourceTemplate } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
-import { find, frameworks, inFramework, type Entry } from "./catalog.ts";
+import { find, frameworks, inFramework, type Entry, type Framework } from "./catalog.ts";
 import { llmsTxt, outline, page, sectionNames } from "./docs.ts";
 import { searchIcons } from "./icons.ts";
 import { checkPlan, compare, notInReact, search, type PlanNode } from "./query.ts";
 import { exportSurface } from "./surface.ts";
-import { filterTokens, type Token } from "./tokens.ts";
+import { tokenText, type Token } from "./tokens.ts";
 
 const instructions = [
-  "Culmen is a component library for SolidJS 2 and React. Work in this order:",
+  "Culmen is a component library for SolidJS 2 and React. First find the app's framework in its package.json: @culmen/solid means solid and @culmen/react means react. Every tool that takes framework needs it, and has no default. Then work in this order:",
   "1. search_components with one query for each part of the screen.",
   "2. compare_components when two or more results could fit.",
   "3. get_component without sections for the outline, then with only the sections you need.",
   "4. check_plan on the planned tree before writing code, and fix every error.",
   "5. search_icons with one query for each icon, by what it means.",
   "6. get_tokens for the custom properties to style and theme with.",
-  "In a React app, set framework to react in steps 1 to 4.",
   "Read the culmen skill resource once for the rules, and the file it names for your framework for the setup steps.",
 ].join("\n");
 
-const appFramework = z.enum(frameworks).default("solid").describe("The framework of the app");
+const appFramework = z
+  .enum(frameworks, {
+    error: `Set framework to "solid" when the app's package.json lists @culmen/solid, or to "react" when it lists @culmen/react.`,
+  })
+  .describe(
+    "The framework of the app. Read it from package.json: solid when the app depends on @culmen/solid, react when it depends on @culmen/react.",
+  );
+
+const frameworkNames: Record<Framework, string> = { solid: "Solid", react: "React" };
+
+const forFramework = (framework: Framework) =>
+  `For ${frameworkNames[framework]}, from @culmen/${framework}.`;
 
 const text = (value: string) => ({ content: [{ type: "text" as const, text: value }] });
 
@@ -60,10 +70,13 @@ export const createServer = (
     ({ queries, framework }) =>
       text(
         JSON.stringify(
-          queries.map((query) => ({
-            query,
-            results: search(inFramework(catalog, framework), query, 5, framework),
-          })),
+          {
+            framework,
+            searches: queries.map((query) => ({
+              query,
+              results: search(inFramework(catalog, framework), query, 5, framework),
+            })),
+          },
           null,
           2,
         ),
@@ -88,8 +101,8 @@ export const createServer = (
       if (entry.examples[framework] === undefined) return text(notInReact(entry));
       return text(
         sections
-          ? page(catalog, entry, sections, framework)
-          : JSON.stringify(outline(catalog, entry, framework), null, 2),
+          ? `${forFramework(framework)}\n\n${page(catalog, entry, sections, framework)}`
+          : JSON.stringify({ framework, ...outline(catalog, entry, framework) }, null, 2),
       );
     },
   );
@@ -108,7 +121,9 @@ export const createServer = (
       if (unknown.length > 0) return missing(unknown);
       const entries = names.flatMap((name) => find(catalog, name) ?? []);
       const lacking = entries.filter(({ examples }) => examples[framework] === undefined);
-      return text([...lacking.map(notInReact), compare(entries)].join("\n\n"));
+      return text(
+        [forFramework(framework), ...lacking.map(notInReact), compare(entries)].join("\n\n"),
+      );
     },
   );
 
@@ -117,14 +132,16 @@ export const createServer = (
     {
       title: "Check a plan",
       description:
-        "Check a planned tree of components, their parts and prop values against the published types and the specs before writing code. Returns errors to fix and notes.",
+        "Check a planned tree of components, their parts and prop values against the published types and the specs before writing code. It also finds dialogs without a name and controls inside controls. Returns errors to fix and notes.",
       inputSchema: z.object({ plan: z.array(planNode).min(1), framework: appFramework }),
       annotations: { readOnlyHint: true },
     },
     ({ plan, framework }) => {
       const findings = plan.flatMap((node) => checkPlan(catalog, node, undefined, framework));
       return text(
-        findings.length === 0 ? "The plan matches the specs." : JSON.stringify(findings, null, 2),
+        findings.length === 0
+          ? `No problems found in names, props and nesting for ${frameworkNames[framework]}.`
+          : JSON.stringify({ framework, findings }, null, 2),
       );
     },
   );
@@ -153,18 +170,11 @@ export const createServer = (
     {
       title: "List tokens",
       description:
-        "List design token custom properties whose names contain every word of the query, such as 'color accent' or 'duration'. Override them on the .culmen root.",
+        "List design token custom properties by name or by an everyday word, such as 'color accent', 'background', 'spacing' or 'motion'. Every word of the query has to fit. Override them on the .culmen root.",
       inputSchema: z.object({ query: z.string() }),
       annotations: { readOnlyHint: true },
     },
-    ({ query }) => {
-      const matches = filterTokens(tokens, query);
-      return text(
-        matches.length === 0
-          ? "No token matches. Try one word, such as color, space, radius, font, size or duration."
-          : matches.map((token) => `${token.name}: ${token.value};`).join("\n"),
-      );
-    },
+    ({ query }) => text(tokenText(tokens, query)),
   );
 
   server.registerTool(
@@ -175,7 +185,7 @@ export const createServer = (
         "Turn an interface that an agent made with A2UI 1.0 into the source of one Solid or React component, with its imports, stylesheets, typed data, a callback for each press and its checks. Send the messages that built the surface, in order. Returns the source and what the page leaves out. It writes no file.",
       inputSchema: z.object({
         messages: z.array(z.record(z.string(), z.unknown())).min(1),
-        framework: z.enum(["solid", "react"]).default("solid"),
+        framework: appFramework,
         surfaceId: z
           .string()
           .optional()
@@ -202,9 +212,11 @@ export const createServer = (
       if (problem !== undefined) return { ...text(problem), isError: true };
       const list = notes.map((note) => `- ${note}`).join("\n");
       return {
-        content: [code, ...(list ? [`What differs from the surface:\n${list}`] : [])].flatMap(
-          (part) => text(part).content,
-        ),
+        content: [
+          code,
+          forFramework(input.framework),
+          ...(list ? [`What differs from the surface:\n${list}`] : []),
+        ].flatMap((part) => text(part).content),
       };
     },
   );

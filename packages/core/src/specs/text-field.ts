@@ -77,6 +77,8 @@ export default defineSpec({
     "account number",
     "input mask",
     "masked input",
+    "search input",
+    "search bar",
   ],
   useWhen: [
     "The user enters a short single line of text, such as a name, email address or search term",

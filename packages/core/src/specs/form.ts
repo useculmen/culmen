@@ -153,6 +153,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["credit card form", "payment form"],
   useWhen: [
     "An app asks for several values and saves them, on a page, in a Dialog or in a Drawer",
     "Settings that save as the person changes them",

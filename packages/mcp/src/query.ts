@@ -4,26 +4,81 @@ import { find, inFramework, type Entry, type Framework } from "./catalog.ts";
 import { sinceIn } from "./docs.ts";
 
 const words = (text: string) =>
-  (text.toLowerCase().match(/[a-z0-9]+/g) ?? []).map((word) =>
-    word.length > 3 ? word.replace(/(?<!s)s$/, "") : word,
+  (
+    text
+      .replaceAll(/([a-z])([A-Z])/g, "$1 $2")
+      .toLowerCase()
+      .match(/[a-z0-9]+/g) ?? []
+  ).map((word) => (word.length > 3 ? word.replace(/(?<!s)s$/, "") : word));
+
+const fillers = new Set(
+  words("a an and by for from i in is it my need of or some that the their this to want with"),
+);
+
+const meaningful = (all: readonly string[]) => all.filter((word) => !fillers.has(word));
+
+const runsOf = (name: readonly string[]) =>
+  new Set(
+    name.flatMap((_, start) =>
+      name.slice(start).map((__, length) => name.slice(start, start + length + 1).join("")),
+    ),
   );
 
-const score = ({ id, spec }: Entry, query: string) => {
-  const terms = words(query);
-  const phrase = terms.join(" ");
+const indexOf = ({ id, spec }: Entry) => {
+  const name = words(id);
+  const phrases = (spec.searchWords ?? []).map(words);
+  return {
+    whole: name.join(""),
+    name: ` ${name.join(" ")} `,
+    runs: runsOf(name),
+    phrases: new Set(phrases.flatMap((phrase) => [phrase.join(""), meaningful(phrase).join("")])),
+    known: new Set(phrases.flat()),
+    text: new Set(words([spec.summary, ...(spec.behavior ?? []), ...spec.useWhen].join(" "))),
+  };
+};
+
+type Index = ReturnType<typeof indexOf>;
+
+const indexes = new WeakMap<Entry, Index>();
+
+const readIndex = (entry: Entry) => {
+  const index = indexes.get(entry) ?? indexOf(entry);
+  indexes.set(entry, index);
+  return index;
+};
+
+const weights = { phrase: 60, run: 40, wholeName: 4, name: 10, known: 8, text: 3 };
+
+const scoresOf = (all: readonly Index[], query: string) => {
+  const asked = words(query);
+  const terms = meaningful(asked);
+  const phrase = asked.join("");
   const joined = terms.join("");
-  const name = words(id).join("");
-  if (joined === name) return 100;
-  const phrases = (spec.searchWords ?? []).map((entry) => words(entry).join(" "));
-  const known = new Set(phrases.flatMap((entry) => entry.split(" ")));
-  const text = new Set(words([spec.summary, ...(spec.behavior ?? []), ...spec.useWhen].join(" ")));
-  return (
-    (phrases.includes(phrase) ? 60 : 0) +
-    (name.includes(joined) ? 40 : 0) +
-    terms.filter((term) => name.includes(term)).length * 10 +
-    terms.filter((term) => known.has(term)).length * 6 +
-    terms.filter((term) => text.has(term)).length * 3
-  );
+  const spaced = ` ${terms.join(" ")} `;
+  const rarities = Array.from(new Set(terms), (term) => {
+    const users = all.filter(
+      ({ runs, known, text }) => runs.has(term) || known.has(term) || text.has(term),
+    ).length;
+    return [term, 1 - Math.log(users + 1) / Math.log(all.length + 1)] as const;
+  });
+  return all.map(({ whole, name, runs, phrases, known, text }) => {
+    if (whole === phrase || whole === joined) return Infinity;
+    if (joined === "") return 0;
+    return (
+      (phrases.has(phrase) || phrases.has(joined) ? weights.phrase : 0) +
+      (runs.has(joined) ? weights.run : 0) +
+      (spaced.includes(name) ? weights.wholeName : 0) +
+      rarities.reduce(
+        (sum, [term, rarity]) =>
+          sum +
+          rarity *
+            ((runs.has(term) ? weights.name : 0) +
+              (known.has(term) ? weights.known : 0) +
+              (text.has(term) ? weights.text : 0)),
+        0,
+      )
+    );
+  });
 };
 
 export const search = (
@@ -31,11 +86,14 @@ export const search = (
   query: string,
   limit = 5,
   framework: Framework = "solid",
-) =>
-  catalog
-    .map((entry) => ({ entry, score: score(entry, query) }))
+) => {
+  const scores = scoresOf(catalog.map(readIndex), query);
+  return catalog
+    .map((entry, index) => ({ entry, score: scores[index] ?? 0 }))
     .filter((hit) => hit.score > 0)
-    .toSorted((a, b) => b.score - a.score || a.entry.id.localeCompare(b.entry.id))
+    .toSorted((a, b) =>
+      a.score === b.score ? a.entry.id.localeCompare(b.entry.id) : b.score - a.score,
+    )
     .slice(0, limit)
     .map(({ entry }) => ({
       id: entry.id,
@@ -45,6 +103,7 @@ export const search = (
       since: sinceIn(framework, entry.spec.since),
       summary: entry.spec.summary,
     }));
+};
 
 export const compare = (entries: readonly Entry[]) =>
   entries
@@ -109,11 +168,12 @@ interface Place {
   name: string;
   parts: readonly Part[];
   bare: boolean;
+  props: Record<string, unknown>;
 }
 
 const placeOf = (
   catalog: readonly Entry[],
-  name: string,
+  { component: name, props = {} }: PlanNode,
   framework: Framework,
 ): Place | undefined => {
   const entry = find(catalog, name);
@@ -123,11 +183,43 @@ const placeOf = (
   const full = inner === undefined ? entry.spec.name : `${entry.spec.name}.${inner}`;
   const exact = all.filter((part) => part.name.toLowerCase() === full.toLowerCase());
   const bare = exact.length === 0 && inner === undefined;
-  return { entry, name: exact[0]?.name ?? full, parts: bare ? all : exact, bare };
+  return { entry, name: exact[0]?.name ?? full, parts: bare ? all : exact, bare, props };
 };
 
 const isOuter = ({ entry, name, bare }: Place) =>
   bare || name === entry.spec.name || name === `${entry.spec.name}.Root`;
+
+const isWhole = ({ entry, name, bare }: Place) => bare || name === entry.spec.name;
+
+const controlElements = new Set(["a", "button"]);
+
+const controlRoles = new Set([
+  "button",
+  "checkbox",
+  "combobox",
+  "link",
+  "listbox",
+  "radiogroup",
+  "slider",
+  "switch",
+  "textbox",
+]);
+
+const isControlElement = (place: Place) => {
+  const { entry, name, parts, props } = place;
+  if (isWhole(place)) return controlElements.has(entry.spec.parts["root"]?.element ?? "");
+  const inner = name.slice(name.indexOf(".") + 1);
+  const element = entry.spec.parts[`${inner[0]?.toLowerCase()}${inner.slice(1)}`]?.element;
+  if (element && controlElements.has(element)) return true;
+  if (element === "input") return false;
+  const attributes = parts[0]?.attributes?.map((attribute) => attribute.toLowerCase()) ?? [];
+  return attributes.includes("href")
+    ? props["href"] !== undefined
+    : attributes.includes("formaction") && !attributes.includes("checked");
+};
+
+const isControl = (place: Place) =>
+  isControlElement(place) || (isWhole(place) && controlRoles.has(place.entry.spec.a11y.role));
 
 const holderOf = ({ api, spec }: Entry, framework: Framework) =>
   [`${spec.name}.Provider`, `${spec.name}.Root`].find((name) =>
@@ -249,6 +341,9 @@ const checkNesting = (
   const avoided = isOuter(place)
     ? outer.filter(isOuter).find((each) => entry.spec.notInside?.includes(each.entry.spec.name))
     : undefined;
+  const around = isControl(place)
+    ? outer.findLast((each) => isControlElement(each) && each.props["render"] === undefined)
+    : undefined;
   const holder = holderOf(entry, framework);
   const isLoose =
     !place.bare &&
@@ -259,8 +354,57 @@ const checkNesting = (
     !outer.some((each) => each.entry === entry && (each.bare || each.name === holder));
   return [
     ...(avoided ? [`${entry.spec.name} does not go inside ${avoided.entry.spec.name}.`] : []),
+    ...(around
+      ? [
+          `${name} does not go inside ${around.name}, which is a control itself. Put them side by side, or keep one of them.`,
+        ]
+      : []),
     ...(isLoose ? [`${name} goes inside ${holder}.`] : []),
   ];
+};
+
+const textElements = new Set(["button", "h2", "label", "p", "span"]);
+
+const inlineElements = new Set([...textElements, "a", "kbd", "svg", "time"]);
+
+const checkFit = (place: Place, holder: Place | undefined): string[] => {
+  if (!holder || !isWhole(holder) || !isOuter(place) || holder.props["as"] !== undefined) return [];
+  const { spec } = holder.entry;
+  const { name, category, parts } = place.entry.spec;
+  const element = parts["root"]?.element;
+  return spec.data?.["children"]?.type === "content" &&
+    textElements.has(spec.parts["root"]?.element ?? "") &&
+    category !== "overlays" &&
+    element !== undefined &&
+    !inlineElements.has(element)
+    ? [`${spec.name} holds text, and ${name} is a block. Put ${name} beside it.`]
+    : [];
+};
+
+const labelProps = ["aria-label", "aria-labelledby"];
+
+const checkTitle = (
+  catalog: readonly Entry[],
+  { entry, name, props }: Place,
+  children: readonly PlanNode[],
+  framework: Framework,
+): string[] => {
+  const { spec, api } = entry;
+  const title = `${spec.name}.Title`;
+  const needsName =
+    name === `${spec.name}.Content` &&
+    spec.a11y.role.endsWith("dialog") &&
+    api[framework]?.some((part) => part.name === title);
+  if (!needsName || labelProps.some((prop) => props[prop] !== undefined)) return [];
+  const isTitled = (nodes: readonly PlanNode[]): boolean =>
+    nodes.some((node) => {
+      const inner = placeOf(catalog, node, framework);
+      if (!inner || inner.name === title) return true;
+      return !(inner.entry === entry && isOuter(inner)) && isTitled(node.children ?? []);
+    });
+  return isTitled(children)
+    ? []
+    : [`${name} has no name. Add ${title}, or an aria-label when no title shows.`];
 };
 
 export const checkPlan = (
@@ -270,7 +414,7 @@ export const checkPlan = (
   framework: Framework = "solid",
   outer: readonly Place[] = [],
 ): Finding[] => {
-  const place = placeOf(catalog, node.component, framework);
+  const place = placeOf(catalog, node, framework);
   const children = (node.children ?? []).flatMap((child, index) =>
     checkPlan(
       catalog,
@@ -308,6 +452,12 @@ export const checkPlan = (
   };
   return [
     ...errors(checkNesting(place, outer, framework, node.props?.["controller"] !== undefined)),
+    ...errors(checkTitle(catalog, place, node.children ?? [], framework)),
+    ...checkFit(place, outer.at(-1)).map((message): Finding => ({
+      path,
+      severity: "note",
+      message,
+    })),
     ...props
       .filter(([name]) => !Object.hasOwn(data, name))
       .flatMap(([name, value]) =>

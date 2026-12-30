@@ -95,6 +95,7 @@ export default defineSpec({
     "ArrowLeft, ArrowRight": "move between the saved views",
   },
   a11y: { role: "none", wcag: ["1.3.1", "2.1.1", "2.4.3", "3.2.2", "4.1.2", "4.1.3"] },
+  searchWords: ["list of records", "list view"],
   useWhen: [
     "A page of records, such as orders, people or tickets, that people search, filter and act on",
     "The same arrangement must be kept in the address, saved under a name or changed by an agent",

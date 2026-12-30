@@ -55,7 +55,7 @@ export default defineSpec({
   cssVars: ["--culmen-activity-log-marker-size", "--culmen-activity-log-rail"],
   keyboard: {},
   a11y: { role: "log", wcag: ["1.3.1", "1.3.2", "1.4.1", "1.4.11", "4.1.3"] },
-  searchWords: ["audit log", "history", "event log"],
+  searchWords: ["audit log", "history", "event log", "activity feed"],
   useWhen: [
     "The person wants a record of what an agent already did, such as files read, commands run and errors met",
   ],

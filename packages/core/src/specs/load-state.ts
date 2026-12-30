@@ -64,6 +64,7 @@ export default defineSpec({
   cssVars: ["--culmen-load-state-gap"],
   keyboard: { Tab: "reach Try again or Clear, then what is in the content" },
   a11y: { role: "region", wcag: ["1.3.1", "2.4.3", "2.4.6", "4.1.2", "4.1.3"] },
+  searchWords: ["error page", "error state", "failed to load"],
   useWhen: [
     "A list, table, board or panel filled by a request, where loading, failure and nothing to show each need their own view",
   ],

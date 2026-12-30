@@ -148,7 +148,15 @@ const propsOf = (given: Readonly<Record<string, unknown>>) => {
   };
 };
 
-type Fault = "bare" | "broken" | "deep" | "repeated" | "unclosed" | "unfinished" | "unknown";
+type Fault =
+  | "bare"
+  | "broken"
+  | "deep"
+  | "misplaced"
+  | "repeated"
+  | "unclosed"
+  | "unfinished"
+  | "unknown";
 
 interface Watcher {
   readonly fault: (fault: Fault, name: string, at: number, from?: number) => void;
@@ -183,6 +191,7 @@ const dedent = (text: string) => {
 const fillSlots = (value: unknown, path: readonly string[], put: (text: string) => string) => {
   const fill = (item: unknown, [key, ...rest]: readonly string[]): unknown => {
     if (key === undefined) {
+      if (item === null) return item;
       const texts = (Array.isArray(item) ? item : [item]).filter(
         (text) => typeof text === "string",
       );
@@ -253,6 +262,7 @@ const read = (
         if (Object.keys(given).length > 0) watcher?.fault("bare", name, begin);
         owner!.props[key] = target;
       } else {
+        if (Object.hasOwn(given, held)) watcher?.fault("misplaced", name, begin);
         const items = owner!.props[listName!];
         owner!.props[listName!] = [
           ...(Array.isArray(items) ? items : []),
@@ -386,6 +396,8 @@ const faults: Readonly<Record<Fault, (name: string, rest: string) => string>> = 
   broken: (_, rest) =>
     `The tag cannot be read from ${JSON.stringify(rest)} on. Write text in quotes and any other value as JSON in braces.`,
   deep: () => `The tag is inside ${nestingLimit} others, so it shows as text.`,
+  misplaced: (name) =>
+    `What it shows goes between its tags, not in an attribute: <${name}>…</${name}>.`,
   repeated: () => "This part is here twice, so only the last one shows.",
   unclosed: (name) => `The tag is never closed. End it with </${name}>.`,
   unfinished: () => "The tag does not end.",
@@ -461,7 +473,9 @@ const attributeSpecs = (spec: ComponentSpec): Record<string, DataSpec> => {
   };
 };
 
-const tagInText = /(`+)[^`]*\1|<([A-Z][\w.]*)(?=[\s/>])/g;
+const tagInText = /(`+|~{3,})[\s\S]*?\1|(?<!\w)<([A-Z][\w.]*)(?=[\s/>])/g;
+
+const tagsIn = (text: string) => [...text.matchAll(tagInText)].flatMap(([, , name]) => name ?? []);
 
 const contentProblems = (spec: ComponentSpec, body: unknown) => {
   const children = spec.data?.["children"];
@@ -473,26 +487,66 @@ const contentProblems = (spec: ComponentSpec, body: unknown) => {
   }
   if (!children) return ["It takes nothing between its tags."];
   if (typeof body !== "string") return [];
-  const [tag] = [...body.matchAll(tagInText)].flatMap(([, , name]) => name ?? []);
+  const [tag] = tagsIn(body);
   return tag === undefined
     ? []
     : [`It takes only text between its tags, so <${tag}> shows as text.`];
 };
 
-const slotProblems = (spec: ComponentSpec, given: Readonly<Record<string, unknown>>) =>
+const partName = (spec: ComponentSpec, name: string) =>
+  `${spec.name}.${name[0]!.toUpperCase()}${name.slice(1)}`;
+
+type Part =
+  | { readonly name: string; readonly list?: undefined; readonly held?: undefined }
+  | { readonly name: string; readonly list: string; readonly held: string };
+
+const partOf = (spec: ComponentSpec, slot: string): Part | undefined => {
+  const [name = "", star, held, ...deeper] = slot.split("/");
+  if (star === undefined) return { name: partName(spec, name) };
+  return held !== undefined && deeper.length === 0 && name.endsWith("s")
+    ? { name: partName(spec, name.slice(0, -1)), list: name, held }
+    : undefined;
+};
+
+const valuesAt = (
+  value: unknown,
+  [key, ...rest]: readonly string[],
+  at = "",
+): (readonly [at: string, value: unknown])[] => {
+  if (key === undefined) return value === undefined || value === null ? [] : [[at, value]];
+  if (key === "*")
+    return Array.isArray(value)
+      ? value.flatMap((item, index) => valuesAt(item, rest, `${at}[${index}]`))
+      : [];
+  return isRecord(value) ? valuesAt(own(value, key), rest, at === "" ? key : `${at}.${key}`) : [];
+};
+
+const slotProblems = (
+  spec: ComponentSpec,
+  given: Readonly<Record<string, unknown>>,
+  isComponent: (name: string) => boolean,
+) =>
   a2uiSlots(spec).flatMap((slot) => {
     const [name = "", ...rest] = slot.split("/");
     const value = own(given, name);
     if (name === "children" || value === undefined || value === null) return [];
-    if (rest.length > 0)
-      return Array.isArray(value)
+    const part = partOf(spec, slot);
+    if (rest.length > 0 && !Array.isArray(value))
+      return [`${name} takes a list that is written out, not a path or another value.`];
+    const instead =
+      part &&
+      (part.list === undefined
+        ? ` Write anything else inside <${part.name}>.`
+        : ` Write anything else inside <${part.name}>, one for each item in place of ${part.list}.`);
+    return valuesAt(given, slot.split("/")).flatMap(([at, held]) => {
+      const texts: unknown[] = Array.isArray(held) ? held : [held];
+      if (!texts.every((text) => typeof text === "string"))
+        return [`${at} takes text here.${instead ?? ""}`];
+      const tag = texts.flatMap(tagsIn).find((found) => isComponent(found.split(".")[0]!));
+      return tag === undefined
         ? []
-        : [`${name} takes a list that is written out, not a path or another value.`];
-    const texts: unknown[] = Array.isArray(value) ? value : [value];
-    const part = `${spec.name}.${name[0]!.toUpperCase()}${name.slice(1)}`;
-    return texts.every((text) => typeof text === "string")
-      ? []
-      : [`${name} takes text here. Write anything else inside <${part}>.`];
+        : [`${at} takes text here, so <${tag}> shows as text.${instead ?? ""}`];
+    });
   });
 
 const isAction = (value: unknown) => {
@@ -519,6 +573,7 @@ const attributeProblems = (
   given: Readonly<Record<string, unknown>>,
   written: A2uiComponent,
   functions: Readonly<Record<string, unknown>>,
+  isComponent: (name: string) => boolean,
 ): string[] => {
   const specs = attributeSpecs(spec);
   const { action, checks, "aria-label": label } = given;
@@ -537,7 +592,7 @@ const attributeProblems = (
   const missing = [...new Set(callsIn(given))].filter((name) => !Object.hasOwn(functions, name));
   return [
     ...checkData(specs, drawn).map(({ message }) => message),
-    ...slotProblems(spec, given),
+    ...slotProblems(spec, given, isComponent),
     ...(specs["action"] && action !== undefined && action !== null && !isAction(action)
       ? ['action takes a name, such as action="buy".']
       : []),
@@ -590,7 +645,7 @@ export const checkGenerativeMarkdown = (
     const written = components[id]!;
     const spec = usable.get(written.component)!;
     for (const message of [
-      ...attributeProblems(spec, given, written, functions),
+      ...attributeProblems(spec, given, written, functions, (name) => usable.has(name)),
       ...contentProblems(spec, written["children"]),
     ])
       found.push({ component: spec.name, at, message });
@@ -613,13 +668,55 @@ const iconName = "ICON";
 const choices = (options: readonly (string | number)[]) =>
   options.map((option) => (typeof option === "number" ? `{${option}}` : `"${option}"`)).join("|");
 
-const fieldType = (spec: DataSpec) => {
-  if (spec.type === "content") return "string";
-  if (spec.type === "list" && typeof spec.of === "string") return `${spec.of}[]`;
-  return spec.type === "option"
-    ? spec.options.map((option) => JSON.stringify(option)).join("|")
-    : spec.type;
+const isBindable = ({ type }: StateSpec) =>
+  /^(?:readonly )?(?:string|number|boolean|\[)/.test(type);
+
+type Fields = Readonly<Record<string, DataSpec>>;
+
+const fieldsBeside = (of: Fields, name: string) =>
+  JSON.stringify(Object.entries(of).filter(([field]) => field !== name));
+
+const sameLevels = (of: Fields, name: string): number => {
+  const inner = of[name];
+  return inner?.type === "list" &&
+    typeof inner.of === "object" &&
+    fieldsBeside(inner.of, name) === fieldsBeside(of, name)
+    ? 1 + sameLevels(inner.of, name)
+    : 0;
 };
+
+const fieldType = (spec: DataSpec): string => {
+  switch (spec.type) {
+    case "option":
+      return spec.options === iconChoice.options
+        ? iconName
+        : spec.options.map((option) => JSON.stringify(option)).join("|");
+    case "list": {
+      const most = spec.most === undefined ? "" : ` up to ${spec.most}`;
+      return typeof spec.of === "string"
+        ? `${spec.of}[]${most}`
+        : `[{${fieldTypes(spec.of)}}]${most}`;
+    }
+    case "content":
+    case "component":
+    case "components":
+      return "string";
+    default:
+      return spec.type;
+  }
+};
+
+const fieldTypes = (of: Fields) =>
+  Object.entries(of)
+    .map(([name, field]) => {
+      const levels = sameLevels(of, name);
+      const type =
+        levels === 0
+          ? fieldType(field)
+          : `[same fields, ${levels} ${levels === 1 ? "level" : "levels"} deep]`;
+      return `${name}${field.required ? "" : "?"}: ${type}`;
+    })
+    .join(", ");
 
 const shape = (spec: DataSpec): string => {
   switch (spec.type) {
@@ -631,14 +728,8 @@ const shape = (spec: DataSpec): string => {
       return '"address"';
     case "option":
       return spec.options === iconChoice.options ? iconName : choices(spec.options);
-    case "list": {
-      const most = spec.most === undefined ? "" : ` up to ${spec.most}`;
-      if (typeof spec.of === "string") return `{${spec.of}[]${most}}`;
-      const fields = Object.entries(spec.of).map(
-        ([name, field]) => `${name}${field.required ? "" : "?"}: ${fieldType(field)}`,
-      );
-      return `{[{${fields.join(", ")}}]${most}}`;
-    }
+    case "list":
+      return `{${fieldType(spec)}}`;
     default:
       return '"text"';
   }
@@ -647,37 +738,45 @@ const shape = (spec: DataSpec): string => {
 const optional = (name: string, form: string, required = false) =>
   required ? `${name}=${form}` : `[${name}=${form}]`;
 
+const isHeld = ({ type }: DataSpec) => type === "component" || type === "components";
+
+const attributesOf = (of: Fields) =>
+  Object.entries(of)
+    .filter(([, field]) => !isHeld(field))
+    .map(([name, field]) => [name, optional(name, shape(field), field.required)] as const);
+
+const bodyOf = ({ type }: DataSpec) => (type === "content" ? "text" : "Markdown and components");
+
+const partSignature = (spec: ComponentSpec, { name, list, held }: Part) => {
+  if (list === undefined) return `<${name}>…</${name}>`;
+  const { of } = spec.data![list] as Extract<DataSpec, { type: "list" }>;
+  const { [held]: body, ...rest } = of as Fields;
+  const start = [`<${name}`, ...attributesOf(rest).map(([, form]) => form)].join(" ");
+  return `${start}>${bodyOf(body!)}</${name}> …`;
+};
+
 const signature = (spec: ComponentSpec) => {
-  const data = Object.entries(spec.data ?? {});
-  const hidden = new Set(["children", "error"]);
+  const { children: body, error: _, ...data } = spec.data ?? {};
+  const parts = a2uiSlots({ data }).flatMap((slot) => partOf(spec, slot) ?? []);
+  const lists = new Set(parts.map(({ list }) => list));
   const attributes = [
-    ...data
-      .filter(
-        ([name, { type }]) => !hidden.has(name) && type !== "component" && type !== "components",
-      )
-      .map(([name, item]) => optional(name, shape(item), item.required === true)),
+    ...attributesOf(data).filter(([name]) => !lists.has(name)),
     ...Object.entries(spec.props)
       .filter(([name]) => name !== "invalid")
-      .map(([name, { type }]) => optional(name, type === "boolean" ? "{boolean}" : choices(type))),
-    ...Object.keys(spec.state ?? {})
-      .filter((name) => !viewState.has(name))
-      .map((name) => `[${name}={"@path": "/…"}]`),
-    ...(spec.actions?.["press"] ? ['action="name"'] : []),
-  ];
-  const body = spec.data?.["children"];
-  const parts = data
-    .filter(
-      ([name, { type }]) => name !== "children" && (type === "component" || type === "components"),
-    )
-    .map(
-      ([name]) =>
-        `<${spec.name}.${name[0]!.toUpperCase()}${name.slice(1)}>…</${spec.name}.${name[0]!.toUpperCase()}${name.slice(1)}>`,
-    );
+      .map(
+        ([name, { type }]) =>
+          [name, optional(name, type === "boolean" ? "{boolean}" : choices(type))] as const,
+      ),
+    ...Object.entries(spec.state ?? {})
+      .filter(([name, state]) => !viewState.has(name) && isBindable(state))
+      .map(([name]) => [name, `[${name}={{"@path": "/…"}}]`] as const),
+    ...(spec.actions?.["press"] ? [["action", 'action="name"'] as const] : []),
+  ].filter(([name], index, all) => all.findIndex(([other]) => other === name) === index);
   const inside = [
-    ...(body ? [body.type === "content" ? "text" : "Markdown and components"] : []),
-    ...parts,
+    ...parts.map((part) => partSignature(spec, part)),
+    ...(body ? [bodyOf(body)] : []),
   ].join(" ");
-  const start = [`<${spec.name}`, ...attributes].join(" ");
+  const start = [`<${spec.name}`, ...attributes.map(([, form]) => form)].join(" ");
   return `${start}${inside === "" ? " />" : `>${inside}</${spec.name}>`} ${/^.*?\.(?=\s|$)/.exec(spec.summary)?.[0]}`;
 };
 
@@ -702,13 +801,15 @@ export const generativeMarkdownGuide = (
   return [
     "Answer in Markdown. Where a component says it better than text, write its tag on a line of its own, outside lists, tables and code. Use only the components below, with only these attributes.",
     'Write text as name="text" and any other value as JSON in braces, such as max={10} or items={[{"value": "a", "label": "A"}]}. There is no JavaScript: no expressions, no variables, no functions.',
+    'Text in quotes shows as it stands. When it holds quotes, write it as JSON too, such as title={"Say \\"hi\\""}.',
+    "In the list below, [brackets] around an attribute and ? after a field mean that you may leave it out, | stands between the values to choose from, and … is for what you fill in, or for more of the same tag. A tag with a dot is a part: write it directly inside its component, at the start of a line or right after another tag.",
     'A row is an object with a text, number, boolean or null for each field, such as {"month": "May", "sales": 12}.',
-    'Bind what the person can change to the data, such as value={{"@path": "/email"}}. An input without a path loses what the person enters.',
+    'Bind what the person can change to the data, such as value={{"@path": "/email"}}. An input without a path loses what the person enters. A path without data starts empty, so to show a value that the person does not change, write the value itself, such as value={4.5}.',
     ...(usable.some(checkable) ? [checksIn()] : []),
     "Plain text is the right answer to most questions. Do not wrap a whole answer in a component.",
     ...(paths.length > 0
       ? [
-          'The app already has the data below. Show it by its path, such as rows={{"@path": "/orders"}}, and do not copy it into the answer. Only a list with a component in its items takes no path.',
+          'The app already has the data below. Show it by its path, such as rows={{"@path": "/orders"}}, and do not copy it into the answer.',
           ...paths,
         ]
       : []),
