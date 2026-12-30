@@ -13,6 +13,8 @@ export default defineSpec({
   behavior: [
     "Rows come from a RowSource. createMemoryRows makes one from an array, and a server can answer the same three questions: query, get and commit.",
     "Sorting very many rows takes long enough to hold up the page. Give createMemoryRows to serveRows in a worker, and pass connectRows(worker) to the grid as its source.",
+    "For millions of rows, use createColumnarTable from @culmen/core/engines/columnar in the worker, name each column text, number or date, and give its rows to serveRows. It keeps numbers and dates in typed arrays and each different text once. addColumns takes whole columns, and add takes row objects. It is tested with ten million rows in a desktop browser, where a sort by one column takes about half a second to a second. Ten million rows of five columns take about 0.8 GB of memory, and up to 1.8 GB while they load.",
+    "In a columnar table, a text column where almost every value differs, such as an email address, costs more memory. With ten million of them the first sort takes about six seconds, and later ones less than one. It takes about three times as long in a language that sorts some letter pairs as one letter, such as Czech or Danish. The page stays free while the worker sorts.",
     "The grid fills its container and scrolls inside it, so give the container a height. Every row has the same height, set by density.",
     "Only the rows near the view are in the page and only they are loaded. A row that is still loading shows a gray bar in each cell after a short wait.",
     "After an edit a row keeps its place, even when its new value would sort or filter it elsewhere. The next sort or filter puts it right.",

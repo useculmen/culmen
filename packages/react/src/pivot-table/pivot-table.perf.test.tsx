@@ -1,5 +1,7 @@
 import "@culmen/css/pivot-table.css";
 import "@culmen/tokens/theme.css";
+import { startOrders } from "@culmen/conformance/samples/start-ten-million";
+import { orderFields, orderLayout } from "@culmen/conformance/samples/ten-million";
 import { createMemoryPivot, type PivotField } from "@culmen/core/engines/pivot";
 import { afterEach, expect, test } from "vitest";
 import { commands, userEvent } from "vitest/browser";
@@ -110,3 +112,30 @@ test("closes a group within 100 ms at 4x CPU", async ({ annotate }) => {
   await annotate(`p95 ${slowest.toFixed(0)} ms`);
   expect(slowest).toBeLessThanOrEqual(100);
 });
+
+test("groups ten million rows in a worker without holding up the page", async ({ annotate }) => {
+  document.body.classList.add("culmen");
+  const host = document.createElement("div");
+  host.style.cssText = "inline-size: 60rem; block-size: 40rem";
+  document.body.append(host);
+  const orders = startOrders();
+  dispose = mountIn(
+    <PivotTable
+      aria-label="Orders"
+      source={orders.pivot}
+      fields={orderFields}
+      defaultLayout={orderLayout}
+    />,
+    host,
+  );
+  const stop = watchBlocks();
+  await expect
+    .poll(() => host.querySelector('[role="gridcell"]')?.textContent, { timeout: 30_000 })
+    .toBe("Central");
+  const { longest, took } = stop();
+  orders.stop();
+  await annotate(
+    `made and grouped after ${took.toFixed(0)} ms, longest block ${longest.toFixed(0)} ms`,
+  );
+  expect(longest).toBeLessThan(200);
+}, 60_000);

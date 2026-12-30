@@ -1,7 +1,11 @@
 import "@culmen/css/pivot-table.css";
+import { startOrders } from "@culmen/conformance/samples/start-ten-million";
+import { orderFields, orderLayout } from "@culmen/conformance/samples/ten-million";
 import { createMemoryPivot, type PivotField } from "@culmen/core/engines/pivot";
 import spec from "@culmen/core/specs/pivot-table";
+import { createSignal, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Button } from "../button/button.tsx";
 import { PivotTable } from "./pivot-table.tsx";
 
 const regions = ["North", "South", "East", "West"];
@@ -82,5 +86,31 @@ export const FixedLayout: Story = {
     density: "compact",
     defaultSort: { key: '[[],"revenue","sum"]', direction: "descending" },
     defaultLayout: { rows: ["product"], columns: ["quarter"], measures: [revenue] },
+  },
+};
+
+export const TenMillionRows: Story = {
+  render: () => {
+    const [orders, setOrders] = createSignal<ReturnType<typeof startOrders>>();
+    onCleanup(() => untrack(orders)?.stop());
+    return (
+      <div style={{ "max-inline-size": "48rem", "block-size": "28rem" }}>
+        <Show
+          when={orders()}
+          fallback={
+            <Button onClick={() => setOrders(startOrders())}>Make ten million orders</Button>
+          }
+        >
+          {(started) => (
+            <PivotTable
+              aria-label="Ten million orders"
+              source={started().pivot}
+              fields={orderFields}
+              defaultLayout={orderLayout}
+            />
+          )}
+        </Show>
+      </div>
+    );
   },
 };

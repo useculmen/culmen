@@ -1,7 +1,11 @@
 import "@culmen/css/pivot-table.css";
+import { startOrders } from "@culmen/conformance/samples/start-ten-million";
+import { orderFields, orderLayout } from "@culmen/conformance/samples/ten-million";
 import { createMemoryPivot, type PivotField } from "@culmen/core/engines/pivot";
 import spec from "@culmen/core/specs/pivot-table";
+import { useEffect, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Button } from "../button/button.tsx";
 import { PivotTable } from "./pivot-table.tsx";
 
 const regions = ["North", "South", "East", "West"];
@@ -83,4 +87,27 @@ export const FixedLayout: Story = {
     defaultSort: { key: '[[],"revenue","sum"]', direction: "descending" },
     defaultLayout: { rows: ["product"], columns: ["quarter"], measures: [revenue] },
   },
+};
+
+function TenMillionOrders() {
+  const [orders, setOrders] = useState<ReturnType<typeof startOrders>>();
+  useEffect(() => () => orders?.stop(), [orders]);
+  return orders ? (
+    <PivotTable
+      aria-label="Ten million orders"
+      source={orders.pivot}
+      fields={orderFields}
+      defaultLayout={orderLayout}
+    />
+  ) : (
+    <Button onClick={() => setOrders(startOrders())}>Make ten million orders</Button>
+  );
+}
+
+export const TenMillionRows: Story = {
+  render: () => (
+    <div style={{ maxInlineSize: "48rem", blockSize: "28rem" }}>
+      <TenMillionOrders />
+    </div>
+  ),
 };

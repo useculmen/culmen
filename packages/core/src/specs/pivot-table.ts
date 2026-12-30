@@ -11,6 +11,7 @@ export default defineSpec({
     "A table that summarizes many rows by the fields a person picks, with groups that open and close, subtotals and totals. People change what goes in rows, columns and values from menus.",
   behavior: [
     "Rows come from a PivotSource. createMemoryPivot makes one from an array and works in short slices, so 100,000 rows do not hold up the page.",
+    "For millions of rows, give the pivot of a createColumnarTable to servePivot in a worker, and pass connectPivot(worker) to the table as its source. The same worker can serve the rows to a DataGrid with serveRows, and an edit there updates the pivot table.",
     "A server can be the source. It answers query with one cell for each group and each total, in any order, as GROUP BY ROLLUP (rows), ROLLUP (columns) gives them. A path shorter than the list of fields is a total, and null in a path is a missing value, so turn empty text into null before grouping.",
     "A field with type number can be summed, averaged, or shown as its lowest or highest value. Any other field can be counted. Missing values are left out.",
     "Numbers must arrive as numbers. A 5 that is text, as a CSV file gives it, is counted but left out of a sum, an average, and the lowest and highest value.",

@@ -11,7 +11,9 @@ import { createStagedChanges } from "@culmen/core/engines/operate";
 import type { FilterField, GridFilter } from "@culmen/core/filter";
 import spec from "@culmen/core/specs/data-grid";
 import { createReferences, type Reference } from "@culmen/core";
-import { createSignal, For, onSettled } from "solid-js";
+import { orderColumns, orderFilters, type Order } from "@culmen/conformance/samples/ten-million";
+import { startOrders } from "@culmen/conformance/samples/start-ten-million";
+import { createSignal, For, onCleanup, onSettled, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Button } from "../button/button.tsx";
 import { Badge, type BadgeVariant } from "../badge/badge.tsx";
@@ -194,6 +196,36 @@ export const HundredThousandRows: Story = {
     columns: [{ ...id, pin: "start" }, { ...customer, width: 9 }, total, due, status, ...more],
     defaultSort: { key: "total", direction: "descending" },
   },
+};
+
+const noOrders = createMemoryRows<Order>({ rows: [], getRowId: (order) => String(order.id) });
+
+function TenMillionOrders() {
+  const [orders, setOrders] = createSignal<ReturnType<typeof startOrders>>();
+  const [filters, setFilters] = createSignal<GridFilter[]>([]);
+  onCleanup(() => untrack(orders)?.stop());
+  return (
+    <DataGrid<Order>
+      aria-label="Ten million orders"
+      source={orders()?.rows ?? noOrders}
+      columns={orderColumns}
+      filters={filters()}
+      toolbar={<FilterBar fields={orderFilters} filters={filters()} onFiltersChange={setFilters} />}
+      empty={
+        <Show when={!orders()} fallback="No results.">
+          <Button onClick={() => setOrders(startOrders())}>Make ten million orders</Button>
+        </Show>
+      }
+    />
+  );
+}
+
+export const TenMillionRows: Story = {
+  render: () => (
+    <div style={{ "inline-size": "46rem", "max-inline-size": "100%", "block-size": "28rem" }}>
+      <TenMillionOrders />
+    </div>
+  ),
 };
 
 const cellAt = (host: Element, row: number, column: number) =>
