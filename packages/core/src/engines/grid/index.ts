@@ -17,7 +17,7 @@ export { stagedCount, writeToRows } from "./staged-cells.ts";
 export type { StagedCells } from "./staged-cells.ts";
 export type { ReferredCells } from "./refer.ts";
 export { connectRows, serveRows } from "./remote.ts";
-export type { RowPort, WorkerPort } from "./remote.ts";
+export type { RowPort, WorkerPort } from "./ask.ts";
 export * from "./window.ts";
 export { offerGrid } from "./offers.ts";
 export type { GridOffer, GridPatch } from "./offers.ts";
