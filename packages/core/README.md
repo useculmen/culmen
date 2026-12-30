@@ -84,6 +84,50 @@ button.addEventListener("click", () => session.start());
 - A spoken word never answers a request. Close it from a press.
 - For another connection, write a `VoiceTransport`.
 
+### Speak and point
+
+`operateByVoice` from `@culmen/core/engines/voice-operator` wraps a transport, so the agent of the conversation can use the actions the app offers its operator. The person can point while they speak: "move these to March".
+
+```ts
+import { createOperator } from "@culmen/core/engines/bridge";
+import { createPointing, operateByVoice } from "@culmen/core/engines/voice-operator";
+
+const operator = createOperator();
+operator.offer({ moveTasks });
+
+const pointing = createPointing({
+  thingAt: (element) => {
+    const row = element.closest<HTMLElement>("[data-task]");
+    return row
+      ? {
+          element: row,
+          reference: {
+            surface: "plan",
+            kind: "items",
+            items: [row.dataset.task!],
+            label: row.dataset.label!,
+          },
+        }
+      : undefined;
+  },
+});
+
+const transport = operateByVoice(voiceTransport, {
+  operator,
+  agent: { id: "planner", name: "Planner" },
+  pointing,
+});
+```
+
+- This is in beta. The agent can misread what a person points at, so propose every change with `stage`, show it in ChangeReview and let nothing keep it but the person. Do not turn that off.
+- `thingAt` says which thing an element belongs to. A pointer that rests on it, a press and keyboard focus all count as pointing. A press still does what it does in the app. For things picked in another way, such as a selection, call `pointing.point(references)`.
+- The agent reads what was said with a mark such as `⟨1⟩` where the person pointed, and the things at each mark, through a tool named `readPointing`.
+- The things that count get `data-culmen-pointed`, which `voice-session.css` outlines, and their labels follow the caption in brackets.
+- Only offered actions are given to the agent, and not the tools for single controls. While the person speaks, and after they press Stop speaking, no call is taken. A change that is still running stops. An action that waits for a person's press goes on waiting.
+- An adapter for a voice service sends `tool-call` events, tells the service which `tools` there are and returns each result through `answer`. `createWebRtcVoice` has `offer` and `answer` for this.
+- When the service says which sentence a call answers, pass its id as `after`. A call that answers an earlier sentence is refused, because the person may have corrected it. Without `after`, cancel the response to an earlier sentence in the adapter.
+- When the service sends the second at which speech started and stopped, pass it as `at`. Without it the moment is estimated from when the message arrives.
+
 ## License
 
 [MIT](https://github.com/useculmen/culmen/blob/main/LICENSE)

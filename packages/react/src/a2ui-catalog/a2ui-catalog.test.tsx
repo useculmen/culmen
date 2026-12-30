@@ -100,6 +100,7 @@ const textOf = (name: string) =>
 const pictures = ["Avatar", "AvatarGroup", "QrCode", "Sparkline"];
 
 test.each(listed)("draws %s from an agent's description", async (name) => {
+  await culmenComponents[name]!.load();
   const { container } = mount(Object.values(culmenFixture(name).components), {});
   await expect.poll(() => container.querySelector(".culmen-a2ui-surface__pending")).toBeNull();
   if (name === "Separator") expect(container.querySelector("[role=separator]")).not.toBeNull();
@@ -111,6 +112,7 @@ test.each(listed)("draws %s from an agent's description", async (name) => {
 });
 
 test.each(listed)("draws %s when its data arrives late", async (name) => {
+  await culmenComponents[name]!.load();
   const { data, components } = boundCulmenFixture(name, culmenComponents[name]!.slots ?? []);
   const { container, setData } = mount(
     [

@@ -1,18 +1,26 @@
 import type { ChatMessage, MessagePart } from "../../message-parts.ts";
 import { openMicrophone as openChosenMicrophone } from "../../microphones.ts";
 import type { VoiceProblem } from "../../voice-input.ts";
+import type { AgentTool, ToolResult } from "../bridge/offers.ts";
 import type { MessageChange, ReportedEvent, RunLog } from "../runs/index.ts";
 import { voiceProblem } from "../voice/index.ts";
 import { createCaption, type Caption, type TimedWord } from "./caption.ts";
 import { playSound, type PlayedSound } from "./sound.ts";
 
 export type VoiceEvent =
-  | { type: "person-started"; id: string }
-  | { type: "person-stopped"; id: string }
-  | { type: "person-text"; id: string; text: string; done?: boolean }
+  | { type: "person-started"; id: string; at?: number }
+  | { type: "person-stopped"; id: string; at?: number }
+  | {
+      type: "person-text";
+      id: string;
+      text: string;
+      done?: boolean;
+      words?: readonly TimedWord[];
+    }
   | { type: "agent-text"; id: string; delta: string; words?: readonly TimedWord[] }
   | { type: "agent-started"; id: string }
   | { type: "agent-stopped"; id: string }
+  | { type: "tool-call"; id: string; tool: string; input: Record<string, unknown>; after?: string }
   | { type: "interrupted" }
   | { type: "closed"; error?: unknown };
 
@@ -25,13 +33,22 @@ export interface HeardMessage {
 export interface VoiceCall {
   sound: MediaStream;
   cut: (heard: HeardMessage) => void;
+  answer?: (id: string, result: ToolResult) => void;
   close: () => void;
+}
+
+export type VoiceTool = Pick<AgentTool, "name" | "description" | "inputSchema">;
+
+export interface VoiceTools {
+  current: () => readonly VoiceTool[];
+  subscribe: (listener: () => void) => () => void;
 }
 
 export interface VoiceConnection {
   microphone: MediaStream;
   signal: AbortSignal;
   onEvent: (event: VoiceEvent) => void;
+  tools?: VoiceTools;
 }
 
 export interface VoiceTransport {

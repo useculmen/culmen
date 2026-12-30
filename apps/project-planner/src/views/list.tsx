@@ -25,7 +25,7 @@ export function ListView(props: { onOpen: (id: string) => void }) {
         <Table.Body>
           <For each={planner.tasks()} keyed={(task) => task.id}>
             {(task) => (
-              <Table.Row>
+              <Table.Row data-task={task().id}>
                 <Table.Header scope="row">
                   <Button variant="ghost" size="sm" onClick={() => props.onOpen(task().id)}>
                     {task().label}

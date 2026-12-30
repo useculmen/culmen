@@ -4,7 +4,7 @@ body {
 
 .page {
   display: grid;
-  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   block-size: 100dvh;
 }
 
@@ -51,4 +51,16 @@ body {
 .followers {
   margin: 0;
   padding-inline-start: var(--culmen-space-5);
+}
+
+.talk {
+  display: grid;
+  gap: var(--culmen-space-3);
+  max-block-size: 50dvh;
+  overflow: auto;
+  padding: var(--culmen-space-3) var(--culmen-space-4);
+}
+
+.talk > * {
+  max-inline-size: 48rem;
 }
