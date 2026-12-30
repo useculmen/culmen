@@ -31,6 +31,7 @@ import {
   tripFields,
   tripStart,
 } from "@culmen/conformance/samples/app-form";
+import { eventFields, openSharedForm } from "@culmen/conformance/samples/shared-form";
 import { createOperator, type Operator } from "@culmen/core/engines/bridge";
 import spec from "@culmen/core/specs/form";
 import type { JSX } from "@solidjs/web";
@@ -47,6 +48,7 @@ import { FileUpload } from "../file-upload/file-upload.tsx";
 import { NumberField } from "../number-field/number-field.tsx";
 import { PasswordField } from "../password-field/password-field.tsx";
 import { Select } from "../select/select.tsx";
+import { createStoreSignal } from "../store-signal/store-signal.ts";
 import { TextField } from "../text-field/text-field.tsx";
 import { Toggle } from "../toggle/toggle.tsx";
 import { Form } from "./form.tsx";
@@ -344,4 +346,26 @@ function RequestForAgents() {
 
 export const WithOperator: Story = {
   render: () => <RequestForAgents />,
+};
+
+function SharedForm() {
+  const { you } = openSharedForm();
+  const answers = createStoreSignal(you.subscribe, you.read);
+  return (
+    <Column>
+      <Form
+        title="Plan the event"
+        fields={eventFields}
+        values={answers()}
+        people={you.people}
+        onValuesChange={you.answer}
+        onSave={fn()}
+      />
+    </Column>
+  );
+}
+
+export const EditedTogether: Story = {
+  parameters: { screenshot: { width: 640, height: 820 } },
+  render: () => <SharedForm />,
 };

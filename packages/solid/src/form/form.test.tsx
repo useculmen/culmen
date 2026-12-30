@@ -7,7 +7,8 @@ import "@culmen/css/number-field.css";
 import "@culmen/css/password-field.css";
 import "@culmen/css/select.css";
 import "@culmen/css/tree-select.css";
-import { describeForm, formFixture } from "@culmen/conformance/form";
+import { describeForm, describeSharedForm, formFixture } from "@culmen/conformance/form";
+import { eventFields } from "@culmen/conformance/samples/shared-form";
 import { createOperator } from "@culmen/core/engines/bridge";
 import { customType, defineFields, type Field } from "@culmen/core/engines/form";
 import { render, type JSX } from "@solidjs/web";
@@ -23,12 +24,31 @@ import { LocaleProvider } from "../locale/locale.tsx";
 import { NumberField } from "../number-field/number-field.tsx";
 import { PasswordField } from "../password-field/password-field.tsx";
 import { Select } from "../select/select.tsx";
+import { createStoreSignal } from "../store-signal/store-signal.ts";
 import { TreeSelect } from "../tree-select/tree-select.tsx";
 import type { FormControl } from "./form-control.ts";
 import { Form, type FormProps } from "./form.tsx";
 
 describeForm(({ fields = formFixture, onSave = () => {}, ...props }, container) => {
   const dispose = render(() => <Form fields={fields} onSave={onSave} {...props} />, container);
+  flush();
+  return dispose;
+});
+
+describeSharedForm((you, container) => {
+  const dispose = render(() => {
+    const answers = createStoreSignal(you.subscribe, you.read);
+    return (
+      <Form
+        title="Plan the event"
+        fields={eventFields}
+        values={answers()}
+        people={you.people}
+        onValuesChange={you.answer}
+        onSave={() => {}}
+      />
+    );
+  }, container);
   flush();
   return dispose;
 });

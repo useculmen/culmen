@@ -138,12 +138,33 @@ export const moveOffset = (offset: number, before: string, after: string): numbe
   return offset + shift;
 };
 
+const besideRemoved = (
+  { from, to, text }: TextEdit,
+  before: string,
+  removals: readonly TextEdit[],
+): TextEdit => {
+  const removal = from === to && removals.find((run) => run.from < from && from < run.to);
+  if (!removal) return { from, to, text };
+  const start = before.slice(removal.from, from);
+  if (text.endsWith(start))
+    return {
+      from: removal.from,
+      to: removal.from,
+      text: start + text.slice(0, text.length - start.length),
+    };
+  const end = before.slice(from, removal.to);
+  return text.startsWith(end)
+    ? { from: removal.to, to: removal.to, text: text.slice(end.length) + end }
+    : { from, to, text };
+};
+
 export const moveEdits = (edits: readonly TextEdit[], before: string, live: string): TextEdit[] => {
   if (before === live) return [...edits];
   const places: (number | undefined)[] = [];
   let shift = 0;
   let read = 0;
-  for (const { from, to, text } of textEdits(before, live)) {
+  for (const edit of textEdits(before, live)) {
+    const { from, to, text } = besideRemoved(edit, before, edits);
     while (read < from) places.push(read++ + shift);
     while (read < to) {
       places.push(undefined);
@@ -165,4 +186,15 @@ export const moveEdits = (edits: readonly TextEdit[], before: string, live: stri
     }
     return moved;
   });
+};
+
+export const redoChange = (before: string, after: string, live: string): string => {
+  let text = live;
+  for (const { from, to, text: added } of moveEdits(
+    textEdits(before, after),
+    before,
+    live,
+  ).toReversed())
+    text = text.slice(0, from) + added + text.slice(to);
+  return text;
 };

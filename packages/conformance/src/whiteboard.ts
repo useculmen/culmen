@@ -1098,17 +1098,18 @@ export function describeWhiteboard(
     });
 
     test.runIf(renderGiven).each([
-      ["at once", 0, 1],
-      ["late, while the person went elsewhere", 200, 0],
-    ])("adding one with an app that stores %s", async (_when, delay, opened) => {
+      ["at once", false, 1],
+      ["late, while the person went elsewhere", true, 0],
+    ])("adding one with an app that stores %s", async (_when, isLate, opened) => {
       const onOpen = vi.fn<NonNullable<WhiteboardCustomKind["onOpen"]>>();
+      const late: WhiteboardContent<WhiteboardItem>[] = [];
       let set: (board: WhiteboardContent<WhiteboardItem>) => void;
       const { object, button, labels } = mount({}, (host) => {
         const given = renderGiven!(taskBoard, host, {
           kinds: [{ ...taskKind, onOpen }],
           onBoardChange: (board) => {
-            if (delay === 0) set(board);
-            else setTimeout(() => set(board), delay);
+            if (isLate) late.push(board);
+            else set(board);
           },
         });
         ({ set } = given);
@@ -1116,7 +1117,11 @@ export function describeWhiteboard(
       });
       button("Task").focus();
       await userEvent.keyboard("{Enter}");
-      if (delay > 0) object(limits).focus();
+      if (isLate) {
+        await expect.poll(() => late).not.toHaveLength(0);
+        object(limits).focus();
+        for (const board of late) set!(board);
+      }
       const added = "Task: New task, To do, Nobody";
       await expect.poll(labels).toContain(added);
       await expect.poll(focused).toBe(opened ? added : limits);

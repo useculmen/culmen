@@ -96,7 +96,11 @@ export function FieldList(props: FieldListProps) {
   const id = createUniqueId();
   const description = children(() => merged.description);
   const describedBy = () =>
-    [description() === undefined ? [] : `${id}-description`, merged.error ? `${id}-error` : []]
+    [
+      description() === undefined ? [] : `${id}-description`,
+      merged.error ? `${id}-error` : [],
+      merged["aria-describedby"] || [],
+    ]
       .flat()
       .join(" ") || undefined;
   let root!: HTMLFieldSetElement;

@@ -10,6 +10,7 @@ import {
   sendsOnEnter,
 } from "@culmen/core/controls";
 import {
+  createFormPresence,
   fieldText,
   formTexts,
   type Field,
@@ -17,6 +18,7 @@ import {
   type FormState,
   type ListField,
 } from "@culmen/core/engines/form";
+import { nobody } from "@culmen/core/engines/together";
 import {
   useEffect,
   useEffectEvent,
@@ -48,6 +50,7 @@ import {
   createOwnForm,
   partId,
   SummaryShownProvider,
+  ThereProvider,
   useForm,
   useFormPart,
   useSummaryShown,
@@ -67,6 +70,10 @@ import type {
 } from "./types.ts";
 
 const below = (level: HeadingLevel) => Math.min(level + 1, 6) as HeadingLevel;
+
+const neverChanges = () => () => undefined;
+
+const readNobody = () => nobody;
 
 const stopLeaving = (event: Event) => event.preventDefault();
 
@@ -92,6 +99,7 @@ function Frame<const F extends readonly Field[]>({
   submitLabel,
   operator,
   actionNoun,
+  people,
   title,
   children,
   className,
@@ -208,6 +216,23 @@ function Frame<const F extends readonly Field[]>({
     [session, operator, actionNoun, title],
   );
 
+  const presence = useMemo(
+    () =>
+      people &&
+      createFormPresence(
+        people,
+        (partOf) =>
+          session.read().fields.find(({ inputName }) => partId(id, inputName) === partOf)?.key,
+      ),
+    [people, session, id],
+  );
+  const there = useSyncExternalStore(
+    presence ? presence.subscribe : neverChanges,
+    presence ? presence.read : readNobody,
+    readNobody,
+  );
+  useEffect(() => presence?.follow(form.current!), [presence]);
+
   const view: FormView = {
     id,
     session,
@@ -257,7 +282,9 @@ function Frame<const F extends readonly Field[]>({
     >
       <ViewProvider value={view}>
         <ControlsProvider value={drawn}>
-          <SummaryShownProvider value={summary && isShown}>{children}</SummaryShownProvider>
+          <SummaryShownProvider value={summary && isShown}>
+            <ThereProvider value={there}>{children}</ThereProvider>
+          </SummaryShownProvider>
         </ControlsProvider>
       </ViewProvider>
     </form>

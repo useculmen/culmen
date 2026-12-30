@@ -22,6 +22,7 @@ export const formMessages = {
   "form.problemAt": "{label}: {problem}",
   "form.cell": "{row}, {label}",
   "form.row": "{name} {number}",
+  "form.here": "Also here: {names}",
   "form.entry": "Entry",
   "form.addRow": "Add entry",
   "form.empty": "No answer",

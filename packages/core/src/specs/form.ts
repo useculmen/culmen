@@ -25,6 +25,9 @@ export default defineSpec({
     "With `steps`, Continue checks only the open step and opens the next one. The last step checks them all. A step with `review` lists the answers of the others, each with a way back. An error from the server opens the step of its field.",
     'When `onSave` returns `conflict`, the form takes what only the server changed. A field that both changed keeps the answer of the person, and shows the other one with Use theirs. With `saveOn="change"` it also offers Keep mine, and the answer of the person is saved only after that, a new edit or Enter in the field. When the server repeats the conflict, both buttons show again. When both chose the same answer, there is no conflict.',
     "Before its script runs, the form has real names and the checks of the browser, and `method` and `action` work as in any form. Without an `action`, or with steps, submit stays off until then. What was typed earlier is kept, also in the controls of the app.",
+    "Several people and agents can fill in one form at the same time. `shareForm(fields)` from `@culmen/core/engines/form` starts a shared record, such as one of `yjsRecords` from `@culmen/core/adapters/yjs`, and turns each change of the values into a patch of it. Give the record back as `values`. Two people can write in one `text` field, and each caret keeps its place. In any other field the last answer stays, and the rows of a list are one answer. No field can have the name `id`. A password, or a list that holds one, is never in the record. Keep it in the app and add it to `values`. The answer of a `custom` field has to be plain data. An answer from someone else is not saved yet either, so the form counts as changed for everyone in it until each `onSave`.",
+    "`createRecordSteps` from `@culmen/core/engines/together` keeps a person's own changes, so an app's Undo button takes back only those.",
+    "Given `people`, each field shows the names of the others who are in it, and tells them which field this person is in.",
     "With `operator`, an agent can read the answers, fill them in and send the form. The person can undo what it filled in. It never sees a password or a custom field. Two forms with one operator need different `actionNoun`s.",
   ],
   parts: {
@@ -43,6 +46,8 @@ export default defineSpec({
     help: { element: "p" },
     error: { element: "p" },
     theirs: { element: "div" },
+    people: { element: "div" },
+    person: { element: "span" },
     answers: { element: "section" },
     answersHeader: { element: "div" },
     actions: { element: "div" },
@@ -80,6 +85,8 @@ export default defineSpec({
     summary: "Whether the list of errors shows above the fields; default true",
     headingLevel: "The heading level of the title; default 2",
     submitLabel: 'The text of the submit button; default "Save"',
+    people:
+      "Who else is in the form and at which field, such as yjsPeople of @culmen/core/adapters/yjs",
     operator: "The operator that offers the form to agents",
     actionNoun:
       "What the form is about, as it reads in the names of the agent's tools, such as Invoice",
@@ -128,7 +135,7 @@ export default defineSpec({
     },
   },
   dataAttributes: ["data-status"],
-  cssVars: ["--culmen-form-gap"],
+  cssVars: ["--culmen-form-gap", "--culmen-form-person"],
   keyboard: {
     Tab: "move to the next field, then to the buttons",
     Enter: "submit from a text field, or save it when the form saves on change",

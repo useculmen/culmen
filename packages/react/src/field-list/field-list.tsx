@@ -144,6 +144,7 @@ export function FieldList({
   children,
   className,
   ref,
+  "aria-describedby": outside,
   ...rest
 }: FieldListProps) {
   const { t } = useMessages(fieldListMessages);
@@ -194,7 +195,7 @@ export function FieldList({
       ref={attach}
       className={classes("culmen-field-list", className)}
       aria-labelledby={`${id}-label`}
-      aria-describedby={classes(descriptionId, errorId) || undefined}
+      aria-describedby={classes(descriptionId, errorId, outside) || undefined}
       disabled={disabled}
       data-disabled={disabled ? "" : undefined}
     >

@@ -506,7 +506,9 @@ export function describeRecordList(render: Render, { scripted = true } = {}) {
       asked[0]!.answer();
       await vi.waitFor(() => expect(list.ids()).toHaveLength(10));
       expect(list.count()).toBe("48 results");
-      await userEvent.type(list.search(), "ruiz");
+      list.search().focus();
+      for (const letter of "ruiz") document.execCommand("insertText", false, letter);
+      expect(list.search().value).toBe("ruiz");
       expect(query).toHaveBeenCalledOnce();
       await vi.waitFor(() => expect(query).toHaveBeenCalledTimes(2));
       expect(query.mock.lastCall![0].filters).toMatchObject([

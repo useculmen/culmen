@@ -31,10 +31,11 @@ import {
   tripFields,
   tripStart,
 } from "@culmen/conformance/samples/app-form";
+import { eventFields, openSharedForm } from "@culmen/conformance/samples/shared-form";
 import { createOperator, type Operator } from "@culmen/core/engines/bridge";
 import spec from "@culmen/core/specs/form";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { fn } from "storybook/test";
 import { createScreenStore, useScreen } from "../blocks/screen-store.ts";
 import { ChangeReview } from "../change-review/change-review.tsx";
@@ -355,4 +356,26 @@ function RequestForAgents() {
 
 export const WithOperator: Story = {
   render: () => <RequestForAgents />,
+};
+
+function SharedForm() {
+  const [{ you }] = useState(openSharedForm);
+  const answers = useSyncExternalStore(you.subscribe, you.read, you.read);
+  return (
+    <Column>
+      <Form
+        title="Plan the event"
+        fields={eventFields}
+        values={answers}
+        people={you.people}
+        onValuesChange={you.answer}
+        onSave={fn()}
+      />
+    </Column>
+  );
+}
+
+export const EditedTogether: Story = {
+  parameters: { screenshot: { width: 640, height: 820 } },
+  render: () => <SharedForm />,
 };
