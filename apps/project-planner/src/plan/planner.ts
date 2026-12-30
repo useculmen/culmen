@@ -1,18 +1,12 @@
-import {
-  dateOfDay,
-  planTasks,
-  type TaskChange,
-  type TaskMoveRequest,
-} from "@culmen/core/engines/time";
+import { planTasks, type TaskChange } from "@culmen/core/engines/time";
 import { createToaster, undoAction } from "@culmen/solid/toast";
 import { createContext, createSignal, onCleanup } from "solid-js";
 import { calendar } from "./days.ts";
+import { moveTask, type MoveRequest } from "./move.ts";
 import { onTasksSaved, readTasks, saveTasks } from "./saved.ts";
 import { names, showDates, withProgress, type Task } from "./task.ts";
 
-export interface Move extends TaskMoveRequest {
-  owner?: string;
-  waitsFor?: readonly string[];
+export interface Move extends MoveRequest {
   returnTo?: HTMLElement | undefined;
 }
 
@@ -67,34 +61,10 @@ export const createPlanner = () => {
     return `Moved ${labelOf(id)} to ${showDates(own.to)}${count > 0 ? ` and ${count} ${others}` : ""}`;
   };
 
-  const resultOf = ({ task: id, start, end, owner, waitsFor }: Move) => {
-    const task = find(id);
-    if (!task) return undefined;
-    const isChanged = (owner ?? task.owner) !== task.owner || waitsFor !== undefined;
-    const changed = tasks().map((entry) =>
-      entry.id === id
-        ? { ...entry, owner: owner ?? entry.owner, waitsFor: waitsFor ?? entry.waitsFor }
-        : entry,
-    );
-    const next = planTasks(changed, calendar);
-    const { startsBeforeEndOf, milestone } = next.row(id)!;
-    const free =
-      waitsFor &&
-      startsBeforeEndOf.length > 0 &&
-      Math.max(...startsBeforeEndOf.map((first) => next.row(first)!.span!.end));
-    const first = free ? dateOfDay(milestone ? free - 1 : free) : start;
-    const result = next.move({
-      task: id,
-      ...(first !== undefined && { start: first }),
-      ...(end !== undefined && { end }),
-    });
-    if (result?.status === "blocked") return result;
-    if (result) return { tasks: result.tasks, changes: result.move.changes };
-    return isChanged ? { tasks: changed, changes: [] } : undefined;
-  };
+  const resultOf = (request: Move) => moveTask(tasks(), request);
   const apply = (request: Move) => {
     const result = resultOf(request);
-    if (result && "tasks" in result) save(result.tasks, movedMessage(request.task, result.changes));
+    if (result?.status === "moved") save(result.tasks, movedMessage(request.task, result.changes));
   };
 
   return {
@@ -110,7 +80,7 @@ export const createPlanner = () => {
     followers: (): readonly TaskChange[] => {
       const request = asked();
       const result = request && resultOf(request);
-      return result && "tasks" in result
+      return result?.status === "moved"
         ? result.changes.filter((change) => change.task !== request!.task)
         : [];
     },
@@ -124,7 +94,7 @@ export const createPlanner = () => {
         const isSame = (start ?? task?.start) === task?.start && (end ?? task?.end) === task?.end;
         return isSame ? "refused" : refuse("Tasks start and end on workdays.");
       }
-      if ("by" in result)
+      if (result.status === "blocked")
         return refuse(`${labelOf(id)} has to wait until ${labelsOf(result.by)} ends`);
       if (result.changes.some((change) => change.task !== id)) {
         toaster.dismiss("saved");
