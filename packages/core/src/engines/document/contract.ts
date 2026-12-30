@@ -2,6 +2,7 @@ import type { TextEditorAdapter, TextRange } from "@ui-sdk/core/trigger-menu";
 import type { ChangeDetails } from "../../change.ts";
 import type { QuotedPassage } from "../../passages.ts";
 import type { Actor } from "../runs/events.ts";
+import type { SharedText, TextPlace } from "../together/index.ts";
 
 export type DocumentTextStyle = "strong" | "emphasis" | "delete" | "codeSpan";
 export type DocumentBlock =
@@ -59,6 +60,23 @@ export interface DocumentImage {
   alt: string;
 }
 
+export interface DocumentPlace {
+  anchor: TextPlace;
+  head: TextPlace;
+}
+
+export interface DocumentSpan {
+  anchor: number;
+  head: number;
+}
+
+export interface DocumentPerson extends DocumentSpan {
+  key: string;
+  name: string;
+  hue: string;
+  spot: TextPlace;
+}
+
 export interface DocumentState {
   styles: Readonly<Record<DocumentTextStyle, boolean>>;
   block: DocumentBlock;
@@ -78,9 +96,10 @@ export interface DocumentEditorOptions {
   field: HTMLElement;
   value: string;
   readOnly: boolean;
+  shared: () => SharedText | undefined;
   taskLabel: (checked: boolean) => string;
   commentLabel: () => string;
-  onChange: (value: string, details: ChangeDetails<DocumentChangeReason>) => void;
+  onChange: (value: string, details: ChangeDetails<DocumentChangeReason>, before: string) => void;
   onState: (state: DocumentState) => void;
   onChangePress: (id: string, event: MouseEvent) => void;
   resolveImage: (src: string) => string | null;
@@ -100,6 +119,9 @@ export interface DocumentEditorHandle {
     comments: readonly DocumentComment[],
     currentComment: string | null,
   ) => void;
+  setPeople: (people: readonly DocumentPerson[]) => void;
+  place: () => DocumentSpan | null;
+  refresh: () => void;
   setReadOnly: (readOnly: boolean) => void;
   setChanges: (changes: readonly DocumentChange[], current: string | null) => void;
   run: (command: DocumentCommand, event?: Event) => boolean;

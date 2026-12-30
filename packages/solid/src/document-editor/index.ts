@@ -4,4 +4,5 @@ export type {
   DocumentChangeReason,
   DocumentComment,
   DocumentEditorProps,
+  DocumentPlace,
 } from "./document-editor.tsx";

@@ -16,6 +16,7 @@
     --culmen-document-editor-added: var(--culmen-color-success-subtle);
     --culmen-document-editor-removed: var(--culmen-color-danger-subtle);
     --culmen-document-editor-comment: var(--culmen-color-warning-border);
+    --culmen-document-editor-person: var(--culmen-color-chart-1);
 
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -138,6 +139,7 @@
     padding-block: var(--culmen-space-6);
     padding-inline: max(var(--culmen-space-4), (100% - var(--culmen-document-editor-measure)) / 2);
     outline: none;
+    overflow-x: clip;
     overflow-wrap: anywhere;
 
     @media (pointer: coarse) {
@@ -300,6 +302,64 @@
     @media (forced-colors: active) {
       border-color: Highlight;
     }
+  }
+
+  .culmen-document-editor__person {
+    position: relative;
+    margin-inline: calc(-1 * var(--culmen-focus-ring-width) / 2);
+    border-inline-start: var(--culmen-focus-ring-width) solid var(--culmen-document-editor-person);
+    user-select: none;
+  }
+
+  .culmen-document-editor__person-name {
+    box-sizing: border-box;
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: calc(-1 * var(--culmen-focus-ring-width));
+    z-index: 1;
+    inline-size: max-content;
+    max-inline-size: 10rem;
+    padding-inline: var(--culmen-space-1);
+    overflow: hidden;
+    border: var(--culmen-border-width-hairline) solid var(--culmen-document-editor-person);
+    border-radius: var(--culmen-radius-control);
+    background: color-mix(
+      in oklab,
+      var(--culmen-document-editor-person) 34%,
+      var(--culmen-document-editor-bg)
+    );
+    color: var(--culmen-color-fg-default);
+    font-size: var(--culmen-font-size-100);
+    font-style: normal;
+    font-weight: var(--culmen-font-weight-medium);
+    line-height: var(--culmen-font-line-height-normal);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: culmen-document-editor-name var(--culmen-duration-fast) 3s forwards;
+  }
+
+  @media (hover: hover) {
+    .culmen-document-editor__person:hover .culmen-document-editor__person-name {
+      animation: none;
+    }
+  }
+
+  @keyframes culmen-document-editor-name {
+    to {
+      opacity: 0;
+    }
+  }
+
+  .culmen-document-editor__person::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(-1 * var(--culmen-space-1));
+  }
+
+  .culmen-document-editor__person-selection {
+    background: color-mix(in oklab, var(--culmen-document-editor-person) 24%, transparent);
   }
 
   .culmen-document-editor__menu.culmen-menu {

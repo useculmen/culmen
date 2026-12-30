@@ -160,6 +160,8 @@ export function DocumentEditor({
   "aria-label": label,
   value,
   defaultValue,
+  shared,
+  people,
   placeholder,
   readOnly = false,
   changes,
@@ -182,6 +184,8 @@ export function DocumentEditor({
   const options = {
     value,
     defaultValue,
+    shared,
+    people,
     readOnly,
     changes,
     resolveImage,
@@ -224,7 +228,7 @@ export function DocumentEditor({
       )}
       {!isLoaded && (
         <div className="culmen-document-editor__field" onPointerDown={session.focus}>
-          <Markdown highlight={null}>{value ?? defaultValue ?? ""}</Markdown>
+          <Markdown highlight={null}>{shared?.read() ?? value ?? defaultValue ?? ""}</Markdown>
         </div>
       )}
       {!readOnly && insert && <Inserting session={session} Menu={insert.InsertMenu} />}

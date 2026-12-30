@@ -1,5 +1,8 @@
 import type { CommentThread } from "@culmen/core";
-import type { DocumentChange, DocumentComment } from "@culmen/core/engines/document";
+import { yjsPeople, yjsText } from "@culmen/core/adapters/yjs";
+import type { DocumentChange, DocumentComment, DocumentPlace } from "@culmen/core/engines/document";
+import type { Actor } from "@culmen/core/engines/runs";
+import { openPlaces, type Place } from "./together.ts";
 
 export const documentText = `# Launch plan
 
@@ -91,3 +94,37 @@ export const documentThreads: readonly CommentThread[] = [
     ],
   },
 ];
+
+const editors: readonly Actor[] = [
+  { kind: "person", id: "you", name: "You" },
+  { kind: "person", id: "tom", name: "Tom" },
+  { kind: "agent", id: "planner", name: "Planner" },
+];
+
+const editDocument = ({ doc, awareness }: Place, editor: Actor) => {
+  const shared = yjsText(doc.getText("document"), { groupWithin: 0 });
+  const people = yjsPeople<DocumentPlace>(awareness, editor, { tellEvery: 0 });
+  return {
+    shared,
+    people,
+    pointAt: (words: string, isSelected = false) => {
+      const start = shared.read().indexOf(words);
+      const head = shared.placeAt(start + words.length);
+      people.moveTo({ anchor: isSelected ? shared.placeAt(start) : head, head });
+    },
+  };
+};
+
+export const openDocument = (text: string) => {
+  const { places, ...line } = openPlaces(editors.length);
+  const [you, tom, planner] = places.map((place, index) => editDocument(place, editors[index]!));
+  you!.shared.write(text, { by: { kind: "app", id: "sample" } });
+  return { ...line, you: you!, tom: tom!, planner: planner! };
+};
+
+export const openEditedDocument = () => {
+  const opened = openDocument(documentText);
+  opened.tom.pointAt("one customer in ten", true);
+  opened.planner.pointAt("Support has read the new help page");
+  return opened;
+};

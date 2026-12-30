@@ -23,6 +23,10 @@ export default defineSpec({
     "Given onComment, the toolbar has a Comment button. It calls onComment with the passage that is selected, or the paragraph the cursor is in: its quote and a little of the text before and after it. The editor marks the passages in comments and does not show the threads. Use Comments beside it for those, and find each passage for it with its data-comment. A screen reader says that a passage is commented.",
     "A comment stays with its words while a person writes around or inside them. onCommentsChange gives every comment with its new quote and surroundings, for the app to save with the document. When the words are gone, the comment comes back marked outdated, and undoing the edit brings its place back.",
     "A comment that gives only a quote, such as one from an agent, needs words that occur once in the document. A comment whose words fit two places equally well, or stand in other surroundings, is marked outdated instead of guessed.",
+    "Given shared, several people and agents edit the document at the same time, each in their own copy. yjsText from @culmen/core/adapters/yjs makes it from a Yjs text that the app connects and saves. An edit is sent as the few letters it changes, so the words of everyone stay, also after someone was offline. The caret keeps its place in the words around it.",
+    "In a shared document, undo and redo take back only what this person did. When two people delete the same words and both undo, the words come back twice.",
+    "When two people change the formatting of the same words or lines at the same moment, all the words stay, but a Markdown mark such as ** or - can be left over as text. Anyone can delete it.",
+    "Given people, the caret and the selection of each other person and agent show in the text. The name shows for three seconds when they go to another place, and again under the pointer. A screen reader does not read them, so say who is in the document beside it, such as with AvatarGroup.",
     "The document shows at once, and becomes editable when the editor has loaded.",
     "An agent that operates the page cannot press Keep or Undo.",
   ],
@@ -43,6 +47,9 @@ export default defineSpec({
     steps: { element: "div" },
     decisions: { element: "div" },
     selection: { element: "span" },
+    person: { element: "span" },
+    "person-name": { element: "span" },
+    "person-selection": { element: "span" },
     image: { element: "span" },
     html: { element: "span" },
     menu: { element: "div" },
@@ -66,6 +73,10 @@ export default defineSpec({
   },
   needsApp: true,
   other: {
+    shared:
+      "The text that people and agents edit together, such as yjsText of @culmen/core/adapters/yjs; it takes the place of value",
+    people:
+      "Who else is in a shared document and where, such as yjsPeople of @culmen/core/adapters/yjs",
     changes: "Changes an agent wants to make, shown in the text for the person to keep or undo",
     resolveImage:
       "Returns the address to load an image from, or null to show only its label; without it no image loads",
@@ -104,6 +115,7 @@ export default defineSpec({
     "--culmen-document-editor-added",
     "--culmen-document-editor-removed",
     "--culmen-document-editor-comment",
+    "--culmen-document-editor-person",
   ],
   keyboard: {
     "Mod+B / Mod+I / Mod+E / Shift+Mod+X":
@@ -139,10 +151,11 @@ export default defineSpec({
       "4.1.3",
     ],
   },
-  searchWords: ["rich text editor", "wysiwyg", "text editor", "markdown editor"],
+  searchWords: ["rich text editor", "wysiwyg", "text editor", "markdown editor", "co-editing"],
   useWhen: [
     "Writing or changing a longer text, such as a plan, a report or notes, that is stored as Markdown",
     "Letting an agent propose changes to a text that a person decides on one at a time",
+    "Several people and agents write one text at the same time",
     "People and agents comment on a text that is still being written, with Comments beside it",
   ],
   doNotUseWhen: [
