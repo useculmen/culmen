@@ -246,6 +246,15 @@ test("reads the part of a range that is not loaded, and leaves out closed groups
   expect([rows[1]!.cells[0], rows.at(-1)!.cells[0]]).toEqual(["t1", "t4997"]);
 });
 
+test("lists no ids for a selection longer than the rows it holds", () => {
+  const rows = [{ id: "t0", version: "0", data: task(0) }];
+  const grid = open({ query: () => ({ total: 5_000_000_000, rows }) });
+  grid.activate({ row: 0, key: "id" }, createChange("cell-edit"));
+  grid.extendTo({ row: 4_999_999_999, key: "id" });
+  expect(grid.selectedRows()).toBe(5_000_000_000);
+  expect(grid.exportRequest("csv", "selected", "Tasks").selection).toEqual([]);
+});
+
 test("does not write other rows than the selected ones when the source changed", async () => {
   const rows = memory(3000);
   let shift = 0;
