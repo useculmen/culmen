@@ -88,7 +88,7 @@ export default defineSpec({
     Enter: "submit the answer",
   },
   a11y: { role: "form", wcag: ["1.3.1", "1.4.1", "2.1.1", "3.3.2", "4.1.2"] },
-  searchWords: ["clarifying question", "multiple choice"],
+  searchWords: ["clarifying question", "multiple choice", "ask a question", "ask the user"],
   useWhen: [
     "An agent cannot continue without a choice from the person, and the likely answers are known",
     "The likely answers may not cover every case, so the person can type their own or add a note",

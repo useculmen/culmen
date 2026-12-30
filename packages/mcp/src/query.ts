@@ -4,26 +4,81 @@ import { find, inFramework, type Entry, type Framework } from "./catalog.ts";
 import { sinceIn } from "./docs.ts";
 
 const words = (text: string) =>
-  (text.toLowerCase().match(/[a-z0-9]+/g) ?? []).map((word) =>
-    word.length > 3 ? word.replace(/(?<!s)s$/, "") : word,
+  (
+    text
+      .replaceAll(/([a-z])([A-Z])/g, "$1 $2")
+      .toLowerCase()
+      .match(/[a-z0-9]+/g) ?? []
+  ).map((word) => (word.length > 3 ? word.replace(/(?<!s)s$/, "") : word));
+
+const fillers = new Set(
+  words("a an and by for from i in is it my need of or some that the their this to want with"),
+);
+
+const meaningful = (all: readonly string[]) => all.filter((word) => !fillers.has(word));
+
+const runsOf = (name: readonly string[]) =>
+  new Set(
+    name.flatMap((_, start) =>
+      name.slice(start).map((__, length) => name.slice(start, start + length + 1).join("")),
+    ),
   );
 
-const score = ({ id, spec }: Entry, query: string) => {
-  const terms = words(query);
-  const phrase = terms.join(" ");
+const indexOf = ({ id, spec }: Entry) => {
+  const name = words(id);
+  const phrases = (spec.searchWords ?? []).map(words);
+  return {
+    whole: name.join(""),
+    name: ` ${name.join(" ")} `,
+    runs: runsOf(name),
+    phrases: new Set(phrases.flatMap((phrase) => [phrase.join(""), meaningful(phrase).join("")])),
+    known: new Set(phrases.flat()),
+    text: new Set(words([spec.summary, ...(spec.behavior ?? []), ...spec.useWhen].join(" "))),
+  };
+};
+
+type Index = ReturnType<typeof indexOf>;
+
+const indexes = new WeakMap<Entry, Index>();
+
+const readIndex = (entry: Entry) => {
+  const index = indexes.get(entry) ?? indexOf(entry);
+  indexes.set(entry, index);
+  return index;
+};
+
+const weights = { phrase: 60, run: 40, wholeName: 4, name: 10, known: 8, text: 3 };
+
+const scoresOf = (all: readonly Index[], query: string) => {
+  const asked = words(query);
+  const terms = meaningful(asked);
+  const phrase = asked.join("");
   const joined = terms.join("");
-  const name = words(id).join("");
-  if (joined === name) return 100;
-  const phrases = (spec.searchWords ?? []).map((entry) => words(entry).join(" "));
-  const known = new Set(phrases.flatMap((entry) => entry.split(" ")));
-  const text = new Set(words([spec.summary, ...(spec.behavior ?? []), ...spec.useWhen].join(" ")));
-  return (
-    (phrases.includes(phrase) ? 60 : 0) +
-    (name.includes(joined) ? 40 : 0) +
-    terms.filter((term) => name.includes(term)).length * 10 +
-    terms.filter((term) => known.has(term)).length * 6 +
-    terms.filter((term) => text.has(term)).length * 3
-  );
+  const spaced = ` ${terms.join(" ")} `;
+  const rarities = Array.from(new Set(terms), (term) => {
+    const users = all.filter(
+      ({ runs, known, text }) => runs.has(term) || known.has(term) || text.has(term),
+    ).length;
+    return [term, 1 - Math.log(users + 1) / Math.log(all.length + 1)] as const;
+  });
+  return all.map(({ whole, name, runs, phrases, known, text }) => {
+    if (whole === phrase || whole === joined) return Infinity;
+    if (joined === "") return 0;
+    return (
+      (phrases.has(phrase) || phrases.has(joined) ? weights.phrase : 0) +
+      (runs.has(joined) ? weights.run : 0) +
+      (spaced.includes(name) ? weights.wholeName : 0) +
+      rarities.reduce(
+        (sum, [term, rarity]) =>
+          sum +
+          rarity *
+            ((runs.has(term) ? weights.name : 0) +
+              (known.has(term) ? weights.known : 0) +
+              (text.has(term) ? weights.text : 0)),
+        0,
+      )
+    );
+  });
 };
 
 export const search = (
@@ -31,11 +86,14 @@ export const search = (
   query: string,
   limit = 5,
   framework: Framework = "solid",
-) =>
-  catalog
-    .map((entry) => ({ entry, score: score(entry, query) }))
+) => {
+  const scores = scoresOf(catalog.map(readIndex), query);
+  return catalog
+    .map((entry, index) => ({ entry, score: scores[index] ?? 0 }))
     .filter((hit) => hit.score > 0)
-    .toSorted((a, b) => b.score - a.score || a.entry.id.localeCompare(b.entry.id))
+    .toSorted((a, b) =>
+      a.score === b.score ? a.entry.id.localeCompare(b.entry.id) : b.score - a.score,
+    )
     .slice(0, limit)
     .map(({ entry }) => ({
       id: entry.id,
@@ -45,6 +103,7 @@ export const search = (
       since: sinceIn(framework, entry.spec.since),
       summary: entry.spec.summary,
     }));
+};
 
 export const compare = (entries: readonly Entry[]) =>
   entries

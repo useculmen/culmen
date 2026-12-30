@@ -69,7 +69,14 @@ export default defineSpec({
       "extend a selection in a message where the browser allows it; the Quote button follows it given onQuote",
   },
   a11y: { role: "log", wcag: ["1.3.1", "2.1.1", "2.2.2", "2.4.3", "4.1.3"] },
-  searchWords: ["chat", "chat window", "chat log", "chat transcript", "quote reply"],
+  searchWords: [
+    "chat",
+    "chat window",
+    "chat log",
+    "chat transcript",
+    "quote reply",
+    "message list",
+  ],
   useWhen: [
     "Showing the messages of a chat between a person and an agent, newest at the end",
     "Set virtual for long chats: the browser skips layout and paint of messages out of view, which stay in the page for search and screen readers",

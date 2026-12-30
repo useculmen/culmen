@@ -6,7 +6,7 @@ import { llmsTxt, outline, page, sectionNames } from "./docs.ts";
 import { searchIcons } from "./icons.ts";
 import { checkPlan, compare, notInReact, search, type PlanNode } from "./query.ts";
 import { exportSurface } from "./surface.ts";
-import { filterTokens, type Token } from "./tokens.ts";
+import { tokenText, type Token } from "./tokens.ts";
 
 const instructions = [
   "Culmen is a component library for SolidJS 2 and React. Work in this order:",
@@ -153,18 +153,11 @@ export const createServer = (
     {
       title: "List tokens",
       description:
-        "List design token custom properties whose names contain every word of the query, such as 'color accent' or 'duration'. Override them on the .culmen root.",
+        "List design token custom properties by name or by an everyday word, such as 'color accent', 'background', 'spacing' or 'motion'. Every word of the query has to fit. Override them on the .culmen root.",
       inputSchema: z.object({ query: z.string() }),
       annotations: { readOnlyHint: true },
     },
-    ({ query }) => {
-      const matches = filterTokens(tokens, query);
-      return text(
-        matches.length === 0
-          ? "No token matches. Try one word, such as color, space, radius, font, size or duration."
-          : matches.map((token) => `${token.name}: ${token.value};`).join("\n"),
-      );
-    },
+    ({ query }) => text(tokenText(tokens, query)),
   );
 
   server.registerTool(

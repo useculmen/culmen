@@ -56,6 +56,7 @@ export default defineSpec({
     "notice",
     "inline message",
     "warning",
+    "warning message",
   ],
   useWhen: [
     "Telling the user something about the page or a section that stays until it is resolved",
