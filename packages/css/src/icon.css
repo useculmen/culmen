@@ -80,6 +80,65 @@
           culmen-icon-swing var(--culmen-duration-icon) cubic-bezier(0.37, 0, 0.63, 1);
       }
     }
+
+    @media (hover: none) and (prefers-reduced-motion: no-preference) {
+      &[data-animated] {
+        --culmen-icon-dash: 1 1.2;
+
+        transition:
+          --culmen-icon-play calc(var(--culmen-duration-icon) / 2) cubic-bezier(0.3, 1.5, 0.6, 1),
+          --culmen-icon-swing var(--culmen-duration-icon)
+            linear(
+              0,
+              0.26,
+              0.87,
+              1.49,
+              1.75,
+              1.57,
+              1.15,
+              0.73,
+              0.55,
+              0.65,
+              0.89,
+              1.12,
+              1.22,
+              1.18,
+              1.07,
+              0.96,
+              0.92,
+              0.93,
+              0.96,
+              0.99,
+              1
+            );
+      }
+
+      &[data-animated]:active,
+      :is(
+          a,
+          button,
+          label,
+          summary,
+          [role="button"],
+          [role="link"],
+          [role="tab"],
+          [role="option"],
+          [role="menuitem"],
+          [role="menuitemcheckbox"],
+          [role="menuitemradio"],
+          [role="switch"],
+          [role="checkbox"],
+          [role="radio"],
+          [role="treeitem"]
+        ):active
+        &[data-animated] {
+        --culmen-icon-play: 1;
+        --culmen-icon-swing: 1;
+
+        transition-duration: var(--culmen-duration-fast);
+        transition-timing-function: ease-out;
+      }
+    }
   }
 
   @keyframes culmen-icon-grow {
