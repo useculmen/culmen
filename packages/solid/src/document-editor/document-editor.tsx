@@ -5,7 +5,9 @@ import type {
   DocumentChange,
   DocumentChangeReason,
   DocumentComment,
+  DocumentPlace,
 } from "@culmen/core/engines/document";
+import type { SharedPeople, SharedText } from "@culmen/core/engines/together";
 import { createDocumentSession } from "@culmen/core/engines/document-session";
 import { commentIcon } from "@culmen/icons";
 import { Button } from "../button/button.tsx";
@@ -21,7 +23,7 @@ import type { InsertMenu } from "./insert-menu.tsx";
 import type { LinkPanel } from "./link-panel.tsx";
 import { ReviewBar } from "./review-bar.tsx";
 
-export type { DocumentChange, DocumentChangeReason, DocumentComment };
+export type { DocumentChange, DocumentChangeReason, DocumentComment, DocumentPlace };
 
 export interface DocumentEditorProps extends Omit<
   JSX.HTMLAttributes<HTMLDivElement>,
@@ -30,6 +32,8 @@ export interface DocumentEditorProps extends Omit<
   "aria-label": string;
   value?: string;
   defaultValue?: string;
+  shared?: SharedText;
+  people?: SharedPeople<DocumentPlace>;
   placeholder?: string;
   readOnly?: boolean;
   changes?: readonly DocumentChange[];
@@ -51,6 +55,8 @@ export function DocumentEditor(props: DocumentEditorProps) {
     "aria-label",
     "value",
     "defaultValue",
+    "shared",
+    "people",
     "placeholder",
     "readOnly",
     "changes",
@@ -83,6 +89,8 @@ export function DocumentEditor(props: DocumentEditorProps) {
     () => ({
       value: props.value,
       defaultValue: props.defaultValue,
+      shared: props.shared,
+      people: props.people,
       readOnly: props.readOnly,
       changes: props.changes?.map((change) => ({ ...change })),
       comments: props.comments?.map((comment) => ({ ...comment })),
@@ -160,7 +168,9 @@ export function DocumentEditor(props: DocumentEditorProps) {
         when={shown().isLoaded}
         fallback={
           <div class="culmen-document-editor__field" onPointerDown={session.focus}>
-            <Markdown highlight={null}>{props.value ?? props.defaultValue ?? ""}</Markdown>
+            <Markdown highlight={null}>
+              {props.shared?.read() ?? props.value ?? props.defaultValue ?? ""}
+            </Markdown>
           </div>
         }
       >

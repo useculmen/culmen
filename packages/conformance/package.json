@@ -22,7 +22,8 @@
     "libphonenumber-js": "catalog:",
     "pdfjs-dist": "catalog:",
     "qr": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "yjs": "catalog:"
   },
   "devDependencies": {
     "@guidepup/guidepup": "catalog:",

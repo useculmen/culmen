@@ -9,6 +9,7 @@ import {
   documentComments,
   documentText,
   documentThreads,
+  openEditedDocument,
 } from "@culmen/conformance/samples/document";
 import { Comments } from "../comments/comments.tsx";
 import { createNarrow } from "../story-support/narrow.ts";
@@ -33,6 +34,11 @@ function Editing(props: DocumentEditorProps) {
       onUndo={drop}
     />
   );
+}
+
+function EditedByOthers(props: DocumentEditorProps) {
+  const { you } = openEditedDocument();
+  return <DocumentEditor {...props} shared={you.shared} people={you.people} />;
 }
 
 const people = [
@@ -156,3 +162,5 @@ export const WithComments: Story = {
   parameters: { screenshot: { width: 1120, height: 860 }, phoneHeight: 1500 },
   render: () => <Commenting />,
 };
+
+export const EditedTogether: Story = { render: (args) => <EditedByOthers {...args} /> };

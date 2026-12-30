@@ -5,19 +5,23 @@ import type {
   DocumentChange,
   DocumentChangeReason,
   DocumentComment,
+  DocumentPlace,
 } from "@culmen/core/engines/document";
+import type { SharedPeople, SharedText } from "@culmen/core/engines/together";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { clipboardEvent } from "./clipboard.ts";
 import { renderMarkup, structure, type Structure } from "./markup.ts";
 import { expectNoAxeViolations } from "./overlay.ts";
-import { documentChanges, documentText } from "./samples/document.ts";
+import { documentChanges, documentText, openDocument } from "./samples/document.ts";
 
 export interface DocumentEditorContract {
   "aria-label": string;
   class?: string;
   value?: string;
   defaultValue?: string;
+  shared?: SharedText;
+  people?: SharedPeople<DocumentPlace>;
   placeholder?: string;
   readOnly?: boolean;
   changes?: readonly DocumentChange[];
@@ -144,6 +148,31 @@ const host = () => {
   return element;
 };
 
+const putCaretAfter = async (field: HTMLElement, words: string) => {
+  const moved = new Promise((resolve) =>
+    document.addEventListener("selectionchange", resolve, { once: true }),
+  );
+  caretAfter(field, words);
+  await moved;
+};
+
+const caret = () => {
+  const { focusNode, focusOffset } = getSelection()!;
+  return focusNode!.textContent!.slice(0, focusOffset);
+};
+
+const shownPerson = (field: HTMLElement, name: string) =>
+  vi.waitFor(() => {
+    const found = [...field.querySelectorAll<HTMLElement>(".culmen-document-editor__person")].find(
+      ({ textContent }) => textContent === name,
+    );
+    if (!found) throw new Error(`no ${name}`);
+    return found.previousSibling?.textContent;
+  });
+
+const headChanged = (text: string) => text.replace("# Head", "# New head");
+const middleChanged = (text: string) => text.replace("Two", "Two more");
+const lastChanged = (text: string) => text.replace("Last", "Last more");
 const ready = async (container: HTMLElement) => {
   await vi.waitFor(() =>
     expect(container.querySelector("[role=textbox][contenteditable]")).not.toBeNull(),
@@ -778,6 +807,165 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
       const { text } = await live({ value, changes, readOnly: true });
       await press("Keep: Change 1 of 2");
       expect(text()).toBe(value.replace("Tuesday", "Friday"));
+    });
+  });
+
+  const together = async (text: string) => {
+    const opened = openDocument(text);
+    const { shared, people } = opened.you;
+    return { ...opened, ...(await live({ shared, people })) };
+  };
+  describe("DocumentEditor with others in the document", () => {
+    test("keeps the words of both people, and Undo takes back only the person's own", async () => {
+      const { field, you, tom } = await together("* Pack the boxes\n* Call\n");
+      await putCaretAfter(field, "Pack");
+      tom.shared.write("* Pack the boxes today\n* Call Ada\n");
+      await userEvent.keyboard(" all");
+      expect(tom.shared.read()).toBe("* Pack all the boxes today\n* Call Ada\n");
+      await vi.waitFor(() => expect(field.textContent).toContain("Call Ada"));
+      while (you.shared.canUndo()) await press("Undo typing");
+      expect(tom.shared.read()).toBe("* Pack the boxes today\n* Call Ada\n");
+      await userEvent.keyboard(withMod("{Shift>}z{/Shift}"));
+      expect(you.shared.read()).toContain("Pack ");
+    });
+
+    test("joins what both wrote while the connection was gone", async () => {
+      const { field, tom, leave, comeBack } = await together("# Plan\n\nStart on Monday.\n");
+      leave();
+      await putCaretAfter(field, "Monday");
+      await userEvent.keyboard(" at nine");
+      tom.shared.write("# Launch plan\n\nStart early on Monday.\n\nBring notes.\n");
+      comeBack();
+      const all = "# Launch plan\n\nStart early on Monday at nine.\n\nBring notes.\n";
+      expect(tom.shared.read()).toBe(all);
+      await vi.waitFor(() => expect(field.textContent).toContain("Bring notes."));
+      expect(caret()).toBe("Start early on Monday at nine");
+    });
+
+    test("leaves the caret in its words while an agent writes in the same section", async () => {
+      const { field, planner } = await together("## Risks\n\nCards can fail.\n");
+      const passage = "Banks refuse some cards. Ask people to try once more, and then to call.";
+      await putCaretAfter(field, "Cards");
+      for (const word of passage.split(" ")) {
+        const { read, write } = planner.shared;
+        write(read().replace("\n\nCards", ` ${word}\n\nCards`));
+        await userEvent.keyboard("x");
+      }
+      const typed = "x".repeat(passage.split(" ").length);
+      expect(planner.shared.read()).toBe(`## Risks ${passage}\n\nCards${typed} can fail.\n`);
+      expect(caret()).toBe(`Cards${typed}`);
+    });
+
+    test.each([
+      [" x", "a block before", headChanged, "One x"],
+      [" x", "the next block", middleChanged, "One x"],
+      [" x", "a later block", lastChanged, "One x"],
+      [
+        " x",
+        "every other block",
+        (text: string) => headChanged(middleChanged(lastChanged(text))),
+        "One x",
+      ],
+      ["{Enter}x", "a block before", headChanged, "One\n\nx"],
+      ["{Enter}x", "the next block", middleChanged, "One\n\nx"],
+      [
+        "{Enter}x",
+        "every other block",
+        (text: string) => headChanged(middleChanged(lastChanged(text))),
+        "One\n\nx",
+      ],
+      [" x", "the same line", (text: string) => text.replace("One", "Number One"), "Number One x"],
+    ])("keeps %j while an agent changes %s", async (keys, _, rewrite, written) => {
+      const { field, planner } = await together("# Head\n\nOne\n\nTwo\n\nLast\n");
+      await putCaretAfter(field, "One");
+      await userEvent.keyboard(keys.slice(0, -1));
+      const next = rewrite(planner.shared.read());
+      planner.shared.write(next);
+      await vi.waitFor(() => expect(field.textContent).toMatch(/New|more|Number/));
+      await userEvent.keyboard("x");
+      expect(planner.shared.read()).toBe(next.replace(/(Number )?One/, written));
+    });
+
+    test("another document takes over the text, the carets and Undo", async () => {
+      const { field, you, tom, update } = await together("Alpha");
+      const other = openDocument("Beta");
+      await putCaretAfter(field, "Alpha");
+      await userEvent.keyboard("1");
+      tom.pointAt("Al");
+      await shownPerson(field, "Tom");
+      const placeOf = ({ people }: typeof tom) =>
+        people.others().find(({ id }) => id === "you")?.place ?? null;
+      await vi.waitFor(() => expect(placeOf(tom)).not.toBeNull());
+
+      update({ shared: other.you.shared, people: other.you.people });
+      await vi.waitFor(() => expect(field.textContent).toBe("Beta"));
+      await vi.waitFor(() => expect(placeOf(other.tom)).not.toBeNull());
+      expect(placeOf(tom)).toBeNull();
+      await userEvent.keyboard("{End}2");
+      expect(other.tom.shared.read()).toBe("Beta2");
+      await press("Undo typing");
+      expect(other.tom.shared.read()).toBe("Beta");
+      expect(you.shared.read()).toBe("Alpha1");
+    });
+
+    test("Undo of the browser's own menu takes back the person's words", async () => {
+      const { field, tom } = await together("Alpha");
+      await putCaretAfter(field, "Alpha");
+      await userEvent.keyboard("1");
+      const undo = new InputEvent("beforeinput", {
+        inputType: "historyUndo",
+        bubbles: true,
+        cancelable: true,
+      });
+      field.dispatchEvent(undo);
+      expect(undo.defaultPrevented).toBe(true);
+      expect(tom.shared.read()).toBe("Alpha");
+    });
+
+    test("a caret stays shown when an agent changes the lines around it", async () => {
+      const { field, tom, planner } = await together(
+        "- [ ] first\n- [ ] middle words\n- [ ] third\n",
+      );
+      tom.pointAt("middle");
+      await shownPerson(field, "Tom");
+      planner.shared.write(planner.shared.read().replaceAll("[ ]", "[x]"));
+      await vi.waitFor(() => expect(field.querySelectorAll("input:checked").length).toBe(3));
+      expect(await shownPerson(field, "Tom")).toBe("middle");
+    });
+
+    test("shows where the others are, and tells them where the person is", async () => {
+      const { field, you, tom } = await together("One two three\n\nLast\n");
+      tom.pointAt("two");
+      expect(await shownPerson(field, "Tom")).toBe("One two");
+      await putCaretAfter(field, "One");
+      await userEvent.keyboard(" more");
+      expect(await shownPerson(field, "Tom")).toBe("One more two");
+      const place = await vi.waitFor(() => {
+        const there = tom.people.others().find(({ id }) => id === "you")?.place;
+        expect(there && tom.shared.offsetOf(there.head)).toBe("One more".length);
+        return there!;
+      });
+      tom.shared.write(`So ${you.shared.read()}`);
+      expect(tom.shared.offsetOf(place.head)).toBe("So One more".length);
+    });
+
+    test("writes nothing that the app refuses", async () => {
+      const { you, tom } = openDocument("Fixed");
+      const container = host();
+      const { dispose } = renderLive!(
+        {
+          "aria-label": "Notes",
+          shared: you.shared,
+          onValueChange: (_, details) => details.cancel(),
+        },
+        container,
+      );
+      disposers.push(dispose);
+      const { field } = await ready(container);
+      await putCaretAfter(field, "Fixed");
+      await userEvent.keyboard("x");
+      expect(field.textContent).toBe("Fixed");
+      expect(tom.shared.read()).toBe("Fixed");
     });
   });
 }

@@ -7,6 +7,7 @@ import {
   documentComments,
   documentText,
   documentThreads,
+  openEditedDocument,
 } from "@culmen/conformance/samples/document";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useRef, useState } from "react";
@@ -30,6 +31,11 @@ function Editing({ value = "", changes = [], ...props }: DocumentEditorProps) {
       onUndo={drop}
     />
   );
+}
+
+function EditedByOthers(props: DocumentEditorProps) {
+  const [{ you }] = useState(openEditedDocument);
+  return <DocumentEditor {...props} shared={you.shared} people={you.people} />;
 }
 
 const people = [
@@ -167,3 +173,5 @@ export const WithComments: Story = {
   parameters: { screenshot: { width: 1120, height: 860 }, phoneHeight: 1500 },
   render: () => <Commenting />,
 };
+
+export const EditedTogether: Story = { render: (args) => <EditedByOthers {...args} /> };

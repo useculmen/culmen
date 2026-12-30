@@ -3,10 +3,12 @@ import type {
   DocumentChange,
   DocumentChangeReason,
   DocumentComment,
+  DocumentPlace,
 } from "@culmen/core/engines/document";
+import type { SharedPeople, SharedText } from "@culmen/core/engines/together";
 import type { ComponentPropsWithRef } from "react";
 
-export type { DocumentChange, DocumentChangeReason, DocumentComment };
+export type { DocumentChange, DocumentChangeReason, DocumentComment, DocumentPlace };
 
 export interface DocumentEditorProps extends Omit<
   ComponentPropsWithRef<"div">,
@@ -15,6 +17,8 @@ export interface DocumentEditorProps extends Omit<
   "aria-label": string;
   value?: string | undefined;
   defaultValue?: string | undefined;
+  shared?: SharedText | undefined;
+  people?: SharedPeople<DocumentPlace> | undefined;
   placeholder?: string | undefined;
   readOnly?: boolean | undefined;
   changes?: readonly DocumentChange[] | undefined;
