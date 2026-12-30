@@ -187,7 +187,7 @@ export function DataGrid<T extends object>({
   useLayoutEffect(() => view.settle(state), [view, state]);
   useReferenceSurface(surface, references, view.reference);
 
-  const { columns, span, active, editor, lines, total } = state;
+  const { columns, span, shownRows, active, editor, lines, total } = state;
   const textOf = useMemo(() => createCellText(locale), [locale]);
   const { columnDrag, columnWidths: keptWidths } = state;
   const layout = useMemo(
@@ -332,13 +332,15 @@ export function DataGrid<T extends object>({
         <div
           className="culmen-data-grid__body"
           role="rowgroup"
-          style={{ "--culmen-data-grid-rows": String(lines.count) } as CSSProperties}
+          style={{ "--culmen-data-grid-rows": String(shownRows.count) } as CSSProperties}
         >
           <div
             ref={rows}
             className="culmen-data-grid__rows"
             role="presentation"
-            style={{ translate: `0 calc(${span.start} * var(--culmen-data-grid-row-size))` }}
+            style={{
+              translate: `0 calc(${span.start - shownRows.skipped} * var(--culmen-data-grid-row-size))`,
+            }}
           >
             {Array.from({ length: span.count }, (_, slot) => drawLine(span.start + slot, slot))}
           </div>
@@ -347,7 +349,9 @@ export function DataGrid<T extends object>({
               className="culmen-data-grid__layer"
               role="row"
               aria-rowindex={layerCell.row + firstRow}
-              style={{ translate: `0 calc(${layerCell.row} * var(--culmen-data-grid-row-size))` }}
+              style={{
+                translate: `0 calc(${layerCell.row - shownRows.skipped} * var(--culmen-data-grid-row-size))`,
+              }}
             >
               <div
                 className="culmen-data-grid__over"

@@ -119,7 +119,10 @@ export function createGridView<T extends object>(
   let pressedActive = false;
   let isHidden = false;
   let isDrawing = false;
-  let shownOrder = grid.state().order;
+  let {
+    order: shownOrder,
+    shownRows: { skipped: shownSkipped },
+  } = grid.state();
   let search: AbortController | undefined;
   let stopDrag: (() => void) | undefined;
 
@@ -385,6 +388,10 @@ export function createGridView<T extends object>(
     return !viewport.contains(focus) || (isDrawn(active) && cellElement(active)?.contains(focus));
   };
 
+  const keepScroll = () => {
+    if (Math.abs(viewport.scrollTop - grid.top()) >= 1) viewport.scrollTop = grid.top();
+  };
+
   const measure = () => {
     const { clientHeight } = viewport;
     isHidden = clientHeight === 0;
@@ -392,7 +399,7 @@ export function createGridView<T extends object>(
     const rowSize = parseFloat(getComputedStyle(head.lastElementChild!).height);
     const size = clientHeight - rowSize * head.childElementCount;
     grid.measure({ size: Math.max(size, rowSize), rowSize });
-    if (Math.abs(viewport.scrollTop - grid.top()) >= 1) viewport.scrollTop = grid.top();
+    keepScroll();
   };
 
   const onCopy = (event: ClipboardEvent) => {
@@ -466,10 +473,11 @@ export function createGridView<T extends object>(
         disconnect();
       };
     },
-    settle: ({ order }: Pick<GridState<T>, "order">) => {
-      if (order !== shownOrder) {
+    settle: ({ order, shownRows: { skipped } }: Pick<GridState<T>, "order" | "shownRows">) => {
+      if (order !== shownOrder || skipped !== shownSkipped) {
         shownOrder = order;
-        viewport.scrollTop = grid.top();
+        shownSkipped = skipped;
+        keepScroll();
       }
       if (!holdsFocus || keepsFocus()) return;
       isDrawing = true;
