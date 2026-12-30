@@ -23,6 +23,9 @@ export default defineSpec({
     "A column's limit is a guide. A card can still go in, and the column then says that it is over the limit. To close a column to a card, use accepts",
     "A finger scrolls the board instead of dragging a card, so on a touch screen a card moves from its menu",
     "The menu loads when it is first opened",
+    "Several people and agents can move cards on one board at the same time. Give each card an order with orderCards, keep the cards in shared records, such as yjsRecords from @culmen/core/adapters/yjs, and write each move with movePatches. Two moves of different cards both stay. When two people move the same card, it goes to one of the two places on every screen",
+    'createRecordSteps from @culmen/core/engines/together keeps the person\'s own changes to shared records, so an app\'s Undo button takes back only those. Set its together option to [["column", "order"]], so a card goes back to its whole place. A field that someone else changed since keeps its new value',
+    "Given people, each card shows the names of the others who are on it, and tells them which card this person is on: the one with the focus, or else the current one",
     "The board has two tab stops. A link or button that an app puts on a card adds its own",
   ],
   parts: {
@@ -37,6 +40,8 @@ export default defineSpec({
     handle: { element: "button" },
     move: { element: "button" },
     content: { element: "div" },
+    people: { element: "div" },
+    person: { element: "span" },
     empty: { element: "p" },
   },
   props: {},
@@ -53,6 +58,8 @@ export default defineSpec({
       "Whether a card may move to a column, by dragging or from its menu; default every column",
     cardHref: "Returns the address of a card, which makes its title a link",
     onCardPress: "Runs with the card and the click event when its title is pressed",
+    people:
+      "Who else is on the board and on which card, such as yjsPeople of @culmen/core/adapters/yjs",
     current: "The id of the card to mark as current, such as the one that is open",
     headingLevel: "The heading level of each column's name; default 3",
   },
@@ -62,7 +69,12 @@ export default defineSpec({
     attributes: {},
   },
   dataAttributes: ["data-moving", "data-dragging", "data-over", "data-card"],
-  cssVars: ["--culmen-board-column-size", "--culmen-board-gap", "--culmen-board-column-bg"],
+  cssVars: [
+    "--culmen-board-column-size",
+    "--culmen-board-gap",
+    "--culmen-board-column-bg",
+    "--culmen-board-person",
+  ],
   keyboard: {
     Tab: "move to the card last used, then to its menu button, then past the board",
     "Arrow keys": "move between cards, or move the card that is picked up",

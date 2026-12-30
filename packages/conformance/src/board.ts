@@ -4,7 +4,8 @@ import type { BoardCard, BoardChangeDetails, BoardColumn } from "@culmen/core/en
 import spec from "@culmen/core/specs/board";
 import axe from "axe-core";
 import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
+import { openBoard } from "./samples/board.ts";
 import { renderMarkup, structure, type Structure } from "./markup.ts";
 
 export const boardFixture: { columns: BoardColumn[]; cards: BoardCard[] } = {
@@ -364,6 +365,89 @@ export function describeBoard(render: Render, { scripted = true } = {}) {
       await expect
         .poll(heard)
         .toContain("Dropped Write the email in In progress, position 1 of 2.");
+    });
+  });
+}
+
+export type RenderShared = (
+  board: ReturnType<typeof openBoard>["you"],
+  container: HTMLElement,
+) => () => void;
+
+export function describeSharedBoard(render: RenderShared) {
+  const open = () => {
+    const opened = openBoard();
+    const host = document.createElement("main");
+    host.style.inlineSize = "64rem";
+    document.body.append(host);
+    const dispose = render(opened.you, host);
+    onTestFinished(() => {
+      dispose();
+      host.remove();
+    });
+    const part = (id: string, name: string) =>
+      host.querySelector<HTMLElement>(`[data-card="${id}"] .culmen-board__${name}`);
+    const shown = () =>
+      Object.fromEntries(
+        [...host.querySelectorAll(".culmen-board__column")].map((column) => [
+          column.querySelector(".culmen-board__heading")!.textContent,
+          [...column.querySelectorAll<HTMLElement>("[data-card]")].map(
+            ({ dataset }) => dataset["card"],
+          ),
+        ]),
+      );
+    return { ...opened, host, part, shown };
+  };
+
+  describe("Board with others on it", () => {
+    test("two people move cards while apart, and both moves stay", async () => {
+      const { you, tom, part, shown, leave, comeBack } = open();
+      leave();
+      part("copy", "handle")!.focus();
+      await userEvent.keyboard(" {ArrowRight} ");
+      tom.move({ card: "photos", column: "done", index: 0 });
+      comeBack();
+      await expect.poll(shown).toEqual({
+        "To do": [],
+        "In progress": ["copy", "page"],
+        Done: ["photos", "name"],
+      });
+      expect(tom.cards.records()).toEqual(you.cards.records());
+      expect(document.activeElement).toBe(part("copy", "handle"));
+      you.steps.undo();
+      await expect.poll(shown).toMatchObject({ "To do": ["copy"], Done: ["photos", "name"] });
+    });
+
+    test("a card shows who is on it, and tells the others where the person is", async () => {
+      const { you, tom, planner, part, host } = open();
+      tom.people.moveTo({ card: "page" });
+      planner.people.moveTo({ card: "page" });
+      await expect.poll(() => part("page", "people")?.textContent).toBe("TomPlanner");
+      const handle = part("page", "handle")!;
+      const described = document.getElementById(
+        handle.getAttribute("aria-describedby")!.split(" ").at(-1)!,
+      );
+      expect(described!.getAttribute("aria-label")).toBe("Also here: Tom, Planner");
+      planner.people.moveTo(null);
+      await expect.poll(() => part("page", "people")?.textContent).toBe("Tom");
+      const placeOfYou = () => tom.people.others().find(({ id }) => id === "you")?.place ?? null;
+      part("copy", "handle")!.focus();
+      await expect.poll(placeOfYou).toEqual({ card: "copy" });
+      you.applyMove({ card: "copy", from: "todo", to: "done", index: 0 });
+      await expect
+        .poll(() => host.querySelectorAll(".culmen-board__column")[2]!.textContent)
+        .toContain("welcome");
+      await expect.poll(placeOfYou).toEqual({ card: "copy" });
+      await userEvent.click(part("copy", "move")!);
+      await expect.element(page.getByRole("menu")).toBeVisible();
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(placeOfYou()).toEqual({ card: "copy" });
+      await userEvent.keyboard("{Escape}");
+      await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+      (document.activeElement as HTMLElement).blur();
+      await expect.poll(placeOfYou).toBeNull();
+      const { violations } = await axe.run(document.body);
+      expect(violations.map(({ id }) => id)).toEqual([]);
     });
   });
 }

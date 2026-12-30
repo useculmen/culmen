@@ -4,6 +4,8 @@ import "@culmen/css/button.css";
 import "@culmen/css/icon-button.css";
 import "@culmen/css/icon.css";
 import "@culmen/css/menu.css";
+import { boardColumns, openSharedBoard } from "@culmen/conformance/samples/board";
+import { useState, useSyncExternalStore } from "react";
 import spec from "@culmen/core/specs/board";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Badge } from "../badge/badge.tsx";
@@ -24,6 +26,20 @@ const cards = [
   { id: "legal", label: "Check the terms", column: "doing", team: "Legal" },
   { id: "name", label: "Pick a name", column: "done", team: "Marketing" },
 ];
+
+function SharedBoard() {
+  const [{ you }] = useState(openSharedBoard);
+  const shared = useSyncExternalStore(you.cards.subscribe, you.cards.records, you.cards.records);
+  return (
+    <Board
+      aria-label="Launch plan"
+      columns={boardColumns}
+      cards={shared}
+      people={you.people}
+      onCardsChange={(_, { move }) => you.applyMove(move)}
+    />
+  );
+}
 
 const meta = {
   title: "Components/Data display/Board",
@@ -80,4 +96,12 @@ export const OverTheLimit: Story = {
       card.column === "done" ? { ...card, column: "doing" } : card,
     ),
   },
+};
+
+export const EditedTogether: Story = {
+  render: () => (
+    <div style={{ inlineSize: "52rem", maxInlineSize: "100%" }}>
+      <SharedBoard />
+    </div>
+  ),
 };

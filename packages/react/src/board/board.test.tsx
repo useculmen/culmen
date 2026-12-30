@@ -3,8 +3,14 @@ import "@culmen/css/button.css";
 import "@culmen/css/icon-button.css";
 import "@culmen/css/icon.css";
 import "@culmen/css/menu.css";
-import { boardFixture, describeBoard } from "@culmen/conformance/board";
-import type { ReactNode } from "react";
+import { boardColumns } from "@culmen/conformance/samples/board";
+import {
+  boardFixture,
+  describeBoard,
+  describeSharedBoard,
+  type RenderShared,
+} from "@culmen/conformance/board";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { componentsDrawn } from "../story-support/drawn.ts";
@@ -24,6 +30,21 @@ describeBoard(({ class: className, ...props }, container) =>
     container,
   ),
 );
+
+function SharedBoard({ you }: { you: Parameters<RenderShared>[0] }) {
+  const cards = useSyncExternalStore(you.cards.subscribe, you.cards.records);
+  return (
+    <Board
+      aria-label="Launch plan"
+      columns={boardColumns}
+      cards={cards}
+      people={you.people}
+      onCardsChange={(_, { move }) => you.applyMove(move)}
+    />
+  );
+}
+
+describeSharedBoard((you, container) => mount(<SharedBoard you={you} />, container));
 
 const show = <T,>(first: T, view: (given: T) => ReactNode) => {
   const host = document.body.appendChild(document.createElement("div"));

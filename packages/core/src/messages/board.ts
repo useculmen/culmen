@@ -7,6 +7,7 @@ export const boardMessages = {
   "board.limit": "{count} of {limit}",
   "board.over": "{count} of {limit}, over the limit",
   "board.empty": "No cards",
+  "board.here": "Also here: {names}",
   "board.actions": "Move {card}",
   "board.moveTo": "Move to {column}",
   "board.moveUp": "Move up",

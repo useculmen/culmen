@@ -2,10 +2,24 @@
 
 import { boardMessages, keepEqual } from "@culmen/core";
 import type { BoardCard, BoardColumn } from "@culmen/core/engines/board";
+import {
+  namesOf,
+  peopleAt,
+  type ShownPeople,
+  type ShownPerson,
+} from "@culmen/core/engines/together";
 import type { boardPrimitive } from "@culmen/core/engines/board-primitive";
 import { moreHorizontalIcon } from "@culmen/icons";
 import type { PrimitiveHandle } from "@ui-sdk/react/primitive";
-import { memo, useId, useMemo, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import {
+  memo,
+  useId,
+  useMemo,
+  useSyncExternalStore,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { Part } from "../part.tsx";
@@ -29,6 +43,7 @@ interface CardProps<T extends BoardCard> extends SharedProps<T> {
   href: string | undefined;
   isCurrent: boolean;
   isMenuOpen: boolean;
+  others: readonly ShownPerson[] | undefined;
 }
 
 function ContentParts<T extends BoardCard>({
@@ -52,6 +67,7 @@ function CardParts<T extends BoardCard>({
   href,
   isCurrent,
   isMenuOpen,
+  others,
 }: CardProps<T>) {
   const { t } = useMessages(boardMessages);
   const { id, label } = card;
@@ -65,7 +81,7 @@ function CardParts<T extends BoardCard>({
         as="button"
         render={href === undefined ? <button type="button" /> : <a href={href} draggable={false} />}
         className="culmen-board__handle"
-        aria-describedby={hintId}
+        aria-describedby={others ? `${hintId} ${hintId}-${id}` : hintId}
         aria-current={isCurrent ? "true" : undefined}
         onClick={(event) => actions.press(id, event)}
       >
@@ -90,6 +106,25 @@ function CardParts<T extends BoardCard>({
         }
       />
       {content && <Content card={card} content={content} />}
+      {others && (
+        <div
+          className="culmen-board__people"
+          id={`${hintId}-${id}`}
+          role="group"
+          aria-label={t("board.here", { names: namesOf(others) })}
+        >
+          {others.map(({ key, name, hue }) => (
+            <span
+              key={key}
+              className="culmen-board__person"
+              dir="auto"
+              style={{ "--culmen-board-person": hue } as CSSProperties}
+            >
+              {name}
+            </span>
+          ))}
+        </div>
+      )}
     </Part>
   );
 }
@@ -110,6 +145,7 @@ export interface BoardColumnProps<T extends BoardCard> extends SharedProps<T> {
   cardHref: ((card: T) => string) | undefined;
   current: string | undefined;
   menuCard: string | undefined;
+  there: ShownPeople;
 }
 
 export const joinIds = (ids: readonly string[]) => JSON.stringify(ids);
@@ -122,6 +158,7 @@ function ColumnParts<T extends BoardCard>({
   cardHref,
   current,
   menuCard,
+  there,
   ...shared
 }: Omit<BoardColumnProps<T>, "headingLevel"> & { headingLevel: "h2" | "h3" | "h4" | "h5" | "h6" }) {
   const { board } = shared;
@@ -170,6 +207,7 @@ function ColumnParts<T extends BoardCard>({
                 href={cardHref?.(card)}
                 isCurrent={current === cardId}
                 isMenuOpen={menuCard === cardId}
+                others={peopleAt(there, cardId)}
               />
             )
           );

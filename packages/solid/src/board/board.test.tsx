@@ -3,11 +3,13 @@ import "@culmen/css/button.css";
 import "@culmen/css/icon-button.css";
 import "@culmen/css/icon.css";
 import "@culmen/css/menu.css";
-import { boardFixture, describeBoard } from "@culmen/conformance/board";
+import { boardColumns } from "@culmen/conformance/samples/board";
+import { boardFixture, describeBoard, describeSharedBoard } from "@culmen/conformance/board";
 import { render, type JSX } from "@solidjs/web";
 import { createSignal, flush, untrack } from "solid-js";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { createStoreSignal } from "../store-signal/store-signal.ts";
 import { Board, type BoardCard } from "./board.tsx";
 
 describeBoard((props, container) => {
@@ -22,6 +24,23 @@ describeBoard((props, container) => {
     ),
     container,
   );
+  flush();
+  return dispose;
+});
+
+describeSharedBoard((you, container) => {
+  const dispose = render(() => {
+    const cards = createStoreSignal(you.cards.subscribe, you.cards.records);
+    return (
+      <Board
+        aria-label="Launch plan"
+        columns={boardColumns}
+        cards={cards()}
+        people={you.people}
+        onCardsChange={(_, { move }) => you.applyMove(move)}
+      />
+    );
+  }, container);
   flush();
   return dispose;
 });
