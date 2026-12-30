@@ -1,5 +1,6 @@
 import { culmenCatalogId } from "../../adapters/a2ui-catalog.ts";
 import type { A2uiComponent } from "../../adapters/a2ui-messages.ts";
+import { a2uiDepthLimit, a2uiNodeLimit } from "../../adapters/a2ui.ts";
 import { isRecord, own } from "../../adapters/a2ui-values.ts";
 import {
   generativeRoot,
@@ -49,6 +50,8 @@ const tag = (name: string, attributes: readonly string[], inside: string | undef
 
 const partName = (name: string) => name[0]!.toUpperCase() + name.slice(1);
 
+const lengthLimit = 1_000_000;
+
 const isText = (value: unknown) => typeof value === "string";
 
 const isWritable = (component: A2uiComponent, catalog: ViewCatalog) => {
@@ -75,6 +78,9 @@ export const viewMarkdown = (
 ): string | undefined => {
   if (!Object.values(components).every((component) => isWritable(component, catalog)))
     return undefined;
+  let count = 0;
+  let length = 0;
+  const isTooLarge = () => count > a2uiNodeLimit || length > lengthLimit;
   const all = (ids: unknown, above: readonly string[]) =>
     (Array.isArray(ids) ? ids : [ids])
       .filter((id) => typeof id === "string")
@@ -84,10 +90,15 @@ export const viewMarkdown = (
 
   const write = (id: string, above: readonly string[]): string => {
     const component = own(components, id);
-    if (!component || above.includes(id)) return "";
+    if (!component || above.includes(id) || isTooLarge()) return "";
+    count += above.length < a2uiDepthLimit ? 1 : Infinity;
+    if (isTooLarge()) return "";
     const inside = [...above, id];
     const { id: _, component: name, children, action, ...given } = component;
-    if (name === "Markdown" && typeof children === "string") return children;
+    if (name === "Markdown" && typeof children === "string") {
+      length += children.length;
+      return children;
+    }
     if (
       id === "root" &&
       name === "Stack" &&
@@ -111,6 +122,7 @@ export const viewMarkdown = (
         for (const item of (value as unknown[]).filter(isRecord)) {
           const { [held]: content, ...fields } = item;
           const written = Object.entries(fields).map(([key, field]) => attribute(key, field));
+          length += written.join(" ").length;
           parts.push(
             tag(`${name}.${partName(prop.replace(/s$/, ""))}`, written, all(content, inside)),
           );
@@ -119,10 +131,12 @@ export const viewMarkdown = (
     if (label !== undefined) attributes.push(attribute("aria-label", label));
     if (checks !== undefined) attributes.push(attribute("checks", checks));
     if (action !== undefined) attributes.push(attribute("action", action));
+    length += attributes.join(" ").length + (typeof children === "string" ? children.length : 0);
     if (typeof children === "string" && !patterns.includes("children"))
       return `${[`<${name}`, ...attributes].join(" ")}>${children}</${name}>`;
     const body = [...(children === undefined ? [] : [all(children, inside)]), ...parts];
     return tag(name, attributes, body.length > 0 ? body.join("\n") : undefined);
   };
-  return write("root", []);
+  const written = write("root", []);
+  return isTooLarge() ? undefined : written;
 };

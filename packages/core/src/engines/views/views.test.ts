@@ -295,6 +295,33 @@ test("shows data in text, and links that carry none of it", () => {
   ).toBe(true);
 });
 
+const part = (id: string, children: string[]) => ({ id, component: "Stack", children });
+
+test("gives the agent a view as it is when writing it out would never end", () => {
+  const chain = (length: number, times: number) =>
+    Object.fromEntries(
+      Array.from({ length }, (_, index) => {
+        const id = index === 0 ? "root" : `part${index}`;
+        return [
+          id,
+          part(
+            id,
+            Array.from({ length: times }, () => `part${index + 1}`),
+          ),
+        ];
+      }),
+    );
+  expect(viewMarkdown(chain(40, 1), catalog)).toBeDefined();
+  expect(viewMarkdown(chain(5000, 1), catalog)).toBeUndefined();
+  expect(viewMarkdown(chain(40, 2), catalog)).toBeUndefined();
+  const long = { id: "long", component: "Markdown", children: "a".repeat(10_000) };
+  const root = part(
+    "root",
+    Array.from({ length: 1000 }, () => "long"),
+  );
+  expect(viewMarkdown({ root, long }, catalog)).toBeUndefined();
+});
+
 test("tells the agent what would not stay true in a kept view", () => {
   expect(checkView(draft.components, specs, sources)).toEqual([]);
   const components = viewComponents(
