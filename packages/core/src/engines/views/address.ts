@@ -12,8 +12,11 @@ import { meets } from "./parts.ts";
 
 const gap = "\0";
 const webAddress = /https?:|(?<![a-z])(?:mailto|tel):|www\.|[/\\][\t\n\r]*[/\\]/i;
-const addressStart =
-  /(?:^|[^a-z])(?:h|ht|t?tps?|tt|https?|t|te|tel|m|ma|mai|mail|mailto?|w{1,3})$/i;
+const startsOf = (word: string) => Array.from(word, (_, index) => word.slice(0, index + 1));
+const addressStart = new RegExp(
+  `(?:^|[^a-z])(?:${["https", "mailto", "tel", "www"].flatMap(startsOf).join("|")})$`,
+  "i",
+);
 const loneSlash = /^\s*[/\\]\s*$/;
 const slashFirst = /^\s*[/\\]/;
 

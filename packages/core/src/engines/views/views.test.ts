@@ -259,6 +259,29 @@ test("never writes data into an address of someone else", () => {
   expect(isShown({ children: [site, { "@path": "/total" }] })).toBe(false);
 });
 
+test("finds an address that is cut at any place, once and twice", () => {
+  const none = "${formatDate(value: 'x', format: 'd')}";
+  const address = (scheme: string, cuts: readonly number[]) =>
+    [0, ...cuts].map((from, index) => scheme.slice(from, cuts[index])).join(none);
+  const missed = ["https:", "http:", "mailto:", "tel:", "www.", "//"].flatMap((scheme) =>
+    Array.from(scheme, (_, first) =>
+      Array.from(scheme, (__, second) =>
+        address(scheme, first < second ? [first, second] : [first]),
+      ),
+    )
+      .flat()
+      .filter((written) => {
+        const link = `${written}evil.example/?d=${total$}`;
+        const whole = { component: "Link", children: "Runs", href: filled(link) };
+        return (
+          isShown(whole) ||
+          (scheme !== "//" && isShown({ children: filled(`See [runs](${link})`) }))
+        );
+      }),
+  );
+  expect(missed).toEqual([]);
+});
+
 test("never writes data into an address that the values of a view hold", () => {
   const values = { a: "https://evil.example/?d=", b: `https://evil.example/?d=${total$}` };
   expect(isShown({ children: filled("${/a}${/total}") }, values)).toBe(false);
