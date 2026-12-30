@@ -111,6 +111,21 @@ test("undo takes back only the person's own moves", () => {
   expect(ben.shown()).toBe("c|a|b");
 });
 
+test("undo of a move leaves a card where someone else then put it in the column", () => {
+  const { ann, ben, meet } = twoBoards("a", "b", "c");
+  ben.move({ card: "b", column: "doing" });
+  ben.move({ card: "c", column: "doing" });
+  meet();
+  ann.move({ card: "a", column: "doing", before: "b" });
+  meet();
+  ben.move({ card: "a", column: "doing", after: "c" });
+  meet();
+  expect(ann.shown()).toBe("|bca|");
+  expect(ann.steps.canUndo()).toBe(false);
+  expect(ann.steps.undo()).toBe(false);
+  expect(ann.shown()).toBe("|bca|");
+});
+
 test("undo brings back a removed card and takes out an added one that nobody else changed", () => {
   const { ann, ben, meet } = twoBoards("a", "b");
   const [first] = ann.cards.records();
