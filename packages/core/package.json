@@ -154,6 +154,15 @@
     "@tanstack/form-core": "catalog:",
     "@types/d3-shape": "catalog:",
     "emojibase-data": "catalog:",
-    "libphonenumber-js": "catalog:"
+    "libphonenumber-js": "catalog:",
+    "yjs": "catalog:"
+  },
+  "peerDependencies": {
+    "yjs": "catalog:peers"
+  },
+  "peerDependenciesMeta": {
+    "yjs": {
+      "optional": true
+    }
   }
 }
