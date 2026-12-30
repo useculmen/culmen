@@ -1,6 +1,7 @@
 import { createToaster } from "@culmen/solid/toast";
 import { createContext, createSignal, onCleanup, untrack } from "solid-js";
-import type { Tile } from "../results/tiles.ts";
+import { openView, type SavedView } from "@culmen/core/engines/views";
+import { addViewTile, type Tile, type ViewTile } from "../results/tiles.ts";
 import type { Backend } from "./backend.ts";
 import { startRun, triggersFor, type Run, type Ticket } from "./run.ts";
 import { createQuestions } from "./questions.ts";
@@ -15,6 +16,11 @@ export const createStudio = (backend: Backend) => {
   const [draft, setDraft] = createSignal<Workflow>(saved.draft);
   const [published, setPublished] = createSignal<Workflow>(saved.published);
   const [tiles, setTiles] = createSignal<readonly Tile[]>(saved.tiles);
+  const [views, setViews] = createSignal(
+    Object.fromEntries(
+      Object.entries(saved.views).filter(([id]) => saved.tiles.some((tile) => tile.id === id)),
+    ),
+  );
   const [runs, setRuns] = createSignal<readonly Run[]>([]);
   const [testId, setTestId] = createSignal<string | null>(null);
   const [history, setHistory] = createSignal<"loading" | "ready" | "failed">("loading");
@@ -85,10 +91,16 @@ export const createStudio = (backend: Backend) => {
       setPublished(next.published);
       setDraft(next.draft);
       setTiles(next.tiles);
+      setViews(next.views);
     }),
   );
   onCleanup(backend.onRun(show));
 
+  const viewOf = (id: string) => {
+    if (tiles().every((tile) => tile.id !== `view-${id}`)) return undefined;
+    const opened = openView(views()[`view-${id}`]);
+    return "view" in opened ? opened.view : undefined;
+  };
   const liveRuns = () => runs().filter(({ isTest }) => !isTest);
   return {
     tickets: backend.tickets,
@@ -104,7 +116,7 @@ export const createStudio = (backend: Backend) => {
     isPublishing,
     runs: liveRuns,
     test,
-    questions: createQuestions(backend, liveRuns),
+    questions: createQuestions(backend, liveRuns, viewOf),
     change: (next: Workflow, { keepsTest = false } = {}) => {
       setDraft(next);
       keep({ draft: next });
@@ -131,9 +143,29 @@ export const createStudio = (backend: Backend) => {
       return null;
     },
     cancel,
-    changeTiles: (next: readonly Tile[]) => {
+    views,
+    viewOf,
+    keepView: (view: SavedView): ViewTile => {
+      const id: ViewTile = `view-${view.id}`;
+      const next = {
+        tiles: addViewTile(tiles(), id, view.title),
+        views: { ...views(), [id]: view },
+      };
+      setTiles(next.tiles);
+      setViews(next.views);
+      keep(next);
+      return id;
+    },
+    changeView: (view: SavedView) => {
+      const next = { ...views(), [`view-${view.id}`]: view };
+      setViews(next);
+      keep({ views: next });
+    },
+    changeTiles: (next: readonly Tile[], returned: Readonly<Record<string, unknown>> = {}) => {
+      const all = { ...returned, ...views() };
       setTiles(next);
-      keep({ tiles: next });
+      setViews(all);
+      keep({ tiles: next, views: all });
     },
   };
 };

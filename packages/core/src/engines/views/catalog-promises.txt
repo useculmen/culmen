@@ -1,0 +1,2010 @@
+Accordion | is a component
+Accordion/items | takes | list
+Accordion/items/*/content | takes | components
+Accordion/items/*/disabled | may be left out
+Accordion/items/*/disabled | takes | boolean
+Accordion/items/*/label | takes | content
+Accordion/items/*/value | takes | string
+Accordion/multiple | may be left out
+Accordion/multiple | takes | boolean
+Accordion/value | keeps | string[]
+AiLabel | is a component
+AiLabel/children | may be left out
+AiLabel/children | takes | content
+AiLabel/confidence | starts as | "unstated"
+AiLabel/confidence | takes | "high"
+AiLabel/confidence | takes | "low"
+AiLabel/confidence | takes | "medium"
+AiLabel/confidence | takes | "unstated"
+AiLabel/work | starts as | "written"
+AiLabel/work | takes | "edited"
+AiLabel/work | takes | "made"
+AiLabel/work | takes | "written"
+Alert | is a component
+Alert/actions | may be left out
+Alert/actions | takes | components
+Alert/description | may be left out
+Alert/description | takes | content
+Alert/title | takes | content
+Alert/variant | starts as | "neutral"
+Alert/variant | takes | "accent"
+Alert/variant | takes | "danger"
+Alert/variant | takes | "neutral"
+Alert/variant | takes | "success"
+Alert/variant | takes | "warning"
+ArtifactPanel | is a component
+ArtifactPanel/actions | may be left out
+ArtifactPanel/actions | takes | list
+ArtifactPanel/actions/*/disabled | may be left out
+ArtifactPanel/actions/*/disabled | takes | boolean
+ArtifactPanel/actions/*/label | takes | string
+ArtifactPanel/actions/*/value | takes | string
+ArtifactPanel/children | may be left out
+ArtifactPanel/children | takes | component
+ArtifactPanel/empty | may be left out
+ArtifactPanel/empty | takes | content
+ArtifactPanel/items | takes | list
+ArtifactPanel/items/*/id | takes | string
+ArtifactPanel/items/*/kind | takes | string
+ArtifactPanel/items/*/title | takes | string
+ArtifactPanel/items/*/versions | takes | list
+ArtifactPanel/items/*/versions/*/note | may be left out
+ArtifactPanel/items/*/versions/*/note | takes | string
+ArtifactPanel/items/*/versions/*/status | may be left out
+ArtifactPanel/items/*/versions/*/status | takes | "failed"
+ArtifactPanel/items/*/versions/*/status | takes | "ready"
+ArtifactPanel/items/*/versions/*/status | takes | "writing"
+ArtifactPanel/items/*/versions/*/version | takes | number
+ArtifactPanel/items/*/views | may be left out
+ArtifactPanel/items/*/views | takes | list
+ArtifactPanel/items/*/views/*/label | takes | string
+ArtifactPanel/items/*/views/*/value | takes | string
+ArtifactPanel/open | keeps | boolean
+ArtifactPanel/value | keeps | null
+ArtifactPanel/value | keeps | string
+ArtifactPanel/version | keeps | null
+ArtifactPanel/version | keeps | number
+ArtifactPanel/view | keeps | null
+ArtifactPanel/view | keeps | string
+Attachments | is a component
+Attachments/attachments | takes | list
+Attachments/attachments/*/error | may be left out
+Attachments/attachments/*/error | takes | string
+Attachments/attachments/*/id | takes | string
+Attachments/attachments/*/name | takes | string
+Attachments/attachments/*/preview | may be left out
+Attachments/attachments/*/preview | takes | url
+Attachments/attachments/*/progress | may be left out
+Attachments/attachments/*/progress | takes | number
+Attachments/attachments/*/size | takes | number
+Attachments/attachments/*/status | may be left out
+Attachments/attachments/*/status | takes | "failed"
+Attachments/attachments/*/status | takes | "ready"
+Attachments/attachments/*/status | takes | "uploading"
+Attachments/attachments/*/type | takes | string
+Attachments/disabled | starts as | false
+Attachments/disabled | takes | false
+Attachments/disabled | takes | true
+AudioClip | is a component
+AudioClip/aria-label | takes | string
+AudioClip/duration | may be left out
+AudioClip/duration | takes | number
+AudioClip/peaks | may be left out
+AudioClip/peaks | takes | list of number
+AudioClip/src | takes | url
+AudioClip/transcript | may be left out
+AudioClip/transcript | takes | content
+Autocomplete | is a component
+Autocomplete/description | may be left out
+Autocomplete/description | takes | content
+Autocomplete/disabled | starts as | false
+Autocomplete/disabled | takes | false
+Autocomplete/disabled | takes | true
+Autocomplete/empty | may be left out
+Autocomplete/empty | takes | content
+Autocomplete/error | may be left out
+Autocomplete/error | takes | content
+Autocomplete/invalid | starts as | false
+Autocomplete/invalid | takes | false
+Autocomplete/invalid | takes | true
+Autocomplete/items | may be left out
+Autocomplete/items | takes | list
+Autocomplete/items | takes | list of string
+Autocomplete/items/*/disabled | may be left out
+Autocomplete/items/*/disabled | takes | boolean
+Autocomplete/items/*/group | may be left out
+Autocomplete/items/*/group | takes | string
+Autocomplete/items/*/keywords | may be left out
+Autocomplete/items/*/keywords | takes | list of string
+Autocomplete/items/*/label | takes | string
+Autocomplete/items/*/value | takes | string
+Autocomplete/label | takes | content
+Autocomplete/name | may be left out
+Autocomplete/name | takes | string
+Autocomplete/placeholder | may be left out
+Autocomplete/placeholder | takes | string
+Autocomplete/required | starts as | false
+Autocomplete/required | takes | false
+Autocomplete/required | takes | true
+Autocomplete/size | starts as | "md"
+Autocomplete/size | takes | "lg"
+Autocomplete/size | takes | "md"
+Autocomplete/size | takes | "sm"
+Autocomplete/value | keeps | string
+Avatar | is a component
+Avatar/name | takes | string
+Avatar/presence | may be left out
+Avatar/presence | takes | "away"
+Avatar/presence | takes | "busy"
+Avatar/presence | takes | "offline"
+Avatar/presence | takes | "online"
+Avatar/size | starts as | "md"
+Avatar/size | takes | "lg"
+Avatar/size | takes | "md"
+Avatar/size | takes | "sm"
+Avatar/src | may be left out
+Avatar/src | takes | url
+AvatarGroup | is a component
+AvatarGroup/aria-label | takes | string
+AvatarGroup/max | may be left out
+AvatarGroup/max | takes | number
+AvatarGroup/people | takes | list
+AvatarGroup/people/*/name | takes | string
+AvatarGroup/people/*/src | may be left out
+AvatarGroup/people/*/src | takes | url
+AvatarGroup/size | starts as | "md"
+AvatarGroup/size | takes | "lg"
+AvatarGroup/size | takes | "md"
+AvatarGroup/size | takes | "sm"
+AvatarGroup/total | may be left out
+AvatarGroup/total | takes | number
+Badge | is a component
+Badge/children | takes | content
+Badge/variant | starts as | "neutral"
+Badge/variant | takes | "accent"
+Badge/variant | takes | "danger"
+Badge/variant | takes | "neutral"
+Badge/variant | takes | "success"
+Badge/variant | takes | "warning"
+Button | can be pressed
+Button | is a component
+Button/children | takes | content
+Button/danger | starts as | false
+Button/danger | takes | false
+Button/danger | takes | true
+Button/disabled | starts as | false
+Button/disabled | takes | false
+Button/disabled | takes | true
+Button/endIcon | may be left out
+Button/endIcon | takes | icon
+Button/loading | starts as | false
+Button/loading | takes | false
+Button/loading | takes | true
+Button/size | starts as | "md"
+Button/size | takes | "lg"
+Button/size | takes | "md"
+Button/size | takes | "sm"
+Button/startIcon | may be left out
+Button/startIcon | takes | icon
+Button/type | starts as | "button"
+Button/type | takes | "button"
+Button/type | takes | "reset"
+Button/type | takes | "submit"
+Button/variant | starts as | "solid"
+Button/variant | takes | "ghost"
+Button/variant | takes | "outline"
+Button/variant | takes | "solid"
+ButtonLink | is a component
+ButtonLink/children | takes | content
+ButtonLink/endIcon | may be left out
+ButtonLink/endIcon | takes | icon
+ButtonLink/href | takes | url
+ButtonLink/size | starts as | "md"
+ButtonLink/size | takes | "lg"
+ButtonLink/size | takes | "md"
+ButtonLink/size | takes | "sm"
+ButtonLink/startIcon | may be left out
+ButtonLink/startIcon | takes | icon
+ButtonLink/variant | starts as | "solid"
+ButtonLink/variant | takes | "ghost"
+ButtonLink/variant | takes | "outline"
+ButtonLink/variant | takes | "solid"
+Card | is a component
+Card/children | may be left out
+Card/children | takes | components
+Card/description | may be left out
+Card/description | takes | content
+Card/footer | may be left out
+Card/footer | takes | components
+Card/title | may be left out
+Card/title | takes | content
+Chart | is a component
+Chart/aria-label | takes | string
+Chart/bubble | may be left out
+Chart/bubble | takes | string
+Chart/bubbleLabel | may be left out
+Chart/bubbleLabel | takes | string
+Chart/data | takes | list of row
+Chart/data | up to | 1000
+Chart/dataLabel | may be left out
+Chart/dataLabel | takes | string
+Chart/fileName | may be left out
+Chart/fileName | takes | string
+Chart/kind | starts as | "bar"
+Chart/kind | takes | "area"
+Chart/kind | takes | "bar"
+Chart/kind | takes | "donut"
+Chart/kind | takes | "line"
+Chart/kind | takes | "pie"
+Chart/kind | takes | "radar"
+Chart/kind | takes | "radial"
+Chart/kind | takes | "scatter"
+Chart/kind | takes | "waterfall"
+Chart/range | keeps | ChartRange
+Chart/range | keeps | null
+Chart/savable | may be left out
+Chart/savable | takes | boolean
+Chart/series | takes | list
+Chart/series/*/axis | may be left out
+Chart/series/*/axis | takes | "end"
+Chart/series/*/axis | takes | "start"
+Chart/series/*/key | takes | string
+Chart/series/*/kind | may be left out
+Chart/series/*/kind | takes | "area"
+Chart/series/*/kind | takes | "bar"
+Chart/series/*/kind | takes | "line"
+Chart/series/*/label | takes | string
+Chart/stacked | starts as | false
+Chart/stacked | takes | false
+Chart/stacked | takes | true
+Chart/targets | may be left out
+Chart/targets | takes | list
+Chart/targets/*/axis | may be left out
+Chart/targets/*/axis | takes | "end"
+Chart/targets/*/axis | takes | "start"
+Chart/targets/*/label | takes | string
+Chart/targets/*/value | takes | number
+Chart/total | may be left out
+Chart/total | takes | string
+Chart/x | takes | string
+Chart/xLabel | may be left out
+Chart/xLabel | takes | string
+Chart/zoomable | may be left out
+Chart/zoomable | takes | boolean
+Checkbox | is a component
+Checkbox/card | starts as | false
+Checkbox/card | takes | false
+Checkbox/card | takes | true
+Checkbox/checked | keeps | boolean
+Checkbox/children | takes | content
+Checkbox/description | may be left out
+Checkbox/description | takes | content
+Checkbox/disabled | starts as | false
+Checkbox/disabled | takes | false
+Checkbox/disabled | takes | true
+Checkbox/error | may be left out
+Checkbox/error | takes | content
+Checkbox/invalid | starts as | false
+Checkbox/invalid | takes | false
+Checkbox/invalid | takes | true
+Checkbox/name | may be left out
+Checkbox/name | takes | string
+Checkbox/required | starts as | false
+Checkbox/required | takes | false
+Checkbox/required | takes | true
+CheckboxGroup | is a component
+CheckboxGroup/card | starts as | false
+CheckboxGroup/card | takes | false
+CheckboxGroup/card | takes | true
+CheckboxGroup/description | may be left out
+CheckboxGroup/description | takes | content
+CheckboxGroup/disabled | starts as | false
+CheckboxGroup/disabled | takes | false
+CheckboxGroup/disabled | takes | true
+CheckboxGroup/error | may be left out
+CheckboxGroup/error | takes | content
+CheckboxGroup/invalid | starts as | false
+CheckboxGroup/invalid | takes | false
+CheckboxGroup/invalid | takes | true
+CheckboxGroup/items | takes | list
+CheckboxGroup/items | takes | list of string
+CheckboxGroup/items/*/description | may be left out
+CheckboxGroup/items/*/description | takes | string
+CheckboxGroup/items/*/disabled | may be left out
+CheckboxGroup/items/*/disabled | takes | boolean
+CheckboxGroup/items/*/label | takes | string
+CheckboxGroup/items/*/value | takes | string
+CheckboxGroup/label | takes | content
+CheckboxGroup/name | may be left out
+CheckboxGroup/name | takes | string
+CheckboxGroup/orientation | starts as | "vertical"
+CheckboxGroup/orientation | takes | "horizontal"
+CheckboxGroup/orientation | takes | "vertical"
+CheckboxGroup/required | starts as | false
+CheckboxGroup/required | takes | false
+CheckboxGroup/required | takes | true
+CheckboxGroup/value | keeps | string[]
+Checklist | is a component
+Checklist/description | may be left out
+Checklist/description | takes | content
+Checklist/tasks | takes | list
+Checklist/tasks/*/description | may be left out
+Checklist/tasks/*/description | takes | content
+Checklist/tasks/*/disabled | may be left out
+Checklist/tasks/*/disabled | takes | boolean
+Checklist/tasks/*/id | takes | string
+Checklist/tasks/*/label | takes | content
+Checklist/tasks/*/optional | may be left out
+Checklist/tasks/*/optional | takes | boolean
+Checklist/tasks/*/status | takes | "done"
+Checklist/tasks/*/status | takes | "pending"
+Checklist/title | takes | content
+CodeBlock | is a component
+CodeBlock/code | takes | string
+CodeBlock/expanded | keeps | boolean
+CodeBlock/fileName | may be left out
+CodeBlock/fileName | takes | string
+CodeBlock/foldAfter | may be left out
+CodeBlock/foldAfter | takes | number
+CodeBlock/language | may be left out
+CodeBlock/language | takes | string
+CodeBlock/lineNumbers | starts as | false
+CodeBlock/lineNumbers | takes | false
+CodeBlock/lineNumbers | takes | true
+CodeBlock/markedLines | may be left out
+CodeBlock/markedLines | takes | list of number
+CodeBlock/startLine | may be left out
+CodeBlock/startLine | takes | number
+CodeBlock/wrap | starts as | false
+CodeBlock/wrap | takes | false
+CodeBlock/wrap | takes | true
+CodeField | is a component
+CodeField/completions | may be left out
+CodeField/completions | takes | list
+CodeField/completions | takes | list of string
+CodeField/completions/*/detail | may be left out
+CodeField/completions/*/detail | takes | string
+CodeField/completions/*/insert | may be left out
+CodeField/completions/*/insert | takes | string
+CodeField/completions/*/label | takes | string
+CodeField/description | may be left out
+CodeField/description | takes | content
+CodeField/disabled | starts as | false
+CodeField/disabled | takes | false
+CodeField/disabled | takes | true
+CodeField/error | may be left out
+CodeField/error | takes | content
+CodeField/invalid | starts as | false
+CodeField/invalid | takes | false
+CodeField/invalid | takes | true
+CodeField/label | takes | content
+CodeField/language | may be left out
+CodeField/language | takes | string
+CodeField/lineNumbers | starts as | false
+CodeField/lineNumbers | takes | false
+CodeField/lineNumbers | takes | true
+CodeField/name | may be left out
+CodeField/name | takes | string
+CodeField/placeholder | may be left out
+CodeField/placeholder | takes | string
+CodeField/problems | may be left out
+CodeField/problems | takes | list
+CodeField/problems/*/column | may be left out
+CodeField/problems/*/column | takes | number
+CodeField/problems/*/length | may be left out
+CodeField/problems/*/length | takes | number
+CodeField/problems/*/level | may be left out
+CodeField/problems/*/level | takes | "error"
+CodeField/problems/*/level | takes | "warning"
+CodeField/problems/*/line | takes | number
+CodeField/problems/*/message | takes | string
+CodeField/required | starts as | false
+CodeField/required | takes | false
+CodeField/required | takes | true
+CodeField/singleLine | starts as | false
+CodeField/singleLine | takes | false
+CodeField/singleLine | takes | true
+CodeField/size | starts as | "md"
+CodeField/size | takes | "lg"
+CodeField/size | takes | "md"
+CodeField/size | takes | "sm"
+CodeField/tabIndents | may be left out
+CodeField/tabIndents | takes | boolean
+CodeField/value | keeps | string
+CodeField/wrap | starts as | false
+CodeField/wrap | takes | false
+CodeField/wrap | takes | true
+ColorPicker | is a component
+ColorPicker/alpha | may be left out
+ColorPicker/alpha | takes | boolean
+ColorPicker/description | may be left out
+ColorPicker/description | takes | content
+ColorPicker/disabled | starts as | false
+ColorPicker/disabled | takes | false
+ColorPicker/disabled | takes | true
+ColorPicker/error | may be left out
+ColorPicker/error | takes | content
+ColorPicker/invalid | starts as | false
+ColorPicker/invalid | takes | false
+ColorPicker/invalid | takes | true
+ColorPicker/label | takes | content
+ColorPicker/name | may be left out
+ColorPicker/name | takes | string
+ColorPicker/placeholder | may be left out
+ColorPicker/placeholder | takes | string
+ColorPicker/presets | may be left out
+ColorPicker/presets | takes | list of string
+ColorPicker/required | starts as | false
+ColorPicker/required | takes | false
+ColorPicker/required | takes | true
+ColorPicker/size | starts as | "md"
+ColorPicker/size | takes | "lg"
+ColorPicker/size | takes | "md"
+ColorPicker/size | takes | "sm"
+ColorPicker/value | keeps | string
+Combobox | is a component
+Combobox/description | may be left out
+Combobox/description | takes | content
+Combobox/disabled | starts as | false
+Combobox/disabled | takes | false
+Combobox/disabled | takes | true
+Combobox/empty | may be left out
+Combobox/empty | takes | content
+Combobox/error | may be left out
+Combobox/error | takes | content
+Combobox/invalid | starts as | false
+Combobox/invalid | takes | false
+Combobox/invalid | takes | true
+Combobox/items | takes | list
+Combobox/items | takes | list of string
+Combobox/items/*/disabled | may be left out
+Combobox/items/*/disabled | takes | boolean
+Combobox/items/*/group | may be left out
+Combobox/items/*/group | takes | string
+Combobox/items/*/keywords | may be left out
+Combobox/items/*/keywords | takes | list of string
+Combobox/items/*/label | takes | string
+Combobox/items/*/value | takes | string
+Combobox/label | takes | content
+Combobox/multiple | may be left out
+Combobox/multiple | takes | boolean
+Combobox/name | may be left out
+Combobox/name | takes | string
+Combobox/placeholder | may be left out
+Combobox/placeholder | takes | string
+Combobox/required | starts as | false
+Combobox/required | takes | false
+Combobox/required | takes | true
+Combobox/size | starts as | "md"
+Combobox/size | takes | "lg"
+Combobox/size | takes | "md"
+Combobox/size | takes | "sm"
+Combobox/value | keeps | null
+Combobox/value | keeps | string
+Combobox/value | keeps | string[]
+Conversation | is a component
+Conversation/aria-label | takes | string
+Conversation/children | may be left out
+Conversation/children | takes | components
+Conversation/virtual | starts as | false
+Conversation/virtual | takes | false
+Conversation/virtual | takes | true
+CopyButton | can be pressed
+CopyButton | is a component
+CopyButton/children | may be left out
+CopyButton/children | takes | content
+CopyButton/disabled | starts as | false
+CopyButton/disabled | takes | false
+CopyButton/disabled | takes | true
+CopyButton/label | may be left out
+CopyButton/label | takes | string
+CopyButton/size | starts as | "md"
+CopyButton/size | takes | "lg"
+CopyButton/size | takes | "md"
+CopyButton/size | takes | "sm"
+CopyButton/value | takes | string
+CopyButton/variant | starts as | "ghost"
+CopyButton/variant | takes | "ghost"
+CopyButton/variant | takes | "outline"
+CopyButton/variant | takes | "solid"
+DataTable | is a component
+DataTable/allRowsSelected | keeps | boolean
+DataTable/caption | takes | string
+DataTable/columnChoice | may be left out
+DataTable/columnChoice | takes | boolean
+DataTable/columnMove | starts as | false
+DataTable/columnMove | takes | false
+DataTable/columnMove | takes | true
+DataTable/columnOrder | keeps | readonly string[]
+DataTable/columnResize | starts as | false
+DataTable/columnResize | takes | false
+DataTable/columnResize | takes | true
+DataTable/columnWidths | keeps | Readonly<Record<string, number>>
+DataTable/columns | takes | list
+DataTable/columns/*/align | may be left out
+DataTable/columns/*/align | takes | "end"
+DataTable/columns/*/align | takes | "start"
+DataTable/columns/*/essential | may be left out
+DataTable/columns/*/essential | takes | boolean
+DataTable/columns/*/header | takes | string
+DataTable/columns/*/hideable | may be left out
+DataTable/columns/*/hideable | takes | boolean
+DataTable/columns/*/key | takes | string
+DataTable/columns/*/minWidth | may be left out
+DataTable/columns/*/minWidth | takes | number
+DataTable/columns/*/movable | may be left out
+DataTable/columns/*/movable | takes | boolean
+DataTable/columns/*/nowrap | may be left out
+DataTable/columns/*/nowrap | takes | boolean
+DataTable/columns/*/resizable | may be left out
+DataTable/columns/*/resizable | takes | boolean
+DataTable/columns/*/sortable | may be left out
+DataTable/columns/*/sortable | takes | boolean
+DataTable/columns/*/type | may be left out
+DataTable/columns/*/type | takes | "choice"
+DataTable/columns/*/type | takes | "date"
+DataTable/columns/*/type | takes | "number"
+DataTable/columns/*/type | takes | "text"
+DataTable/columns/*/width | may be left out
+DataTable/columns/*/width | takes | number
+DataTable/data | takes | list of row
+DataTable/density | starts as | "comfortable"
+DataTable/density | takes | "comfortable"
+DataTable/density | takes | "compact"
+DataTable/expanded | keeps | readonly string[]
+DataTable/groupBy | may be left out
+DataTable/groupBy | takes | string
+DataTable/hiddenColumns | keeps | readonly string[]
+DataTable/loading | starts as | false
+DataTable/loading | takes | false
+DataTable/loading | takes | true
+DataTable/page | keeps | number
+DataTable/pageSize | keeps | number
+DataTable/pageSizes | may be left out
+DataTable/pageSizes | takes | list of number
+DataTable/selectAllRows | starts as | false
+DataTable/selectAllRows | takes | false
+DataTable/selectAllRows | takes | true
+DataTable/selectable | starts as | false
+DataTable/selectable | takes | false
+DataTable/selectable | takes | true
+DataTable/selection | keeps | readonly string[]
+DataTable/sort | keeps | DataTableSort
+DataTable/sort | keeps | null
+DataTable/stickyHeader | starts as | false
+DataTable/stickyHeader | takes | false
+DataTable/stickyHeader | takes | true
+DatePicker | is a component
+DatePicker/description | may be left out
+DatePicker/description | takes | content
+DatePicker/disabled | starts as | false
+DatePicker/disabled | takes | false
+DatePicker/disabled | takes | true
+DatePicker/error | may be left out
+DatePicker/error | takes | content
+DatePicker/invalid | starts as | false
+DatePicker/invalid | takes | false
+DatePicker/invalid | takes | true
+DatePicker/label | takes | content
+DatePicker/max | may be left out
+DatePicker/max | takes | string
+DatePicker/min | may be left out
+DatePicker/min | takes | string
+DatePicker/month | keeps | string
+DatePicker/name | may be left out
+DatePicker/name | takes | string
+DatePicker/open | keeps | boolean
+DatePicker/required | starts as | false
+DatePicker/required | takes | false
+DatePicker/required | takes | true
+DatePicker/size | starts as | "md"
+DatePicker/size | takes | "lg"
+DatePicker/size | takes | "md"
+DatePicker/size | takes | "sm"
+DatePicker/value | keeps | null
+DatePicker/value | keeps | string
+DateRangePicker | is a component
+DateRangePicker/description | may be left out
+DateRangePicker/description | takes | content
+DateRangePicker/disabled | starts as | false
+DateRangePicker/disabled | takes | false
+DateRangePicker/disabled | takes | true
+DateRangePicker/endName | may be left out
+DateRangePicker/endName | takes | string
+DateRangePicker/error | may be left out
+DateRangePicker/error | takes | content
+DateRangePicker/invalid | starts as | false
+DateRangePicker/invalid | takes | false
+DateRangePicker/invalid | takes | true
+DateRangePicker/label | takes | content
+DateRangePicker/max | may be left out
+DateRangePicker/max | takes | string
+DateRangePicker/maxDays | may be left out
+DateRangePicker/maxDays | takes | number
+DateRangePicker/min | may be left out
+DateRangePicker/min | takes | string
+DateRangePicker/minDays | may be left out
+DateRangePicker/minDays | takes | number
+DateRangePicker/month | keeps | string
+DateRangePicker/open | keeps | boolean
+DateRangePicker/required | starts as | false
+DateRangePicker/required | takes | false
+DateRangePicker/required | takes | true
+DateRangePicker/size | starts as | "md"
+DateRangePicker/size | takes | "lg"
+DateRangePicker/size | takes | "md"
+DateRangePicker/size | takes | "sm"
+DateRangePicker/startName | may be left out
+DateRangePicker/startName | takes | string
+DateRangePicker/value | keeps | null
+DateRangePicker/value | keeps | readonly [string, string]
+DateTimeField | is a component
+DateTimeField/clearable | may be left out
+DateTimeField/clearable | takes | boolean
+DateTimeField/description | may be left out
+DateTimeField/description | takes | content
+DateTimeField/disabled | starts as | false
+DateTimeField/disabled | takes | false
+DateTimeField/disabled | takes | true
+DateTimeField/error | may be left out
+DateTimeField/error | takes | content
+DateTimeField/invalid | starts as | false
+DateTimeField/invalid | takes | false
+DateTimeField/invalid | takes | true
+DateTimeField/label | takes | content
+DateTimeField/max | may be left out
+DateTimeField/max | takes | string
+DateTimeField/min | may be left out
+DateTimeField/min | takes | string
+DateTimeField/name | may be left out
+DateTimeField/name | takes | string
+DateTimeField/required | starts as | false
+DateTimeField/required | takes | false
+DateTimeField/required | takes | true
+DateTimeField/size | starts as | "md"
+DateTimeField/size | takes | "lg"
+DateTimeField/size | takes | "md"
+DateTimeField/size | takes | "sm"
+DateTimeField/timeZone | may be left out
+DateTimeField/timeZone | takes | string
+DateTimeField/value | keeps | null
+DateTimeField/value | keeps | string
+DescriptionList | is a component
+DescriptionList/divided | starts as | false
+DescriptionList/divided | takes | false
+DescriptionList/divided | takes | true
+DescriptionList/items | takes | list
+DescriptionList/items/*/details | takes | content
+DescriptionList/items/*/term | takes | content
+DescriptionList/layout | starts as | "rows"
+DescriptionList/layout | takes | "grid"
+DescriptionList/layout | takes | "rows"
+DiffView | is a component
+DiffView/fileName | may be left out
+DiffView/fileName | takes | string
+DiffView/fold | starts as | false
+DiffView/fold | takes | false
+DiffView/fold | takes | true
+DiffView/language | may be left out
+DiffView/language | takes | string
+DiffView/layout | starts as | "unified"
+DiffView/layout | takes | "split"
+DiffView/layout | takes | "unified"
+DiffView/newText | may be left out
+DiffView/newText | takes | string
+DiffView/oldText | may be left out
+DiffView/oldText | takes | string
+DiffView/openFolds | keeps | readonly number[]
+DiffView/patch | takes | string
+DiffView/words | starts as | false
+DiffView/words | takes | false
+DiffView/words | takes | true
+Empty | is a component
+Empty/actions | may be left out
+Empty/actions | takes | components
+Empty/description | may be left out
+Empty/description | takes | content
+Empty/media | may be left out
+Empty/media | takes | component
+Empty/title | takes | content
+FlowWalkthrough | is a component
+FlowWalkthrough/aria-label | takes | string
+FlowWalkthrough/shape | starts as | "portrait"
+FlowWalkthrough/shape | takes | "landscape"
+FlowWalkthrough/shape | takes | "portrait"
+FlowWalkthrough/step | keeps | null
+FlowWalkthrough/step | keeps | string
+FlowWalkthrough/steps | takes | list
+FlowWalkthrough/steps/*/alt | may be left out
+FlowWalkthrough/steps/*/alt | takes | string
+FlowWalkthrough/steps/*/description | may be left out
+FlowWalkthrough/steps/*/description | takes | string
+FlowWalkthrough/steps/*/id | takes | string
+FlowWalkthrough/steps/*/image | may be left out
+FlowWalkthrough/steps/*/image | takes | url
+FlowWalkthrough/steps/*/next | may be left out
+FlowWalkthrough/steps/*/next | takes | list
+FlowWalkthrough/steps/*/next/*/label | may be left out
+FlowWalkthrough/steps/*/next/*/label | takes | string
+FlowWalkthrough/steps/*/next/*/to | takes | string
+FlowWalkthrough/steps/*/stage | may be left out
+FlowWalkthrough/steps/*/stage | takes | string
+FlowWalkthrough/steps/*/title | takes | string
+Funnel | is a component
+Funnel/aria-label | takes | string
+Funnel/steps | takes | list
+Funnel/steps/*/label | takes | string
+Funnel/steps/*/value | takes | number
+Grid | is a component
+Grid/children | takes | components
+Grid/columns | starts as | "auto"
+Grid/columns | takes | "1"
+Grid/columns | takes | "12"
+Grid/columns | takes | "2"
+Grid/columns | takes | "3"
+Grid/columns | takes | "4"
+Grid/columns | takes | "6"
+Grid/columns | takes | "auto"
+Grid/gap | starts as | "4"
+Grid/gap | takes | "0"
+Grid/gap | takes | "1"
+Grid/gap | takes | "10"
+Grid/gap | takes | "12"
+Grid/gap | takes | "16"
+Grid/gap | takes | "2"
+Grid/gap | takes | "20"
+Grid/gap | takes | "3"
+Grid/gap | takes | "4"
+Grid/gap | takes | "5"
+Grid/gap | takes | "6"
+Grid/gap | takes | "8"
+Heading | is a component
+Heading/children | takes | content
+Heading/level | may be left out
+Heading/level | takes | 1
+Heading/level | takes | 2
+Heading/level | takes | 3
+Heading/level | takes | 4
+Heading/level | takes | 5
+Heading/level | takes | 6
+Heading/size | starts as | "lg"
+Heading/size | takes | "2xl"
+Heading/size | takes | "lg"
+Heading/size | takes | "md"
+Heading/size | takes | "sm"
+Heading/size | takes | "xl"
+Heatmap | is a component
+Heatmap/caption | takes | string
+Heatmap/data | takes | list of row
+Heatmap/data | up to | 1000
+Heatmap/max | may be left out
+Heatmap/max | takes | number
+Heatmap/min | may be left out
+Heatmap/min | takes | number
+Heatmap/value | takes | string
+Heatmap/x | takes | string
+Heatmap/xLabel | may be left out
+Heatmap/xLabel | takes | string
+Heatmap/y | takes | string
+Heatmap/yLabel | may be left out
+Heatmap/yLabel | takes | string
+Highlight | is a component
+Highlight/passages | may be left out
+Highlight/passages | takes | list
+Highlight/passages/*/end | takes | number
+Highlight/passages/*/quote | may be left out
+Highlight/passages/*/quote | takes | string
+Highlight/passages/*/start | takes | number
+Highlight/query | may be left out
+Highlight/query | takes | list of string
+Highlight/query | takes | string
+Highlight/text | takes | string
+IconButton | can be pressed
+IconButton | is a component
+IconButton/aria-label | takes | string
+IconButton/disabled | starts as | false
+IconButton/disabled | takes | false
+IconButton/disabled | takes | true
+IconButton/icon | takes | icon
+IconButton/loading | starts as | false
+IconButton/loading | takes | false
+IconButton/loading | takes | true
+IconButton/size | starts as | "md"
+IconButton/size | takes | "lg"
+IconButton/size | takes | "md"
+IconButton/size | takes | "sm"
+IconButton/tooltip | may be left out
+IconButton/tooltip | takes | string
+IconButton/variant | starts as | "ghost"
+IconButton/variant | takes | "ghost"
+IconButton/variant | takes | "outline"
+IconButton/variant | takes | "solid"
+InlineEdit | is a component
+InlineEdit/disabled | starts as | false
+InlineEdit/disabled | takes | false
+InlineEdit/disabled | takes | true
+InlineEdit/label | takes | string
+InlineEdit/placeholder | may be left out
+InlineEdit/placeholder | takes | string
+InlineEdit/required | may be left out
+InlineEdit/required | takes | boolean
+InlineEdit/value | keeps | string
+InputGroup | is a component
+InputGroup/description | may be left out
+InputGroup/description | takes | content
+InputGroup/disabled | starts as | false
+InputGroup/disabled | takes | false
+InputGroup/disabled | takes | true
+InputGroup/end | may be left out
+InputGroup/end | takes | component
+InputGroup/error | may be left out
+InputGroup/error | takes | content
+InputGroup/invalid | starts as | false
+InputGroup/invalid | takes | false
+InputGroup/invalid | takes | true
+InputGroup/label | takes | content
+InputGroup/name | may be left out
+InputGroup/name | takes | string
+InputGroup/placeholder | may be left out
+InputGroup/placeholder | takes | string
+InputGroup/required | starts as | false
+InputGroup/required | takes | false
+InputGroup/required | takes | true
+InputGroup/size | starts as | "md"
+InputGroup/size | takes | "lg"
+InputGroup/size | takes | "md"
+InputGroup/size | takes | "sm"
+InputGroup/start | may be left out
+InputGroup/start | takes | component
+InputGroup/value | keeps | string
+Item | is a component
+Item/actions | may be left out
+Item/actions | takes | components
+Item/description | may be left out
+Item/description | takes | content
+Item/media | may be left out
+Item/media | takes | component
+Item/title | takes | content
+Item/variant | starts as | "plain"
+Item/variant | takes | "outline"
+Item/variant | takes | "plain"
+Link | is a component
+Link/children | takes | content
+Link/href | takes | url
+Link/tone | starts as | "accent"
+Link/tone | takes | "accent"
+Link/tone | takes | "neutral"
+Link/underline | starts as | "always"
+Link/underline | takes | "always"
+Link/underline | takes | "hover"
+LinkPreview | is a component
+LinkPreview/description | may be left out
+LinkPreview/description | takes | string
+LinkPreview/href | takes | url
+LinkPreview/image | may be left out
+LinkPreview/image | takes | url
+LinkPreview/site | may be left out
+LinkPreview/site | takes | string
+LinkPreview/title | takes | string
+Listbox | is a component
+Listbox/description | may be left out
+Listbox/description | takes | content
+Listbox/disabled | starts as | false
+Listbox/disabled | takes | false
+Listbox/disabled | takes | true
+Listbox/error | may be left out
+Listbox/error | takes | content
+Listbox/invalid | starts as | false
+Listbox/invalid | takes | false
+Listbox/invalid | takes | true
+Listbox/items | takes | list
+Listbox/items | takes | list of string
+Listbox/items/*/disabled | may be left out
+Listbox/items/*/disabled | takes | boolean
+Listbox/items/*/group | may be left out
+Listbox/items/*/group | takes | string
+Listbox/items/*/keywords | may be left out
+Listbox/items/*/keywords | takes | list of string
+Listbox/items/*/label | takes | string
+Listbox/items/*/value | takes | string
+Listbox/label | takes | content
+Listbox/multiple | may be left out
+Listbox/multiple | takes | boolean
+Listbox/name | may be left out
+Listbox/name | takes | string
+Listbox/required | starts as | false
+Listbox/required | takes | false
+Listbox/required | takes | true
+Listbox/value | keeps | null
+Listbox/value | keeps | string
+Listbox/value | keeps | string[]
+LogViewer | is a component
+LogViewer/aria-label | takes | string
+LogViewer/filters | keeps | readonly GridFilter[]
+LogViewer/following | keeps | boolean
+LogViewer/lines | takes | list
+LogViewer/lines/*/id | takes | string
+LogViewer/lines/*/level | may be left out
+LogViewer/lines/*/level | takes | "debug"
+LogViewer/lines/*/level | takes | "error"
+LogViewer/lines/*/level | takes | "fatal"
+LogViewer/lines/*/level | takes | "info"
+LogViewer/lines/*/level | takes | "trace"
+LogViewer/lines/*/level | takes | "warn"
+LogViewer/lines/*/source | may be left out
+LogViewer/lines/*/source | takes | string
+LogViewer/lines/*/text | takes | string
+LogViewer/lines/*/time | may be left out
+LogViewer/lines/*/time | takes | string
+LogViewer/live | starts as | false
+LogViewer/live | takes | false
+LogViewer/live | takes | true
+LogViewer/matchesOnly | keeps | boolean
+LogViewer/query | keeps | string
+Markdown | is a component
+Markdown/children | takes | content
+Markdown/size | starts as | "md"
+Markdown/size | takes | "lg"
+Markdown/size | takes | "md"
+Markdown/streaming | starts as | false
+Markdown/streaming | takes | false
+Markdown/streaming | takes | true
+MediaViewer | is a component
+MediaViewer/aria-label | takes | string
+MediaViewer/items | takes | list
+MediaViewer/items/*/alt | takes | string
+MediaViewer/items/*/id | takes | string
+MediaViewer/items/*/name | may be left out
+MediaViewer/items/*/name | takes | string
+MediaViewer/items/*/src | takes | url
+MediaViewer/value | keeps | string
+Message | is a component
+Message/author | takes | string
+Message/avatar | may be left out
+Message/avatar | takes | component
+Message/children | may be left out
+Message/children | takes | components
+Message/continued | starts as | false
+Message/continued | takes | false
+Message/continued | takes | true
+Message/edited | may be left out
+Message/edited | takes | boolean
+Message/from | starts as | "assistant"
+Message/from | takes | "assistant"
+Message/from | takes | "person"
+Message/from | takes | "user"
+Message/streaming | starts as | false
+Message/streaming | takes | false
+Message/streaming | takes | true
+Message/time | may be left out
+Message/time | takes | string
+Meter | is a component
+Meter/label | takes | content
+Meter/max | may be left out
+Meter/max | takes | number
+Meter/min | may be left out
+Meter/min | takes | number
+Meter/shape | starts as | "bar"
+Meter/shape | takes | "arc"
+Meter/shape | takes | "bar"
+Meter/tone | starts as | "neutral"
+Meter/tone | takes | "danger"
+Meter/tone | takes | "neutral"
+Meter/tone | takes | "success"
+Meter/tone | takes | "warning"
+Meter/value | takes | number
+NativeSelect | is a component
+NativeSelect/description | may be left out
+NativeSelect/description | takes | content
+NativeSelect/disabled | starts as | false
+NativeSelect/disabled | takes | false
+NativeSelect/disabled | takes | true
+NativeSelect/error | may be left out
+NativeSelect/error | takes | content
+NativeSelect/invalid | starts as | false
+NativeSelect/invalid | takes | false
+NativeSelect/invalid | takes | true
+NativeSelect/items | takes | list
+NativeSelect/items | takes | list of string
+NativeSelect/items/*/disabled | may be left out
+NativeSelect/items/*/disabled | takes | boolean
+NativeSelect/items/*/label | takes | string
+NativeSelect/items/*/value | takes | string
+NativeSelect/label | takes | content
+NativeSelect/name | may be left out
+NativeSelect/name | takes | string
+NativeSelect/placeholder | may be left out
+NativeSelect/placeholder | takes | string
+NativeSelect/required | starts as | false
+NativeSelect/required | takes | false
+NativeSelect/required | takes | true
+NativeSelect/size | starts as | "md"
+NativeSelect/size | takes | "lg"
+NativeSelect/size | takes | "md"
+NativeSelect/size | takes | "sm"
+NativeSelect/value | keeps | string
+NumberField | is a component
+NumberField/description | may be left out
+NumberField/description | takes | content
+NumberField/disabled | starts as | false
+NumberField/disabled | takes | false
+NumberField/disabled | takes | true
+NumberField/error | may be left out
+NumberField/error | takes | content
+NumberField/invalid | starts as | false
+NumberField/invalid | takes | false
+NumberField/invalid | takes | true
+NumberField/label | takes | content
+NumberField/largeStep | may be left out
+NumberField/largeStep | takes | number
+NumberField/max | may be left out
+NumberField/max | takes | number
+NumberField/min | may be left out
+NumberField/min | takes | number
+NumberField/name | may be left out
+NumberField/name | takes | string
+NumberField/required | starts as | false
+NumberField/required | takes | false
+NumberField/required | takes | true
+NumberField/size | starts as | "md"
+NumberField/size | takes | "lg"
+NumberField/size | takes | "md"
+NumberField/size | takes | "sm"
+NumberField/step | may be left out
+NumberField/step | takes | number
+NumberField/value | keeps | null
+NumberField/value | keeps | number
+OrgChart | is a component
+OrgChart/expanded | keeps | string[]
+OrgChart/people | takes | list
+OrgChart/people/*/id | takes | string
+OrgChart/people/*/managerId | may be left out
+OrgChart/people/*/managerId | takes | string
+OrgChart/people/*/name | takes | string
+OrgChart/people/*/src | may be left out
+OrgChart/people/*/src | takes | url
+OrgChart/people/*/title | may be left out
+OrgChart/people/*/title | takes | string
+OrgChart/searchable | starts as | true
+OrgChart/searchable | takes | false
+OrgChart/searchable | takes | true
+OrgChart/value | keeps | null
+OrgChart/value | keeps | string
+OtpField | is a component
+OtpField/description | may be left out
+OtpField/description | takes | content
+OtpField/disabled | starts as | false
+OtpField/disabled | takes | false
+OtpField/disabled | takes | true
+OtpField/error | may be left out
+OtpField/error | takes | content
+OtpField/groupSize | may be left out
+OtpField/groupSize | takes | number
+OtpField/invalid | starts as | false
+OtpField/invalid | takes | false
+OtpField/invalid | takes | true
+OtpField/label | takes | content
+OtpField/length | may be left out
+OtpField/length | takes | number
+OtpField/name | may be left out
+OtpField/name | takes | string
+OtpField/required | starts as | false
+OtpField/required | takes | false
+OtpField/required | takes | true
+OtpField/size | starts as | "md"
+OtpField/size | takes | "lg"
+OtpField/size | takes | "md"
+OtpField/size | takes | "sm"
+OtpField/value | keeps | string
+PasswordField | is a component
+PasswordField/autocomplete | may be left out
+PasswordField/autocomplete | takes | "current-password"
+PasswordField/autocomplete | takes | "new-password"
+PasswordField/description | may be left out
+PasswordField/description | takes | content
+PasswordField/disabled | starts as | false
+PasswordField/disabled | takes | false
+PasswordField/disabled | takes | true
+PasswordField/error | may be left out
+PasswordField/error | takes | content
+PasswordField/invalid | starts as | false
+PasswordField/invalid | takes | false
+PasswordField/invalid | takes | true
+PasswordField/label | takes | content
+PasswordField/name | may be left out
+PasswordField/name | takes | string
+PasswordField/required | starts as | false
+PasswordField/required | takes | false
+PasswordField/required | takes | true
+PasswordField/size | starts as | "md"
+PasswordField/size | takes | "lg"
+PasswordField/size | takes | "md"
+PasswordField/size | takes | "sm"
+PasswordField/toggleLabel | may be left out
+PasswordField/toggleLabel | takes | string
+PasswordField/value | keeps | string
+PasswordField/visible | keeps | boolean
+PeriodPicker | is a component
+PeriodPicker/description | may be left out
+PeriodPicker/description | takes | content
+PeriodPicker/disabled | starts as | false
+PeriodPicker/disabled | takes | false
+PeriodPicker/disabled | takes | true
+PeriodPicker/error | may be left out
+PeriodPicker/error | takes | content
+PeriodPicker/invalid | starts as | false
+PeriodPicker/invalid | takes | false
+PeriodPicker/invalid | takes | true
+PeriodPicker/label | takes | content
+PeriodPicker/max | may be left out
+PeriodPicker/max | takes | string
+PeriodPicker/min | may be left out
+PeriodPicker/min | takes | string
+PeriodPicker/name | may be left out
+PeriodPicker/name | takes | string
+PeriodPicker/open | keeps | boolean
+PeriodPicker/placeholder | may be left out
+PeriodPicker/placeholder | takes | string
+PeriodPicker/required | starts as | false
+PeriodPicker/required | takes | false
+PeriodPicker/required | takes | true
+PeriodPicker/size | starts as | "md"
+PeriodPicker/size | takes | "lg"
+PeriodPicker/size | takes | "md"
+PeriodPicker/size | takes | "sm"
+PeriodPicker/unit | starts as | "month"
+PeriodPicker/unit | takes | "month"
+PeriodPicker/unit | takes | "quarter"
+PeriodPicker/unit | takes | "year"
+PeriodPicker/value | keeps | null
+PeriodPicker/value | keeps | string
+PeriodPicker/year | keeps | number
+Progress | is a component
+Progress/label | takes | content
+Progress/max | may be left out
+Progress/max | takes | number
+Progress/shape | starts as | "bar"
+Progress/shape | takes | "bar"
+Progress/shape | takes | "ring"
+Progress/value | may be left out
+Progress/value | takes | number
+QrCode | is a component
+QrCode/label | takes | string
+QrCode/logo | may be left out
+QrCode/logo | takes | url
+QrCode/value | takes | string
+RadioGroup | is a component
+RadioGroup/card | starts as | false
+RadioGroup/card | takes | false
+RadioGroup/card | takes | true
+RadioGroup/description | may be left out
+RadioGroup/description | takes | content
+RadioGroup/disabled | starts as | false
+RadioGroup/disabled | takes | false
+RadioGroup/disabled | takes | true
+RadioGroup/error | may be left out
+RadioGroup/error | takes | content
+RadioGroup/invalid | starts as | false
+RadioGroup/invalid | takes | false
+RadioGroup/invalid | takes | true
+RadioGroup/items | takes | list
+RadioGroup/items | takes | list of string
+RadioGroup/items/*/description | may be left out
+RadioGroup/items/*/description | takes | string
+RadioGroup/items/*/disabled | may be left out
+RadioGroup/items/*/disabled | takes | boolean
+RadioGroup/items/*/label | takes | string
+RadioGroup/items/*/value | takes | string
+RadioGroup/label | takes | content
+RadioGroup/name | may be left out
+RadioGroup/name | takes | string
+RadioGroup/orientation | starts as | "vertical"
+RadioGroup/orientation | takes | "horizontal"
+RadioGroup/orientation | takes | "vertical"
+RadioGroup/required | starts as | false
+RadioGroup/required | takes | false
+RadioGroup/required | takes | true
+RadioGroup/value | keeps | null
+RadioGroup/value | keeps | string
+RangeSlider | is a component
+RangeSlider/description | may be left out
+RangeSlider/description | takes | content
+RangeSlider/disabled | starts as | false
+RangeSlider/disabled | takes | false
+RangeSlider/disabled | takes | true
+RangeSlider/endLabel | may be left out
+RangeSlider/endLabel | takes | string
+RangeSlider/error | may be left out
+RangeSlider/error | takes | content
+RangeSlider/invalid | starts as | false
+RangeSlider/invalid | takes | false
+RangeSlider/invalid | takes | true
+RangeSlider/label | takes | content
+RangeSlider/max | may be left out
+RangeSlider/max | takes | number
+RangeSlider/min | may be left out
+RangeSlider/min | takes | number
+RangeSlider/name | may be left out
+RangeSlider/name | takes | string
+RangeSlider/startLabel | may be left out
+RangeSlider/startLabel | takes | string
+RangeSlider/step | may be left out
+RangeSlider/step | takes | number
+RangeSlider/value | keeps | readonly [number, number]
+Rating | is a component
+Rating/description | may be left out
+Rating/description | takes | content
+Rating/disabled | starts as | false
+Rating/disabled | takes | false
+Rating/disabled | takes | true
+Rating/error | may be left out
+Rating/error | takes | content
+Rating/invalid | starts as | false
+Rating/invalid | takes | false
+Rating/invalid | takes | true
+Rating/label | takes | content
+Rating/labelHidden | starts as | false
+Rating/labelHidden | takes | false
+Rating/labelHidden | takes | true
+Rating/max | may be left out
+Rating/max | takes | number
+Rating/name | may be left out
+Rating/name | takes | string
+Rating/readOnly | may be left out
+Rating/readOnly | takes | boolean
+Rating/required | starts as | false
+Rating/required | takes | false
+Rating/required | takes | true
+Rating/size | starts as | "md"
+Rating/size | takes | "lg"
+Rating/size | takes | "md"
+Rating/size | takes | "sm"
+Rating/value | keeps | null
+Rating/value | keeps | number
+RepeatField | is a component
+RepeatField/description | may be left out
+RepeatField/description | takes | content
+RepeatField/disabled | starts as | false
+RepeatField/disabled | takes | false
+RepeatField/disabled | takes | true
+RepeatField/error | may be left out
+RepeatField/error | takes | content
+RepeatField/invalid | starts as | false
+RepeatField/invalid | takes | false
+RepeatField/invalid | takes | true
+RepeatField/label | takes | content
+RepeatField/name | may be left out
+RepeatField/name | takes | string
+RepeatField/required | starts as | false
+RepeatField/required | takes | false
+RepeatField/required | takes | true
+RepeatField/size | starts as | "md"
+RepeatField/size | takes | "lg"
+RepeatField/size | takes | "md"
+RepeatField/size | takes | "sm"
+RepeatField/start | may be left out
+RepeatField/start | takes | string
+RepeatField/timeZone | may be left out
+RepeatField/timeZone | takes | string
+RepeatField/value | keeps | null
+RepeatField/value | keeps | string
+RequestInbox | is a component
+RequestInbox/empty | may be left out
+RequestInbox/empty | takes | content
+RequestInbox/items | takes | list
+RequestInbox/items/*/agent | may be left out
+RequestInbox/items/*/agent | takes | string
+RequestInbox/items/*/blocks | may be left out
+RequestInbox/items/*/blocks | takes | number
+RequestInbox/items/*/detail | may be left out
+RequestInbox/items/*/detail | takes | string
+RequestInbox/items/*/id | takes | string
+RequestInbox/items/*/kind | takes | "approval"
+RequestInbox/items/*/kind | takes | "form"
+RequestInbox/items/*/kind | takes | "question"
+RequestInbox/items/*/note | may be left out
+RequestInbox/items/*/note | takes | string
+RequestInbox/items/*/title | takes | string
+RequestInbox/value | keeps | null
+RequestInbox/value | keeps | string
+RunTimeline | is a component
+RunTimeline/end | may be left out
+RunTimeline/end | takes | number
+RunTimeline/expanded | keeps | string[]
+RunTimeline/items | takes | list
+RunTimeline/items/*/agent | may be left out
+RunTimeline/items/*/agent | takes | string
+RunTimeline/items/*/children | may be left out
+RunTimeline/items/*/children | takes | list
+RunTimeline/items/*/children/*/agent | may be left out
+RunTimeline/items/*/children/*/agent | takes | string
+RunTimeline/items/*/children/*/children | may be left out
+RunTimeline/items/*/children/*/children | takes | list
+RunTimeline/items/*/children/*/children/*/agent | may be left out
+RunTimeline/items/*/children/*/children/*/agent | takes | string
+RunTimeline/items/*/children/*/children/*/id | takes | string
+RunTimeline/items/*/children/*/children/*/kind | may be left out
+RunTimeline/items/*/children/*/children/*/kind | takes | "run"
+RunTimeline/items/*/children/*/children/*/kind | takes | "tool-call"
+RunTimeline/items/*/children/*/children/*/spans | takes | list
+RunTimeline/items/*/children/*/children/*/spans/*/end | may be left out
+RunTimeline/items/*/children/*/children/*/spans/*/end | takes | number
+RunTimeline/items/*/children/*/children/*/spans/*/start | takes | number
+RunTimeline/items/*/children/*/children/*/spans/*/status | takes | "canceled"
+RunTimeline/items/*/children/*/children/*/spans/*/status | takes | "done"
+RunTimeline/items/*/children/*/children/*/spans/*/status | takes | "failed"
+RunTimeline/items/*/children/*/children/*/spans/*/status | takes | "idle"
+RunTimeline/items/*/children/*/children/*/spans/*/status | takes | "paused"
+RunTimeline/items/*/children/*/children/*/spans/*/status | takes | "running"
+RunTimeline/items/*/children/*/children/*/spans/*/status | takes | "waiting"
+RunTimeline/items/*/children/*/children/*/start | takes | number
+RunTimeline/items/*/children/*/children/*/status | takes | "canceled"
+RunTimeline/items/*/children/*/children/*/status | takes | "done"
+RunTimeline/items/*/children/*/children/*/status | takes | "failed"
+RunTimeline/items/*/children/*/children/*/status | takes | "idle"
+RunTimeline/items/*/children/*/children/*/status | takes | "paused"
+RunTimeline/items/*/children/*/children/*/status | takes | "running"
+RunTimeline/items/*/children/*/children/*/status | takes | "waiting"
+RunTimeline/items/*/children/*/children/*/title | takes | string
+RunTimeline/items/*/children/*/id | takes | string
+RunTimeline/items/*/children/*/kind | may be left out
+RunTimeline/items/*/children/*/kind | takes | "run"
+RunTimeline/items/*/children/*/kind | takes | "tool-call"
+RunTimeline/items/*/children/*/spans | takes | list
+RunTimeline/items/*/children/*/spans/*/end | may be left out
+RunTimeline/items/*/children/*/spans/*/end | takes | number
+RunTimeline/items/*/children/*/spans/*/start | takes | number
+RunTimeline/items/*/children/*/spans/*/status | takes | "canceled"
+RunTimeline/items/*/children/*/spans/*/status | takes | "done"
+RunTimeline/items/*/children/*/spans/*/status | takes | "failed"
+RunTimeline/items/*/children/*/spans/*/status | takes | "idle"
+RunTimeline/items/*/children/*/spans/*/status | takes | "paused"
+RunTimeline/items/*/children/*/spans/*/status | takes | "running"
+RunTimeline/items/*/children/*/spans/*/status | takes | "waiting"
+RunTimeline/items/*/children/*/start | takes | number
+RunTimeline/items/*/children/*/status | takes | "canceled"
+RunTimeline/items/*/children/*/status | takes | "done"
+RunTimeline/items/*/children/*/status | takes | "failed"
+RunTimeline/items/*/children/*/status | takes | "idle"
+RunTimeline/items/*/children/*/status | takes | "paused"
+RunTimeline/items/*/children/*/status | takes | "running"
+RunTimeline/items/*/children/*/status | takes | "waiting"
+RunTimeline/items/*/children/*/title | takes | string
+RunTimeline/items/*/id | takes | string
+RunTimeline/items/*/kind | may be left out
+RunTimeline/items/*/kind | takes | "run"
+RunTimeline/items/*/kind | takes | "tool-call"
+RunTimeline/items/*/spans | takes | list
+RunTimeline/items/*/spans/*/end | may be left out
+RunTimeline/items/*/spans/*/end | takes | number
+RunTimeline/items/*/spans/*/start | takes | number
+RunTimeline/items/*/spans/*/status | takes | "canceled"
+RunTimeline/items/*/spans/*/status | takes | "done"
+RunTimeline/items/*/spans/*/status | takes | "failed"
+RunTimeline/items/*/spans/*/status | takes | "idle"
+RunTimeline/items/*/spans/*/status | takes | "paused"
+RunTimeline/items/*/spans/*/status | takes | "running"
+RunTimeline/items/*/spans/*/status | takes | "waiting"
+RunTimeline/items/*/start | takes | number
+RunTimeline/items/*/status | takes | "canceled"
+RunTimeline/items/*/status | takes | "done"
+RunTimeline/items/*/status | takes | "failed"
+RunTimeline/items/*/status | takes | "idle"
+RunTimeline/items/*/status | takes | "paused"
+RunTimeline/items/*/status | takes | "running"
+RunTimeline/items/*/status | takes | "waiting"
+RunTimeline/items/*/title | takes | string
+RunTimeline/start | may be left out
+RunTimeline/start | takes | number
+RunTimeline/time | keeps | number
+RunTimeline/value | keeps | null
+RunTimeline/value | keeps | string
+RunTree | is a component
+RunTree/expanded | keeps | string[]
+RunTree/items | takes | list
+RunTree/items/*/agent | may be left out
+RunTree/items/*/agent | takes | string
+RunTree/items/*/children | may be left out
+RunTree/items/*/children | takes | list
+RunTree/items/*/children/*/agent | may be left out
+RunTree/items/*/children/*/agent | takes | string
+RunTree/items/*/children/*/children | may be left out
+RunTree/items/*/children/*/children | takes | list
+RunTree/items/*/children/*/children/*/agent | may be left out
+RunTree/items/*/children/*/children/*/agent | takes | string
+RunTree/items/*/children/*/children/*/id | takes | string
+RunTree/items/*/children/*/children/*/status | takes | "canceled"
+RunTree/items/*/children/*/children/*/status | takes | "done"
+RunTree/items/*/children/*/children/*/status | takes | "failed"
+RunTree/items/*/children/*/children/*/status | takes | "idle"
+RunTree/items/*/children/*/children/*/status | takes | "paused"
+RunTree/items/*/children/*/children/*/status | takes | "running"
+RunTree/items/*/children/*/children/*/status | takes | "waiting"
+RunTree/items/*/children/*/children/*/title | takes | string
+RunTree/items/*/children/*/children/*/waiting | may be left out
+RunTree/items/*/children/*/children/*/waiting | takes | number
+RunTree/items/*/children/*/id | takes | string
+RunTree/items/*/children/*/status | takes | "canceled"
+RunTree/items/*/children/*/status | takes | "done"
+RunTree/items/*/children/*/status | takes | "failed"
+RunTree/items/*/children/*/status | takes | "idle"
+RunTree/items/*/children/*/status | takes | "paused"
+RunTree/items/*/children/*/status | takes | "running"
+RunTree/items/*/children/*/status | takes | "waiting"
+RunTree/items/*/children/*/title | takes | string
+RunTree/items/*/children/*/waiting | may be left out
+RunTree/items/*/children/*/waiting | takes | number
+RunTree/items/*/id | takes | string
+RunTree/items/*/status | takes | "canceled"
+RunTree/items/*/status | takes | "done"
+RunTree/items/*/status | takes | "failed"
+RunTree/items/*/status | takes | "idle"
+RunTree/items/*/status | takes | "paused"
+RunTree/items/*/status | takes | "running"
+RunTree/items/*/status | takes | "waiting"
+RunTree/items/*/title | takes | string
+RunTree/items/*/waiting | may be left out
+RunTree/items/*/waiting | takes | number
+RunTree/value | keeps | null
+RunTree/value | keeps | string
+Sankey | is a component
+Sankey/aria-label | takes | string
+Sankey/data | takes | list of row
+Sankey/data | up to | 200
+Sankey/dataLabel | may be left out
+Sankey/dataLabel | takes | string
+Sankey/fileName | may be left out
+Sankey/fileName | takes | string
+Sankey/savable | may be left out
+Sankey/savable | takes | boolean
+Sankey/source | takes | string
+Sankey/sourceLabel | may be left out
+Sankey/sourceLabel | takes | string
+Sankey/target | takes | string
+Sankey/targetLabel | may be left out
+Sankey/targetLabel | takes | string
+Sankey/value | takes | string
+Sankey/valueLabel | may be left out
+Sankey/valueLabel | takes | string
+SegmentedControl | is a component
+SegmentedControl/description | may be left out
+SegmentedControl/description | takes | content
+SegmentedControl/disabled | starts as | false
+SegmentedControl/disabled | takes | false
+SegmentedControl/disabled | takes | true
+SegmentedControl/error | may be left out
+SegmentedControl/error | takes | content
+SegmentedControl/invalid | starts as | false
+SegmentedControl/invalid | takes | false
+SegmentedControl/invalid | takes | true
+SegmentedControl/items | takes | list
+SegmentedControl/items | takes | list of string
+SegmentedControl/items/*/disabled | may be left out
+SegmentedControl/items/*/disabled | takes | boolean
+SegmentedControl/items/*/label | takes | string
+SegmentedControl/items/*/value | takes | string
+SegmentedControl/label | takes | content
+SegmentedControl/labelHidden | starts as | false
+SegmentedControl/labelHidden | takes | false
+SegmentedControl/labelHidden | takes | true
+SegmentedControl/name | may be left out
+SegmentedControl/name | takes | string
+SegmentedControl/required | starts as | false
+SegmentedControl/required | takes | false
+SegmentedControl/required | takes | true
+SegmentedControl/size | starts as | "md"
+SegmentedControl/size | takes | "lg"
+SegmentedControl/size | takes | "md"
+SegmentedControl/size | takes | "sm"
+SegmentedControl/value | keeps | null
+SegmentedControl/value | keeps | string
+Select | is a component
+Select/clearable | may be left out
+Select/clearable | takes | boolean
+Select/description | may be left out
+Select/description | takes | content
+Select/disabled | starts as | false
+Select/disabled | takes | false
+Select/disabled | takes | true
+Select/error | may be left out
+Select/error | takes | content
+Select/invalid | starts as | false
+Select/invalid | takes | false
+Select/invalid | takes | true
+Select/items | takes | list
+Select/items | takes | list of string
+Select/items/*/disabled | may be left out
+Select/items/*/disabled | takes | boolean
+Select/items/*/group | may be left out
+Select/items/*/group | takes | string
+Select/items/*/keywords | may be left out
+Select/items/*/keywords | takes | list of string
+Select/items/*/label | takes | string
+Select/items/*/value | takes | string
+Select/label | takes | content
+Select/multiple | may be left out
+Select/multiple | takes | boolean
+Select/name | may be left out
+Select/name | takes | string
+Select/placeholder | may be left out
+Select/placeholder | takes | string
+Select/required | starts as | false
+Select/required | takes | false
+Select/required | takes | true
+Select/searchable | may be left out
+Select/searchable | takes | boolean
+Select/size | starts as | "md"
+Select/size | takes | "lg"
+Select/size | takes | "md"
+Select/size | takes | "sm"
+Select/value | keeps | null
+Select/value | keeps | string
+Select/value | keeps | string[]
+Separator | is a component
+Separator/orientation | starts as | "horizontal"
+Separator/orientation | takes | "horizontal"
+Separator/orientation | takes | "vertical"
+Slider | is a component
+Slider/description | may be left out
+Slider/description | takes | content
+Slider/disabled | starts as | false
+Slider/disabled | takes | false
+Slider/disabled | takes | true
+Slider/error | may be left out
+Slider/error | takes | content
+Slider/invalid | starts as | false
+Slider/invalid | takes | false
+Slider/invalid | takes | true
+Slider/label | takes | content
+Slider/max | may be left out
+Slider/max | takes | number
+Slider/min | may be left out
+Slider/min | takes | number
+Slider/name | may be left out
+Slider/name | takes | string
+Slider/step | may be left out
+Slider/step | takes | number
+Slider/value | keeps | number
+Sparkline | is a component
+Sparkline/area | starts as | false
+Sparkline/area | takes | false
+Sparkline/area | takes | true
+Sparkline/label | takes | string
+Sparkline/tone | starts as | "accent"
+Sparkline/tone | takes | "accent"
+Sparkline/tone | takes | "negative"
+Sparkline/tone | takes | "neutral"
+Sparkline/tone | takes | "positive"
+Sparkline/values | takes | list of number
+Stack | is a component
+Stack/align | starts as | "stretch"
+Stack/align | takes | "baseline"
+Stack/align | takes | "center"
+Stack/align | takes | "end"
+Stack/align | takes | "start"
+Stack/align | takes | "stretch"
+Stack/children | takes | components
+Stack/direction | starts as | "column"
+Stack/direction | takes | "column"
+Stack/direction | takes | "row"
+Stack/gap | starts as | "3"
+Stack/gap | takes | "0"
+Stack/gap | takes | "1"
+Stack/gap | takes | "10"
+Stack/gap | takes | "12"
+Stack/gap | takes | "16"
+Stack/gap | takes | "2"
+Stack/gap | takes | "20"
+Stack/gap | takes | "3"
+Stack/gap | takes | "4"
+Stack/gap | takes | "5"
+Stack/gap | takes | "6"
+Stack/gap | takes | "8"
+Stack/justify | starts as | "start"
+Stack/justify | takes | "between"
+Stack/justify | takes | "center"
+Stack/justify | takes | "end"
+Stack/justify | takes | "start"
+Stack/wrap | starts as | false
+Stack/wrap | takes | false
+Stack/wrap | takes | true
+Stat | is a component
+Stat/change | may be left out
+Stat/change | takes | content
+Stat/href | may be left out
+Stat/href | takes | url
+Stat/label | takes | content
+Stat/tone | starts as | "neutral"
+Stat/tone | takes | "negative"
+Stat/tone | takes | "neutral"
+Stat/tone | takes | "positive"
+Stat/trend | may be left out
+Stat/trend | takes | "down"
+Stat/trend | takes | "up"
+Stat/value | takes | content
+Stepper | is a component
+Stepper/current | takes | number
+Stepper/orientation | starts as | "horizontal"
+Stepper/orientation | takes | "horizontal"
+Stepper/orientation | takes | "vertical"
+Stepper/steps | takes | list
+Stepper/steps/*/description | may be left out
+Stepper/steps/*/description | takes | string
+Stepper/steps/*/invalid | may be left out
+Stepper/steps/*/invalid | takes | boolean
+Stepper/steps/*/label | takes | string
+Switch | is a component
+Switch/checked | keeps | boolean
+Switch/children | takes | content
+Switch/disabled | starts as | false
+Switch/disabled | takes | false
+Switch/disabled | takes | true
+Switch/invalid | starts as | false
+Switch/invalid | takes | false
+Switch/invalid | takes | true
+Switch/name | may be left out
+Switch/name | takes | string
+Switch/required | starts as | false
+Switch/required | takes | false
+Switch/required | takes | true
+Table | is a component
+Table/caption | takes | content
+Table/columns | takes | list
+Table/columns | up to | 50
+Table/columns/*/align | may be left out
+Table/columns/*/align | takes | "end"
+Table/columns/*/align | takes | "start"
+Table/columns/*/header | takes | string
+Table/columns/*/key | takes | string
+Table/density | starts as | "comfortable"
+Table/density | takes | "comfortable"
+Table/density | takes | "compact"
+Table/rows | takes | list of row
+Table/rows | up to | 1000
+Table/stickyHeader | starts as | false
+Table/stickyHeader | takes | false
+Table/stickyHeader | takes | true
+Tabs | is a component
+Tabs/activation | starts as | "automatic"
+Tabs/activation | takes | "automatic"
+Tabs/activation | takes | "manual"
+Tabs/items | takes | list
+Tabs/items/*/content | takes | components
+Tabs/items/*/disabled | may be left out
+Tabs/items/*/disabled | takes | boolean
+Tabs/items/*/label | takes | content
+Tabs/items/*/value | takes | string
+Tabs/label | takes | string
+Tabs/orientation | starts as | "horizontal"
+Tabs/orientation | takes | "horizontal"
+Tabs/orientation | takes | "vertical"
+Tabs/value | keeps | null
+Tabs/value | keeps | string
+TagsInput | is a component
+TagsInput/description | may be left out
+TagsInput/description | takes | content
+TagsInput/disabled | starts as | false
+TagsInput/disabled | takes | false
+TagsInput/disabled | takes | true
+TagsInput/error | may be left out
+TagsInput/error | takes | content
+TagsInput/invalid | starts as | false
+TagsInput/invalid | takes | false
+TagsInput/invalid | takes | true
+TagsInput/label | takes | content
+TagsInput/max | may be left out
+TagsInput/max | takes | number
+TagsInput/name | may be left out
+TagsInput/name | takes | string
+TagsInput/placeholder | may be left out
+TagsInput/placeholder | takes | string
+TagsInput/required | starts as | false
+TagsInput/required | takes | false
+TagsInput/required | takes | true
+TagsInput/size | starts as | "md"
+TagsInput/size | takes | "lg"
+TagsInput/size | takes | "md"
+TagsInput/size | takes | "sm"
+TagsInput/value | keeps | string[]
+TerminalOutput | is a component
+TerminalOutput/command | may be left out
+TerminalOutput/command | takes | string
+TerminalOutput/expanded | keeps | boolean
+TerminalOutput/foldAfter | may be left out
+TerminalOutput/foldAfter | takes | number
+TerminalOutput/follow | starts as | false
+TerminalOutput/follow | takes | false
+TerminalOutput/follow | takes | true
+TerminalOutput/lineNumbers | starts as | false
+TerminalOutput/lineNumbers | takes | false
+TerminalOutput/lineNumbers | takes | true
+TerminalOutput/markedLines | may be left out
+TerminalOutput/markedLines | takes | list of number
+TerminalOutput/output | takes | string
+TerminalOutput/startLine | may be left out
+TerminalOutput/startLine | takes | number
+TerminalOutput/status | starts as | "done"
+TerminalOutput/status | takes | "done"
+TerminalOutput/status | takes | "failed"
+TerminalOutput/status | takes | "running"
+TerminalOutput/statusLabel | may be left out
+TerminalOutput/statusLabel | takes | string
+TerminalOutput/wrap | starts as | false
+TerminalOutput/wrap | takes | false
+TerminalOutput/wrap | takes | true
+Text | is a component
+Text/children | takes | content
+Text/size | starts as | "md"
+Text/size | takes | "lg"
+Text/size | takes | "md"
+Text/size | takes | "sm"
+Text/size | takes | "xs"
+Text/tone | starts as | "default"
+Text/tone | takes | "accent"
+Text/tone | takes | "danger"
+Text/tone | takes | "default"
+Text/tone | takes | "muted"
+Text/tone | takes | "success"
+Text/tone | takes | "warning"
+Text/truncate | starts as | false
+Text/truncate | takes | false
+Text/truncate | takes | true
+Text/weight | starts as | "regular"
+Text/weight | takes | "medium"
+Text/weight | takes | "regular"
+Text/weight | takes | "semibold"
+TextArea | is a component
+TextArea/characterLimit | may be left out
+TextArea/characterLimit | takes | number
+TextArea/description | may be left out
+TextArea/description | takes | content
+TextArea/disabled | starts as | false
+TextArea/disabled | takes | false
+TextArea/disabled | takes | true
+TextArea/error | may be left out
+TextArea/error | takes | content
+TextArea/grow | starts as | false
+TextArea/grow | takes | false
+TextArea/grow | takes | true
+TextArea/invalid | starts as | false
+TextArea/invalid | takes | false
+TextArea/invalid | takes | true
+TextArea/label | takes | content
+TextArea/name | may be left out
+TextArea/name | takes | string
+TextArea/placeholder | may be left out
+TextArea/placeholder | takes | string
+TextArea/required | starts as | false
+TextArea/required | takes | false
+TextArea/required | takes | true
+TextArea/size | starts as | "md"
+TextArea/size | takes | "lg"
+TextArea/size | takes | "md"
+TextArea/size | takes | "sm"
+TextArea/value | keeps | string
+TextField | is a component
+TextField/description | may be left out
+TextField/description | takes | content
+TextField/disabled | starts as | false
+TextField/disabled | takes | false
+TextField/disabled | takes | true
+TextField/error | may be left out
+TextField/error | takes | content
+TextField/groups | may be left out
+TextField/groups | takes | number
+TextField/invalid | starts as | false
+TextField/invalid | takes | false
+TextField/invalid | takes | true
+TextField/label | takes | content
+TextField/name | may be left out
+TextField/name | takes | string
+TextField/placeholder | may be left out
+TextField/placeholder | takes | string
+TextField/required | starts as | false
+TextField/required | takes | false
+TextField/required | takes | true
+TextField/size | starts as | "md"
+TextField/size | takes | "lg"
+TextField/size | takes | "md"
+TextField/size | takes | "sm"
+TextField/value | keeps | string
+Time | is a component
+Time/format | may be left out
+Time/format | starts as | "date"
+Time/format | takes | "date"
+Time/format | takes | "date-long"
+Time/format | takes | "date-time"
+Time/format | takes | "day"
+Time/format | takes | "relative"
+Time/format | takes | "time"
+Time/timeZone | may be left out
+Time/timeZone | takes | string
+Time/value | takes | string
+TimeField | is a component
+TimeField/description | may be left out
+TimeField/description | takes | content
+TimeField/disabled | starts as | false
+TimeField/disabled | takes | false
+TimeField/disabled | takes | true
+TimeField/error | may be left out
+TimeField/error | takes | content
+TimeField/granularity | may be left out
+TimeField/granularity | takes | "hour"
+TimeField/granularity | takes | "minute"
+TimeField/granularity | takes | "second"
+TimeField/invalid | starts as | false
+TimeField/invalid | takes | false
+TimeField/invalid | takes | true
+TimeField/label | takes | content
+TimeField/max | may be left out
+TimeField/max | takes | string
+TimeField/min | may be left out
+TimeField/min | takes | string
+TimeField/name | may be left out
+TimeField/name | takes | string
+TimeField/required | starts as | false
+TimeField/required | takes | false
+TimeField/required | takes | true
+TimeField/size | starts as | "md"
+TimeField/size | takes | "lg"
+TimeField/size | takes | "md"
+TimeField/size | takes | "sm"
+TimeField/value | keeps | null
+TimeField/value | keeps | string
+Timeline | is a component
+Timeline/events | takes | list
+Timeline/events/*/detail | may be left out
+Timeline/events/*/detail | takes | string
+Timeline/events/*/id | takes | string
+Timeline/events/*/time | takes | string
+Timeline/events/*/title | takes | string
+Timeline/events/*/tone | may be left out
+Timeline/events/*/tone | takes | "danger"
+Timeline/events/*/tone | takes | "neutral"
+Timeline/events/*/tone | takes | "success"
+Timeline/groupBy | starts as | "day"
+Timeline/groupBy | takes | "day"
+Timeline/groupBy | takes | "month"
+Timeline/groupBy | takes | "none"
+Timeline/timeZone | may be left out
+Timeline/timeZone | takes | string
+Toggle | is a component
+Toggle/children | takes | content
+Toggle/disabled | starts as | false
+Toggle/disabled | takes | false
+Toggle/disabled | takes | true
+Toggle/pressed | keeps | "mixed"
+Toggle/pressed | keeps | boolean
+Toggle/size | starts as | "md"
+Toggle/size | takes | "lg"
+Toggle/size | takes | "md"
+Toggle/size | takes | "sm"
+Toggle/value | may be left out
+Toggle/value | takes | string
+Toggle/variant | starts as | "ghost"
+Toggle/variant | takes | "ghost"
+Toggle/variant | takes | "outline"
+ToggleGroup | is a component
+ToggleGroup/aria-label | takes | string
+ToggleGroup/children | takes | components
+ToggleGroup/multiple | may be left out
+ToggleGroup/multiple | takes | boolean
+ToggleGroup/orientation | starts as | "horizontal"
+ToggleGroup/orientation | takes | "horizontal"
+ToggleGroup/orientation | takes | "vertical"
+ToggleGroup/value | keeps | string[]
+Treemap | is a component
+Treemap/aria-label | takes | string
+Treemap/data | takes | list of row
+Treemap/data | up to | 200
+Treemap/dataLabel | may be left out
+Treemap/dataLabel | takes | string
+Treemap/fileName | may be left out
+Treemap/fileName | takes | string
+Treemap/group | may be left out
+Treemap/group | takes | string
+Treemap/groupLabel | may be left out
+Treemap/groupLabel | takes | string
+Treemap/savable | may be left out
+Treemap/savable | takes | boolean
+Treemap/value | takes | string
+Treemap/valueLabel | may be left out
+Treemap/valueLabel | takes | string
+Treemap/x | takes | string
+Treemap/xLabel | may be left out
+Treemap/xLabel | takes | string
+TypingIndicator | is a component
+TypingIndicator/names | takes | list of string
+UsageBudget | is a component
+UsageBudget/label | takes | string
+UsageBudget/limit | takes | number
+UsageBudget/used | takes | number
+UsageBudget/warnAt | may be left out
+UsageBudget/warnAt | takes | number
+and() | is a function
+and()/values | takes | value
+email() | is a function
+email()/value | takes | value
+formatCurrency() | is a function
+formatCurrency()/currency | takes | value
+formatCurrency()/decimals | may be left out
+formatCurrency()/decimals | takes | value
+formatCurrency()/grouping | may be left out
+formatCurrency()/grouping | takes | value
+formatCurrency()/value | takes | value
+formatDate() | is a function
+formatDate()/format | takes | value
+formatDate()/value | takes | value
+formatNumber() | is a function
+formatNumber()/decimals | may be left out
+formatNumber()/decimals | takes | value
+formatNumber()/grouping | may be left out
+formatNumber()/grouping | takes | value
+formatNumber()/value | takes | value
+formatString() | is a function
+formatString()/value | takes | value
+icon | takes | add
+icon | takes | arrow-left
+icon | takes | arrow-right
+icon | takes | attach
+icon | takes | check
+icon | takes | chevron-down
+icon | takes | close
+icon | takes | copy
+icon | takes | delete
+icon | takes | download
+icon | takes | edit
+icon | takes | external-link
+icon | takes | filter
+icon | takes | help
+icon | takes | info
+icon | takes | more-horizontal
+icon | takes | pause
+icon | takes | play
+icon | takes | redo
+icon | takes | refresh
+icon | takes | remove
+icon | takes | save
+icon | takes | search
+icon | takes | send
+icon | takes | settings
+icon | takes | share
+icon | takes | stop
+icon | takes | undo
+icon | takes | upload
+length() | is a function
+length()/max | may be left out
+length()/max | takes | value
+length()/min | may be left out
+length()/min | takes | value
+length()/value | takes | value
+not() | is a function
+not()/value | takes | value
+numeric() | is a function
+numeric()/max | may be left out
+numeric()/max | takes | value
+numeric()/min | may be left out
+numeric()/min | takes | value
+numeric()/value | takes | value
+openUrl() | is a function
+openUrl()/url | takes | value
+or() | is a function
+or()/values | takes | value
+pluralize() | is a function
+pluralize()/few | may be left out
+pluralize()/few | takes | value
+pluralize()/many | may be left out
+pluralize()/many | takes | value
+pluralize()/one | may be left out
+pluralize()/one | takes | value
+pluralize()/other | takes | value
+pluralize()/two | may be left out
+pluralize()/two | takes | value
+pluralize()/value | takes | value
+pluralize()/zero | may be left out
+pluralize()/zero | takes | value
+regex() | is a function
+regex()/pattern | takes | value
+regex()/value | takes | value
+required() | is a function
+required()/value | takes | value

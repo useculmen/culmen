@@ -22,6 +22,7 @@ export default defineSpec({
     'A press sends an `action` message to `onMessage`. `action="buy"` is short for an event named buy, which can carry a `context` in its long form.',
     "A link to the `mention:` scheme shows as a mention, and `mention` draws it, as in Markdown. `citation` draws a link to the `cite:` scheme, and `math` and `diagram` take the libraries that draw formulas and diagrams.",
     "Images, video and audio load only as far as `media` allows, as in A2uiSurface.",
+    "To let a person keep a response as a view that shows new data each time, turn it into components with `viewComponents` and save it with `createView`, both from `@culmen/core/engines/views`. Give the agent `viewGuide` in place of `generativeMarkdownGuide`, and `checkView` lists what would not stay true, such as rows that are written out.",
     "The components load when a response first uses them. Import the stylesheet of each component that the catalog lists.",
   ],
   parts: { root: { element: "div" } },

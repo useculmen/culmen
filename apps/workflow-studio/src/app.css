@@ -77,6 +77,15 @@ body {
   max-block-size: 60dvh;
 }
 
+.view .culmen-chart {
+  min-block-size: 0;
+}
+
+.view .culmen-chart__plot {
+  flex: none;
+  block-size: 14rem;
+}
+
 @media (max-width: 56rem) {
   .canvas-and-settings {
     align-content: start;

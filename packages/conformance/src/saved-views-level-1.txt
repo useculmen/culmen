@@ -1,0 +1,214 @@
+# booking
+- heading "Book a table" [level=3]
+- text: Name
+- textbox "Name": Ada
+- checkbox "Send me updates" [checked]
+- text: Send me updates
+- button "Book"
+sends book {"name":"Ada"}
+
+# preferences
+- tablist "Preferences":
+  - tab "Table" [selected]
+  - tab "Extras"
+- tabpanel "Table":
+  - radiogroup "Seating":
+    - text: Seating
+    - radio "Window" [checked]
+    - text: Window
+    - radio "Bar"
+    - text: Bar
+  - text: Guests
+  - slider "Guests": "4"
+  - status: "4"
+  - text: Date
+  - textbox "Date": 12/24/2026
+  - button "Choose date, Thursday, December 24, 2026"
+
+# times
+- heading "Open times" [level=4]
+- text: 18:00Window table 19:30Bar seating
+
+# delivery
+- text: Country
+- combobox "Country": India
+- text: Boxes
+- group:
+  - button "Decrease"
+  - textbox "Boxes": "2"
+  - button "Increase"
+- switch "Wrap as a gift" [checked]
+- text: Wrap as a gift
+
+# menu
+- tablist "Menu":
+  - tab "Lunch" [selected]
+  - tab "Dinner"
+- tabpanel "Lunch": Soup
+- button "Details"
+
+# sign-up
+- text: Name
+- textbox "Name": Ada
+- checkbox "Terms" [checked]
+- text: Terms
+- group "Days":
+  - text: Days
+  - checkbox "Monday"
+  - text: Monday
+  - checkbox "Tuesday"
+  - text: Tuesday
+- button "Sign up Ada"
+- button "Help"
+sends sign_up {"person":{"name":"Ada"}}
+
+# order
+- heading "Order 7" [level=2]:
+  - text: Order
+  - emphasis: "7"
+- text: Ready
+- strong: today
+- text: ","
+- code: A7
+- text: "& more"
+- list:
+  - listitem: Soup, €4.50
+- text: Count
+- textbox "Count": "1"
+- checkbox "Bread" [checked]
+- text: Bread
+- list:
+  - listitem: Stew, €9.00
+- text: Count
+- textbox "Count": "2"
+- list:
+  - listitem: Soup
+  - listitem: Stew
+- button "Close": "{x}"
+sends close {}
+
+# room
+- img "Logo"
+- separator
+- img "The dining room"
+- link "video.example.com":
+  - /url: https://video.example.com/tour.mp4
+- text: Note
+- textbox "Note":
+  - /placeholder: Any wish
+- text: Size
+- slider "Size": "12"
+- status: "12"
+- text: Arrival
+- textbox "Arrival": 2026-10-14T09:30
+
+# trip
+- tablist "Trip":
+  - tab "Out" [selected]
+  - tab "Rules"
+- tabpanel "Out":
+  - text: Seat
+  - textbox "Seat": 12A
+  - text: Pune
+  - paragraph: One night
+  - button "Leave out"
+  - text: Goa
+  - button "Leave out"
+sends leave_out {"city":"Pune"}
+sends leave_out {"city":"Goa"}
+
+# 1 "button" */}
+- text: "</span>{alert(1)} \"&amp;\""
+- code: "${1}"
+- text: "\\ Say \"hi\" & \\n {x}"
+- textbox "Say \"hi\" & \\n {x}": "`"
+- text: "`*/` \\n 0"
+- textbox "`*/` \\n 0": ‮
+- text: "`` \\n 1"
+- textbox "`` \\n 1": "4"
+- button "{'Go'}"
+- button "{'Go'}"
+sends data-change {"a b":{"props":[{"name":"*/","it's":" ‮"},{"name":"","it's":4}]}}
+sends data_change {"__proto__x":"`${1}`"}
+
+# parcel
+- text: In Pune On time
+
+# waiting
+
+
+# consent
+- checkbox "Accept"
+- text: Accept
+- switch "Gift"
+- text: Gift
+- button "Go" [disabled]
+- button "Go"
+- button "Go"
+- button "Go" [disabled]
+sends 保存 {}
+sends 削除 {}
+
+# gaps
+- textbox
+- radiogroup "Where":
+  - text: Where
+  - radio "In"
+  - text: In
+- group "Where":
+  - text: Where
+  - checkbox "In"
+  - text: In
+- group "Picks":
+  - text: Picks
+  - checkbox "Window"
+  - text: Window
+- text: Level
+- slider "Level": "1"
+- status: "0"
+- switch "Gift"
+- text: Gift
+- group "Price":
+  - text: Price
+  - slider "Minimum": "0"
+  - slider "Maximum": "100"
+  - status: 0–100
+- text: Pune Goa Late
+- textbox "Late"
+
+# shared
+- text: Text
+- textbox "Text": "4"
+- text: Size
+- slider "Size": "0"
+- status: "0"
+- switch "Gift"
+- text: Gift
+- group "Price":
+  - text: Price
+  - slider "Minimum": "1"
+  - slider "Maximum": "2"
+  - status: 1–2
+- text: Low
+- slider "Low": "0"
+- status: "0"
+
+# gallery
+- img "A room"
+- img "A room"
+- text: 5
+
+# address
+- text: Street
+- textbox "Street"
+- text: City
+- textbox "City"
+- text: Seat
+- combobox "Seat"
+- button "Show options"
+- text: Table
+- combobox "Table"
+- button "Order" [disabled]
+
+# dialogs
+- button "Open"

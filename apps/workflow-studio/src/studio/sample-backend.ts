@@ -145,8 +145,8 @@ export const createSampleBackend = ({ sendTickets = sendSampleTickets } = {}): B
     },
     start: async (run, workflow) => start(run, workflow),
     cancel: async (runId) => active.get(runId)?.abort(),
-    ask: async function* (question, runs, signal) {
-      for (const part of answerTo(question, runs).match(/[\s\S]{1,8}/g) ?? []) {
+    ask: async function* (question, { runs, signal, changing }) {
+      for (const part of answerTo(question, runs, changing).match(/[\s\S]{1,8}/g) ?? []) {
         await wait(20, signal);
         yield part;
       }
