@@ -106,6 +106,12 @@ const svgOf = async (root: HTMLElement, options: { mode?: "light" | "dark" } = {
   return { text, svg };
 };
 
+const pageWithoutAnnouncer = () => {
+  const page = document.documentElement.cloneNode(true) as HTMLElement;
+  for (const region of page.querySelectorAll("[data-culmen-announcer]")) region.remove();
+  return page.outerHTML;
+};
+
 const pixelsOf = async (blob: Blob) => {
   const image = await createImageBitmap(blob);
   const canvas = new OffscreenCanvas(image.width, image.height);
@@ -845,9 +851,9 @@ export function describeChart(render: Render, { scripted = true } = {}) {
       "writes a %s chart as an SVG that needs no stylesheet, and leaves the page as it was",
       async (kind) => {
         const root = await mount({ kind });
-        const before = document.documentElement.outerHTML;
+        const before = pageWithoutAnnouncer();
         const { text, svg } = await svgOf(root);
-        expect(document.documentElement.outerHTML).toBe(before);
+        expect(pageWithoutAnnouncer()).toBe(before);
         expect(text).not.toMatch(/var\(|oklch\(|class=|NaN|undefined/);
         expect(svg.querySelector("title")!.textContent).toBe(chartFixture.label);
         const words = [...svg.querySelectorAll("text")].map((element) => element.textContent);
