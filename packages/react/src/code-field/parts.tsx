@@ -4,6 +4,7 @@ import { codeFieldMessages } from "@culmen/core";
 import type {
   CodeLine,
   CodePart,
+  CodeCompletion,
   CodeProblem,
   CodeSession,
   CodeSuggestions,
@@ -44,6 +45,9 @@ export function DrawnCode({ lines }: { lines: readonly CodeLine[] }) {
   );
 }
 
+export const optionId = (id: string, items: readonly CodeCompletion[], index: number) =>
+  `${id}-option-${index}-${encodeURIComponent(items[index]!.label)}`;
+
 export function Suggestions({
   id,
   session,
@@ -67,9 +71,9 @@ export function Suggestions({
     >
       {items.map((item, index) => (
         <li
-          key={index}
+          key={optionId(id, items, index)}
           className="culmen-combobox__item culmen-code-field__option"
-          id={`${id}-option-${index}`}
+          id={optionId(id, items, index)}
           role="option"
           aria-selected={index === active}
           data-highlighted={index === active ? "" : undefined}
@@ -105,9 +109,9 @@ export function Problems({
             onClick={() => session.goTo(problem)}
           >
             <span className="culmen-code-field__place">
-              {t(problem.level === "warning" ? "codeField.warning" : "codeField.error", {
+              {`${t(problem.level === "warning" ? "codeField.warning" : "codeField.error", {
                 line: problem.line,
-              })}
+              })} `}
             </span>
             {problem.message}
           </button>

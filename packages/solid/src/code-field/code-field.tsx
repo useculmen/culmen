@@ -99,14 +99,14 @@ function Suggestions(props: {
       role="listbox"
       aria-label={props.label}
     >
-      <For each={props.items} keyed={false}>
+      <For each={props.items} keyed={(item) => item.label}>
         {(item, index) => (
           <li
             class="culmen-combobox__item culmen-code-field__option"
-            id={props.optionId(index)}
+            id={props.optionId(index())}
             role="option"
-            aria-selected={index === props.active ? "true" : "false"}
-            data-highlighted={index === props.active ? "" : undefined}
+            aria-selected={index() === props.active ? "true" : "false"}
+            data-highlighted={index() === props.active ? "" : undefined}
             onPointerDown={(event) => event.preventDefault()}
             onClick={() => props.session.choose(item())}
           >
@@ -189,7 +189,8 @@ export function CodeField(props: CodeFieldProps) {
   const suggestions = createStoreSignal(session.subscribe, session.read);
   const items = createMemo(() => suggestions()?.items ?? []);
   const isOpen = createMemo(() => items().length > 0);
-  const optionId = (index: number) => `${id}-option-${index}`;
+  const optionId = (index: number) =>
+    `${id}-option-${index}-${encodeURIComponent(items()[index]?.label ?? "")}`;
   const given = () => ({ value: merged.value, defaultValue: merged.defaultValue });
   const follow = ({ value }: ReturnType<typeof given>) => {
     if (value !== undefined && area.value !== normalize(value)) {
@@ -336,10 +337,10 @@ export function CodeField(props: CodeFieldProps) {
                       onClick={() => session.goTo(problem())}
                     >
                       <span class="culmen-code-field__place">
-                        {t(
+                        {`${t(
                           problem().level === "warning" ? "codeField.warning" : "codeField.error",
                           { line: problem().line },
-                        )}
+                        )} `}
                       </span>
                       {problem().message}
                     </button>

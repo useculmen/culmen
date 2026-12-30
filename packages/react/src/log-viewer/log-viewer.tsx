@@ -107,12 +107,12 @@ const Line = memo(function Line({
       )}
       {level && (
         <>
-          <span className="culmen-log-viewer__level">{levelText}</span>{" "}
+          <span className="culmen-log-viewer__level">{levelText} </span>
         </>
       )}
       {source && (
         <>
-          <span className="culmen-log-viewer__source">{source}</span>{" "}
+          <span className="culmen-log-viewer__source">{source} </span>
         </>
       )}
       <span className="culmen-log-viewer__text">
@@ -150,11 +150,15 @@ const Jump = ({
 }) => {
   const { t, locale } = useMessages(logViewerMessages);
   const arrived = countNewLines(lines, shown, leftAt);
+  const [atFocus, setAtFocus] = useState<number>();
+  const named = atFocus ?? arrived;
   return (
     <IconButton
       className="culmen-log-viewer__jump"
       icon={arrowDownIcon}
-      aria-label={arrived > 0 ? t("logViewer.newLines", { count: arrived }) : t("logViewer.jump")}
+      aria-label={named > 0 ? t("logViewer.newLines", { count: named }) : t("logViewer.jump")}
+      onFocus={() => setAtFocus(arrived)}
+      onBlur={() => setAtFocus(undefined)}
       variant="outline"
       size="sm"
       data-count={arrived > 0 ? arrived.toLocaleString(locale) : undefined}
@@ -314,7 +318,9 @@ export function LogViewer({
             start={<Icon icon={searchIcon} size="sm" decorative />}
             end={
               isSearching && (
-                <span className="culmen-log-viewer__found">{foundText(currentId)}</span>
+                <span className="culmen-log-viewer__found" aria-hidden="true">
+                  {foundText(currentId)}
+                </span>
               )
             }
             value={query}

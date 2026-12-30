@@ -278,7 +278,7 @@
   }
 
   .culmen-code-field__place {
-    margin-inline-end: var(--culmen-space-2);
+    margin-inline-end: var(--culmen-space-1);
     color: var(--culmen-color-danger-text);
     font-weight: var(--culmen-font-weight-medium);
 

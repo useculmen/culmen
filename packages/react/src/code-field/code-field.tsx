@@ -25,7 +25,7 @@ import { useMessages } from "../locale/locale.tsx";
 import { speakQuietly } from "../speak.ts";
 import { useTextChange } from "../text-change.ts";
 import { useKept } from "../use-kept.ts";
-import { DrawnCode, Problems, Suggestions } from "./parts.tsx";
+import { DrawnCode, Problems, Suggestions, optionId } from "./parts.tsx";
 import type { CodeFieldProps } from "./types.ts";
 
 const announceDelay = 1000;
@@ -177,7 +177,7 @@ export function CodeField({
                 aria-autocomplete={completions || complete ? "list" : undefined}
                 aria-controls={suggestions ? `${id}-options` : undefined}
                 aria-activedescendant={
-                  suggestions ? `${id}-option-${suggestions.active}` : undefined
+                  suggestions ? optionId(id, suggestions.items, suggestions.active) : undefined
                 }
                 onInput={(event) => {
                   change.onInput(event);

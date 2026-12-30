@@ -324,6 +324,18 @@ export function describeCodeField(render: Render<CodeFieldContract>, { scripted 
       expect(area.value).toBe("select c");
     });
 
+    test("point at another option when typing changes the highlighted one", async () => {
+      const { area, options, active } = mount({ completions: columns });
+      await userEvent.type(area, "c");
+      await expect.poll(active).toBe("customer_id");
+      const first = document.getElementById(area.getAttribute("aria-activedescendant")!)!;
+      await userEvent.type(area, "o");
+      await expect.poll(options).toEqual(["COUNT"]);
+      const next = document.getElementById(area.getAttribute("aria-activedescendant")!)!;
+      expect(next).not.toBe(first);
+      expect(next.id).not.toBe(first.id);
+    });
+
     test("put the cursor between the parentheses of a function", async () => {
       const { area, options } = mount({ completions: columns });
       await userEvent.type(area, "cou");
@@ -457,9 +469,12 @@ export function describeCodeField(render: Render<CodeFieldContract>, { scripted 
       const list = form.querySelector(".culmen-code-field__problems")!;
       expect(area.getAttribute("aria-describedby")).toContain(list.id);
       expect([...list.children].map((item) => item.textContent)).toEqual([
-        "Error on line 2There is no table named usres",
-        "Warning on line 1Name the columns",
+        "Error on line 2 There is no table named usres",
+        "Warning on line 1 Name the columns",
       ]);
+      expect(list.querySelector("button")).toHaveAccessibleName(
+        "Error on line 2 There is no table named usres",
+      );
       const { violations } = await axe.run(form);
       expect(violations.map(({ id }) => id)).toEqual([]);
     });

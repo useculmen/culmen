@@ -496,6 +496,7 @@ export function createPdfView(
       viewport: page.getViewport({ scale: scaleOf(sheet) }),
     } as never);
     await layer.render();
+    for (const lineBreak of element.querySelectorAll("br")) lineBreak.removeAttribute("role");
     if (isStopped || sheet.canvas !== canvas) return;
     sheet.text = { layer, element, marks: marksLayer };
     drawLinks(sheet, annotations);
