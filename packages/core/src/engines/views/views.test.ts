@@ -145,7 +145,8 @@ test("keeps what the person sets, and never writes over data of the app", () => 
 test("shares only the newest version, without what was asked, entered or tried before", () => {
   const next = changeView(setViewValue(view, "/step", "all"), { ...draft, prompt: "Private" });
   const shared = shareView(next, "copy");
-  expect(shared).toMatchObject({ id: "copy", title: "Runs", values: {} });
+  expect(shared).toMatchObject({ id: "copy", title: "Runs" });
+  expect(shared.values).toEqual({});
   expect(shared.versions).toEqual([{ ...newestVersion(next), version: 1, prompt: "" }]);
 });
 
@@ -207,6 +208,20 @@ test("brings every version of a view up to the newest level", () => {
     expect(Object.values(components).find(({ component }) => component === "Chart")).toMatchObject({
       series: [{ key: "done", name: "Done" }],
     });
+});
+
+test("changes only parts of Culmen's own catalogue, and marks a part under a wrong name", () => {
+  const steps = [{ level: 2, component: "Text", becomes: "Prose" }] as const;
+  const components = {
+    root: text("root"),
+    other: text("other", { "@catalogId": "app" }),
+    wrong: text("right"),
+  };
+  const opened = openView(save(createView({ ...draft, components, title: "Days" })), { steps });
+  if ("problem" in opened) throw new Error(opened.problem);
+  expect(
+    Object.values(newestVersion(opened.view).components).map(({ component }) => component),
+  ).toEqual(["Prose", "Text", ""]);
 });
 
 test("tells the agent what would not stay true in a kept view", () => {
