@@ -44,6 +44,8 @@ export const dataGridMessages = {
   "dataGrid.referredClosed": "{label} is in a closed group.",
   "dataGrid.referredFiltered": "{label} is hidden by the filters.",
   "dataGrid.referredUnloaded": "{label} could not be found in these rows.",
+  "dataGrid.rowGone":
+    "The row you were on is no longer here. Go to a cell before you change something.",
   "dataGrid.ruleGroup": "({rules})",
   "dataGrid.selected": "Selected {first}, row {top}, to {last}, row {bottom}",
   "dataGrid.sortRemoved": "Sort removed",

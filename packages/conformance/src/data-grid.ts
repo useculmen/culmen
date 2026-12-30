@@ -2192,6 +2192,20 @@ export function describeSharedGrid(render: RenderShared) {
       expect(tom.items.records()).toEqual(you.items.records());
     });
 
+    test("typing changes nothing when someone just removed the row", async () => {
+      const { tom, cell, row } = await open();
+      await userEvent.click(cell(2, 1));
+      tom.items.change([{ type: "removed", id: "lids", before: tom.items.records()[1]! }]);
+      await expect.poll(() => cell(2, 1).textContent).toBe("Coffee beans");
+      await userEvent.keyboard("Cup lids");
+      expect(row(2)).toEqual(["Coffee beans", "B2", "36"]);
+      await expect
+        .element(page.getByText(/^The row you were on is no longer here/).first())
+        .toBeVisible();
+      await userEvent.keyboard("{ArrowUp}{ArrowDown}Beans{Enter}");
+      await expect.poll(() => row(2)).toEqual(["Beans", "B2", "36"]);
+    });
+
     test("a cell shows who is on it, and tells the others where the person is", async () => {
       const { tom, planner, cell, placeOfYou, dispose } = await open();
       tom.people.moveTo({ row: "lids", column: "count" });
