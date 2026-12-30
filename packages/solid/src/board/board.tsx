@@ -1,4 +1,5 @@
 import {
+  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -6,6 +7,7 @@ import {
   merge,
   omit,
   onCleanup,
+  onSettled,
   Show,
   untrack,
 } from "solid-js";
@@ -14,12 +16,16 @@ import { Dynamic, type JSX } from "@solidjs/web";
 import { attributeChange, boardMessages } from "@culmen/core";
 import {
   cardsByColumn,
+  createBoardPresence,
   dropCard,
+  keepBoardFocus,
   type BoardCard,
   type BoardChangeDetails,
   type BoardColumn,
+  type BoardPlace,
   type MoveRequest,
 } from "@culmen/core/engines/board";
+import { namesOf, nobody, peopleAt, type SharedPeople } from "@culmen/core/engines/together";
 import { boardPrimitive, type BoardListsDetails } from "@culmen/core/engines/board-primitive";
 import { moreHorizontalIcon } from "@culmen/icons";
 import type { TransferLists } from "@ui-sdk/core";
@@ -28,7 +34,7 @@ import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import type { BoardMenuPlace, BoardMenuProps } from "./board-menu.tsx";
 
-export type { BoardCard, BoardChangeDetails, BoardColumn };
+export type { BoardCard, BoardChangeDetails, BoardColumn, BoardPlace };
 
 export interface BoardProps<T extends BoardCard> extends Omit<
   JSX.HTMLAttributes<HTMLDivElement>,
@@ -41,6 +47,7 @@ export interface BoardProps<T extends BoardCard> extends Omit<
   accepts?: (card: T, column: string) => boolean;
   cardHref?: (card: T) => string;
   onCardPress?: (card: T, event: MouseEvent) => void;
+  people?: SharedPeople<BoardPlace> | undefined;
   current?: string | undefined;
   headingLevel?: 2 | 3 | 4 | 5 | 6;
   children?: (card: T) => JSX.Element;
@@ -68,6 +75,7 @@ export function Board<T extends BoardCard>(props: BoardProps<T>) {
     "accepts",
     "cardHref",
     "onCardPress",
+    "people",
     "current",
     "headingLevel",
     "children",
@@ -163,6 +171,25 @@ export function Board<T extends BoardCard>(props: BoardProps<T>) {
     const place = placeOf(card);
     if (place) move({ card, column: place.column, index: place.index + by }, event);
   };
+  const [there, setThere] = createSignal(nobody);
+  const presence = createMemo(() => props.people && createBoardPresence(props.people));
+  onSettled(() => root && keepBoardFocus(root));
+  createEffect(presence, (people) => {
+    if (!people || !root) {
+      setThere(nobody);
+      return;
+    }
+    const read = () => setThere(people.read());
+    const stops = [people.follow(root), people.subscribe(read)];
+    read();
+    return () => {
+      for (const stop of stops) stop();
+    };
+  });
+  createEffect(
+    () => [presence(), (menuOpen() && menu()?.card) || props.current] as const,
+    ([people, current]) => people?.open(current),
+  );
   const afterMenu = () =>
     root?.querySelector<HTMLElement>(
       `[data-card="${CSS.escape(menu()?.card ?? "")}"] > .culmen-board__${moved ? "handle" : "move"}`,
@@ -170,9 +197,11 @@ export function Board<T extends BoardCard>(props: BoardProps<T>) {
 
   const Card = (cardProps: { id: string }) => {
     const card = createMemo(() => byId().get(cardProps.id), { equals: sameFields });
+    const peopleId = createUniqueId();
     const handle = {
       get "aria-describedby"() {
-        return `${id}-hint`;
+        const people = peopleAt(there(), cardProps.id);
+        return people ? `${id}-hint ${peopleId}` : `${id}-hint`;
       },
       get "aria-current"() {
         return props.current === cardProps.id ? ("true" as const) : undefined;
@@ -223,6 +252,28 @@ export function Board<T extends BoardCard>(props: BoardProps<T>) {
             />
             <Show when={props.children}>
               {(render) => <div class="culmen-board__content">{render()(shownCard())}</div>}
+            </Show>
+            <Show when={peopleAt(there(), cardProps.id)}>
+              {(others) => (
+                <div
+                  class="culmen-board__people"
+                  id={peopleId}
+                  role="group"
+                  aria-label={t("board.here", { names: namesOf(others()) })}
+                >
+                  <For each={others()} keyed={(person) => person.key}>
+                    {(person) => (
+                      <span
+                        class="culmen-board__person"
+                        dir="auto"
+                        style={{ "--culmen-board-person": person().hue }}
+                      >
+                        {person().name}
+                      </span>
+                    )}
+                  </For>
+                </div>
+              )}
             </Show>
           </li>
         )}

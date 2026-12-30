@@ -1,5 +1,12 @@
 import type { YjsAwareness } from "@culmen/core/adapters/yjs";
+import type { Actor } from "@culmen/core/engines/runs";
 import * as Y from "yjs";
+
+export const editors: readonly Actor[] = [
+  { kind: "person", id: "you", name: "You" },
+  { kind: "person", id: "tom", name: "Tom" },
+  { kind: "agent", id: "planner", name: "Planner" },
+];
 
 export interface Place {
   doc: Y.Doc;

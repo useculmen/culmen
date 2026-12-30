@@ -2,7 +2,7 @@ import type { CommentThread } from "@culmen/core";
 import { yjsPeople, yjsText } from "@culmen/core/adapters/yjs";
 import type { DocumentChange, DocumentComment, DocumentPlace } from "@culmen/core/engines/document";
 import type { Actor } from "@culmen/core/engines/runs";
-import { openPlaces, type Place } from "./together.ts";
+import { editors, openPlaces, type Place } from "./together.ts";
 
 export const documentText = `# Launch plan
 
@@ -93,12 +93,6 @@ export const documentThreads: readonly CommentThread[] = [
       },
     ],
   },
-];
-
-const editors: readonly Actor[] = [
-  { kind: "person", id: "you", name: "You" },
-  { kind: "person", id: "tom", name: "Tom" },
-  { kind: "agent", id: "planner", name: "Planner" },
 ];
 
 const editDocument = ({ doc, awareness }: Place, editor: Actor) => {

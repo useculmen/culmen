@@ -6,6 +6,7 @@
     --culmen-board-column-size: 16rem;
     --culmen-board-gap: var(--culmen-space-3);
     --culmen-board-column-bg: var(--culmen-color-bg-hover);
+    --culmen-board-person: var(--culmen-color-chart-1);
 
     display: grid;
     grid-auto-flow: column;
@@ -170,6 +171,24 @@
 
   .culmen-board__move {
     position: relative;
+  }
+
+  .culmen-board__people {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--culmen-space-1);
+    min-inline-size: 0;
+  }
+
+  .culmen-board__person {
+    max-inline-size: 100%;
+    padding-inline: var(--culmen-space-2);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-board-person);
+    border-radius: var(--culmen-radius-control);
+    background: color-mix(in oklab, var(--culmen-board-person) 24%, var(--culmen-color-bg-surface));
+    font-size: var(--culmen-font-size-100);
+    overflow-wrap: anywhere;
   }
 
   .culmen-board__content {

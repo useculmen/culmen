@@ -3,15 +3,26 @@
 import { attributeChange, boardMessages } from "@culmen/core";
 import {
   cardsByColumn,
+  createBoardPresence,
   dropCard,
+  keepBoardFocus,
   type BoardCard,
   type BoardChangeDetails,
   type BoardColumn,
   type MoveRequest,
 } from "@culmen/core/engines/board";
+import { nobody } from "@culmen/core/engines/together";
 import { boardPrimitive, type BoardListsDetails } from "@culmen/core/engines/board-primitive";
 import { usePrimitive } from "@ui-sdk/react/primitive";
-import { useId, useMemo, useRef, useState, type MouseEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type MouseEvent,
+} from "react";
 import { flushSync } from "react-dom";
 import { classes } from "../classes.ts";
 import type { MenuFocus } from "../lazy-menu.ts";
@@ -33,6 +44,9 @@ interface MenuPlace {
 
 const loadMenu = () => import("./board-menu.tsx");
 
+const readNobody = () => nobody;
+const neverChanges = () => () => undefined;
+
 type LoadedMenu = Awaited<ReturnType<typeof loadMenu>>;
 
 export function Board<T extends BoardCard>({
@@ -43,6 +57,7 @@ export function Board<T extends BoardCard>({
   accepts,
   cardHref,
   onCardPress,
+  people,
   current,
   headingLevel = 3,
   children,
@@ -98,10 +113,20 @@ export function Board<T extends BoardCard>({
 
   const root = useRef<HTMLDivElement>(null);
   const attach = useMemo(() => mergeRefs(root, ref), [ref]);
+  const presence = useMemo(() => people && createBoardPresence(people), [people]);
+  const there = useSyncExternalStore(
+    presence ? presence.subscribe : neverChanges,
+    presence ? presence.read : readNobody,
+    readNobody,
+  );
+  useEffect(() => presence?.follow(root.current!), [presence]);
+  useEffect(() => keepBoardFocus(root.current!), []);
   const [Menu, setMenu] = useState<LoadedMenu>();
   const [menu, setPlace] = useState<MenuPlace | null>(null);
   const [menuFocus, setMenuFocus] = useState<MenuFocus | null>(null);
   const hasMoved = useRef(false);
+  const openCard = (menuFocus && menu?.card) || current;
+  useEffect(() => presence?.open(openCard), [presence, openCard]);
 
   const placeOf = (card: string) => {
     const column = byId.get(card)?.column;
@@ -165,6 +190,7 @@ export function Board<T extends BoardCard>({
           byId={byId}
           cardHref={cardHref}
           current={current}
+          there={there}
           menuCard={menuFocus ? menu?.card : undefined}
         />
       ))}

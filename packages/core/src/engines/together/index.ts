@@ -40,3 +40,5 @@ export interface SharedPeople<Place> {
   moveTo: (place: Place | null) => void;
   subscribe: (listener: () => void) => () => void;
 }
+export * from "./steps.ts";
+export * from "./presence.ts";
