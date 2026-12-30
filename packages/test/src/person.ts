@@ -258,7 +258,12 @@ export const createPerson = ({
           `It was not said. What was said: ${ears.listen().join(" / ") || "nothing"}`,
         );
       }, patience * 2);
-      await wait(readingTime(first) + 100);
+      const until = performance.now() + patience * 2;
+      let known: number;
+      do {
+        known = ears.listen().length;
+        await wait(readingTime(ears.listen().at(-1)!) + 100);
+      } while (ears.listen().length > known && performance.now() < until);
       const { length } = heard();
       ears.forget(text);
       if (length > 1) throw new Error(`It was said ${length} times: ${first}`);
