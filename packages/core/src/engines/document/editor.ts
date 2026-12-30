@@ -197,6 +197,30 @@ const replaceBlocks = (tr: Transaction, next: Node) => {
   );
 };
 
+const writtenSize = ({ content }: Node) => {
+  let { size } = content;
+  for (const child of content.content.toReversed()) {
+    const written = child.isText
+      ? child.text!.trimEnd().length
+      : Number(child.type !== nodes.break);
+    size -= child.nodeSize - written;
+    if (written > 0) break;
+  }
+  return size;
+};
+
+const unwrittenAt = ({ empty, $head }: Selection) => {
+  const { parent, depth, pos } = $head;
+  if (!empty || parent.type.spec.code) return;
+  const { size } = parent.content;
+  const kept = writtenSize(parent);
+  if ($head.parentOffset < size || (kept > 0 && kept === size)) return;
+  if (kept > 0) return { content: parent.content.cut(kept), at: pos - size + kept };
+  return parent.type === nodes.paragraph && depth > 1 && $head.index(-1) > 0
+    ? { content: parent, at: Selection.near($head.doc.resolve($head.before()), -1).head }
+    : undefined;
+};
+
 const heldSelection = new Plugin<boolean>({
   key: blurredKey,
   state: { init: () => false, apply: (tr, value) => tr.getMeta(blurredKey) ?? value },
@@ -489,66 +513,103 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     if (tr.docChanged) view.dispatch(tr.setMeta(givenMeta, adopt).setMeta("addToHistory", false));
     else adopt(tr.doc);
   };
-  const unwrittenAt = ({ empty, $head }: Selection) => {
-    const { parent, depth } = $head;
-    if (!empty || !applying || $head.parentOffset < parent.content.size) return;
-    if (parent.childCount === 0)
-      return depth === 1 && parent.type === nodes.paragraph && $head.doc.childCount > 1
-        ? { space: null }
-        : undefined;
-    const space = /\s+$/.exec(parent.lastChild!.text ?? "")?.[0];
-    return space && !parent.type.spec.code ? { space } : undefined;
-  };
-  const placeOf = (doc: Node) => {
-    const { selection } = view.state;
+  const placeOf = (isOther: boolean) => {
+    const { doc, selection, storedMarks } = view.state;
     if (!(selection instanceof TextSelection)) return;
-    const { source, text } = sourceOf(doc);
-    const offsets = [selection.anchor, selection.head].map((at) => {
+    const { text } = sourceOf(doc);
+    const index = selection.$head.index(0);
+    const unwritten = isOther ? undefined : unwrittenAt(selection);
+    const offsets = [selection.anchor, selection.head].map((own) => {
+      const at = unwritten?.at ?? own;
       const offset = offsetAt(text, at);
-      return positionAt(text, offset) === at ? offset : undefined;
+      const $shown = doc.resolve(Math.min(positionAt(text, offset), doc.content.size));
+      return $shown.sameParent(doc.resolve(at)) ? offset : undefined;
     });
-    return { source, offsets, unwritten: unwrittenAt(selection) };
+    const part = isOther ? undefined : text.parts[index];
+    return { text, index, part, selection, storedMarks, unwritten, offsets };
   };
-  const putBack = (held: ReturnType<typeof placeOf>, next: string) => {
-    const { doc, selection } = view.state;
+  type Held = NonNullable<ReturnType<typeof placeOf>>;
+  const unwrittenBlock = ({ text, part }: Held) => {
+    if (!part) return;
+    const own = text.source.slice(part.from, part.to);
+    const [reading, ...rest] = format.readBlocks(own);
+    return rest.length > 0 || reading?.eq(part.node) ? undefined : { ...part, reading };
+  };
+  const readAround = (held: Held | undefined, source: string): { read: Node; at?: number } => {
+    const block = held && unwrittenBlock(held);
+    const read = readDocument(source);
+    if (!block) return { read };
+    const { text, index } = held;
+    const { source: next, parts } = format.text(read);
+    const moved = (offset: number) => moveOffset(offset, text.source, next);
+    if (!block.reading) {
+      const before = text.parts.slice(0, index).findLast(({ from, to }) => from < to);
+      const end = before ? Math.min(moved(before.to), moved(before.to - 1) + 1) : 0;
+      const at = parts.findLastIndex(({ from }) => from < end) + 1;
+      return read.maybeChild(at)?.childCount === 0
+        ? { read, at }
+        : { read: read.copy(Fragment.from(read.children.toSpliced(at, 0, block.node))), at };
+    }
+    const from = moved(block.from);
+    const at = parts.findIndex((part) => part.from === from && part.node.eq(block.reading!));
+    return at === -1 ? { read } : { read: format.withBlock(read, at, block.node), at };
+  };
+  const putBack = (held: Held, next: string, kept: number | undefined) => {
+    const { doc, selection, tr } = view.state;
     const { source, text } = sourceOf(doc);
-    if (!held || source !== next || !(selection instanceof TextSelection)) return;
-    const { unwritten } = held;
-    if (unwritten?.space === null && selection.$head.parent.childCount === 0) return;
+    if (source !== next || !(selection instanceof TextSelection)) return;
+    const { unwritten, storedMarks } = held;
+    const blockStart = held.selection.$head.before(1);
+    const blockEnd = held.selection.$head.after(1);
+    const start = kept === undefined ? 0 : sizeOf(doc.children.slice(0, kept));
+    const isShown = unwritten && held.selection.$head.parent.eq(selection.$head.parent);
     const [anchor, head] = held.offsets.map((offset, index) => {
+      const before = index ? held.selection.head : held.selection.anchor;
+      if (kept !== undefined && before > blockStart && before < blockEnd)
+        return start + before - blockStart;
       const mapped = index ? selection.head : selection.anchor;
-      if (offset === undefined) return mapped;
-      const at = positionAt(text, moveOffset(offset, held.source, next));
+      if (offset === undefined || isShown) return mapped;
+      const moved = (from: number) => moveOffset(from, held.text.source, text.source);
+      const isStart = !held.selection.empty && before === held.selection.from;
+      const at = positionAt(
+        text,
+        isStart ? Math.max(moved(offset), moved(offset + 1) - 1) : moved(offset),
+      );
       return at <= doc.content.size && doc.resolve(at).parent.inlineContent ? at : mapped;
     }) as [number, number];
-    const tr = view.state.tr;
-    if (anchor !== selection.anchor || head !== selection.head)
-      tr.setSelection(TextSelection.create(doc, anchor, head));
-    if (unwritten) {
+    if (unwritten && !isShown && kept === undefined) {
       const $head = doc.resolve(head);
-      if (unwritten.space === null) {
-        const at = held.offsets[1] === 0 ? 0 : $head.after(1);
-        tr.insert(at, nodes.paragraph.create());
-        tr.setSelection(TextSelection.create(tr.doc, at + 1));
-      } else if (
-        $head.parentOffset === $head.parent.content.size &&
-        !/\s$/.test($head.parent.textContent)
-      )
-        tr.insertText(unwritten.space, head);
+      const { content } = unwritten;
+      if (content instanceof Fragment) {
+        const isAtEnd = $head.parentOffset === $head.parent.content.size;
+        if (isAtEnd && writtenSize($head.parent) === $head.parentOffset) {
+          tr.insert(head, content);
+          tr.setSelection(TextSelection.create(tr.doc, head + content.size));
+        }
+      } else {
+        tr.insert($head.after(), content);
+        tr.setSelection(TextSelection.create(tr.doc, $head.after() + 1 + content.content.size));
+      }
     }
+    if (!tr.docChanged && (anchor !== selection.anchor || head !== selection.head))
+      tr.setSelection(TextSelection.create(doc, anchor, head));
     if (tr.docChanged) give(tr, (shown) => format.follow(doc, shown));
     else if (tr.selectionSet) view.dispatch(tr);
+    if (storedMarks && view.state.selection.empty)
+      view.dispatch(view.state.tr.setStoredMarks(storedMarks));
   };
   let latest: { source: string; doc: Node } | undefined;
   const apply = (source: string) => {
     const { doc } = view.state;
     if (source === sourceOf(doc).source) return;
     if (latest?.source === source && latest.doc === doc) return;
-    if (applying !== shared()) applying = undefined;
-    const held = placeOf(doc);
+    const held = placeOf(!applying || applying !== shared());
+    let kept: number | undefined;
     applying = shared();
     const change = format.update(sourceOf(doc).text, source);
-    if (change) {
+    const isAround =
+      change && held?.part && change.from <= held.part.at && held.part.at < change.to;
+    if (change && !(isAround && unwrittenBlock(held))) {
       const tr = replaceContent(
         view.state.tr,
         change.from,
@@ -558,14 +619,15 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
       give(tr, change.adopt);
     }
     if (sourceOf(view.state.doc).source !== source) {
-      const read = readDocument(source);
+      const { read, at } = readAround(held, source);
+      kept = at;
       const { size } = view.state.doc.content;
       const tr = replaceContent(view.state.tr, 0, size, read.content);
       give(tr.doc.eq(read) ? tr : replaceBlocks(view.state.tr, read), (shown) =>
         format.adopt(read, shown),
       );
     }
-    putBack(held, source);
+    if (held) putBack(held, source, kept);
     latest = { source, doc: view.state.doc };
   };
 

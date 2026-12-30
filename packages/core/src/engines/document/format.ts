@@ -62,6 +62,7 @@ export interface DocumentFormat {
   follow: (before: Node, after: Node) => void;
   adopt: (read: Node, shown: Node) => void;
   update: (text: DocumentText, next: string) => DocumentUpdate | null;
+  withBlock: (read: Node, index: number, block: Node) => Node;
 }
 
 const aligns = { left: "start", center: "center", right: "end" } as const;
@@ -719,6 +720,14 @@ export const createDocumentFormat = (): DocumentFormat => {
     };
   };
 
+  const withBlock = (read: Node, index: number, block: Node) => {
+    const same = read.child(index);
+    const { gap, before } = shapes.get(same) ?? {};
+    sources.set(block, sourceOf(same)!);
+    shapes.set(block, { ...shapes.get(block), gap, before });
+    return read.copy(read.content.replaceChild(index, block));
+  };
+
   const textOf = (doc: Node): DocumentText => {
     const parts: DocumentPart[] = [];
     const positions: number[] = [];
@@ -763,5 +772,6 @@ export const createDocumentFormat = (): DocumentFormat => {
     follow,
     adopt,
     update,
+    withBlock,
   };
 };

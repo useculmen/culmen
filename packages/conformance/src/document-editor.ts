@@ -170,6 +170,18 @@ const shownPerson = (field: HTMLElement, name: string) =>
     return found.previousSibling?.textContent;
   });
 
+type KeptKeys = [
+  keys: string,
+  changed: string,
+  rewrite: (text: string) => string,
+  written: string,
+  block?: string,
+];
+const lineBreaks = [
+  ["{Shift>}{Enter}{/Shift}x", "One", "One\\\nx"],
+  ["{Shift>}{Enter}{/Shift}x", "- One", "- One\\\n  x"],
+  ["{Enter}x", "> One", "> One\n>\n> x"],
+] as const;
 const headChanged = (text: string) => text.replace("# Head", "# New head");
 const middleChanged = (text: string) => text.replace("Two", "Two more");
 const lastChanged = (text: string) => text.replace("Last", "Last more");
@@ -856,34 +868,96 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
       expect(caret()).toBe(`Cards${typed}`);
     });
 
-    test.each([
+    test.each<KeptKeys>([
       [" x", "a block before", headChanged, "One x"],
       [" x", "the next block", middleChanged, "One x"],
       [" x", "a later block", lastChanged, "One x"],
-      [
-        " x",
-        "every other block",
-        (text: string) => headChanged(middleChanged(lastChanged(text))),
-        "One x",
-      ],
+      [" x", "every other block", (text) => headChanged(middleChanged(lastChanged(text))), "One x"],
       ["{Enter}x", "a block before", headChanged, "One\n\nx"],
       ["{Enter}x", "the next block", middleChanged, "One\n\nx"],
       [
         "{Enter}x",
         "every other block",
-        (text: string) => headChanged(middleChanged(lastChanged(text))),
+        (text) => headChanged(middleChanged(lastChanged(text))),
         "One\n\nx",
       ],
-      [" x", "the same line", (text: string) => text.replace("One", "Number One"), "Number One x"],
-    ])("keeps %j while an agent changes %s", async (keys, _, rewrite, written) => {
-      const { field, planner } = await together("# Head\n\nOne\n\nTwo\n\nLast\n");
+      [" x", "the same line", (text) => text.replace("One", "Number One"), "Number One x"],
+      ...lineBreaks.flatMap(([keys, block, written]) =>
+        (
+          [
+            ["a block before", headChanged],
+            ["the next block", middleChanged],
+            ["a later block", lastChanged],
+            ["every other block", (text) => headChanged(middleChanged(lastChanged(text)))],
+          ] as [string, (text: string) => string][]
+        ).map(([name, rewrite]): KeptKeys => [keys, name, rewrite, written, block]),
+      ),
+      [
+        "{Shift>}{Enter}{/Shift}x",
+        "the same line",
+        (text) => text.replace("One", "Number One"),
+        "Number One\\\nx",
+      ],
+      [
+        "{Enter}x",
+        "the same quote",
+        (text) => text.replace("One", "Number One"),
+        "> Number One\n>\n> x",
+        "> One",
+      ],
+    ])("keeps %j while an agent changes %s", async (keys, _, rewrite, written, block = "One") => {
+      const { field, planner } = await together(`# Head\n\n${block}\n\nTwo\n\nLast\n`);
       await putCaretAfter(field, "One");
       await userEvent.keyboard(keys.slice(0, -1));
       const next = rewrite(planner.shared.read());
       planner.shared.write(next);
       await vi.waitFor(() => expect(field.textContent).toMatch(/New|more|Number/));
       await userEvent.keyboard("x");
-      expect(planner.shared.read()).toBe(next.replace(/(Number )?One/, written));
+      const old = block.replace("One", next.includes("Number") ? "Number One" : "One");
+      expect(planner.shared.read()).toBe(next.replace(old, written));
+    });
+
+    test("keeps a first paragraph that is written again while an agent writes", async () => {
+      const { field, planner } = await together("One\n\nLast\n");
+      await putCaretAfter(field, "One");
+      await userEvent.keyboard("{Backspace}{Backspace}{Backspace}");
+      planner.shared.write(lastChanged(planner.shared.read()));
+      await vi.waitFor(() => expect(field.textContent).toContain("more"));
+      await userEvent.keyboard("x");
+      expect(planner.shared.read()).toBe(`x\n\n${lastChanged("Last\n")}`);
+    });
+
+    test("a selection takes in no words that an agent writes in front of it", async () => {
+      const { field, planner } = await together("One and two\n");
+      await putCaretAfter(field, "One ");
+      await userEvent.keyboard("{Shift>}{ArrowRight}{ArrowRight}{ArrowRight}{/Shift}");
+      planner.shared.write("One more and two\n");
+      await vi.waitFor(() => expect(field.textContent).toContain("more"));
+      await userEvent.keyboard("x");
+      expect(planner.shared.read()).toBe("One more x two\n");
+    });
+
+    test("Bold stays on for the next word while an agent writes", async () => {
+      const { field, planner } = await together("One\n\nLast\n");
+      await putCaretAfter(field, "One");
+      await userEvent.keyboard(` ${withMod("b")}`);
+      planner.shared.write(lastChanged(planner.shared.read()));
+      await vi.waitFor(() => expect(field.textContent).toContain("more"));
+      await userEvent.keyboard("x");
+      expect(planner.shared.read()).toBe(`One **x**\n\n${lastChanged("Last\n")}`);
+    });
+
+    test("keeps the words that arrive while a person composes a letter", async () => {
+      const { field, you, tom } = await together("One\n\nLast\n");
+      await putCaretAfter(field, "One");
+      field.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      tom.shared.write(lastChanged(tom.shared.read()));
+      await settled();
+      document.execCommand("insertText", false, "x");
+      await vi.waitFor(() => expect(you.shared.read()).toContain("Onex"));
+      field.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+      await vi.waitFor(() => expect(field.textContent).toContain("more"));
+      expect(tom.shared.read()).toBe(lastChanged("Onex\n\nLast\n"));
     });
 
     test("another document takes over the text, the carets and Undo", async () => {
@@ -909,7 +983,7 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
     });
 
     test("Undo of the browser's own menu takes back the person's words", async () => {
-      const { field, tom } = await together("Alpha");
+      const { field, you, tom } = await together("Alpha");
       await putCaretAfter(field, "Alpha");
       await userEvent.keyboard("1");
       const undo = new InputEvent("beforeinput", {
@@ -920,6 +994,8 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
       field.dispatchEvent(undo);
       expect(undo.defaultPrevented).toBe(true);
       expect(tom.shared.read()).toBe("Alpha");
+      expect(you.shared.canUndo()).toBe(false);
+      expect(you.shared.canRedo()).toBe(true);
     });
 
     test("a caret stays shown when an agent changes the lines around it", async () => {

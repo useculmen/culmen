@@ -7,7 +7,10 @@ interface Letter {
   text: string;
   start: number;
   end: number;
+  edge?: "block" | "break";
 }
+
+const breakMark = /(?:[ \t*_~`]|\]\([^)\n]*\))*(?:<br\s*\/?>|\\?\n)/iy;
 
 const isSpace = (text: string) => /\s/.test(text);
 
@@ -17,11 +20,14 @@ const lettersOf = ({ node, at }: DocumentPart): Letter[] => {
     if (child.isText)
       for (const [index, text] of child.text!.split("").entries())
         letters.push({ text, start: start + index, end: start + index + 1 });
+    else if (child.type.name === "break")
+      letters.push({ text: "\n", start, end: start + 1, edge: "break" });
     else if (child.isTextblock && start !== at)
       letters.push({
         text: child.type.name.startsWith("table") ? "|" : "\n",
         start,
         end: start + 1,
+        edge: "block",
       });
     return true;
   };
@@ -35,8 +41,22 @@ const readParts = new WeakMap<DocumentPart, (Letter & { offset: number })[]>();
 const matched = (part: DocumentPart, source: string) => {
   const known = readParts.get(part);
   if (known) return known;
+  const found = lettersOf(part);
+  const isAtEnd = (index: number): boolean => {
+    const next = found[index + 1];
+    return !next || Boolean(next.edge) || (isSpace(next.text) && isAtEnd(index + 1));
+  };
   let read = part.from;
-  const letters = lettersOf(part).map((letter) => {
+  let isAtStart = false;
+  const letters = found.map((letter, index) => {
+    const mayBeUnwritten = !letter.edge && isSpace(letter.text) && (isAtStart || isAtEnd(index));
+    const isUnwritten = mayBeUnwritten && !/[ \t]/.test(source[read] ?? "");
+    isAtStart = Boolean(letter.edge) || (isAtStart && isUnwritten);
+    if (letter.edge === "break") {
+      breakMark.lastIndex = read;
+      if (breakMark.test(source)) read = Math.min(breakMark.lastIndex, part.to);
+    }
+    if (letter.edge === "break" || isUnwritten) return { ...letter, offset: read };
     let at = read;
     const isSame = (written: string) =>
       written === letter.text || (isSpace(letter.text) && isSpace(written));

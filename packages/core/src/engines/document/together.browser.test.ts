@@ -97,12 +97,24 @@ const wordsIn = (field: HTMLElement) => {
   return words;
 };
 
-const pressKey = (field: HTMLElement, key: string, keyCode: number) =>
+const pressKey = (field: HTMLElement, key: string, keyCode: number, shiftKey = false) =>
   field.dispatchEvent(
-    new KeyboardEvent("keydown", { key, code: key, keyCode, bubbles: true, cancelable: true }),
+    new KeyboardEvent("keydown", {
+      key,
+      code: key,
+      keyCode,
+      shiftKey,
+      bubbles: true,
+      cancelable: true,
+    }),
   );
 
-const act = async (person: Person, step: number, pick: <T>(list: readonly T[]) => T) => {
+const act = async (
+  person: Person,
+  step: number,
+  pick: <T>(list: readonly T[]) => T,
+  hear: () => Promise<void>,
+) => {
   const { field, editor, letter, typed } = person;
   editor.focus();
   await wait();
@@ -111,9 +123,26 @@ const act = async (person: Person, step: number, pick: <T>(list: readonly T[]) =
     getSelection()!.setBaseAndExtent(node, first, node, last);
     document.dispatchEvent(new Event("selectionchange"));
   };
-  const kind = pick(["type", "type", "type", "format", "format", "delete", "enter"]);
-  if (kind === "type") {
-    const word = `${letter}${step}${letter.toLowerCase()}`;
+  const kind = pick([
+    "type",
+    "type",
+    "type",
+    "format",
+    "format",
+    "delete",
+    "enter",
+    "line",
+    "line",
+  ]);
+  const word = `${letter}${step}${letter.toLowerCase()}`;
+  if (kind === "line") {
+    select(node.length, node.length);
+    pressKey(field, "Enter", 13, pick([true, false]));
+    await hear();
+    document.execCommand("insertText", false, word);
+    await wait();
+    typed.push(word);
+  } else if (kind === "type") {
     const at = pick([from, to]);
     select(at, at);
     document.execCommand("insertText", false, word);
@@ -163,6 +192,7 @@ test.each(Array.from({ length: 30 }, (_, index) => index + 1))(
       return text;
     };
 
+    const said: string[] = [...passage];
     let place = agent.placeAt(start.indexOf(" and tells"));
     for (const [step, word] of passage.entries()) {
       const at = agent.offsetOf(place)!;
@@ -171,17 +201,28 @@ test.each(Array.from({ length: 30 }, (_, index) => index + 1))(
         by: { kind: "agent", id: "planner" },
       });
       place = agent.placeAt(at + word.length + 1);
-      await act(pick([ann, ben]), step, pick);
+      await act(pick([ann, ben]), step, pick, async () => {
+        await wait();
+        const spot = agent.offsetOf(place)!;
+        const now = agent.read();
+        said.push(`L${step}l`);
+        agent.write(`${now.slice(0, spot)} L${step}l${now.slice(spot)}`, {
+          by: { kind: "agent", id: "planner" },
+        });
+        place = agent.placeAt(spot + `L${step}l`.length + 1);
+        deliver(copies[2]!, Infinity);
+        await wait();
+      });
       for (const copy of copies) deliver(copy, Math.floor(next() * 4));
     }
     const written = await meet();
-    for (const word of [...ann.typed, ...ben.typed, ...passage])
+    for (const word of [...ann.typed, ...ben.typed, ...said])
       expect([word, countOf(written, word)]).toEqual([word, 1]);
 
     while (ann.shared.canUndo()) ann.editor.run({ type: "undo" });
     const left = await meet();
     for (const word of ann.typed) expect([word, countOf(left, word)]).toEqual([word, 0]);
-    for (const word of [...ben.typed, ...passage])
+    for (const word of [...ben.typed, ...said])
       expect([word, countOf(left, word)]).toEqual([word, 1]);
     ann.close();
     ben.close();
