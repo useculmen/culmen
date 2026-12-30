@@ -17,6 +17,7 @@ const addressStart = new RegExp(
   `(?:^|[^a-z])(?:${["https", "mailto", "tel", "www"].flatMap(startsOf).join("|")})$`,
   "i",
 );
+const wholeLink = /\(https?:\/\/[^\s<>\\]*\s/gi;
 const loneSlash = /^\s*[/\\]\s*$/;
 const slashFirst = /^\s*[/\\]/;
 
@@ -47,6 +48,12 @@ const formsAddress = (runs: readonly string[]) =>
         pieces.some((other, position) => position !== index && slashFirst.test(other)),
     );
 
+const withoutLinks = (run: string) =>
+  `${run}\n`
+    .split(gap)
+    .map((piece) => piece.replaceAll(wholeLink, "( "))
+    .join(gap);
+
 const isFixed = (value: unknown): boolean => {
   if (typeof value === "string") return !value.includes("${");
   if (Array.isArray(value)) return value.every(isFixed);
@@ -76,7 +83,7 @@ export const addressFinder = (values: A2uiValue, sources: readonly string[]) => 
   const aroundSource = (path: string) =>
     inValues && sources.some((source) => source.startsWith(`${path}/`) && source !== path);
 
-  const callBuilds = (call: A2uiFields): boolean => {
+  const callBuilds = (call: A2uiFields, isMarkdown: boolean): boolean => {
     const runs: string[] = [];
     let found = false;
     const bound = (given: string): string => {
@@ -116,8 +123,10 @@ export const addressFinder = (values: A2uiValue, sources: readonly string[]) => 
     };
     const { args } = call;
     const text = isRecord(args) ? args["value"] : undefined;
-    if (call["@call"] === "formatString" && typeof text === "string") runs.push(template(text));
-    else read(call);
+    if (call["@call"] === "formatString" && typeof text === "string") {
+      const run = template(text);
+      runs.push(isMarkdown ? withoutLinks(run) : run);
+    } else read(call);
     return found || formsAddress(runs);
   };
 
@@ -125,13 +134,16 @@ export const addressFinder = (values: A2uiValue, sources: readonly string[]) => 
     if (Array.isArray(value)) return value.some(builds);
     if (!isRecord(value)) return false;
     if (typeof value["@path"] === "string") return aroundSource(resolveA2uiPath(value["@path"]));
-    if (Object.hasOwn(value, "@call")) return !isFixed(value["args"]) && callBuilds(value);
+    if (Object.hasOwn(value, "@call")) return !isFixed(value["args"]) && callBuilds(value, false);
     return Object.values(value).some(builds);
   };
 
-  return ({ "@checks": _checks, action, ...shown }: A2uiComponent): boolean =>
+  return ({ "@checks": _checks, action, children, ...shown }: A2uiComponent): boolean =>
     builds(shown) ||
+    (shown.component === "Markdown" && isRecord(children) && Object.hasOwn(children, "@call")
+      ? !isFixed(children["args"]) && callBuilds(children, true)
+      : builds(children)) ||
     builds(isRecord(action) ? action["functionCall"] : undefined) ||
-    isMixed(shown["children"]) ||
+    isMixed(children) ||
     isMixed(shown["text"]);
 };
