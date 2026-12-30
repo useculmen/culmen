@@ -52,6 +52,12 @@ export const byLastStep = (runs: readonly Run[]) => {
     .toSorted((a, b) => a.step.localeCompare(b.step));
 };
 
+export const byProblem = (runs: readonly Run[]) =>
+  [...Map.groupBy(failures(runs), ({ problem }) => problem)].map(([problem, found]) => ({
+    problem,
+    runs: found.length,
+  }));
+
 export const failures = (runs: readonly Run[]) =>
   runs
     .filter(({ status }) => status === "failed")

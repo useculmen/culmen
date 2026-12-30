@@ -5,9 +5,19 @@ import "@culmen/css/stack.css";
 import "@culmen/css/text.css";
 import "@culmen/css/toggle-group.css";
 import "@culmen/css/toggle.css";
-import { removeTile, returnTile } from "@culmen/core/engines/dashboard";
+import { urlText } from "@culmen/core/url-state";
+import { removeTile, returnTile, sameValue } from "@culmen/core/engines/dashboard";
+import {
+  changeView,
+  createView,
+  restoreView,
+  newestVersion,
+  type SavedView,
+  type ViewComponents,
+} from "@culmen/core/engines/views";
 import { editIcon } from "@culmen/icons";
 import { Button } from "@culmen/solid/button";
+import { createUrlState } from "@culmen/solid/url-state";
 import { DashboardGrid } from "@culmen/solid/dashboard-grid";
 import { Menu } from "@culmen/solid/menu";
 import { Stack } from "@culmen/solid/stack";
@@ -18,10 +28,14 @@ import { ToggleGroup } from "@culmen/solid/toggle-group";
 import { createMemo, createSignal, For, Show, useContext } from "solid-js";
 import { LoadProblem } from "../runs/load-problem.tsx";
 import { since } from "../studio/numbers.ts";
+import type { Turn } from "../studio/questions.ts";
 import { StudioContext } from "../studio/studio.ts";
 import { Ask } from "./ask.tsx";
 import { TileContent } from "./tile-content.tsx";
-import { addTile, columns, tileKinds, type TileKind } from "./tiles.ts";
+import { SharedView } from "./shared-view.tsx";
+import { sourceNames } from "./sources.ts";
+import { addTile, columns, isTileKind, tileKinds, type Tile, type TileKind } from "./tiles.ts";
+import { ViewContent } from "./view-content.tsx";
 
 const ranges = ["7", "14"];
 
@@ -31,29 +45,69 @@ export function ResultsPage() {
   const studio = useContext(StudioContext);
   const [days, setDays] = createSignal("14");
   const [isEditing, setEditing] = createSignal(false);
+  const [link, setLink] = createUrlState("view", urlText());
   let page!: HTMLDivElement;
 
   const shown = createMemo(() => since(studio.runs(), Number(days())));
   const missing = createMemo(() =>
     kinds.filter((kind) => studio.tiles().every(({ id }) => id !== kind)),
   );
-  const focusTile = (kind: TileKind) =>
+  const focusTile = (id: Tile["id"]) =>
     requestAnimationFrame(() => {
-      const tile = page.querySelector<HTMLElement>(`[data-tile="${kind}"]`);
+      const tile = page.querySelector<HTMLElement>(`[data-tile="${id}"]`);
       tile?.scrollIntoView({ block: "nearest" });
       tile?.querySelector<HTMLElement>("button")?.focus();
     });
+  const added = (id: Tile["id"], label: string) => {
+    studio.toaster.success(`Added ${label}`, {
+      action: undoAction({
+        label: "Undo",
+        onAction: () => studio.changeTiles(removeTile(studio.tiles(), columns, { tile: id })),
+      }),
+    });
+    focusTile(id);
+  };
   const add = (kind: TileKind) => {
-    if (missing().includes(kind)) {
-      studio.changeTiles(addTile(studio.tiles(), kind));
-      studio.toaster.success(`Added ${tileKinds[kind].label}`, {
-        action: undoAction({
-          label: "Undo",
-          onAction: () => studio.changeTiles(removeTile(studio.tiles(), columns, { tile: kind })),
-        }),
-      });
-    } else studio.toaster.info(`${tileKinds[kind].label} is already in the results`);
-    focusTile(kind);
+    studio.changeTiles(addTile(studio.tiles(), kind));
+    added(kind, tileKinds[kind].label);
+  };
+  const keep = (view: SavedView) => {
+    const id = studio.keepView(view);
+    added(id, view.title);
+    return id;
+  };
+  const keepAnswer = (
+    { id, question, changing, values, keptAs }: Turn,
+    components: ViewComponents,
+  ) => {
+    if (keptAs && studio.tiles().some((tile) => tile.id === keptAs)) {
+      studio.toaster.info(`${question} is already in the results`);
+      return focusTile(keptAs);
+    }
+    const draft = { components, sources: sourceNames, prompt: question };
+    const view = changing && studio.viewOf(changing.id);
+    if (!view)
+      return studio.questions.setKept(id, keep(createView({ ...draft, title: question, values })));
+    if (sameValue(newestVersion(view).components, components)) {
+      studio.toaster.info(`${view.title} already looks like this`);
+      return focusTile(`view-${view.id}`);
+    }
+    const before = newestVersion(view).version;
+    studio.changeView(changeView(view, draft));
+    studio.toaster.success(`Changed ${view.title}`, {
+      action: undoAction({
+        label: "Undo",
+        onAction: () => {
+          const now = studio.viewOf(view.id);
+          if (now) studio.changeView(restoreView(now, before));
+        },
+      }),
+    });
+    focusTile(`view-${view.id}`);
+  };
+  const startChange = (view: SavedView) => {
+    studio.questions.setChangingId(view.id);
+    requestAnimationFrame(() => page.querySelector<HTMLElement>(".ask textarea")?.focus());
   };
 
   return (
@@ -103,7 +157,24 @@ export function ResultsPage() {
               {isEditing() ? "Done" : "Edit"}
             </Button>
           </Stack>
-          <Ask onPin={add} />
+          <Show when={link()}>
+            {(text) => (
+              <SharedView
+                link={text()}
+                runs={shown()}
+                days={Number(days())}
+                onKeep={(view) => {
+                  setLink(null);
+                  keep(view);
+                }}
+                onClose={() => {
+                  setLink(null);
+                  page.focus();
+                }}
+              />
+            )}
+          </Show>
+          <Ask runs={shown()} days={Number(days())} onKeep={keepAnswer} />
           <DashboardGrid
             aria-label="Results of the workflow"
             headingLevel={2}
@@ -114,15 +185,34 @@ export function ResultsPage() {
               if (change.type !== "remove") return;
               const removed = change.before.find(({ id }) => id === change.tile);
               if (!removed) return;
+              const view = studio.views()[removed.id];
               studio.toaster.info(`Removed ${removed.label}`, {
                 action: undoAction({
                   label: "Undo",
-                  onAction: () => studio.changeTiles(returnTile(studio.tiles(), columns, change)),
+                  onAction: () =>
+                    studio.changeTiles(returnTile(studio.tiles(), columns, change), {
+                      ...(view !== undefined && { [removed.id]: view }),
+                    }),
                 }),
               });
             }}
           >
-            {(tile) => <TileContent kind={tile.id} runs={shown()} days={Number(days())} />}
+            {(tile) => (
+              <Show
+                when={isTileKind(tile.id) && tile.id}
+                fallback={
+                  <ViewContent
+                    saved={studio.views()[tile.id]}
+                    runs={shown()}
+                    days={Number(days())}
+                    onChange={studio.changeView}
+                    onAsk={startChange}
+                  />
+                }
+              >
+                {(kind) => <TileContent kind={kind()} runs={shown()} days={Number(days())} />}
+              </Show>
+            )}
           </DashboardGrid>
         </Stack>
       </Show>

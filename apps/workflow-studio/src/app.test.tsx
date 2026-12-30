@@ -4,7 +4,10 @@ import { render } from "@solidjs/web";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { screenProblems } from "../../screens.ts";
+import { createView, viewComponents, type SavedView } from "@culmen/core/engines/views";
 import { App } from "./app.tsx";
+import { catalog } from "./results/catalog.ts";
+import { sharedLink } from "./results/view-content.tsx";
 import type { Backend } from "./studio/backend.ts";
 import { finishRun, startRun, type Ticket } from "./studio/run.ts";
 import { createSampleBackend } from "./studio/sample-backend.ts";
@@ -150,14 +153,133 @@ test("a person stops a run", async () => {
   await expect.element(page.getByRole("button", { name: "Stop", exact: true })).toHaveFocus();
 });
 
-test("an answer about the runs adds its table to the results", async () => {
+const viewTile = () => document.querySelector<HTMLElement>('[data-tile^="view-"]')!;
+const chartName = () => viewTile().querySelector("[role=application]")?.getAttribute("aria-label");
+const restart = (search: string) => {
+  dispose();
+  document.body.replaceChildren();
+  open(search);
+};
+
+test("a person keeps an answer as a view, changes it and goes back", async () => {
   open("?page=results");
-  await press("Why do runs fail?");
-  await expect.element(page.getByText("9 of 61 runs"), soon).toBeVisible();
-  await press("Add to the results");
-  await expect.element(page.getByRole("heading", { name: "Failed runs" })).toBeVisible();
-  await press("Add to the results");
-  await expect.element(page.getByText("Failed runs is already in the results")).toBeVisible();
+  await press("How many runs are there each day?");
+  await page.getByRole("button", { name: "Keep in the results" }).click(soon);
+  await expect.element(tile("How many runs are there each day?")).toBeVisible();
+  await expect.poll(chartName, soon).toContain("Bar chart");
+  await press("Keep in the results");
+  await expect.element(page.getByText(/is already in the results$/)).toBeVisible();
+  expect(await screenProblems()).toEqual([]);
+  restart("?page=results");
+  await expect.poll(chartName, soon).toContain("Bar chart");
+  await press("Change");
+  await expect.element(page.getByText(/^You are changing/)).toBeVisible();
+  await expect.element(page.getByLabelText("Ask about the results").last()).toHaveFocus();
+  await userEvent.keyboard("Draw it as a line{Enter}");
+  await page.getByRole("button", { name: "Use this version" }).click(soon);
+  await expect.poll(chartName, soon).toContain("Line chart");
+  await press("Version 2");
+  await page.getByRole("menuitem", { name: /^Go back to 1/ }).click();
+  await expect.poll(chartName, soon).toContain("Bar chart");
+  await expect.element(page.getByRole("button", { name: "Version 3" })).toBeVisible();
+});
+
+test("a view shows the newest runs and keeps what a person picks in it", async () => {
+  open("?page=results");
+  await press("Let me look through the runs by status");
+  await page.getByRole("button", { name: "Keep in the results" }).click(soon);
+  await expect.poll(viewTile, soon).not.toBeNull();
+  const inTile = page.elementLocator(viewTile());
+  await inTile.getByRole("combobox", { name: "Status" }).click();
+  await page.getByRole("option", { name: "Failed" }).click();
+  await expect.element(inTile.getByText("Please delete my data").first()).toBeVisible();
+  restart("?page=results");
+  await expect.poll(() => viewTile()?.textContent, soon).toContain("Please delete my data");
+});
+
+test("a tile without its view goes away and leaves the workflow alone", async () => {
+  const draft = { ...sample, nodes: sample.nodes.map((node) => ({ ...node, label: "Mine" })) };
+  const tiles = [{ id: "view-lost", label: "Lost", x: 0, y: 0, width: 12, height: 6 }];
+  localStorage.setItem(
+    "workflow-studio",
+    JSON.stringify({ draft, published: draft, tiles, views: {} }),
+  );
+  open("?page=results");
+  await expect.element(page.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
+  await expect.element(tile("Lost")).not.toBeInTheDocument();
+  await page.getByRole("tab", { name: "Build" }).click();
+  await expect.element(page.getByText("Mine").first()).toBeVisible();
+});
+
+test("Undo brings back a view that another tab has dropped", async () => {
+  open("?page=results");
+  await press("How many runs are there each day?");
+  await page.getByRole("button", { name: "Keep in the results" }).click(soon);
+  await expect.poll(viewTile, soon).not.toBeNull();
+  await press("Edit");
+  viewTile().querySelector("button")!.focus();
+  await userEvent.keyboard("{Delete}");
+  await expect.poll(viewTile).toBeNull();
+  const text = localStorage.getItem("workflow-studio")!;
+  const other = JSON.stringify({ ...(JSON.parse(text) as object), views: {} });
+  localStorage.setItem("workflow-studio", other);
+  dispatchEvent(
+    new StorageEvent("storage", {
+      key: "workflow-studio",
+      newValue: other,
+      storageArea: localStorage,
+    }),
+  );
+  [...document.querySelectorAll(".culmen-toast")]
+    .find((toast) => toast.textContent.includes("Removed"))!
+    .querySelector("button")!
+    .click();
+  await expect.poll(chartName, soon).toContain("Bar chart");
+});
+
+test("a shared link opens the view on the runs of whoever opens it", async () => {
+  open("?page=results");
+  await press("How many runs are there each day?");
+  await page.getByRole("button", { name: "Keep in the results" }).click(soon);
+  await expect.poll(viewTile, soon).not.toBeNull();
+  const [saved] = Object.values(
+    (JSON.parse(localStorage.getItem("workflow-studio")!) as { views: Record<string, SavedView> })
+      .views,
+  );
+  const target = new URL(sharedLink(saved!));
+  localStorage.clear();
+  restart(target.search);
+  const shared = page.getByRole("region", { name: "A view shared with you" });
+  await expect.element(shared.getByRole("application")).toBeVisible();
+  await shared.getByRole("button", { name: "Keep in the results" }).click();
+  await expect.element(shared).not.toBeInTheDocument();
+  await expect.poll(chartName, soon).toContain("Bar chart");
+  expect(location.search).not.toContain("view=");
+  restart("?page=results&view=nonsense");
+  await expect.element(page.getByText("This is not a saved view.")).toBeVisible();
+});
+
+test("a view with a part that is gone still shows the rest", async () => {
+  const at = new Date("2026-12-30");
+  const view = createView({
+    id: "old",
+    title: "Old view",
+    prompt: "",
+    at,
+    sources: ["/total", "/gone"],
+    components: viewComponents(
+      '<Stat label="Total" value={{"@path": "/total"}} />\n\n<Stat label="Gone" value={{"@path": "/gone"}} />',
+      catalog,
+    ),
+  });
+  const tiles = [{ id: "view-old", label: "Old view", x: 0, y: 0, width: 12, height: 6 }];
+  const saved = { draft: sample, published: sample, tiles, views: { "view-old": view } };
+  localStorage.setItem("workflow-studio", JSON.stringify(saved));
+  open("?page=results");
+  await expect.element(page.getByText("61", { exact: true })).toBeVisible();
+  await expect
+    .element(page.getByText("This part of the view cannot be shown any more."))
+    .toBeVisible();
 });
 
 test("an answer that breaks off says so", async () => {
@@ -248,7 +370,7 @@ test("Undo puts back one tile and keeps the later changes", async () => {
 
 test("a stopped answer drops its unfinished part and stays when the page changes", async () => {
   open("?page=results", {
-    ask: async function* (_, _runs, signal) {
+    ask: async function* (_, { signal }) {
       yield 'Here they are.\n\n<Chart aria-label="Runs per day" data={[{';
       await new Promise((resolve) => signal.addEventListener("abort", resolve));
     },

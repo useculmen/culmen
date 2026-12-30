@@ -1,4 +1,7 @@
+import type { A2uiValue } from "@culmen/core/adapters/a2ui";
+import type { SavedView } from "@culmen/core/engines/views";
 import { createSignal, onCleanup } from "solid-js";
+import type { ViewTile } from "../results/tiles.ts";
 import type { Backend } from "./backend.ts";
 import type { Run } from "./run.ts";
 
@@ -7,11 +10,23 @@ export interface Turn {
   question: string;
   answer: string;
   isStreaming: boolean;
+  values: A2uiValue;
+  changing: SavedView | undefined;
+  keptAs?: ViewTile;
   note?: string;
 }
 
-export const createQuestions = (backend: Backend, runs: () => readonly Run[]) => {
+export const createQuestions = (
+  backend: Backend,
+  runs: () => readonly Run[],
+  viewOf: (id: string) => SavedView | undefined,
+) => {
   const [turns, setTurns] = createSignal<readonly Turn[]>([]);
+  const [changingId, setChangingId] = createSignal<string>();
+  const changing = () => {
+    const id = changingId();
+    return id === undefined ? undefined : viewOf(id);
+  };
   let stopping: AbortController | undefined;
   const stop = () => stopping?.abort();
   onCleanup(stop);
@@ -21,16 +36,25 @@ export const createQuestions = (backend: Backend, runs: () => readonly Run[]) =>
 
   return {
     turns,
+    changing,
+    setChangingId,
+    setValues: (id: string, values: A2uiValue) => change(id, () => ({ values })),
     isStreaming: () => turns().at(-1)?.isStreaming ?? false,
     stop,
+    setKept: (id: string, keptAs: ViewTile) => change(id, () => ({ keptAs })),
     ask: async (question: string) => {
       if (!question.trim()) return;
       stop();
       const id = crypto.randomUUID();
+      const view = changing();
+      setChangingId();
       const { signal } = (stopping = new AbortController());
-      setTurns((all) => [...all, { id, question, answer: "", isStreaming: true }]);
+      setTurns((all) => [
+        ...all,
+        { id, question, answer: "", isStreaming: true, values: view?.values ?? {}, changing: view },
+      ]);
       try {
-        for await (const part of backend.ask(question, runs(), signal)) {
+        for await (const part of backend.ask(question, { runs: runs(), signal, changing: view })) {
           signal.throwIfAborted();
           change(id, ({ answer }) => ({ answer: answer + part }));
         }

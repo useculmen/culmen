@@ -18,17 +18,28 @@ export const tileKinds = {
 
 export type TileKind = keyof typeof tileKinds;
 
+export type ViewTile = `view-${string}`;
+
 export interface Tile extends DashboardTile {
-  id: TileKind;
+  id: TileKind | ViewTile;
 }
 
 export const isTileKind = (value: unknown): value is TileKind =>
   typeof value === "string" && Object.hasOwn(tileKinds, value);
 
-export const addTile = (tiles: readonly Tile[], kind: TileKind): readonly Tile[] => {
-  const tile = { id: kind, x: 0, y: 0, ...tileKinds[kind] };
-  return [...tiles, { ...tile, ...findTilePlace(tiles, columns, tile) }];
-};
+export const isViewTile = (value: unknown): value is ViewTile =>
+  typeof value === "string" && value.startsWith("view-");
+
+const place = (tiles: readonly Tile[], tile: Tile): readonly Tile[] => [
+  ...tiles,
+  { ...tile, ...findTilePlace(tiles, columns, tile) },
+];
+
+export const addTile = (tiles: readonly Tile[], kind: TileKind) =>
+  place(tiles, { id: kind, x: 0, y: 0, ...tileKinds[kind] });
+
+export const addViewTile = (tiles: readonly Tile[], id: ViewTile, label: string) =>
+  place(tiles, { id, label, x: 0, y: 0, ...chart, width: 12, height: 7 });
 
 const firstKinds: readonly TileKind[] = ["runs", "finished", "failed", "time", "perDay", "endings"];
 
