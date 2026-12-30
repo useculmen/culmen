@@ -376,5 +376,6 @@ function SharedForm() {
 }
 
 export const EditedTogether: Story = {
+  parameters: { screenshot: { width: 640, height: 820 } },
   render: () => <SharedForm />,
 };
