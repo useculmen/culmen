@@ -105,8 +105,8 @@ export default {
     means: "Add a file to this message",
     words: ["paperclip", "attachment"],
     line: "M19.9 11.2l-7.9 7.9a5 5 0 0 1-7.07-7.07l8.1-8.1a3.35 3.35 0 0 1 4.74 4.74l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.1-7.1",
-    motion: "sweep",
-    origin: [12, 12],
+    motion: "swing",
+    origin: [16.5, 4],
     moves: "all",
   },
   print: {

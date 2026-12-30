@@ -246,6 +246,7 @@ export const pinIcon: IconModel = {
   ],
   peak: "M12 17.75v3.4",
   motion: "dip",
+  moves: "all",
 };
 export const unpinIcon: IconModel = {
   name: "unpin",
@@ -330,8 +331,9 @@ export const tagIcon: IconModel = {
     "M3 5.85A2.6 2.6 0 0 1 5.6 3.25L11.94 3.25A1.6 1.6 0 0 1 13.07 3.72L20.09 10.7A2.4 2.4 0 0 1 20.1 14.1L14.08 20.12A2.4 2.4 0 0 1 10.7 20.14L3.48 13.07A1.6 1.6 0 0 1 3 11.93z",
   ],
   spots: ["M6.3 8.2a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0z"],
-  motion: "pop",
+  motion: "swing",
   origin: [8, 8.2],
+  moves: "all",
 };
 export const visibleIcon: IconModel = {
   name: "visible",
@@ -610,8 +612,9 @@ export const notificationIcon: IconModel = {
   ],
   line: "M10 20.75h4",
   spots: ["M14.75 5.75a3 3 0 1 0 6 0 3 3 0 1 0-6 0z"],
-  motion: "pop",
-  origin: [17.75, 5.75],
+  motion: "swing",
+  origin: [12, 3.25],
+  moves: "all",
 };
 export const notificationOffIcon: IconModel = {
   name: "notification-off",
@@ -727,8 +730,8 @@ export const uploadIcon: IconModel = {
 export const attachIcon: IconModel = {
   name: "attach",
   line: "M19.9 11.2l-7.9 7.9a5 5 0 0 1-7.07-7.07l8.1-8.1a3.35 3.35 0 0 1 4.74 4.74l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.1-7.1",
-  motion: "sweep",
-  origin: [12, 12],
+  motion: "swing",
+  origin: [16.5, 4],
   moves: "all",
 };
 export const printIcon: IconModel = {
@@ -1485,7 +1488,9 @@ export const likeIcon: IconModel = {
     "M8.25 10.4l3-6.4a1.55 1.55 0 0 1 2.95 0.65V8.9h4.25a2.5 2.5 0 0 1 2.45 3l-1.2 6a2.9 2.9 0 0 1-2.85 2.35h-7.6a1 1 0 0 1-1-1z",
   ],
   peak: "M4 11v9",
-  motion: "draw",
+  motion: "sweep",
+  origin: [4, 20],
+  moves: "all",
 };
 export const dislikeIcon: IconModel = {
   name: "dislike",
@@ -1493,7 +1498,9 @@ export const dislikeIcon: IconModel = {
     "M8.25 13.6l3 6.4a1.55 1.55 0 0 0 2.95-0.65V15.1h4.25a2.5 2.5 0 0 0 2.45-3l-1.2-6a2.9 2.9 0 0 0-2.85-2.35h-7.6a1 1 0 0 0-1 1z",
   ],
   peak: "M4 13V4",
-  motion: "draw",
+  motion: "tilt",
+  origin: [4, 4],
+  moves: "all",
 };
 export const callIcon: IconModel = {
   name: "call",
@@ -1501,7 +1508,9 @@ export const callIcon: IconModel = {
     "M5.3 3.25h2.5a1.65 1.65 0 0 1 1.55 1.15l0.9 2.8a1.65 1.65 0 0 1-0.5 1.75L8.3 10.2a12 12 0 0 0 5.5 5.5l1.25-1.45a1.65 1.65 0 0 1 1.75-0.5l2.8 0.9a1.65 1.65 0 0 1 1.15 1.55v2.5a2 2 0 0 1-2.15 2.05A17 17 0 0 1 3.25 5.4 2 2 0 0 1 5.3 3.25z",
   ],
   peak: "M14.5 3.5a6.3 6.3 0 0 1 6 6",
-  motion: "draw",
+  motion: "swing",
+  origin: [8.5, 15.5],
+  moves: "all",
 };
 export const announcementIcon: IconModel = {
   name: "announcement",
@@ -1712,7 +1721,7 @@ export const metricIcon: IconModel = {
   line: "M4.6 18.6a9.25 9.25 0 1 1 14.8 0",
   spots: ["M10.3 13.4a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0z"],
   peak: "M12 13.5l3.9-3.9",
-  motion: "pop",
+  motion: "sweep",
   origin: [12, 13.4],
 };
 export const targetIcon: IconModel = {
@@ -2247,7 +2256,9 @@ export const testIcon: IconModel = {
   body: ["M9.75 3.25h4.5v5.5l4.9 8.35a2.5 2.5 0 0 1-2.15 3.75H7a2.5 2.5 0 0 1-2.15-3.75l4.9-8.35z"],
   line: "M8.25 3.25h7.5",
   peak: "M10 16.2h4",
-  motion: "draw",
+  motion: "swing",
+  origin: [12, 3.25],
+  moves: "all",
 };
 export const layersIcon: IconModel = {
   name: "layers",
@@ -2298,7 +2309,9 @@ export const alarmIcon: IconModel = {
   body: ["M4.25 13a7.75 7.75 0 1 0 15.5 0 7.75 7.75 0 1 0-15.5 0z"],
   line: "M3 6.75L6.25 4M21 6.75L17.75 4",
   peak: "M12 9.1V13l2.6 1.7",
-  motion: "draw",
+  motion: "swing",
+  origin: [12, 13],
+  moves: "all",
 };
 export const waitIcon: IconModel = {
   name: "wait",
@@ -2395,6 +2408,7 @@ export const launchIcon: IconModel = {
   spots: ["M13.3 9a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0z"],
   peak: "M6.4 16.1c-1.6 0.6-2.6 2.2-2.9 4.4 2.2-0.3 3.8-1.3 4.4-2.9",
   motion: "fly",
+  moves: "all",
 };
 export const streakIcon: IconModel = {
   name: "streak",
@@ -2411,8 +2425,9 @@ export const achievementIcon: IconModel = {
   spots: [
     "M11.54 6.77A0.5 0.5 0 0 1 12.46 6.77L12.93 7.82A0.3 0.3 0 0 0 13.17 7.99L14.32 8.12A0.5 0.5 0 0 1 14.6 8.99L13.74 9.76A0.3 0.3 0 0 0 13.65 10.04L13.89 11.17A0.5 0.5 0 0 1 13.15 11.71L12.15 11.14A0.3 0.3 0 0 0 11.85 11.14L10.85 11.71A0.5 0.5 0 0 1 10.11 11.17L10.35 10.04A0.3 0.3 0 0 0 10.26 9.76L9.4 8.99A0.5 0.5 0 0 1 9.68 8.12L10.83 7.99A0.3 0.3 0 0 0 11.07 7.82z",
   ],
-  motion: "pop",
-  origin: [12, 9.3],
+  motion: "swing",
+  origin: [12, 2.75],
+  moves: "all",
 };
 export const recurringIcon: IconModel = {
   name: "recurring",
@@ -2535,7 +2550,7 @@ export const compassIcon: IconModel = {
   spots: [
     "M15.25 7.83A0.7 0.7 0 0 1 16.17 8.75L14.01 13.65A0.7 0.7 0 0 1 13.65 14.01L8.75 16.17A0.7 0.7 0 0 1 7.83 15.25L9.99 10.35A0.7 0.7 0 0 1 10.35 9.99z",
   ],
-  motion: "turn",
+  motion: "swing",
   origin: [12, 12],
 };
 export const navigationIcon: IconModel = {
@@ -2579,7 +2594,8 @@ export const educationIcon: IconModel = {
   ],
   line: "M6.5 12.1v4.3c0 1.7 2.5 3.1 5.5 3.1s5.5-1.4 5.5-3.1v-4.3",
   peak: "M21 13.6v4",
-  motion: "draw",
+  motion: "swing",
+  origin: [21, 13.6],
 };
 export const sunIcon: IconModel = {
   name: "sun",

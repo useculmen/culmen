@@ -246,7 +246,9 @@ export default {
     ],
     line: "M8.25 3.25h7.5",
     peak: "M10 16.2h4",
-    motion: "draw",
+    motion: "swing",
+    origin: [12, 3.25],
+    moves: "all",
   },
   layers: {
     means: "Things stacked on each other",

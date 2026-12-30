@@ -61,7 +61,7 @@ export const checkIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -80,7 +80,7 @@ export const checkAllIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -130,7 +130,7 @@ export const filterOffIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -251,7 +251,7 @@ export const linkIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -270,7 +270,7 @@ export const unlinkIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -357,7 +357,7 @@ export const zoomOutIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -549,19 +549,15 @@ export const logoutIcon: IconDrawing = {
 };
 export const pinIcon: IconDrawing = {
   name: "pin",
+  style:
+    "transform-origin:12px 12px;transform:translate(calc(var(--culmen-icon-play,0)*0px),calc(var(--culmen-icon-play,0)*1.5px))",
   paths: [
     {
       d: "M8.3 2.9h7.4a0.8 0.8 0 0 1 0.8 0.95l-0.95 5.3 2.7 3.2a1.2 1.2 0 0 1-0.9 2H6.65a1.2 1.2 0 0 1-0.9-2l2.7-3.2-0.95-5.3a0.8 0.8 0 0 1 0.8-0.95z",
       fill: "currentColor",
       "stroke-width": "1.75",
     },
-    {
-      d: "M12 17.75v3.4",
-      stroke: "var(--culmen-icon-peak,currentColor)",
-      "stroke-width": "2.25",
-      style:
-        "transform-origin:12px 12px;transform:translate(calc(var(--culmen-icon-play,0)*0px),calc(var(--culmen-icon-play,0)*1.5px))",
-    },
+    { d: "M12 17.75v3.4", stroke: "var(--culmen-icon-peak,currentColor)", "stroke-width": "2.25" },
   ],
 };
 export const unpinIcon: IconDrawing = {
@@ -585,7 +581,7 @@ export const unpinIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -604,7 +600,7 @@ export const bookmarkIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -623,7 +619,7 @@ export const bookmarkOffIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -654,7 +650,7 @@ export const favoriteOffIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -703,7 +699,7 @@ export const starOffIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -722,6 +718,7 @@ export const flagIcon: IconDrawing = {
 };
 export const tagIcon: IconDrawing = {
   name: "tag",
+  style: "transform-origin:8px 8.2px;transform:rotate(calc(var(--culmen-icon-swing,0)*14deg))",
   paths: [
     {
       d: "M5.6 2.38C4.65 2.44 3.71 2.53 2.99 3.24C2.28 3.96 2.19 4.9 2.13 5.85L2.13 11.93C2.16 12.64 2.39 13.18 2.87 13.7L10.09 20.76C10.76 21.34 11.46 21.9 12.4 21.9C13.34 21.89 14.03 21.33 14.7 20.74L20.72 14.72C21.01 14.39 21.27 14.06 21.44 13.66C21.8 12.77 21.75 11.69 21.3 10.85C21.14 10.56 20.93 10.32 20.71 10.08L13.69 3.1C13.18 2.63 12.64 2.41 11.94 2.38L5.6 2.38zM5.1 8.2C5.1 7.43 5.26 6.59 5.83 6.03C6.39 5.46 7.23 5.3 8 5.3C8.77 5.3 9.61 5.46 10.18 6.03C10.74 6.59 10.9 7.43 10.9 8.2C10.9 8.97 10.74 9.81 10.18 10.38C9.61 10.94 8.77 11.1 8 11.1C7.23 11.1 6.39 10.94 5.83 10.38C5.26 9.81 5.1 8.97 5.1 8.2z",
@@ -733,8 +730,6 @@ export const tagIcon: IconDrawing = {
       d: "M6.3 8.2a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0z",
       fill: "var(--culmen-icon-peak,currentColor)",
       stroke: "none",
-      style:
-        "transform-origin:8px 8.2px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
     },
   ],
 };
@@ -771,7 +766,7 @@ export const hiddenIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -906,7 +901,7 @@ export const homeIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -950,7 +945,7 @@ export const successIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1071,7 +1066,7 @@ export const pendingIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1090,7 +1085,7 @@ export const blockedIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1161,7 +1156,7 @@ export const checkboxIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1274,6 +1269,7 @@ export const columnsIcon: IconDrawing = {
 };
 export const notificationIcon: IconDrawing = {
   name: "notification",
+  style: "transform-origin:12px 3.25px;transform:rotate(calc(var(--culmen-icon-swing,0)*14deg))",
   paths: [
     {
       d: "M19.13 9.73C19.18 10.99 19.32 12.22 19.77 13.41C19.93 13.83 20.12 14.24 20.35 14.63C20.61 15.07 20.95 15.46 21.06 15.97C21.23 16.76 20.8 17.69 20.11 18.11C19.78 18.3 19.43 18.35 19.05 18.38L4.95 18.38C4.66 18.36 4.4 18.34 4.13 18.22C3.52 17.97 3.1 17.38 2.95 16.76C2.84 16.32 2.91 15.86 3.13 15.46C3.28 15.17 3.49 14.91 3.65 14.62C4.01 14.01 4.28 13.34 4.48 12.65C4.69 11.9 4.8 11.12 4.85 10.34C4.87 9.94 4.87 9.2 4.91 8.78C4.97 8.09 5.13 7.41 5.4 6.76C6.19 4.84 7.91 3.26 9.91 2.67C11.48 2.2 13.16 2.3 14.69 2.88C14.42 3.18 14.18 3.48 13.99 3.84C13.44 4.91 13.4 6.25 13.86 7.36C14.33 8.49 15.34 9.43 16.52 9.78C17.37 10.03 18.28 10 19.13 9.73z",
@@ -1286,8 +1282,6 @@ export const notificationIcon: IconDrawing = {
       d: "M14.75 5.75a3 3 0 1 0 6 0 3 3 0 1 0-6 0z",
       fill: "var(--culmen-icon-peak,currentColor)",
       stroke: "none",
-      style:
-        "transform-origin:17.75px 5.75px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
     },
   ],
 };
@@ -1307,7 +1301,7 @@ export const notificationOffIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1439,7 +1433,7 @@ export const copiedIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1531,7 +1525,7 @@ export const uploadIcon: IconDrawing = {
 };
 export const attachIcon: IconDrawing = {
   name: "attach",
-  style: "transform-origin:12px 12px;transform:rotate(calc(var(--culmen-icon-play,0)*-14deg))",
+  style: "transform-origin:16.5px 4px;transform:rotate(calc(var(--culmen-icon-swing,0)*14deg))",
   paths: [
     {
       d: "M19.9 11.2l-7.9 7.9a5 5 0 0 1-7.07-7.07l8.1-8.1a3.35 3.35 0 0 1 4.74 4.74l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.1-7.1",
@@ -1582,7 +1576,7 @@ export const archiveIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1601,7 +1595,7 @@ export const folderIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1668,7 +1662,7 @@ export const documentIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1687,7 +1681,7 @@ export const fileCodeIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1706,7 +1700,7 @@ export const fileZipIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1737,7 +1731,7 @@ export const underlineIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1754,7 +1748,7 @@ export const strikethroughIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1779,7 +1773,7 @@ export const typographyIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1819,7 +1813,7 @@ export const alignCenterIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1833,7 +1827,7 @@ export const alignRightIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1847,7 +1841,7 @@ export const alignJustifiedIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1887,7 +1881,7 @@ export const listNumbersIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1923,7 +1917,7 @@ export const notesIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1947,7 +1941,7 @@ export const bookIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1984,7 +1978,7 @@ export const clipboardListIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2020,7 +2014,7 @@ export const rotateIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2127,7 +2121,7 @@ export const signatureIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2146,7 +2140,7 @@ export const draftIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2165,7 +2159,7 @@ export const commentResolvedIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2302,7 +2296,7 @@ export const ideaIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2326,7 +2320,7 @@ export const planIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2363,7 +2357,7 @@ export const approvalIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2382,7 +2376,7 @@ export const rejectionIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2528,7 +2522,7 @@ export const promptIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2573,7 +2567,7 @@ export const contextIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2621,7 +2615,7 @@ export const citationIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2635,7 +2629,7 @@ export const evaluateIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2660,7 +2654,7 @@ export const guardrailIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2679,7 +2673,7 @@ export const budgetIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2716,7 +2710,7 @@ export const skillIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2818,7 +2812,7 @@ export const commentIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2850,7 +2844,7 @@ export const channelIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2935,7 +2929,7 @@ export const inboxIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3019,7 +3013,7 @@ export const personCheckIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3153,48 +3147,37 @@ export const reactionIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
 export const likeIcon: IconDrawing = {
   name: "like",
+  style: "transform-origin:4px 20px;transform:rotate(calc(var(--culmen-icon-play,0)*-14deg))",
   paths: [
     {
       d: "M8.25 10.4l3-6.4a1.55 1.55 0 0 1 2.95 0.65V8.9h4.25a2.5 2.5 0 0 1 2.45 3l-1.2 6a2.9 2.9 0 0 1-2.85 2.35h-7.6a1 1 0 0 1-1-1z",
       fill: "currentColor",
       "stroke-width": "1.75",
     },
-    {
-      d: "M4 11v9",
-      stroke: "var(--culmen-icon-peak,currentColor)",
-      "stroke-width": "2.25",
-      pathLength: "1",
-      style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
-    },
+    { d: "M4 11v9", stroke: "var(--culmen-icon-peak,currentColor)", "stroke-width": "2.25" },
   ],
 };
 export const dislikeIcon: IconDrawing = {
   name: "dislike",
+  style: "transform-origin:4px 4px;transform:rotate(calc(var(--culmen-icon-play,0)*14deg))",
   paths: [
     {
       d: "M8.25 13.6l3 6.4a1.55 1.55 0 0 0 2.95-0.65V15.1h4.25a2.5 2.5 0 0 0 2.45-3l-1.2-6a2.9 2.9 0 0 0-2.85-2.35h-7.6a1 1 0 0 0-1 1z",
       fill: "currentColor",
       "stroke-width": "1.75",
     },
-    {
-      d: "M4 13V4",
-      stroke: "var(--culmen-icon-peak,currentColor)",
-      "stroke-width": "2.25",
-      pathLength: "1",
-      style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
-    },
+    { d: "M4 13V4", stroke: "var(--culmen-icon-peak,currentColor)", "stroke-width": "2.25" },
   ],
 };
 export const callIcon: IconDrawing = {
   name: "call",
+  style: "transform-origin:8.5px 15.5px;transform:rotate(calc(var(--culmen-icon-swing,0)*14deg))",
   paths: [
     {
       d: "M5.3 3.25h2.5a1.65 1.65 0 0 1 1.55 1.15l0.9 2.8a1.65 1.65 0 0 1-0.5 1.75L8.3 10.2a12 12 0 0 0 5.5 5.5l1.25-1.45a1.65 1.65 0 0 1 1.75-0.5l2.8 0.9a1.65 1.65 0 0 1 1.15 1.55v2.5a2 2 0 0 1-2.15 2.05A17 17 0 0 1 3.25 5.4 2 2 0 0 1 5.3 3.25z",
@@ -3205,9 +3188,6 @@ export const callIcon: IconDrawing = {
       d: "M14.5 3.5a6.3 6.3 0 0 1 6 6",
       stroke: "var(--culmen-icon-peak,currentColor)",
       "stroke-width": "2.25",
-      pathLength: "1",
-      style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
     },
   ],
 };
@@ -3226,7 +3206,7 @@ export const announcementIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3261,7 +3241,7 @@ export const languageIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3298,7 +3278,7 @@ export const muteIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3389,7 +3369,7 @@ export const pivotIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3462,7 +3442,7 @@ export const chartLineIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3668,14 +3648,14 @@ export const metricIcon: IconDrawing = {
       fill: "var(--culmen-icon-peak,currentColor)",
       stroke: "none",
       style:
-        "transform-origin:12px 13.4px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
+        "transform-origin:12px 13.4px;transform:rotate(calc(var(--culmen-icon-play,0)*-14deg))",
     },
     {
       d: "M12 13.5l3.9-3.9",
       stroke: "var(--culmen-icon-peak,currentColor)",
       "stroke-width": "2.25",
       style:
-        "transform-origin:12px 13.4px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
+        "transform-origin:12px 13.4px;transform:rotate(calc(var(--culmen-icon-play,0)*-14deg))",
     },
   ],
 };
@@ -3712,7 +3692,7 @@ export const databaseIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3769,7 +3749,7 @@ export const numberIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3899,7 +3879,7 @@ export const videoOffIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3941,7 +3921,7 @@ export const microphoneOffIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3959,7 +3939,7 @@ export const volumeIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4192,7 +4172,7 @@ export const shuffleIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4211,7 +4191,7 @@ export const captionIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4248,7 +4228,7 @@ export const desktopIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4267,7 +4247,7 @@ export const mobileIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4286,7 +4266,7 @@ export const tabletIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4305,7 +4285,7 @@ export const keyboardIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4340,7 +4320,7 @@ export const wifiOffIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4459,7 +4439,7 @@ export const fingerprintIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4571,7 +4551,7 @@ export const codeIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4590,7 +4570,7 @@ export const terminalIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4613,7 +4593,7 @@ export const bugIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4699,7 +4679,7 @@ export const packageIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4718,7 +4698,7 @@ export const apiIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4760,7 +4740,7 @@ export const integrationIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4788,7 +4768,7 @@ export const qrCodeIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4835,7 +4815,7 @@ export const logIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4866,6 +4846,7 @@ export const auditIcon: IconDrawing = {
 };
 export const testIcon: IconDrawing = {
   name: "test",
+  style: "transform-origin:12px 3.25px;transform:rotate(calc(var(--culmen-icon-swing,0)*14deg))",
   paths: [
     {
       d: "M14.25 2.38L9.75 2.38C9.27 2.38 8.88 2.77 8.88 3.25L8.88 8.51L4.09 16.66C3.88 17.07 3.7 17.46 3.64 17.92C3.45 19.21 4.18 20.64 5.3 21.3C5.83 21.61 6.4 21.69 7 21.73L17.01 21.73C17.46 21.7 17.89 21.66 18.32 21.48C19.53 20.99 20.4 19.64 20.39 18.34C20.39 17.73 20.18 17.2 19.9 16.66L15.13 8.51L15.13 3.25C15.12 2.77 14.73 2.38 14.25 2.38zM14 13.88L10 13.88C8.73 13.88 7.68 14.93 7.68 16.2C7.68 17.47 8.73 18.52 10 18.52L14 18.52C15.27 18.52 16.33 17.47 16.33 16.2C16.33 14.93 15.27 13.88 14 13.88z",
@@ -4874,14 +4855,7 @@ export const testIcon: IconDrawing = {
       "fill-rule": "evenodd",
     },
     { d: "M8.25 3.25h7.5", "stroke-width": "2.25" },
-    {
-      d: "M10 16.2h4",
-      stroke: "var(--culmen-icon-peak,currentColor)",
-      "stroke-width": "2.25",
-      pathLength: "1",
-      style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
-    },
+    { d: "M10 16.2h4", stroke: "var(--culmen-icon-peak,currentColor)", "stroke-width": "2.25" },
   ],
 };
 export const layersIcon: IconDrawing = {
@@ -4953,7 +4927,7 @@ export const clockIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4967,12 +4941,13 @@ export const historyIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
 export const alarmIcon: IconDrawing = {
   name: "alarm",
+  style: "transform-origin:12px 13px;transform:rotate(calc(var(--culmen-icon-swing,0)*14deg))",
   paths: [
     {
       d: "M5.9 6.9C5.1 7.7 4.44 8.64 4.01 9.69C3.25 11.51 3.17 13.65 3.73 15.53C4.13 16.89 4.9 18.1 5.9 19.1C6.9 20.1 8.11 20.87 9.47 21.27C11.35 21.83 13.49 21.75 15.31 20.99C16.36 20.56 17.3 19.9 18.1 19.1C19.1 18.1 19.87 16.89 20.27 15.53C20.83 13.65 20.75 11.51 19.99 9.69C19.56 8.64 18.9 7.7 18.1 6.9C17.1 5.9 15.89 5.13 14.53 4.73C12.65 4.17 10.51 4.25 8.69 5.01C7.64 5.44 6.7 6.1 5.9 6.9zM14.33 11.74L14.33 9.1C14.32 7.83 13.27 6.78 12 6.78C10.73 6.78 9.68 7.83 9.68 9.1L9.68 13C9.68 13.78 10.07 14.51 10.73 14.95L13.33 16.65C14.44 17.35 15.96 17.01 16.62 15.85C17.22 14.79 16.88 13.42 15.87 12.75L14.33 11.74z",
@@ -4985,9 +4960,6 @@ export const alarmIcon: IconDrawing = {
       d: "M12 9.1V13l2.6 1.7",
       stroke: "var(--culmen-icon-peak,currentColor)",
       "stroke-width": "2.25",
-      pathLength: "1",
-      style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
     },
   ],
 };
@@ -5006,7 +4978,7 @@ export const waitIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -5070,7 +5042,7 @@ export const dependencyIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -5089,7 +5061,7 @@ export const taskIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -5198,6 +5170,8 @@ export const goalIcon: IconDrawing = {
 };
 export const launchIcon: IconDrawing = {
   name: "launch",
+  style:
+    "transform-origin:12px 12px;transform:translate(calc(var(--culmen-icon-play,0)*1.5px),calc(var(--culmen-icon-play,0)*-1.5px))",
   paths: [
     {
       d: "M7.6 9L6.9 10.2C6.66 10.66 6.47 11.11 6.53 11.65C6.59 12.18 6.89 12.57 7.23 12.97L11.04 16.78C11.43 17.11 11.82 17.41 12.35 17.47C12.88 17.54 13.33 17.34 13.79 17.11L14.99 16.41C17.11 15.13 18.99 13.35 20.17 11.16C21.02 9.58 21.49 7.82 21.61 6.04C21.65 5.39 21.63 4.75 21.62 4.1C21.62 3.67 21.47 3.2 21.16 2.89C20.85 2.58 20.38 2.43 19.94 2.43C19.3 2.42 18.66 2.4 18.02 2.44C16.23 2.56 14.48 3.02 12.9 3.86C10.7 5.03 8.89 6.89 7.6 9zM12.1 9C12.13 9.78 12.24 10.59 12.83 11.18C13.39 11.74 14.23 11.9 15 11.9C15.77 11.9 16.61 11.74 17.17 11.18C17.58 10.77 17.78 10.23 17.85 9.68C18 8.66 17.79 7.69 17.05 6.95C16.23 6.13 14.96 5.86 13.89 6.31C12.83 6.75 12.06 7.85 12.1 9z",
@@ -5213,15 +5187,11 @@ export const launchIcon: IconDrawing = {
       d: "M13.3 9a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0z",
       fill: "var(--culmen-icon-peak,currentColor)",
       stroke: "none",
-      style:
-        "transform-origin:12px 12px;transform:translate(calc(var(--culmen-icon-play,0)*1.5px),calc(var(--culmen-icon-play,0)*-1.5px))",
     },
     {
       d: "M6.4 16.1c-1.6 0.6-2.6 2.2-2.9 4.4 2.2-0.3 3.8-1.3 4.4-2.9",
       stroke: "var(--culmen-icon-peak,currentColor)",
       "stroke-width": "2.25",
-      style:
-        "transform-origin:12px 12px;transform:translate(calc(var(--culmen-icon-play,0)*1.5px),calc(var(--culmen-icon-play,0)*-1.5px))",
     },
   ],
 };
@@ -5240,12 +5210,13 @@ export const streakIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
 export const achievementIcon: IconDrawing = {
   name: "achievement",
+  style: "transform-origin:12px 2.75px;transform:rotate(calc(var(--culmen-icon-swing,0)*14deg))",
   paths: [
     {
       d: "M6.79 4.04C4.86 5.96 4.15 8.8 4.93 11.42C5.27 12.58 5.93 13.61 6.79 14.46C8.71 16.39 11.55 17.1 14.17 16.32C15.33 15.98 16.36 15.32 17.21 14.46C18.07 13.61 18.73 12.58 19.07 11.42C19.85 8.8 19.14 5.96 17.21 4.04C16.36 3.18 15.33 2.52 14.17 2.18C11.55 1.4 8.71 2.11 6.79 4.04zM10.19 6.86C10.37 6.44 10.53 5.98 10.87 5.67C11.4 5.17 12.35 5.13 12.95 5.52C13.42 5.83 13.6 6.37 13.81 6.86C14.34 6.92 14.92 6.92 15.36 7.28C15.98 7.79 16.19 8.81 15.74 9.5C15.53 9.81 15.21 10.05 14.93 10.3C15.01 10.67 15.13 11.06 15.11 11.43C15.07 12.25 14.3 12.96 13.49 13C12.93 13.03 12.46 12.7 12 12.44C11.54 12.7 11.07 13.03 10.51 13C9.79 12.96 9.06 12.37 8.92 11.66C8.83 11.21 8.97 10.75 9.07 10.3C8.79 10.05 8.47 9.81 8.26 9.5C7.81 8.81 8.02 7.79 8.64 7.28C9.08 6.92 9.66 6.92 10.19 6.86z",
@@ -5261,8 +5232,6 @@ export const achievementIcon: IconDrawing = {
       d: "M11.54 6.77A0.5 0.5 0 0 1 12.46 6.77L12.93 7.82A0.3 0.3 0 0 0 13.17 7.99L14.32 8.12A0.5 0.5 0 0 1 14.6 8.99L13.74 9.76A0.3 0.3 0 0 0 13.65 10.04L13.89 11.17A0.5 0.5 0 0 1 13.15 11.71L12.15 11.14A0.3 0.3 0 0 0 11.85 11.14L10.85 11.71A0.5 0.5 0 0 1 10.11 11.17L10.35 10.04A0.3 0.3 0 0 0 10.26 9.76L9.4 8.99A0.5 0.5 0 0 1 9.68 8.12L10.83 7.99A0.3 0.3 0 0 0 11.07 7.82z",
       fill: "var(--culmen-icon-peak,currentColor)",
       stroke: "none",
-      style:
-        "transform-origin:12px 9.3px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
     },
   ],
 };
@@ -5333,7 +5302,7 @@ export const receiptIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -5423,7 +5392,7 @@ export const dollarIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -5442,7 +5411,7 @@ export const invoiceIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -5456,7 +5425,7 @@ export const refundIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -5475,7 +5444,7 @@ export const subscriptionIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -5512,7 +5481,7 @@ export const mapIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -5529,7 +5498,7 @@ export const compassIcon: IconDrawing = {
       d: "M15.25 7.83A0.7 0.7 0 0 1 16.17 8.75L14.01 13.65A0.7 0.7 0 0 1 13.65 14.01L8.75 16.17A0.7 0.7 0 0 1 7.83 15.25L9.99 10.35A0.7 0.7 0 0 1 10.35 9.99z",
       fill: "var(--culmen-icon-peak,currentColor)",
       stroke: "none",
-      style: "transform-origin:12px 12px;transform:rotate(calc(var(--culmen-icon-play,0)*45deg))",
+      style: "transform-origin:12px 12px;transform:rotate(calc(var(--culmen-icon-swing,0)*14deg))",
     },
   ],
 };
@@ -5583,7 +5552,7 @@ export const buildingIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -5606,7 +5575,7 @@ export const businessIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -5624,9 +5593,8 @@ export const educationIcon: IconDrawing = {
       d: "M21 13.6v4",
       stroke: "var(--culmen-icon-peak,currentColor)",
       "stroke-width": "2.25",
-      pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "transform-origin:21px 13.6px;transform:rotate(calc(var(--culmen-icon-swing,0)*14deg))",
     },
   ],
 };
@@ -5696,7 +5664,7 @@ export const healthIcon: IconDrawing = {
       "stroke-width": "2.25",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };

@@ -75,7 +75,9 @@
         &[data-animated] {
         --culmen-icon-dash: 1 1.2;
 
-        animation: culmen-icon-play var(--culmen-duration-icon) linear;
+        animation:
+          culmen-icon-play var(--culmen-duration-icon) linear,
+          culmen-icon-swing var(--culmen-duration-icon) cubic-bezier(0.37, 0, 0.63, 1);
       }
     }
   }
@@ -122,8 +124,50 @@
       animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
     }
 
+    78% {
+      --culmen-icon-play: -0.12;
+
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
     to {
       --culmen-icon-play: 0;
+    }
+  }
+
+  @property --culmen-icon-swing {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @keyframes culmen-icon-swing {
+    from {
+      --culmen-icon-swing: 0;
+    }
+
+    12% {
+      --culmen-icon-swing: 1;
+    }
+
+    30% {
+      --culmen-icon-swing: -0.75;
+    }
+
+    48% {
+      --culmen-icon-swing: 0.45;
+    }
+
+    66% {
+      --culmen-icon-swing: -0.22;
+    }
+
+    84% {
+      --culmen-icon-swing: 0.08;
+    }
+
+    to {
+      --culmen-icon-swing: 0;
     }
   }
 }

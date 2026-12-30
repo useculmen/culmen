@@ -54,7 +54,7 @@ export const checkIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -67,7 +67,7 @@ export const checkAllIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -103,7 +103,7 @@ export const filterOffIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -220,7 +220,7 @@ export const linkIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -235,7 +235,7 @@ export const unlinkIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -318,7 +318,7 @@ export const zoomOutIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -495,17 +495,14 @@ export const logoutIcon: IconDrawing = {
 };
 export const pinIcon: IconDrawing = {
   name: "pin",
+  style:
+    "transform-origin:12px 12px;transform:translate(calc(var(--culmen-icon-play,0)*0px),calc(var(--culmen-icon-play,0)*1.5px))",
   paths: [
     {
       d: "M8.3 2.9h7.4a0.8 0.8 0 0 1 0.8 0.95l-0.95 5.3 2.7 3.2a1.2 1.2 0 0 1-0.9 2H6.65a1.2 1.2 0 0 1-0.9-2l2.7-3.2-0.95-5.3a0.8 0.8 0 0 1 0.8-0.95z",
       fill: "var(--culmen-icon-body,none)",
     },
-    {
-      d: "M12 17.75v3.4",
-      stroke: "var(--culmen-icon-peak,currentColor)",
-      style:
-        "transform-origin:12px 12px;transform:translate(calc(var(--culmen-icon-play,0)*0px),calc(var(--culmen-icon-play,0)*1.5px))",
-    },
+    { d: "M12 17.75v3.4", stroke: "var(--culmen-icon-peak,currentColor)" },
   ],
 };
 export const unpinIcon: IconDrawing = {
@@ -525,7 +522,7 @@ export const unpinIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -541,7 +538,7 @@ export const bookmarkIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -561,7 +558,7 @@ export const bookmarkOffIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -592,7 +589,7 @@ export const favoriteOffIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -643,7 +640,7 @@ export const starOffIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -661,6 +658,7 @@ export const flagIcon: IconDrawing = {
 };
 export const tagIcon: IconDrawing = {
   name: "tag",
+  style: "transform-origin:8px 8.2px;transform:rotate(calc(var(--culmen-icon-swing,0)*14deg))",
   paths: [
     {
       d: "M3 5.85A2.6 2.6 0 0 1 5.6 3.25L11.94 3.25A1.6 1.6 0 0 1 13.07 3.72L20.09 10.7A2.4 2.4 0 0 1 20.1 14.1L14.08 20.12A2.4 2.4 0 0 1 10.7 20.14L3.48 13.07A1.6 1.6 0 0 1 3 11.93z",
@@ -670,8 +668,6 @@ export const tagIcon: IconDrawing = {
       d: "M6.3 8.2a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0z",
       fill: "var(--culmen-icon-peak,currentColor)",
       stroke: "none",
-      style:
-        "transform-origin:8px 8.2px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
     },
   ],
 };
@@ -706,7 +702,7 @@ export const hiddenIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -838,7 +834,7 @@ export const homeIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -876,7 +872,7 @@ export const successIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -980,7 +976,7 @@ export const pendingIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -996,7 +992,7 @@ export const blockedIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1058,7 +1054,7 @@ export const checkboxIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1151,6 +1147,7 @@ export const columnsIcon: IconDrawing = {
 };
 export const notificationIcon: IconDrawing = {
   name: "notification",
+  style: "transform-origin:12px 3.25px;transform:rotate(calc(var(--culmen-icon-swing,0)*14deg))",
   paths: [
     {
       d: "M12 3.25a6.25 6.25 0 0 1 6.25 6.25c0 3.4 0.9 5 1.75 6.2a1.15 1.15 0 0 1-0.95 1.8H4.95a1.15 1.15 0 0 1-0.95-1.8c0.85-1.2 1.75-2.8 1.75-6.2A6.25 6.25 0 0 1 12 3.25z",
@@ -1164,8 +1161,6 @@ export const notificationIcon: IconDrawing = {
     {
       d: "M14.75 5.75a3 3 0 1 0 6 0 3 3 0 1 0-6 0z",
       stroke: "var(--culmen-icon-peak,currentColor)",
-      style:
-        "transform-origin:17.75px 5.75px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
     },
   ],
 };
@@ -1186,7 +1181,7 @@ export const notificationOffIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1312,7 +1307,7 @@ export const copiedIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1395,7 +1390,7 @@ export const uploadIcon: IconDrawing = {
 };
 export const attachIcon: IconDrawing = {
   name: "attach",
-  style: "transform-origin:12px 12px;transform:rotate(calc(var(--culmen-icon-play,0)*-14deg))",
+  style: "transform-origin:16.5px 4px;transform:rotate(calc(var(--culmen-icon-swing,0)*14deg))",
   paths: [
     {
       d: "M19.9 11.2L12 19.1C10.04 20.99 6.92 20.97 4.99 19.04C3.06 17.11 3.04 13.99 4.93 12.03L13.03 3.93C14.34 2.62 16.46 2.62 17.77 3.93C19.08 5.24 19.08 7.36 17.77 8.67L9.77 16.67C9.1 17.27 8.08 17.24 7.44 16.6C6.8 15.96 6.77 14.94 7.37 14.27L14.47 7.17",
@@ -1433,7 +1428,7 @@ export const archiveIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1449,7 +1444,7 @@ export const folderIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1509,7 +1504,7 @@ export const documentIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1525,7 +1520,7 @@ export const fileCodeIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1541,7 +1536,7 @@ export const fileZipIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1570,7 +1565,7 @@ export const underlineIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1585,7 +1580,7 @@ export const strikethroughIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1604,7 +1599,7 @@ export const typographyIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1641,7 +1636,7 @@ export const alignCenterIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1654,7 +1649,7 @@ export const alignRightIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1667,7 +1662,7 @@ export const alignJustifiedIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1704,7 +1699,7 @@ export const listNumbersIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1735,7 +1730,7 @@ export const notesIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1751,7 +1746,7 @@ export const bookIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1784,7 +1779,7 @@ export const clipboardListIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1812,7 +1807,7 @@ export const rotateIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1904,7 +1899,7 @@ export const signatureIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1920,7 +1915,7 @@ export const draftIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -1936,7 +1931,7 @@ export const commentResolvedIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2059,7 +2054,7 @@ export const ideaIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2076,7 +2071,7 @@ export const planIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2104,7 +2099,7 @@ export const approvalIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2120,7 +2115,7 @@ export const rejectionIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2246,7 +2241,7 @@ export const promptIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2277,7 +2272,7 @@ export const contextIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2321,7 +2316,7 @@ export const citationIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2334,7 +2329,7 @@ export const evaluateIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2351,7 +2346,7 @@ export const guardrailIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2366,7 +2361,7 @@ export const budgetIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2399,7 +2394,7 @@ export const skillIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2488,7 +2483,7 @@ export const commentIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2515,7 +2510,7 @@ export const channelIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2597,7 +2592,7 @@ export const inboxIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2658,7 +2653,7 @@ export const personCheckIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2768,56 +2763,41 @@ export const reactionIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
 export const likeIcon: IconDrawing = {
   name: "like",
+  style: "transform-origin:4px 20px;transform:rotate(calc(var(--culmen-icon-play,0)*-14deg))",
   paths: [
     {
       d: "M8.25 10.4l3-6.4a1.55 1.55 0 0 1 2.95 0.65V8.9h4.25a2.5 2.5 0 0 1 2.45 3l-1.2 6a2.9 2.9 0 0 1-2.85 2.35h-7.6a1 1 0 0 1-1-1z",
       fill: "var(--culmen-icon-body,none)",
     },
-    {
-      d: "M4 11v9",
-      stroke: "var(--culmen-icon-peak,currentColor)",
-      pathLength: "1",
-      style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
-    },
+    { d: "M4 11v9", stroke: "var(--culmen-icon-peak,currentColor)" },
   ],
 };
 export const dislikeIcon: IconDrawing = {
   name: "dislike",
+  style: "transform-origin:4px 4px;transform:rotate(calc(var(--culmen-icon-play,0)*14deg))",
   paths: [
     {
       d: "M8.25 13.6l3 6.4a1.55 1.55 0 0 0 2.95-0.65V15.1h4.25a2.5 2.5 0 0 0 2.45-3l-1.2-6a2.9 2.9 0 0 0-2.85-2.35h-7.6a1 1 0 0 0-1 1z",
       fill: "var(--culmen-icon-body,none)",
     },
-    {
-      d: "M4 13V4",
-      stroke: "var(--culmen-icon-peak,currentColor)",
-      pathLength: "1",
-      style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
-    },
+    { d: "M4 13V4", stroke: "var(--culmen-icon-peak,currentColor)" },
   ],
 };
 export const callIcon: IconDrawing = {
   name: "call",
+  style: "transform-origin:8.5px 15.5px;transform:rotate(calc(var(--culmen-icon-swing,0)*14deg))",
   paths: [
     {
       d: "M5.3 3.25h2.5a1.65 1.65 0 0 1 1.55 1.15l0.9 2.8a1.65 1.65 0 0 1-0.5 1.75L8.3 10.2a12 12 0 0 0 5.5 5.5l1.25-1.45a1.65 1.65 0 0 1 1.75-0.5l2.8 0.9a1.65 1.65 0 0 1 1.15 1.55v2.5a2 2 0 0 1-2.15 2.05A17 17 0 0 1 3.25 5.4 2 2 0 0 1 5.3 3.25z",
       fill: "var(--culmen-icon-body,none)",
     },
-    {
-      d: "M14.5 3.5a6.3 6.3 0 0 1 6 6",
-      stroke: "var(--culmen-icon-peak,currentColor)",
-      pathLength: "1",
-      style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
-    },
+    { d: "M14.5 3.5a6.3 6.3 0 0 1 6 6", stroke: "var(--culmen-icon-peak,currentColor)" },
   ],
 };
 export const announcementIcon: IconDrawing = {
@@ -2835,7 +2815,7 @@ export const announcementIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2865,7 +2845,7 @@ export const languageIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2907,7 +2887,7 @@ export const muteIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -2988,7 +2968,7 @@ export const pivotIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3046,7 +3026,7 @@ export const chartLineIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3224,13 +3204,13 @@ export const metricIcon: IconDrawing = {
       fill: "var(--culmen-icon-peak,currentColor)",
       stroke: "none",
       style:
-        "transform-origin:12px 13.4px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
+        "transform-origin:12px 13.4px;transform:rotate(calc(var(--culmen-icon-play,0)*-14deg))",
     },
     {
       d: "M12 13.5l3.9-3.9",
       stroke: "var(--culmen-icon-peak,currentColor)",
       style:
-        "transform-origin:12px 13.4px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
+        "transform-origin:12px 13.4px;transform:rotate(calc(var(--culmen-icon-play,0)*-14deg))",
     },
   ],
 };
@@ -3266,7 +3246,7 @@ export const databaseIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3319,7 +3299,7 @@ export const numberIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3438,7 +3418,7 @@ export const videoOffIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3476,7 +3456,7 @@ export const microphoneOffIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3492,7 +3472,7 @@ export const volumeIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3703,7 +3683,7 @@ export const shuffleIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3719,7 +3699,7 @@ export const captionIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3751,7 +3731,7 @@ export const desktopIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3767,7 +3747,7 @@ export const mobileIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3783,7 +3763,7 @@ export const tabletIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3800,7 +3780,7 @@ export const keyboardIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3828,7 +3808,7 @@ export const wifiOffIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -3937,7 +3917,7 @@ export const fingerprintIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4029,7 +4009,7 @@ export const codeIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4045,7 +4025,7 @@ export const terminalIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4064,7 +4044,7 @@ export const bugIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4133,7 +4113,7 @@ export const packageIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4149,7 +4129,7 @@ export const apiIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4181,7 +4161,7 @@ export const integrationIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4197,7 +4177,7 @@ export const qrCodeIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4245,7 +4225,7 @@ export const logIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4272,19 +4252,14 @@ export const auditIcon: IconDrawing = {
 };
 export const testIcon: IconDrawing = {
   name: "test",
+  style: "transform-origin:12px 3.25px;transform:rotate(calc(var(--culmen-icon-swing,0)*14deg))",
   paths: [
     {
       d: "M9.75 3.25h4.5v5.5l4.9 8.35a2.5 2.5 0 0 1-2.15 3.75H7a2.5 2.5 0 0 1-2.15-3.75l4.9-8.35z",
       fill: "var(--culmen-icon-body,none)",
     },
     { d: "M8.25 3.25L15.75 3.25" },
-    {
-      d: "M10 16.2h4",
-      stroke: "var(--culmen-icon-peak,currentColor)",
-      pathLength: "1",
-      style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
-    },
+    { d: "M10 16.2h4", stroke: "var(--culmen-icon-peak,currentColor)" },
   ],
 };
 export const layersIcon: IconDrawing = {
@@ -4347,7 +4322,7 @@ export const clockIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4362,25 +4337,20 @@ export const historyIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
 export const alarmIcon: IconDrawing = {
   name: "alarm",
+  style: "transform-origin:12px 13px;transform:rotate(calc(var(--culmen-icon-swing,0)*14deg))",
   paths: [
     {
       d: "M4.25 13a7.75 7.75 0 1 0 15.5 0 7.75 7.75 0 1 0-15.5 0z",
       fill: "var(--culmen-icon-body,none)",
     },
     { d: "M3 6.75L6.25 4M21 6.75L17.75 4" },
-    {
-      d: "M12 9.1V13l2.6 1.7",
-      stroke: "var(--culmen-icon-peak,currentColor)",
-      pathLength: "1",
-      style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
-    },
+    { d: "M12 9.1V13l2.6 1.7", stroke: "var(--culmen-icon-peak,currentColor)" },
   ],
 };
 export const waitIcon: IconDrawing = {
@@ -4395,7 +4365,7 @@ export const waitIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4438,7 +4408,7 @@ export const dependencyIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4453,7 +4423,7 @@ export const taskIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4547,6 +4517,8 @@ export const goalIcon: IconDrawing = {
 };
 export const launchIcon: IconDrawing = {
   name: "launch",
+  style:
+    "transform-origin:12px 12px;transform:translate(calc(var(--culmen-icon-play,0)*1.5px),calc(var(--culmen-icon-play,0)*-1.5px))",
   paths: [
     {
       d: "M19.9 3.3a0.9 0.9 0 0 1 0.85 0.85c0.25 4.9-1.65 8.7-6.2 11.5l-1.2 0.7a1.4 1.4 0 0 1-1.7-0.2l-3.8-3.8a1.4 1.4 0 0 1-0.2-1.7l0.7-1.2C11.2 4.95 15 3.05 19.9 3.3z",
@@ -4559,14 +4531,10 @@ export const launchIcon: IconDrawing = {
       d: "M13.3 9a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0z",
       fill: "var(--culmen-icon-peak,currentColor)",
       stroke: "none",
-      style:
-        "transform-origin:12px 12px;transform:translate(calc(var(--culmen-icon-play,0)*1.5px),calc(var(--culmen-icon-play,0)*-1.5px))",
     },
     {
       d: "M6.4 16.1c-1.6 0.6-2.6 2.2-2.9 4.4 2.2-0.3 3.8-1.3 4.4-2.9",
       stroke: "var(--culmen-icon-peak,currentColor)",
-      style:
-        "transform-origin:12px 12px;transform:translate(calc(var(--culmen-icon-play,0)*1.5px),calc(var(--culmen-icon-play,0)*-1.5px))",
     },
   ],
 };
@@ -4582,12 +4550,13 @@ export const streakIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
 export const achievementIcon: IconDrawing = {
   name: "achievement",
+  style: "transform-origin:12px 2.75px;transform:rotate(calc(var(--culmen-icon-swing,0)*14deg))",
   paths: [
     { d: "M5.5 9.25a6.5 6.5 0 1 0 13 0 6.5 6.5 0 1 0-13 0z", fill: "var(--culmen-icon-body,none)" },
     { d: "M8.3 14.6L6.9 20.4a0.7 0.7 0 0 0 1 0.8L12 19l4.1 2.2a0.7 0.7 0 0 0 1-0.8l-1.4-5.8" },
@@ -4595,8 +4564,6 @@ export const achievementIcon: IconDrawing = {
       d: "M11.54 6.77A0.5 0.5 0 0 1 12.46 6.77L12.93 7.82A0.3 0.3 0 0 0 13.17 7.99L14.32 8.12A0.5 0.5 0 0 1 14.6 8.99L13.74 9.76A0.3 0.3 0 0 0 13.65 10.04L13.89 11.17A0.5 0.5 0 0 1 13.15 11.71L12.15 11.14A0.3 0.3 0 0 0 11.85 11.14L10.85 11.71A0.5 0.5 0 0 1 10.11 11.17L10.35 10.04A0.3 0.3 0 0 0 10.26 9.76L9.4 8.99A0.5 0.5 0 0 1 9.68 8.12L10.83 7.99A0.3 0.3 0 0 0 11.07 7.82z",
       fill: "var(--culmen-icon-peak,currentColor)",
       stroke: "none",
-      style:
-        "transform-origin:12px 9.3px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
     },
   ],
 };
@@ -4658,7 +4625,7 @@ export const receiptIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4735,7 +4702,7 @@ export const dollarIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4752,7 +4719,7 @@ export const invoiceIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4767,7 +4734,7 @@ export const refundIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4782,7 +4749,7 @@ export const subscriptionIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4814,7 +4781,7 @@ export const mapIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4828,7 +4795,7 @@ export const compassIcon: IconDrawing = {
     {
       d: "M15.25 7.83A0.7 0.7 0 0 1 16.17 8.75L14.01 13.65A0.7 0.7 0 0 1 13.65 14.01L8.75 16.17A0.7 0.7 0 0 1 7.83 15.25L9.99 10.35A0.7 0.7 0 0 1 10.35 9.99z",
       stroke: "var(--culmen-icon-peak,currentColor)",
-      style: "transform-origin:12px 12px;transform:rotate(calc(var(--culmen-icon-play,0)*45deg))",
+      style: "transform-origin:12px 12px;transform:rotate(calc(var(--culmen-icon-swing,0)*14deg))",
     },
   ],
 };
@@ -4875,7 +4842,7 @@ export const buildingIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4894,7 +4861,7 @@ export const businessIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };
@@ -4909,9 +4876,8 @@ export const educationIcon: IconDrawing = {
     {
       d: "M21 13.6v4",
       stroke: "var(--culmen-icon-peak,currentColor)",
-      pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "transform-origin:21px 13.6px;transform:rotate(calc(var(--culmen-icon-swing,0)*14deg))",
     },
   ],
 };
@@ -4971,7 +4937,7 @@ export const healthIcon: IconDrawing = {
       stroke: "var(--culmen-icon-peak,currentColor)",
       pathLength: "1",
       style:
-        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+        "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(var(--culmen-icon-play,0)*1.1px))",
     },
   ],
 };

@@ -282,6 +282,7 @@ export default {
     ],
     peak: "M12 17.75v3.4",
     motion: "dip",
+    moves: "all",
   },
   unpin: {
     means: "Stop keeping this in view",
@@ -377,8 +378,9 @@ export default {
       "M3 5.85A2.6 2.6 0 0 1 5.6 3.25L11.94 3.25A1.6 1.6 0 0 1 13.07 3.72L20.09 10.7A2.4 2.4 0 0 1 20.1 14.1L14.08 20.12A2.4 2.4 0 0 1 10.7 20.14L3.48 13.07A1.6 1.6 0 0 1 3 11.93z",
     ],
     spots: ["M6.3 8.2a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0z"],
-    motion: "pop",
+    motion: "swing",
     origin: [8, 8.2],
+    moves: "all",
   },
   visible: {
     means: "People can see this",
@@ -701,8 +703,9 @@ export default {
     ],
     line: "M10 20.75h4",
     spots: ["M14.75 5.75a3 3 0 1 0 6 0 3 3 0 1 0-6 0z"],
-    motion: "pop",
-    origin: [17.75, 5.75],
+    motion: "swing",
+    origin: [12, 3.25],
+    moves: "all",
   },
   "notification-off": {
     means: "No alerts from here",

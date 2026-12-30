@@ -178,7 +178,7 @@ export default {
     line: "M4.6 18.6a9.25 9.25 0 1 1 14.8 0",
     spots: ["M10.3 13.4a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0z"],
     peak: "M12 13.5l3.9-3.9",
-    motion: "pop",
+    motion: "sweep",
     origin: [12, 13.4],
   },
   target: {
