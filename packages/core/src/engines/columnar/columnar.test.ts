@@ -103,6 +103,8 @@ const filters: readonly (readonly FilterRule[])[] = [
       ],
     },
   ],
+  [{ key: "amount", operator: "empty", values: [] }],
+  [{ key: "placed", operator: "empty", values: [] }],
 ];
 
 const answerOf = async (source: Required<RowSource<Order>>, order: GridOrder) => {
@@ -251,6 +253,30 @@ test("an edit keeps the row in its place until the order changes", async () => {
   table.add([{ id: 40, points: 0 }]);
   expect(changed).toHaveBeenLastCalledWith([]);
   expect(await idsOf({ filters: [], sorts })).toEqual(["40", "20", "30", "10"]);
+  expect(await table.rows.get(["40"], signal)).toHaveLength(1);
+});
+
+test("filters again after an edit when only the sort changes", async () => {
+  const table = createColumnarTable<{ points: number }>({ columns: { points: "number" } });
+  table.addColumns({ points: [3, 1, 2] });
+  const rules = [{ key: "points", operator: "at-most", values: ["5"] }] as const;
+  const totalOf = async (sorts: GridOrder["sorts"]) =>
+    (await table.rows.query({ filters: rules, sorts, offset: 0, limit: 9 }, signal)).total;
+  expect(await totalOf([])).toBe(3);
+  await table.rows.commit([{ rowId: "1", key: "points", value: 9, version: "0" }]);
+  expect(await totalOf([])).toBe(3);
+  expect(await totalOf([{ key: "points", direction: "ascending" }])).toBe(2);
+});
+
+test("finds a row by a number that a text column holds as its id", async () => {
+  const table = createColumnarTable<{ id: number; name: string }>({
+    columns: { id: "text", name: "text" },
+    rowId: "id",
+  });
+  table.add([{ id: 5, name: "Ana" }]);
+  expect(await table.rows.commit([{ rowId: "5", key: "name", value: "Bo", version: "0" }])).toEqual(
+    [{ status: "saved", version: "1" }],
+  );
 });
 
 test("one worker serves a grid and a pivot table, and skips a question that was withdrawn", async () => {

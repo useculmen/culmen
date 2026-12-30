@@ -107,9 +107,10 @@ export function createColumnarTable<T extends object>({
     if (idColumn.type === "text") {
       const { codes, entries } = idColumn;
       const parts = Array.from({ length: Math.ceil(size / rowsInPart) }, (_, part) => {
-        const rows = new Map<unknown, number>();
+        const rows = new Map<string, number>();
         const end = Math.min(size, (part + 1) * rowsInPart);
-        for (let row = part * rowsInPart; row < end; row += 1) rows.set(entries[codes[row]!], row);
+        for (let row = part * rowsInPart; row < end; row += 1)
+          rows.set(String(entries[codes[row]!]), row);
         return rows;
       });
       return (id) => parts.find((rows) => rows.has(id))?.get(id);
