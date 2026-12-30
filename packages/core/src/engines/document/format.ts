@@ -46,6 +46,13 @@ export interface DocumentText {
   parts: readonly DocumentPart[];
 }
 
+export interface DocumentUpdate {
+  from: number;
+  to: number;
+  nodes: readonly Node[];
+  adopt: (doc: Node) => void;
+}
+
 export interface DocumentFormat {
   read: (source: string) => Node;
   write: (doc: Node) => string;
@@ -53,6 +60,8 @@ export interface DocumentFormat {
   readBlocks: (source: string) => readonly Node[];
   writeBlocks: (blocks: readonly Node[]) => string;
   follow: (before: Node, after: Node) => void;
+  adopt: (read: Node, shown: Node) => void;
+  update: (text: DocumentText, next: string) => DocumentUpdate | null;
 }
 
 const aligns = { left: "start", center: "center", right: "end" } as const;
@@ -665,6 +674,51 @@ export const createDocumentFormat = (): DocumentFormat => {
     }
   };
 
+  const adopt = (read: Node, shown: Node) => {
+    if (read === shown || !read.sameMarkup(shown)) return;
+    const source = sources.get(read);
+    const shape = shapes.get(read);
+    if (source !== undefined && read.eq(shown)) sources.set(shown, source);
+    else sources.delete(shown);
+    if (shape) shapes.set(shown, shape);
+    if (read.isTextblock) return;
+    for (const [index, child] of shown.children.entries())
+      if (read.maybeChild(index)) adopt(read.child(index), child);
+  };
+
+  const update = ({ source, parts }: DocumentText, next: string): DocumentUpdate | null => {
+    const shortest = Math.min(source.length, next.length);
+    let start = 0;
+    while (start < shortest && source[start] === next[start]) start += 1;
+    let end = 0;
+    while (end < shortest - start && source.at(-1 - end) === next.at(-1 - end)) end += 1;
+    const first = parts.findLastIndex(({ to }) => to < start);
+    const last = parts.findIndex(({ from }) => from > source.length - end);
+    const before = parts[first];
+    const after = parts[last];
+    if (!before || !after || before.from === before.to || after.from === after.to) return null;
+    const text = next.slice(before.from, after.to + next.length - source.length);
+    const old = source.slice(before.from, after.to);
+    if ([text, old].some((part) => /\r|^ {0,3}\[[^\]]+\]:/m.test(part))) return null;
+    const read = readTokens(lexMarkdown(text, links));
+    const [opening, ...rest] = read;
+    const closing = rest.pop();
+    if (!opening?.eq(before.node) || !closing?.eq(after.node)) return null;
+    return {
+      from: before.at + before.node.nodeSize,
+      to: after.at,
+      nodes: rest,
+      adopt: (doc) => {
+        const { gap, before: following } = shapes.get(opening)!;
+        shapes.set(before.node, { ...shapes.get(before.node), gap, before: following });
+        for (const [index, node] of rest.entries()) {
+          const shown = doc.maybeChild(first + 1 + index);
+          if (shown) adopt(node, shown);
+        }
+      },
+    };
+  };
+
   const textOf = (doc: Node): DocumentText => {
     const parts: DocumentPart[] = [];
     const positions: number[] = [];
@@ -707,5 +761,7 @@ export const createDocumentFormat = (): DocumentFormat => {
     readBlocks,
     writeBlocks: (blocks) => writeBlocks(blocks, true),
     follow,
+    adopt,
+    update,
   };
 };

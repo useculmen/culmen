@@ -12,12 +12,18 @@ import type {
   DocumentEditorHandle,
   DocumentEditorOptions,
   DocumentImage,
+  DocumentPerson,
+  DocumentPlace,
   DocumentState,
 } from "../document/contract.ts";
+import type { SharedPeople, SharedText } from "../together/index.ts";
+import { personHue } from "../../person-hue.ts";
 
 export interface DocumentSessionContent {
   value?: string | undefined;
   defaultValue?: string | undefined;
+  shared?: SharedText | undefined;
+  people?: SharedPeople<DocumentPlace> | undefined;
   readOnly?: boolean | undefined;
   changes?: readonly DocumentChange[] | undefined;
   comments?: readonly DocumentComment[] | undefined;
@@ -72,6 +78,7 @@ export interface DocumentSessionState {
 type Start = (handle: DocumentEditorHandle) => void;
 
 const noChanges: readonly DocumentChange[] = [];
+const noPeople: readonly DocumentPerson[] = [];
 const noComments: readonly DocumentComment[] = [];
 
 export function createDocumentSession({ options, t }: DocumentSessionHost) {
@@ -92,9 +99,14 @@ export function createDocumentSession({ options, t }: DocumentSessionHost) {
   let isLoading = false;
   let isFollowing = false;
   let isSyncing = false;
+  let hasNews = false;
+  let people = noPeople;
+  let told: DocumentPlace | null = null;
+  let stops: (() => void)[] = [];
   let hasRunFromMenu = false;
 
-  const value = () => content.value ?? typed ?? content.defaultValue ?? "";
+  const value = () =>
+    content.shared?.read() ?? content.value ?? typed ?? content.defaultValue ?? "";
   const ready = () => (isMounted ? handle : undefined);
   const field = () => root?.querySelector<HTMLElement>(".culmen-document-editor__field") ?? null;
 
@@ -153,6 +165,41 @@ export function createDocumentSession({ options, t }: DocumentSessionHost) {
   };
   const setReview = () => set({ review: keepEqual(state.review, reviewed()) });
 
+  const syncPeople = (shown: DocumentEditorHandle) => {
+    const { shared, people: there } = content;
+    if (!shared || !there) {
+      if (people.length > 0) shown.setPeople((people = noPeople));
+      return;
+    }
+    if (shown.value() !== shared.read()) return;
+    const found = there.others().flatMap(({ key, id, name, place }): DocumentPerson[] => {
+      const anchor = place && shared.offsetOf(place.anchor);
+      const head = place && shared.offsetOf(place.head);
+      return anchor === null || head === null
+        ? []
+        : [
+            {
+              key,
+              name: name ?? id,
+              hue: personHue(id),
+              spot: place!.head,
+              anchor,
+              head,
+            },
+          ];
+    });
+    people = keepEqual(people, found);
+    shown.setPeople(people);
+    const place = shown.place();
+    const isTold =
+      told &&
+      shared.offsetOf(told.anchor) === place?.anchor &&
+      shared.offsetOf(told.head) === place?.head;
+    if (!place || isTold) return;
+    told = { anchor: shared.placeAt(place.anchor), head: shared.placeAt(place.head) };
+    there.moveTo(told);
+  };
+
   const sync = () => {
     const shown = ready();
     if (!shown) return;
@@ -161,6 +208,10 @@ export function createDocumentSession({ options, t }: DocumentSessionHost) {
     if (readOnly !== isReadOnly) shown.setReadOnly(readOnly);
     isReadOnly = readOnly;
     shown.setChanges(changes, state.review?.change.id ?? null);
+    syncPeople(shown);
+    if (!hasNews) return;
+    hasNews = false;
+    shown.refresh();
   };
   const syncSoon = () => {
     if (isSyncing) return;
@@ -169,6 +220,18 @@ export function createDocumentSession({ options, t }: DocumentSessionHost) {
       isSyncing = false;
       sync();
     });
+  };
+
+  const listen = () => {
+    for (const stop of stops) stop();
+    const { shared, people: there } = content;
+    stops = [
+      shared?.subscribe(() => {
+        hasNews = true;
+        syncSoon();
+      }),
+      there?.subscribe(syncSoon),
+    ].filter((stop) => stop !== undefined);
   };
 
   const load = () => {
@@ -262,7 +325,11 @@ export function createDocumentSession({ options, t }: DocumentSessionHost) {
     field,
     load,
     follow: (next: DocumentSessionContent) => {
+      const isOther = next.shared !== content.shared || next.people !== content.people;
+      if (isOther && told) content.people?.moveTo(null);
+      if (isOther) told = null;
       content = next;
+      if (isOther && isMounted) listen();
       changes = keepEqual(changes, next.changes ?? noChanges);
       comments = keepEqual(comments, next.comments ?? noComments);
       setReview();
@@ -276,11 +343,15 @@ export function createDocumentSession({ options, t }: DocumentSessionHost) {
           field: element,
           value: value(),
           readOnly: isReadOnly,
+          shared: () => content.shared,
           taskLabel: (checked) => t(checked ? "documentEditor.done" : "documentEditor.toDo"),
           commentLabel: () => t("documentEditor.commented"),
-          onChange: (next, details) => {
+          onChange: (next, details, from) => {
             options().onValueChange?.(next, details);
-            if (!details.canceled) typed = next;
+            if (!details.canceled) {
+              typed = next;
+              content.shared?.write(next, { from });
+            }
             syncSoon();
           },
           onState: (text) => {
@@ -309,11 +380,15 @@ export function createDocumentSession({ options, t }: DocumentSessionHost) {
         });
       }
       isMounted = true;
+      listen();
       sync();
       set({ handle });
       for (const start of waiting.splice(0)) start(handle);
       return () => {
         isMounted = false;
+        for (const stop of stops.splice(0)) stop();
+        told = null;
+        content.people?.moveTo(null);
         handle!.destroy();
       };
     },

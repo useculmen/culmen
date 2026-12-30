@@ -1,7 +1,14 @@
 import { closeHistory, history, redoDepth, undoDepth } from "prosemirror-history";
 import { keydownHandler } from "prosemirror-keymap";
 import { DOMSerializer, Fragment, Slice, type Node } from "prosemirror-model";
-import { EditorState, Plugin, PluginKey, Selection, type Transaction } from "prosemirror-state";
+import {
+  EditorState,
+  Plugin,
+  PluginKey,
+  Selection,
+  TextSelection,
+  type Transaction,
+} from "prosemirror-state";
 import { isInTable, tableEditing } from "prosemirror-tables";
 import { Decoration, DecorationSet, EditorView, type NodeView } from "prosemirror-view";
 import type { EditorChange, TextEditorAdapter } from "@ui-sdk/core/trigger-menu";
@@ -26,6 +33,7 @@ import type {
   DocumentComment,
   DocumentEditorHandle,
   DocumentEditorOptions,
+  DocumentPerson,
   DocumentState,
 } from "./contract.ts";
 import {
@@ -37,6 +45,8 @@ import {
   type CommentsState,
   type OfferedPassage,
 } from "./comments.ts";
+import { drawPeople, offsetAt, positionAt } from "./people.ts";
+import { moveOffset } from "../../text-edits.ts";
 import { createDocumentFormat, type DocumentText } from "./format.ts";
 import { documentSchema as schema, safeAddress } from "./schema.ts";
 
@@ -46,6 +56,7 @@ const changesKey = new PluginKey<{ changes: readonly DocumentChange[]; current: 
   "culmen-document-changes",
 );
 const commentsKey = new PluginKey<CommentsState>("culmen-document-comments");
+const peopleKey = new PluginKey<readonly DocumentPerson[]>("culmen-document-people");
 const blurredKey = new PluginKey<boolean>("culmen-document-blurred");
 const pressMeta = "culmen-press";
 const givenMeta = "culmen-given";
@@ -170,6 +181,22 @@ const replaceContent = (tr: Transaction, from: number, to: number, next: Fragmen
   return tr.replace(from + start, from + a, nodes.doc.create(null, next).slice(start, b));
 };
 
+const sizeOf = (list: readonly Node[]) => list.reduce((sum, { nodeSize }) => sum + nodeSize, 0);
+
+const replaceBlocks = (tr: Transaction, next: Node) => {
+  const old = tr.doc.children;
+  const shortest = Math.min(old.length, next.childCount);
+  let start = 0;
+  while (start < shortest && old[start]!.eq(next.child(start))) start += 1;
+  let end = 0;
+  while (end < shortest - start && old.at(-1 - end)!.eq(next.children.at(-1 - end)!)) end += 1;
+  return tr.replaceWith(
+    sizeOf(old.slice(0, start)),
+    tr.doc.content.size - sizeOf(old.slice(old.length - end)),
+    next.children.slice(start, next.childCount - end),
+  );
+};
+
 const heldSelection = new Plugin<boolean>({
   key: blurredKey,
   state: { init: () => false, apply: (tr, value) => tr.getMeta(blurredKey) ?? value },
@@ -226,6 +253,8 @@ const isWebAddress = (text: string) => /^https?:\/\/\S+$/i.test(text);
 
 export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEditorHandle => {
   const format = createDocumentFormat();
+  const { shared } = options;
+  let applying = shared();
   let readOnly = options.readOnly;
   let lastEvent: Event | undefined;
   let mayLeave = false;
@@ -320,6 +349,21 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     }
     return marked.set;
   };
+  let others: { people: readonly DocumentPerson[]; set: DecorationSet } | undefined;
+  const drawOthers = (state: EditorState) => {
+    const people = peopleKey.getState(state)!;
+    if (others?.people !== people)
+      others = {
+        people,
+        set: DecorationSet.create(
+          state.doc,
+          drawPeople(state.doc, sourceOf(state.doc).text, people),
+        ),
+      };
+    return others.set;
+  };
+  let hasMoved = false;
+  let hadFocus = false;
   let given: readonly DocumentComment[] = [];
   let givenValue = options.value;
   let isSetting = false;
@@ -343,8 +387,8 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     isTable: isInTable(state),
     link: linkHref(state),
     image: imageAt(state),
-    canUndo: undoDepth(state) > 0,
-    canRedo: redoDepth(state) > 0,
+    canUndo: shared()?.canUndo() ?? undoDepth(state) > 0,
+    canRedo: shared()?.canRedo() ?? redoDepth(state) > 0,
     isEmpty: isEmptyDoc(state.doc),
     canComment: passageToComment(state) !== null,
     placed: place(state)
@@ -385,12 +429,14 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     const before = view.state;
     const next = before.apply(tr);
     if (next.doc !== before.doc) {
-      format.follow(before.doc, next.doc);
+      const adopt = tr.getMeta(givenMeta) as ((doc: Node) => void) | undefined;
       const old = sourceOf(before.doc).source;
+      if (adopt) adopt(next.doc);
+      else format.follow(before.doc, next.doc);
       const { source } = sourceOf(next.doc);
-      if (!tr.getMeta(givenMeta) && (source !== old || accepting)) {
+      if (!adopt && (source !== old || accepting)) {
         const details = detailsOf(tr);
-        if (source !== old) options.onChange(source, details);
+        if (source !== old) options.onChange(source, details, old);
         if (!details.canceled) accepting?.(details);
         if (details.canceled) {
           view.updateState(before);
@@ -398,6 +444,8 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
         }
       }
     }
+    hasMoved ||= tr.getMeta(givenMeta) !== undefined;
+    if (others) others.set = others.set.map(tr.mapping, next.doc);
     view.updateState(next);
     offer &&= followOffer(offer, tr);
     options.onState(stateOf(next));
@@ -407,6 +455,17 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     else if (!next.selection.eq(before.selection)) tell({ type: "selection" });
   };
 
+  const replay = (command: "undo" | "redo") => () => {
+    const text = shared();
+    if (!text) return false;
+    if (!readOnly) text[command]();
+    return true;
+  };
+  const undoKeys = keydownHandler({
+    "Mod-z": replay("undo"),
+    "Shift-Mod-z": replay("redo"),
+    "Mod-y": replay("redo"),
+  });
   const keys = keydownHandler({
     ...documentKeys,
     "Mod-k": () => {
@@ -424,13 +483,90 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
       : doc;
   };
 
-  const apply = (source: string) => {
-    if (source === sourceOf(view.state.doc).source) return;
-    const tr = view.state.tr;
-    replaceContent(tr, 0, tr.doc.content.size, readDocument(source).content);
+  const give = (tr: Transaction, adopt: (doc: Node) => void) => {
     written = undefined;
     placing = undefined;
-    view.dispatch(tr.setMeta(givenMeta, true).setMeta("addToHistory", false));
+    if (tr.docChanged) view.dispatch(tr.setMeta(givenMeta, adopt).setMeta("addToHistory", false));
+    else adopt(tr.doc);
+  };
+  const unwrittenAt = ({ empty, $head }: Selection) => {
+    const { parent, depth } = $head;
+    if (!empty || !applying || $head.parentOffset < parent.content.size) return;
+    if (parent.childCount === 0)
+      return depth === 1 && parent.type === nodes.paragraph && $head.doc.childCount > 1
+        ? { space: null }
+        : undefined;
+    const space = /\s+$/.exec(parent.lastChild!.text ?? "")?.[0];
+    return space && !parent.type.spec.code ? { space } : undefined;
+  };
+  const placeOf = (doc: Node) => {
+    const { selection } = view.state;
+    if (!(selection instanceof TextSelection)) return;
+    const { source, text } = sourceOf(doc);
+    const offsets = [selection.anchor, selection.head].map((at) => {
+      const offset = offsetAt(text, at);
+      return positionAt(text, offset) === at ? offset : undefined;
+    });
+    return { source, offsets, unwritten: unwrittenAt(selection) };
+  };
+  const putBack = (held: ReturnType<typeof placeOf>, next: string) => {
+    const { doc, selection } = view.state;
+    const { source, text } = sourceOf(doc);
+    if (!held || source !== next || !(selection instanceof TextSelection)) return;
+    const { unwritten } = held;
+    if (unwritten?.space === null && selection.$head.parent.childCount === 0) return;
+    const [anchor, head] = held.offsets.map((offset, index) => {
+      const mapped = index ? selection.head : selection.anchor;
+      if (offset === undefined) return mapped;
+      const at = positionAt(text, moveOffset(offset, held.source, next));
+      return at <= doc.content.size && doc.resolve(at).parent.inlineContent ? at : mapped;
+    }) as [number, number];
+    const tr = view.state.tr;
+    if (anchor !== selection.anchor || head !== selection.head)
+      tr.setSelection(TextSelection.create(doc, anchor, head));
+    if (unwritten) {
+      const $head = doc.resolve(head);
+      if (unwritten.space === null) {
+        const at = held.offsets[1] === 0 ? 0 : $head.after(1);
+        tr.insert(at, nodes.paragraph.create());
+        tr.setSelection(TextSelection.create(tr.doc, at + 1));
+      } else if (
+        $head.parentOffset === $head.parent.content.size &&
+        !/\s$/.test($head.parent.textContent)
+      )
+        tr.insertText(unwritten.space, head);
+    }
+    if (tr.docChanged) give(tr, (shown) => format.follow(doc, shown));
+    else if (tr.selectionSet) view.dispatch(tr);
+  };
+  let latest: { source: string; doc: Node } | undefined;
+  const apply = (source: string) => {
+    const { doc } = view.state;
+    if (source === sourceOf(doc).source) return;
+    if (latest?.source === source && latest.doc === doc) return;
+    if (applying !== shared()) applying = undefined;
+    const held = placeOf(doc);
+    applying = shared();
+    const change = format.update(sourceOf(doc).text, source);
+    if (change) {
+      const tr = replaceContent(
+        view.state.tr,
+        change.from,
+        change.to,
+        Fragment.from(change.nodes as Node[]),
+      );
+      give(tr, change.adopt);
+    }
+    if (sourceOf(view.state.doc).source !== source) {
+      const read = readDocument(source);
+      const { size } = view.state.doc.content;
+      const tr = replaceContent(view.state.tr, 0, size, read.content);
+      give(tr.doc.eq(read) ? tr : replaceBlocks(view.state.tr, read), (shown) =>
+        format.adopt(read, shown),
+      );
+    }
+    putBack(held, source);
+    latest = { source, doc: view.state.doc };
   };
 
   const applyWaiting = () => {
@@ -457,7 +593,20 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
                   return false;
                 }
                 mayLeave = event.key === "Escape" || (mayLeave && event.key === "Shift");
-                return keys(editor, event);
+                return undoKeys(editor, event) || keys(editor, event);
+              },
+              handleDOMEvents: {
+                beforeinput: (_, event) => {
+                  const command =
+                    event.inputType === "historyUndo"
+                      ? "undo"
+                      : event.inputType === "historyRedo"
+                        ? "redo"
+                        : null;
+                  if (!command || !replay(command)()) return false;
+                  event.preventDefault();
+                  return true;
+                },
               },
             },
           }),
@@ -465,6 +614,14 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
           history(),
           tidy,
           heldSelection,
+          new Plugin({
+            key: peopleKey,
+            state: {
+              init: () => [],
+              apply: (tr, value) => tr.getMeta(peopleKey) ?? value,
+            },
+            props: { decorations: drawOthers },
+          }),
           new Plugin({
             key: changesKey,
             state: {
@@ -623,7 +780,7 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
       const { doc } = view.state;
       const before = commentsKey.getState(view.state)!.comments;
       isSetting = true;
-      if (value !== givenValue) {
+      if (shared() || value !== givenValue) {
         givenValue = value;
         waiting = view.composing ? value : undefined;
         if (waiting === undefined) apply(value);
@@ -645,6 +802,20 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
       }
       tellComments(isNew ? comments : before);
     },
+    setPeople: (people) => {
+      if (peopleKey.getState(view.state) === people && (!hasMoved || people.length === 0)) return;
+      hasMoved = false;
+      others = undefined;
+      view.dispatch(view.state.tr.setMeta(peopleKey, people));
+    },
+    place: () => {
+      hadFocus ||= view.hasFocus();
+      if (!hadFocus) return null;
+      const { text } = sourceOf(view.state.doc);
+      const { anchor, head } = view.state.selection;
+      return { anchor: offsetAt(text, anchor), head: offsetAt(text, head) };
+    },
+    refresh: () => options.onState(stateOf(view.state)),
     setReadOnly: (next) => {
       readOnly = next;
       view.setProps({});
@@ -654,7 +825,9 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
       if (old.changes === changes && old.current === current) return;
       view.dispatch(view.state.tr.setMeta(changesKey, { changes, current }));
     },
-    run: (command, event) => commandFor(command)(view.state, press("format-press", event), view),
+    run: (command, event) =>
+      ((command.type === "undo" || command.type === "redo") && replay(command.type)()) ||
+      commandFor(command)(view.state, press("format-press", event), view),
     runInstead: ({ start, end }, command, event) => {
       const tr = closeHistory(view.state.tr).delete(start, end);
       if (command)

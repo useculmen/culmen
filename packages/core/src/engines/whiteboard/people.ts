@@ -16,7 +16,10 @@ export const personArrow = "M1 1l4.5 13 2.6-5.4 5.4-2.6z";
 
 const colorsOfPeople = whiteboardColors.filter((color) => color !== "gray");
 
-export const colorOfPerson = ({ id, color }: WhiteboardPerson): WhiteboardColor => {
+export const colorOfPerson = ({
+  id,
+  color,
+}: Pick<WhiteboardPerson, "id" | "color">): WhiteboardColor => {
   if (color) return color;
   let sum = 0;
   for (const letter of id) sum = (sum * 31 + letter.codePointAt(0)!) % 1_000_003;

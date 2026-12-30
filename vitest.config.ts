@@ -281,6 +281,7 @@ const sharedModules = [
   "@culmen/core > @tanstack/table-core",
   "@culmen/core > @tanstack/table-core/store-reactivity-bindings",
   "@culmen/conformance > qr/decode.js",
+  "@culmen/core > yjs",
 ];
 
 const optimizeDeps = {
