@@ -87,4 +87,9 @@
       color: var(--culmen-color-danger-text);
     }
   }
+
+  [data-culmen-pointed] {
+    outline: var(--culmen-focus-ring-width) dashed var(--culmen-color-accent-text);
+    outline-offset: calc(-1 * var(--culmen-focus-ring-width));
+  }
 }
