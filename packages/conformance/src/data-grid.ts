@@ -81,6 +81,17 @@ const memory = (count = 1000) =>
       key === "points" && Number(value) < 0 ? "Points cannot be negative." : undefined,
   });
 
+const manyTasks = (size: () => number): RowSource<GridTask> => ({
+  query: ({ offset, limit }) => ({
+    total: size(),
+    rows: Array.from({ length: Math.max(0, Math.min(limit, size() - offset)) }, (_, at) => {
+      const row = offset + at + 1;
+      const data = { title: `Task ${row}`, points: 1, due: "", status: "todo", team: "Platform" };
+      return { id: `T-${row}`, version: "0", data: { ...data, id: `T-${row}` } };
+    }),
+  }),
+});
+
 interface LinkedColumn extends GridColumn<GridTask> {
   href?: (row: GridTask) => string | UrlLink | undefined;
 }
@@ -690,6 +701,67 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
         expect(inView(document.activeElement!, grid), keys).toBe(true);
       }
       expect(focused()).toBe("1001/6");
+      await press("{Control>}{Home}{/Control}");
+      expect(focused()).toBe("2/1");
+      expect(grid.scrollTop).toBe(0);
+    });
+
+    test("reaches every one of ten million rows by scrollbar, wheel and keyboard", async () => {
+      let size = 10_000_000;
+      let tell: ((ids: readonly string[]) => void) | undefined;
+      const { grid, cell, press, click, scrollTo, header } = await mount({
+        source: {
+          ...manyTasks(() => size),
+          subscribe: (listener) => {
+            tell = listener;
+            return () => {};
+          },
+        },
+      });
+      expect(grid.ariaRowCount).toBe("10000001");
+      const shown = () => {
+        const { bottom } = header(1).getBoundingClientRect();
+        const end = grid.getBoundingClientRect().top + grid.clientHeight;
+        return [...grid.querySelectorAll('[role="row"] > [aria-colindex="1"][role="gridcell"]')]
+          .filter((entry) => {
+            const box = entry.getBoundingClientRect();
+            return box.top >= bottom - 1 && box.bottom <= end + 1;
+          })
+          .map((entry) => {
+            const row = Number(entry.parentElement!.ariaRowIndex) - 1;
+            expect(entry.textContent).toBe(`T-${row}`);
+            return row;
+          });
+      };
+      await scrollTo(grid.scrollHeight);
+      expect(shown().at(-1)).toBe(10_000_000);
+      size -= 1000;
+      tell!([]);
+      await settle();
+      expect(shown().at(-1)).toBe(size);
+      size += 1000;
+      tell!([]);
+      await settle();
+      await scrollTo(grid.scrollHeight / 2);
+      const [half] = shown();
+      expect(half! / 10_000_000).toBeCloseTo(0.5, 2);
+      await scrollTo(grid.scrollTop + 36 * 3);
+      expect(shown()[0]).toBe(half! + 3);
+      await click(cell(half! + 4, 2));
+      await press("{PageDown}");
+      expect(focused()).not.toBe(`${half! + 5}/2`);
+      expect(inView(document.activeElement!, grid)).toBe(true);
+      await press("{PageUp}{ArrowUp}");
+      expect(focused()).toBe(`${half! + 4}/2`);
+      await scrollTo(200);
+      await press("{ArrowDown}");
+      expect(focused()).toBe(`${half! + 5}/2`);
+      expect(inView(document.activeElement!, grid)).toBe(true);
+      await press("{Control>}{End}{/Control}");
+      expect(focused()).toBe("10000001/6");
+      expect(inView(document.activeElement!, grid)).toBe(true);
+      await press("{ArrowUp}");
+      expect(focused()).toBe("10000000/6");
       await press("{Control>}{Home}{/Control}");
       expect(focused()).toBe("2/1");
       expect(grid.scrollTop).toBe(0);

@@ -328,6 +328,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   const stagedCells = createMemo(() => state().stagedCells);
   const waiting = createMemo(() => stagedCount(stagedCells()));
   const span = createMemo(() => state().span);
+  const shownRows = createMemo(() => state().shownRows);
   const active = createMemo(() => state().active);
   const editor = createMemo(() => state().editor);
   const total = createMemo(() => state().total);
@@ -766,6 +767,10 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     else if (pressedActive && (event as PointerEvent).pointerType === "touch") openAt(event);
   };
 
+  const keepScroll = () => {
+    if (Math.abs(viewport.scrollTop - grid.top()) >= 1) viewport.scrollTop = grid.top();
+  };
+
   const measure = () => {
     const { clientHeight } = viewport;
     hidden = clientHeight === 0;
@@ -773,7 +778,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     const rowSize = parseFloat(getComputedStyle(head.lastElementChild!).height);
     const size = clientHeight - rowSize * head.childElementCount;
     grid.measure({ size: Math.max(size, rowSize), rowSize });
-    if (Math.abs(viewport.scrollTop - grid.top()) >= 1) viewport.scrollTop = grid.top();
+    keepScroll();
   };
 
   onSettled(() => {
@@ -799,7 +804,8 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   });
 
   const order = createMemo(() => state().order);
-  createEffect(order, () => void (viewport.scrollTop = grid.top()), { defer: true });
+  const skipped = createMemo(() => shownRows().skipped);
+  createEffect(() => [order(), skipped()], keepScroll, { defer: true });
   createEffect(
     () => [span(), active(), layer(), columns()],
     () => {
@@ -1060,13 +1066,15 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
         <div
           class="culmen-data-grid__body"
           role="rowgroup"
-          style={{ "--culmen-data-grid-rows": String(lines().count) }}
+          style={{ "--culmen-data-grid-rows": String(shownRows().count) }}
         >
           <div
             ref={rows}
             class="culmen-data-grid__rows"
             role="presentation"
-            style={{ translate: `0 calc(${span().start} * var(--culmen-data-grid-row-size))` }}
+            style={{
+              translate: `0 calc(${span().start - shownRows().skipped} * var(--culmen-data-grid-row-size))`,
+            }}
           >
             <Repeat count={span().count}>
               {(slot) => {
@@ -1108,7 +1116,9 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
                 class="culmen-data-grid__layer"
                 role="row"
                 aria-rowindex={at().row + firstRow()}
-                style={{ translate: `0 calc(${at().row} * var(--culmen-data-grid-row-size))` }}
+                style={{
+                  translate: `0 calc(${at().row - shownRows().skipped} * var(--culmen-data-grid-row-size))`,
+                }}
               >
                 <div
                   ref={over}

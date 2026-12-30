@@ -88,6 +88,7 @@ import {
   versionOfCells,
   type ReferredCells,
 } from "./refer.ts";
+import { createRowScroll, type ShownRows } from "./scroll.ts";
 import type {
   CellEdit,
   EditResult,
@@ -161,6 +162,7 @@ export interface GridState<T extends object, C extends GridColumn<T> = GridColum
   loading: boolean;
   failure: { cause: unknown } | null;
   span: RowSpan;
+  shownRows: ShownRows;
   drafts: GridDrafts;
   stagedCells: StagedCells;
   active: GridCell;
@@ -263,7 +265,8 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   let stopListening: (() => void) | undefined;
   let disconnect: (() => void) | undefined;
   let connected = false;
-  let place = { top: 0, size: 0, rowSize: 0 };
+  let place = { size: 0, rowSize: 0 };
+  const scroll = createRowScroll();
 
   const initialOrder = settings.columnOrder ?? options.defaultColumnOrder ?? [];
   const columns = arrangeColumns(settings.columns, initialOrder);
@@ -286,6 +289,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     loading: true,
     failure: null,
     span: { start: 0, count: 0 },
+    shownRows: scroll.shownRows(),
     drafts: noDrafts,
     stagedCells: noStagedCells,
     active: { row: 0, key: columns[0]?.key ?? "" },
@@ -316,11 +320,11 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   let book = openBook(settings.source, initial);
 
   const spanFor = (total: number | null): RowSpan => {
-    const { top, size, rowSize } = place;
+    const { size, rowSize } = place;
     if (size <= 0 || rowSize <= 0) return state.span;
     const wanted = Math.ceil(size / rowSize) + step + 2 * overscan;
     const count = Math.min(wanted, total ?? wanted);
-    const first = Math.floor(top / rowSize / step) * step - overscan;
+    const first = Math.floor(scroll.top() / rowSize / step) * step - overscan;
     const start = Math.max(0, Math.min(first, (total ?? wanted) - count));
     return start === state.span.start && count === state.span.count ? state.span : { start, count };
   };
@@ -336,7 +340,8 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
         order.filters !== old.filters ||
         order.groupBy !== old.groupBy ||
         !refolded);
-    if (swapped) place = { ...place, top: 0 };
+    if (swapped) scroll.moveTo(0);
+    scroll.resize({ rows: lines.count, rowSize: place.rowSize, view: place.size });
     const span = spanFor(total === null ? null : lines.count);
     const moved = span !== state.span;
     const last = total === null ? 0 : lines.count - 1;
@@ -380,6 +385,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
       total,
       lines,
       span,
+      shownRows: scroll.shownRows(),
       loading: rows.loading(),
       failure: rows.failure(),
       active: active.row === activeRow ? active : { ...active, row: activeRow },
@@ -1353,7 +1359,11 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   ): ExportRequest => {
     const { sorts, filters, groupBy, blocks } = state;
     const { start, count } = (rows === "selected" && chosenRows()) || { start: 0, count: 0 };
-    const chosenIds = Array.from({ length: count }, (_, at) => rowAt(blocks, start + at)?.id);
+    const isLoaded = count <= blocks.size * blockSize;
+    const chosenIds = Array.from(
+      { length: isLoaded ? count : 0 },
+      (_, at) => rowAt(blocks, start + at)?.id,
+    );
     return {
       format,
       rows,
@@ -1637,21 +1647,26 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
       } else if (reordered || refolded) book.rows.setOrder(orderNow(), !reordered);
       update({});
     },
-    measure: (next: Partial<typeof place>) => {
-      const { rowSize, top } = place;
+    measure: ({ top, ...next }: Partial<typeof place> & { top?: number }) => {
+      const { rowSize } = place;
+      const row = scroll.top() / rowSize;
       place = { ...place, ...next };
-      if (rowSize > 0 && next.top === undefined) place.top = (top / rowSize) * place.rowSize;
+      scroll.resize({ rows: state.lines.count, rowSize: place.rowSize, view: place.size });
+      if (rowSize > 0 && rowSize !== place.rowSize) scroll.moveTo(row * place.rowSize);
+      if (top !== undefined) scroll.scrolledTo(top);
       const span = spanFor(state.total === null ? null : state.lines.count);
-      if (span === state.span) return;
-      update({ span });
+      const shownRows = scroll.shownRows();
+      if (span === state.span && shownRows === state.shownRows) return;
+      update({ span, shownRows });
       book.rows.setSpan(rowsShown());
     },
     topFor: (row: number): number => {
-      const { top, size, rowSize } = place;
-      if (row === headerRow) return top;
-      return Math.max(Math.min(top, row * rowSize), (row + 1) * rowSize - size);
+      const { size, rowSize } = place;
+      const top = scroll.top();
+      if (row === headerRow) return scroll.shownTop();
+      return scroll.aimAt(Math.max(Math.min(top, row * rowSize), (row + 1) * rowSize - size));
     },
-    top: () => place.top,
+    top: scroll.shownTop,
     activate,
     extendTo,
     collapse: () => {
