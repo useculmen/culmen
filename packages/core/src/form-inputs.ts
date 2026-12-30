@@ -1,3 +1,4 @@
+import { moveOffset, redoChange } from "./text-edits.ts";
 import type { FieldState, Refusal } from "./engines/form/index.ts";
 
 export interface EnteredBefore {
@@ -89,11 +90,67 @@ const anyDate: Partial<Record<string, string>> = {
   "datetime-local": "2000-01-01T00:00",
 };
 
+type TypedControl = HTMLInputElement | HTMLTextAreaElement;
+
+interface Composing {
+  held?: { shown: string; text: string };
+}
+
+const composing = new WeakMap<TypedControl, Composing>();
+
+export const holdWhileComposing = (control: TypedControl) => {
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  control.addEventListener(
+    "compositionstart",
+    () => composing.set(control, { ...composing.get(control) }),
+    { signal },
+  );
+  control.addEventListener(
+    "compositionend",
+    () => {
+      const now = composing.get(control);
+      setTimeout(() => {
+        if (composing.get(control) !== now) return;
+        composing.delete(control);
+        if (now?.held) showText(control, now.held.text);
+      });
+    },
+    { signal },
+  );
+  return () => {
+    listeners.abort();
+    composing.delete(control);
+  };
+};
+
+export const typedText = (control: TypedControl): string => {
+  const now = composing.get(control);
+  if (!now?.held) return control.value;
+  const text = redoChange(now.held.shown, control.value, now.held.text);
+  now.held = { shown: control.value, text };
+  return text;
+};
+
 export const showText = (control: HTMLInputElement | HTMLTextAreaElement, text: string) => {
+  const now = composing.get(control);
+  if (now) {
+    if (control.value === text) delete now.held;
+    else now.held = { shown: control.value, text };
+    return;
+  }
   const isUnreadable = control.validity.badInput;
   const full = anyDate[control.type];
   if (isUnreadable && full !== undefined) control.value = full;
-  if (isUnreadable || control.value !== text) control.value = text;
+  if (!isUnreadable && control.value === text) return;
+  const { value, selectionStart, selectionEnd, selectionDirection } = control;
+  control.value = text;
+  if (selectionStart === null || selectionEnd === null || !control.matches(":focus")) return;
+  control.setSelectionRange(
+    moveOffset(selectionStart, value, text),
+    moveOffset(selectionEnd, value, text),
+    selectionDirection ?? "none",
+  );
 };
 
 type Press = Pick<PointerEvent, "currentTarget" | "pointerId" | "button" | "clientX" | "clientY">;

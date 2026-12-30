@@ -27,6 +27,7 @@ export { rowResult, rowStep, rowTarget, type RowRequest } from "./field-list.ts"
 export {
   enteredBefore,
   focusedName,
+  holdWhileComposing,
   hasFocusIn,
   isPickingIn,
   keepPress,
@@ -36,6 +37,7 @@ export {
   setRefusal,
   showText,
   submitForm,
+  typedText,
 } from "./form-inputs.ts";
 
 if (typeof document !== "undefined") {

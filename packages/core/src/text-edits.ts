@@ -166,3 +166,14 @@ export const moveEdits = (edits: readonly TextEdit[], before: string, live: stri
     return moved;
   });
 };
+
+export const redoChange = (before: string, after: string, live: string): string => {
+  let text = live;
+  for (const { from, to, text: added } of moveEdits(
+    textEdits(before, after),
+    before,
+    live,
+  ).toReversed())
+    text = text.slice(0, from) + added + text.slice(to);
+  return text;
+};
