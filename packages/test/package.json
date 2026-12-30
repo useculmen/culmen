@@ -1,0 +1,46 @@
+{
+  "name": "@culmen/test",
+  "version": "0.8.0",
+  "description": "App tests in the words on the screen: a person who presses real keys, and a check of every screen",
+  "keywords": [
+    "accessibility",
+    "culmen",
+    "testing",
+    "vitest"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/useculmen/culmen.git",
+    "directory": "packages/test"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "@culmen/core": "workspace:*",
+    "axe-core": "catalog:"
+  },
+  "peerDependencies": {
+    "vitest": "catalog:peers"
+  }
+}

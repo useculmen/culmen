@@ -17,6 +17,7 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
+    "@culmen/test": "workspace:*",
     "@solidjs/vite-plugin": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"

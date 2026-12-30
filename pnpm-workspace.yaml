@@ -100,3 +100,4 @@ catalogs:
     "solid-js": "^2.0.0"
     "temml": ">=0.14.0"
     "three": ">=0.187.0"
+    "vitest": "^5.1.0"
