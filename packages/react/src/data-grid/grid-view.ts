@@ -516,6 +516,7 @@ export function createGridView<T extends object>(
       else if (pressed || (target === viewport && !quietKeys.includes(event.key))) showActive();
     }),
     onFocus: inGrid((event: FocusEvent) => {
+      if (!holdsFocus) grid.arrive();
       holdsFocus = true;
       screen.setInside(true);
       const cell = cellOf(event);
@@ -538,6 +539,7 @@ export function createGridView<T extends object>(
     onPointerDown: inGrid((event: PointerEvent) => {
       grid.forget();
       const cell = cellOf(event);
+      if (cell) grid.arrive();
       if (keepsRange(event, cell)) return;
       if (cell?.row === headerRow && event.isPrimary && event.button === 0) {
         stopDrag?.();

@@ -192,6 +192,15 @@ test("nothing is written in the next row when someone removes the row a person i
   expect(written).toEqual(["t3"]);
 });
 
+test("a row that is only scrolled out of view does not count as removed", async () => {
+  const { grid, press } = open(memory(5000));
+  for (let top = 0; top <= 40_000; top += 5000) grid.measure({ top });
+  await settled();
+  press("x");
+  press("Delete");
+  expect(grid.state().notice).toBe("");
+});
+
 test("copied cells paste back as the same values", () => {
   for (const locale of ["en", "de", "fr", "hi"]) {
     const { grid, press, paste, shown } = open(memory(20), { locale });
