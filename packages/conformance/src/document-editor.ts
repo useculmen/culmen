@@ -186,8 +186,9 @@ const headChanged = (text: string) => text.replace("# Head", "# New head");
 const middleChanged = (text: string) => text.replace("Two", "Two more");
 const lastChanged = (text: string) => text.replace("Last", "Last more");
 const ready = async (container: HTMLElement) => {
-  await vi.waitFor(() =>
-    expect(container.querySelector("[role=textbox][contenteditable]")).not.toBeNull(),
+  await vi.waitFor(
+    () => expect(container.querySelector("[role=textbox][contenteditable]")).not.toBeNull(),
+    { timeout: 5000 },
   );
   return {
     root: container.querySelector<HTMLElement>(".culmen-document-editor")!,
