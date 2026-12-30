@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { defineSpec, type ComponentSpec } from "../index.ts";
 import { createA2uiCatalog } from "./a2ui-catalog.ts";
 import { a2uiBasicFunctions } from "./a2ui-functions.ts";
+import { a2uiSlots } from "./a2ui-props.ts";
 import { resolveA2uiSurface } from "./a2ui.ts";
 import {
   checkGenerativeMarkdown,
@@ -233,7 +234,138 @@ test("the guide says what each attribute takes", () => {
     props: { size: { type: ["sm", "md"], default: "sm" } },
   });
   expect(generativeMarkdownGuide([spec]).split("\n").at(-1)).toBe(
-    '- <Plan title="text" [seats={number}] [columns={[{key: string, align?: "start"|"end"}] up to 5}] [rows={row[] up to 100}] [size="sm"|"md"]>Markdown and components <Plan.Footer>…</Plan.Footer></Plan> One plan.',
+    '- <Plan title="text" [seats={number}] [columns={[{key: string, align?: "start"|"end"}] up to 5}] [rows={row[] up to 100}] [size="sm"|"md"]><Plan.Footer>…</Plan.Footer> Markdown and components</Plan> One plan.',
+  );
+});
+
+const guideLines = new Map(
+  generativeMarkdownGuide(specs)
+    .split("\n")
+    .flatMap((line) => {
+      const name = /^- <(\w+)/.exec(line)?.[1];
+      return name === undefined ? [] : [[name, line.slice(2)] as const];
+    }),
+);
+
+const usableSlots = Object.fromEntries(specs.map((spec) => [spec.name, a2uiSlots(spec)]));
+
+const choose = (written: string, isFull: boolean) => {
+  let chosen = "";
+  let at = 0;
+  while (at < written.length) {
+    if (!/^ \[[\w-]+=/.test(written.slice(at))) {
+      chosen += written[at];
+      at += 1;
+      continue;
+    }
+    let end = at + 1;
+    for (let depth = 0; ; end += 1) {
+      if (written[end] === "[") depth += 1;
+      if (written[end] === "]") depth -= 1;
+      if (depth === 0) break;
+    }
+    if (isFull) chosen += ` ${written.slice(at + 2, end)}`;
+    at = end + 1;
+  }
+  return chosen;
+};
+
+const nest = (fields: string, levels: number): string =>
+  fields.replace(/, children\?: \[same fields, \d levels? deep\]/, () =>
+    levels === 0 ? "" : `, children: [{${nest(fields, levels - 1)}}]`,
+  );
+
+const concrete = (line: string, isFull: boolean) => {
+  const end = /^<(\w+)/.exec(line)![1]!;
+  const closing = line.indexOf(`</${end}>`);
+  const signature = line.slice(
+    0,
+    closing === -1 ? line.indexOf(" /> ") + 3 : closing + end.length + 3,
+  );
+  return choose(signature, isFull)
+    .replace(
+      /\{\[\{(.*?\[same fields, (\d) levels? deep\].*?)\}\]\}/,
+      (_, fields: string, levels: string) => `{[{${nest(fields, Number(levels))}}]}`,
+    )
+    .replace(/("[^"]*")(?:\|"[^"]*")+/g, "$1")
+    .replace(/(\{\d\})(?:\|\{\d\})+/g, "$1")
+    .replace(/ up to \d+/g, "")
+    .replace(/=ICON/g, '="add"')
+    .replace(/(\w)\?: /g, "$1: ")
+    .replace(/(: |\{)(string|number|boolean|url|row|ICON)(\[\])?(?=[,}])/g, (...found) => {
+      const [, before, type, list] = found as unknown as [string, string, string, string?];
+      const value = { number: "1", boolean: "true", row: '{month: "May", sales: 12}' }[type];
+      const item = value ?? (type === "ICON" ? '"add"' : '"a"');
+      return `${before}${list === undefined ? item : `[${item}]`}`;
+    })
+    .replaceAll("</Tabs.Item> …", '</Tabs.Item><Tabs.Item value="b" label="B">b</Tabs.Item>')
+    .replaceAll("> …</", "></")
+    .replaceAll("/…", "/a");
+};
+
+const attributesIn = (line: string) =>
+  [
+    ...choose(line, true)
+      .split(">", 1)[0]!
+      .matchAll(/ ([\w-]+)=/g),
+  ].map(([, name]) => name!);
+
+describe.each([...guideLines])("the guide's tag for %s", (name, line) => {
+  test.each([
+    ["every attribute", true],
+    ["only what it needs", false],
+  ])("works with %s", (_, isFull) => {
+    const source = concrete(line, isFull);
+    expect(source).not.toMatch(/…"|ICON|\?:|same fields/);
+    expect(checkGenerativeMarkdown(source, specs)).toEqual([]);
+    const { components } = parseGenerativeMarkdown(source, {
+      names: new Set(guideLines.keys()),
+      slots: usableSlots,
+    });
+    const top = components["root"]!["children"] as string[];
+    expect(top.map((id) => components[id]!.component)).toEqual([name]);
+    const written = components[top[0]!]!;
+    for (const [, bound] of source.matchAll(/ ([\w-]+)=\{\{"@path"/g))
+      expect(written[bound!]).toEqual({ "@path": "/a" });
+    const { root } = resolveA2uiSurface(
+      { id: "s", catalogId: "c", sendDataModel: false, data: {}, components },
+      { c: { functions: a2uiBasicFunctions, slots: { ...usableSlots, "#root": ["children"] } } },
+    );
+    const filled = Object.entries(root!.slots["children"]![0]!.slots);
+    expect(new Set(filled.map(([path]) => path.replace(/\d+/, "*")))).toEqual(
+      new Set(usableSlots[name]),
+    );
+    expect(filled.filter(([, nodes]) => nodes.length === 0)).toEqual([]);
+    for (const { component, text } of Object.values(components))
+      if (component === "#text") expect(text).not.toContain("<");
+  });
+
+  test("lists each attribute once", () => {
+    const listed = attributesIn(line);
+    expect(listed).toEqual([...new Set(listed)]);
+  });
+});
+
+test("the guide shows how lists nest", () => {
+  expect(guideLines.get("ArtifactPanel")).toContain("views?: [{value: string, label: string}]}]}");
+  expect(guideLines.get("FlowWalkthrough")).toContain("next?: [{to: string, label?: string}]}]}");
+  expect(guideLines.get("RunTree")).toContain("children?: [same fields, 2 levels deep]}]}");
+  const [...lines] = guideLines.values();
+  expect(lines.filter((line) => /: list\b/.test(line))).toEqual([]);
+});
+
+test("the guide shows a part for each item that holds components, and no state the data cannot hold", () => {
+  expect(guideLines.get("Accordion")).toContain(
+    '><Accordion.Item value="text" label="text" [disabled={boolean}]>Markdown and components</Accordion.Item> …</Accordion>',
+  );
+  expect(attributesIn(guideLines.get("Tabs")!)).toEqual([
+    "label",
+    "orientation",
+    "activation",
+    "value",
+  ]);
+  expect(attributesIn(guideLines.get("DataTable")!)).toEqual(
+    expect.not.arrayContaining(["sort", "columnWidths"]),
   );
 });
 
@@ -317,6 +449,34 @@ describe("checkGenerativeMarkdown", () => {
     ["<Badge><Icon /> New</Badge>", "so <Icon> shows as text"],
     ["<Card footer={5}>x</Card>", "footer takes text here"],
     [
+      '<Card footer="Ends <Badge>soon</Badge>">x</Card>',
+      "footer takes text here, so <Badge> shows as text. Write anything else inside <Card.Footer>.",
+    ],
+    [
+      '<Tabs label="P" items={[{"value":"a","label":"A","content":{"component":"Card"}}]} />',
+      "items[0].content takes text here. Write anything else inside <Tabs.Item>, one for each item in place of items.",
+    ],
+    [
+      '<Tabs label="P" items={[{"value":"a","label":"A","content":"a"},{"value":"b","label":"B","content":"<Badge>x</Badge>"}]} />',
+      "items[1].content takes text here, so <Badge> shows as text. Write anything else inside <Tabs.Item>",
+    ],
+    [
+      '<Accordion items={[{"value":"a","label":"A","content":["x", {"component":"Card"}]}]} />',
+      "items[0].content takes text here. Write anything else inside <Accordion.Item>",
+    ],
+    [
+      '<Tabs label="P" items={[{"value":"a","label":"A","content":{"@path":"/a"}}]} />',
+      "items[0].content takes text here.",
+    ],
+    [
+      '<Tabs label="P" items={[{"value":"a","label":"A","content":null}]} />',
+      "items[0].content is required",
+    ],
+    [
+      '<Tabs label="P"><Tabs.Item value="a" label="A" content="x" /></Tabs>',
+      "What it shows goes between its tags, not in an attribute: <Tabs.Item>…</Tabs.Item>.",
+    ],
+    [
       "<Card><Card.Footer>A</Card.Footer><Card.Footer>B</Card.Footer></Card>",
       "only the last one shows",
     ],
@@ -360,6 +520,11 @@ describe("checkGenerativeMarkdown", () => {
     '<Button action="buy" disabled="True" loading={0}>Buy</Button>',
     '<Card footer="Ends soon">x</Card>',
     "<Badge>`<Icon />`</Badge>",
+    '<Card footer="Write `<Badge>`, or Map<Key>">x</Card>',
+    '<Card footer="Returns Array<Message>">x</Card>',
+    '<Tabs label="P" items={[{"value":"a","label":"A","content":"~~~html\\n<Badge>x</Badge>\\n~~~"}]} />',
+    '<Tabs label="P" items={[{"value":"a","label":"A","content":"**One**, `<Badge>x</Badge>` and a < B"}]} />',
+    '<Tabs label="P" items={[{"value":"a","label":"A","content":["One", "Two"]}]} />',
   ])("reports nothing for %j", (source) => {
     expect(problems(source)).toEqual([]);
   });
