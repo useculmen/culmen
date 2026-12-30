@@ -16,6 +16,7 @@
 @layer culmen.components {
   .culmen-form {
     --culmen-form-gap: var(--culmen-space-5);
+    --culmen-form-person: var(--culmen-color-chart-1);
 
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -76,6 +77,23 @@
     flex-direction: column;
     gap: var(--culmen-space-1-5);
     min-inline-size: 0;
+  }
+
+  .culmen-form__people {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--culmen-space-1);
+  }
+
+  .culmen-form__person {
+    max-inline-size: 100%;
+    padding-inline: var(--culmen-space-2);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-form-person);
+    border-radius: var(--culmen-radius-control);
+    background: color-mix(in oklab, var(--culmen-form-person) 24%, var(--culmen-color-bg-surface));
+    color: var(--culmen-color-fg-default);
+    font-size: var(--culmen-font-size-100);
+    overflow-wrap: anywhere;
   }
 
   .culmen-form__range {

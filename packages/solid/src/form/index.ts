@@ -5,6 +5,7 @@ export type {
   FormButtonProps,
   FormFieldsProps,
   FormPartProps,
+  FormPlace,
   FormProps,
   FormRootProps,
   FormStatusProps,

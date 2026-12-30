@@ -8,6 +8,7 @@ import {
   type FormTranslate,
   type ListField,
 } from "@culmen/core/engines/form";
+import { nobody, peopleAt } from "@culmen/core/engines/together";
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { HeadingLevel } from "../heading/types.ts";
 
@@ -33,16 +34,19 @@ export interface FormView {
 const View = createContext<FormView | undefined>(undefined);
 const Controls = createContext<DrawControls>({});
 const SummaryShown = createContext(false);
+const There = createContext(nobody);
 
 export const ViewProvider = View;
 export const ControlsProvider = Controls;
 export const SummaryShownProvider = SummaryShown;
+export const ThereProvider = There;
 
 export const controlOf = (controls: DrawControls, name: string) =>
   Object.hasOwn(controls, name) ? controls[name] : undefined;
 
 export const useForm = () => useContext(View)!;
 export const useControls = () => useContext(Controls);
+export const useThere = (field: string) => peopleAt(useContext(There), field);
 export const useSummaryShown = () => useContext(SummaryShown);
 
 export const partId = (id: string, inputName: string) => `${id}-${inputName}`;

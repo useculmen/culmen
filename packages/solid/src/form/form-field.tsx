@@ -11,8 +11,16 @@ import {
   untrack,
 } from "solid-js";
 import type { ChangeDetails } from "@culmen/core";
-import { hasFocusIn, isPickingIn, refusalIn, showText } from "@culmen/core/controls";
+import {
+  hasFocusIn,
+  holdWhileComposing,
+  isPickingIn,
+  refusalIn,
+  showText,
+  typedText,
+} from "@culmen/core/controls";
 import { optionsOf, type Field, type FieldState, type ListField } from "@culmen/core/engines/form";
+import { namesOf, peopleAt } from "@culmen/core/engines/together";
 import { Button } from "../button/button.tsx";
 import { CheckboxGroup } from "../checkbox-group/checkbox-group.tsx";
 import { Checkbox } from "../checkbox/checkbox.tsx";
@@ -56,6 +64,8 @@ const itemsOf = (field: Field) =>
     ...(detail === undefined ? {} : { description: detail }),
   }));
 
+const peopleId = (id: string, { inputName }: FieldState) => `${partId(id, inputName)}-people`;
+
 function useShared(props: OwnFieldProps) {
   const form = useForm();
   return () => ({
@@ -65,6 +75,9 @@ function useShared(props: OwnFieldProps) {
     invalid: props.own.error !== undefined,
     required: props.own.field.required === true,
     disabled: form.isDisabled(),
+    ...(peopleAt(form.there(), props.own.key) && {
+      "aria-describedby": peopleId(form.id, props.own),
+    }),
   });
 }
 
@@ -104,6 +117,7 @@ function TextControl(props: TypedFieldProps & { root: () => HTMLElement }) {
   const input = () => props.root().querySelector<TextControlElement>("input, textarea")!;
   onSettled(() => {
     if (isTime) input().defaultValue = defaultValue;
+    return holdWhileComposing(input());
   });
   createEffect(
     () => ({ text: props.own.text, isUnreadable: props.own.isUnreadable }),
@@ -118,8 +132,9 @@ function TextControl(props: TypedFieldProps & { root: () => HTMLElement }) {
     ...hints(),
     name: props.own.inputName,
     ...(defaultValue === "" ? {} : { defaultValue }),
-    onValueChange: (text: string, details: ChangeDetails) => {
-      if (!session.type(props.own.key, text, input().validity.badInput)) details.cancel();
+    onValueChange: (_: string, details: ChangeDetails) => {
+      if (!session.type(props.own.key, typedText(input()), input().validity.badInput))
+        details.cancel();
       else if (!props.isFocused()) session.blur(props.own.key);
     },
   });
@@ -185,6 +200,9 @@ function BooleanControl(props: OwnFieldProps) {
     get error() {
       return props.own.error;
     },
+    get "aria-describedby"() {
+      return shared()["aria-describedby"];
+    },
   });
   const isSwitch = () => (props.own.field as FieldOfType<"boolean">).control === "switch";
   return (
@@ -197,6 +215,7 @@ function BooleanControl(props: OwnFieldProps) {
           error={props.own.error}
           invalid={shared().invalid}
           disabled={shared().disabled}
+          aria-describedby={shared()["aria-describedby"]}
           checked={props.own.value === true}
           onCheckedChange={change}
         >
@@ -239,6 +258,9 @@ function RangeControl(props: TypedFieldProps) {
     },
     get error() {
       return props.own.error;
+    },
+    get "aria-describedby"() {
+      return shared()["aria-describedby"];
     },
   });
   const started = untrack(days);
@@ -526,6 +548,28 @@ export function FormField(props: { name: string; control?: string }) {
             </Button>
           </Show>
         </div>
+      </Show>
+      <Show when={peopleAt(form.there(), props.name)}>
+        {(others) => (
+          <div
+            class="culmen-form__people"
+            id={peopleId(id, own())}
+            role="group"
+            aria-label={t("form.here", { names: namesOf(others()) })}
+          >
+            <For each={others()} keyed={(person) => person.key}>
+              {(person) => (
+                <span
+                  class="culmen-form__person"
+                  dir="auto"
+                  style={{ "--culmen-form-person": person().hue }}
+                >
+                  {person().name}
+                </span>
+              )}
+            </For>
+          </div>
+        )}
       </Show>
     </div>
   );

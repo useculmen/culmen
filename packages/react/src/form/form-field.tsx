@@ -1,14 +1,23 @@
 "use client";
 
 import type { ChangeDetails } from "@culmen/core";
-import { hasFocusIn, isPickingIn, refusalIn, showText } from "@culmen/core/controls";
+import {
+  hasFocusIn,
+  holdWhileComposing,
+  isPickingIn,
+  refusalIn,
+  showText,
+  typedText,
+} from "@culmen/core/controls";
 import { optionsOf, type Field, type FieldState, type ListField } from "@culmen/core/engines/form";
+import { namesOf } from "@culmen/core/engines/together";
 import {
   memo,
   useId,
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -29,6 +38,7 @@ import {
   useControls,
   useFieldState,
   useForm,
+  useThere,
   type DrawControl,
 } from "./context.ts";
 
@@ -63,8 +73,11 @@ const itemsOf = (field: Field) =>
     ...(detail === undefined ? {} : { description: detail }),
   }));
 
-function useShared({ field, error }: FieldState) {
-  const { isDisabled } = useForm();
+const peopleId = (id: string, inputName: string) => `${partId(id, inputName)}-people`;
+
+function useShared({ key, field, error, inputName }: FieldState) {
+  const { id, isDisabled } = useForm();
+  const others = useThere(key);
   return {
     label: field.label,
     description: field.detail,
@@ -72,6 +85,7 @@ function useShared({ field, error }: FieldState) {
     invalid: error !== undefined,
     required: field.required === true,
     disabled: isDisabled,
+    ...(others && { "aria-describedby": peopleId(id, inputName) }),
   };
 }
 
@@ -107,6 +121,7 @@ function TextControl({ own, isFocused }: BuiltInProps) {
   useLayoutEffect(() => {
     if (isTime) input.current!.defaultValue = first;
   }, [isTime, first]);
+  useLayoutEffect(() => holdWhileComposing(input.current!), []);
   const seen = useRef(own);
   useLayoutEffect(() => {
     if (seen.current === own) return;
@@ -123,8 +138,9 @@ function TextControl({ own, isFocused }: BuiltInProps) {
     ref: (element: TextControlElement | null) => {
       input.current = element;
     },
-    onValueChange: (next: string, details: ChangeDetails) => {
-      if (!session.type(key, next, input.current!.validity.badInput)) details.cancel();
+    onValueChange: (_: string, details: ChangeDetails) => {
+      if (!session.type(key, typedText(input.current!), input.current!.validity.badInput))
+        details.cancel();
       else if (!isFocused.current) session.blur(key);
     },
   };
@@ -199,14 +215,19 @@ function Help({ id, part, text }: HelpProps) {
   );
 }
 
-const describedBy = (id: string, description: string | undefined, error: string | undefined) =>
+const describedBy = (
+  id: string,
+  { description, error, "aria-describedby": people }: ReturnType<typeof useShared>,
+) =>
   classes(
     description === undefined ? undefined : `${id}-description`,
     error === undefined ? undefined : `${id}-error`,
+    people,
   ) || undefined;
 
 function BooleanControl({ own }: OwnFieldProps) {
-  const { label, description, error, invalid, disabled } = useShared(own);
+  const help = useShared(own);
+  const { label, description, error, invalid, disabled } = help;
   const change = useChange(own.key);
   const id = useId();
   const shared = {
@@ -218,13 +239,18 @@ function BooleanControl({ own }: OwnFieldProps) {
   };
   if ((own.field as FieldOfType<"boolean">).control !== "switch")
     return (
-      <Checkbox {...shared} description={description} error={error}>
+      <Checkbox
+        {...shared}
+        aria-describedby={help["aria-describedby"]}
+        description={description}
+        error={error}
+      >
         {label}
       </Checkbox>
     );
   return (
     <>
-      <Switch {...shared} aria-describedby={describedBy(id, description, error)}>
+      <Switch {...shared} aria-describedby={describedBy(id, help)}>
         {label}
       </Switch>
       <Help id={id} part="description" text={description} />
@@ -238,7 +264,8 @@ const noDays = ["", ""] as const;
 function RangeControl({ own, isFocused }: BuiltInProps) {
   const { session, t } = useForm();
   const id = useId();
-  const { label, description, error, invalid, required, disabled } = useShared(own);
+  const help = useShared(own);
+  const { label, description, error, invalid, required, disabled } = help;
   const [start, end] = (own.value as readonly [string, string] | null) ?? noDays;
   const [first] = useState([start, end]);
   const group = useRef<HTMLDivElement>(null);
@@ -271,7 +298,7 @@ function RangeControl({ own, isFocused }: BuiltInProps) {
   return (
     <fieldset
       className="culmen-form__range"
-      aria-describedby={describedBy(id, description, error)}
+      aria-describedby={describedBy(id, help)}
       disabled={disabled}
     >
       <legend className="culmen-form__label">{label}</legend>
@@ -385,6 +412,7 @@ const FormField = memo(function FormField({ name, control = name, draw }: FormFi
     isFocused.current = hasFocusIn(root.current!);
   }, []);
   const own = useFieldState(session, name);
+  const others = useThere(name);
   const noteId = useId();
   if (!draw && own.field.type === "custom")
     throw new Error(`Give the control of the custom field "${control}" in controls.`);
@@ -439,6 +467,25 @@ const FormField = memo(function FormField({ name, control = name, draw }: FormFi
               {t("form.keepMine")}
             </Button>
           )}
+        </div>
+      )}
+      {others && (
+        <div
+          className="culmen-form__people"
+          id={peopleId(id, own.inputName)}
+          role="group"
+          aria-label={t("form.here", { names: namesOf(others) })}
+        >
+          {others.map((person) => (
+            <span
+              key={person.key}
+              className="culmen-form__person"
+              dir="auto"
+              style={{ "--culmen-form-person": person.hue } as CSSProperties}
+            >
+              {person.name}
+            </span>
+          ))}
         </div>
       )}
     </div>

@@ -7,9 +7,11 @@ import {
   type SaveResult,
 } from "@culmen/core/engines/form";
 import spec from "@culmen/core/specs/form";
+import axe from "axe-core";
 import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { expectNoAxeViolations } from "./overlay.ts";
+import { openForm } from "./samples/shared-form.ts";
 import { describeStatic } from "./static.ts";
 
 export const formFixture = defineFields([
@@ -1003,6 +1005,120 @@ export function describeForm(render: Render, { scripted = true } = {}) {
       expect(document.getElementById(root.getAttribute("aria-labelledby")!)!.textContent).toBe(
         "Trip",
       );
+    });
+  });
+}
+
+export type SharedFormHand = ReturnType<typeof openForm>["you"];
+
+type RenderShared = (you: SharedFormHand, container: HTMLElement) => () => void;
+
+export function describeSharedForm(render: RenderShared) {
+  const open = () => {
+    const opened = openForm();
+    const host = document.createElement("main");
+    document.body.append(host);
+    const dispose = render(opened.you, host);
+    onTestFinished(() => {
+      dispose();
+      host.remove();
+    });
+    const input = (name: string) =>
+      host.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${name}"]`)!;
+    const peopleAt = (label: string) =>
+      [...host.querySelectorAll(".culmen-form__people")].find(({ parentElement }) =>
+        parentElement!.textContent.startsWith(label),
+      )?.textContent;
+    const placeOfYou = () =>
+      opened.tom.people.others().find(({ id }) => id === "you")?.place ?? null;
+    return { ...opened, host, input, peopleAt, placeOfYou };
+  };
+
+  describe("Form with others in it", () => {
+    test("two people write in one text, and the caret keeps its place", async () => {
+      const { you, tom, input } = open();
+      const notes = input("notes");
+      await userEvent.click(notes);
+      notes.setSelectionRange(14, 14);
+      await userEvent.keyboard(" too");
+      tom.answer({ ...tom.read(), notes: `Bring coats. ${tom.read().notes}` });
+      await expect
+        .poll(() => notes.value)
+        .toBe("Bring coats. Tables outside too. Music from seven.");
+      await userEvent.keyboard("!");
+      await expect
+        .poll(() => tom.read().notes)
+        .toBe("Bring coats. Tables outside too!. Music from seven.");
+      while (you.steps.undo());
+      await expect.poll(() => notes.value).toBe("Bring coats. Tables outside. Music from seven.");
+    });
+
+    test("a change that arrives while an input method writes waits for it", async () => {
+      const { you, tom, input } = open();
+      const title = input("title");
+      title.focus();
+      title.setSelectionRange(13, 13);
+      const compose = (type: string) =>
+        title.dispatchEvent(new CompositionEvent(type, { bubbles: true }));
+      const write = (text: string) => {
+        title.value = `Summer dinner${text}`;
+        title.dispatchEvent(
+          new InputEvent("input", {
+            bubbles: true,
+            isComposing: true,
+            inputType: "insertCompositionText",
+          }),
+        );
+      };
+      compose("compositionstart");
+      write("に");
+      tom.answer({ ...tom.read(), title: `Our ${you.read().title}` });
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(title.value).toBe("Summer dinnerに");
+      write("にほ");
+      await expect.poll(() => tom.read().title).toBe("Our Summer dinnerにほ");
+      expect(title.value).toBe("Summer dinnerにほ");
+      write("日本");
+      compose("compositionend");
+      await expect.poll(() => title.value).toBe("Our Summer dinner日本");
+      expect(tom.read().title).toBe("Our Summer dinner日本");
+      expect(title.selectionStart).toBe(title.value.length);
+    });
+
+    test("answers given while apart all stay", async () => {
+      const { you, tom, planner, host, input, leave, comeBack } = open();
+      leave();
+      await userEvent.fill(input("title"), "Autumn dinner");
+      tom.answer({ ...tom.read(), room: "Library" });
+      planner.answer({ ...planner.read(), guests: [{ name: "Ada Okafor" }, { name: "Tom" }] });
+      comeBack();
+      await expect.poll(() => host.querySelectorAll(".culmen-field-list input").length).toBe(2);
+      await expect.poll(() => new FormData(input("title").form!).get("room")).toBe("Library");
+      expect(input("title").value).toBe("Autumn dinner");
+      expect(tom.read()).toEqual(you.read());
+      expect(tom.read().title).toBe("Autumn dinner");
+    });
+
+    test("a field shows who is in it, and tells the others where the person is", async () => {
+      const { tom, planner, host, input, peopleAt, placeOfYou } = open();
+      tom.people.moveTo({ field: "notes" });
+      planner.people.moveTo({ field: "guests" });
+      await expect.poll(() => peopleAt("Notes")).toBe("Tom");
+      await expect.poll(() => peopleAt("Guests")).toBe("Planner");
+      const notes = document.getElementById(
+        input("notes").getAttribute("aria-describedby")!.split(" ").at(-1)!,
+      );
+      expect(notes!.getAttribute("aria-label")).toBe("Also here: Tom");
+      input("title").focus();
+      await expect.poll(placeOfYou).toEqual({ field: "title" });
+      host.querySelector<HTMLElement>(".culmen-field-list input")!.focus();
+      await expect.poll(placeOfYou).toEqual({ field: "guests" });
+      (document.activeElement as HTMLElement).blur();
+      await expect.poll(placeOfYou).toBeNull();
+      planner.people.moveTo(null);
+      await expect.poll(() => peopleAt("Guests")).toBeUndefined();
+      const { violations } = await axe.run(document.body);
+      expect(violations.map(({ id }) => id)).toEqual([]);
     });
   });
 }

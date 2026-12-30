@@ -25,16 +25,19 @@ import {
 } from "@culmen/core/controls";
 import type { Operator } from "@culmen/core/engines/bridge";
 import {
+  createFormPresence,
   createFormSession,
   fieldText,
   formTexts,
   type Field,
   type FormOptions,
+  type FormPlace,
   type FormSession,
   type FormSessionOptions,
   type FormState,
   type ListField,
 } from "@culmen/core/engines/form";
+import { nobody, type SharedPeople } from "@culmen/core/engines/together";
 import type spec from "@culmen/core/specs/form";
 import { Alert } from "../alert/alert.tsx";
 import { Button, type ButtonProps } from "../button/button.tsx";
@@ -59,6 +62,8 @@ import { FormField } from "./form-field.tsx";
 
 type FormSpecProps = SpecProps<typeof spec>;
 
+export type { FormPlace };
+
 interface FormBaseProps<F extends readonly Field[]>
   extends
     FormSpecProps,
@@ -73,6 +78,7 @@ interface FormBaseProps<F extends readonly Field[]>
   submitLabel?: string | undefined;
   operator?: Operator | undefined;
   actionNoun?: string | undefined;
+  people?: SharedPeople<FormPlace> | undefined;
 }
 
 export interface FormRootProps<
@@ -136,6 +142,7 @@ function Frame<const F extends readonly Field[]>(props: FormProps<F> & { childre
     "submitLabel",
     "operator",
     "actionNoun",
+    "people",
     "title",
     "description",
     "children",
@@ -157,7 +164,7 @@ function Frame<const F extends readonly Field[]>(props: FormProps<F> & { childre
       t,
     }) as unknown as FormSessionOptions;
   const session = untrack(() =>
-    createFormSession(() => optionsFrom((value) => snapshot(value))),
+    createFormSession(() => untrack(() => optionsFrom((value) => snapshot(value)))),
   ) as FormSession;
   const state = createStoreSignal(session.subscribe, session.read);
   const [isReady, setIsReady] = createSignal(false);
@@ -237,8 +244,28 @@ function Frame<const F extends readonly Field[]>(props: FormProps<F> & { childre
       operator && session.offer(operator, { ...(noun && { noun }), ...(title && { title }) }),
   );
 
+  const [there, setThere] = createSignal(nobody);
+  const fieldAt = (partOf: string) =>
+    session.read().fields.find(({ inputName }) => partId(id, inputName) === partOf)?.key;
+  createEffect(
+    () => props.people && createFormPresence(props.people, fieldAt),
+    (presence) => {
+      if (!presence) {
+        setThere(nobody);
+        return;
+      }
+      const read = () => setThere(presence.read());
+      const stops = [presence.follow(form), presence.subscribe(read)];
+      read();
+      return () => {
+        for (const stop of stops) stop();
+      };
+    },
+  );
+
   const view: FormView = {
     id,
+    there,
     session,
     state,
     t,

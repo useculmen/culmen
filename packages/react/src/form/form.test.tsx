@@ -7,11 +7,25 @@ import "@culmen/css/number-field.css";
 import "@culmen/css/password-field.css";
 import "@culmen/css/select.css";
 import "@culmen/css/tree-select.css";
-import { describeForm, formFixture } from "@culmen/conformance/form";
+import {
+  describeForm,
+  describeSharedForm,
+  formFixture,
+  type SharedFormHand,
+} from "@culmen/conformance/form";
+import { eventFields } from "@culmen/conformance/samples/shared-form";
 import { createOperator } from "@culmen/core/engines/bridge";
 import { customType, defineFields, type Field } from "@culmen/core/engines/form";
 import { composeStories, setProjectAnnotations } from "@storybook/react-vite";
-import { act, Component, StrictMode, useState, type ComponentType, type ReactNode } from "react";
+import {
+  act,
+  Component,
+  StrictMode,
+  useState,
+  useSyncExternalStore,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import { hydrateRoot } from "react-dom/client";
 import { afterEach, expect, expectTypeOf, onTestFinished, test, vi } from "vitest";
@@ -36,6 +50,22 @@ setProjectAnnotations(preview);
 describeForm(({ fields = formFixture, onSave = () => {}, class: className, ...props }, container) =>
   mount(<Form fields={fields} onSave={onSave} {...props} className={className} />, container),
 );
+
+function SharedForm({ you }: { you: SharedFormHand }) {
+  const answers = useSyncExternalStore(you.subscribe, you.read);
+  return (
+    <Form
+      title="Plan the event"
+      fields={eventFields}
+      values={answers}
+      people={you.people}
+      onValuesChange={you.answer}
+      onSave={() => {}}
+    />
+  );
+}
+
+describeSharedForm((you, container) => mount(<SharedForm you={you} />, container));
 
 let dispose = () => {};
 

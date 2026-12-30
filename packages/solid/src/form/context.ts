@@ -1,12 +1,14 @@
 import { createContext, useContext, type Accessor } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { FormSession, FormState, FormTranslate, ListField } from "@culmen/core/engines/form";
+import type { ShownPeople } from "@culmen/core/engines/together";
 import type { HeadingLevel } from "../heading/heading.tsx";
 
 export type DrawControl = (control: never) => JSX.Element;
 
 export interface FormView {
   id: string;
+  there: Accessor<ShownPeople>;
   session: FormSession;
   state: Accessor<FormState>;
   t: FormTranslate;
