@@ -153,6 +153,21 @@ test("sorts in the same order as rows in memory, with missing values last", asyn
   );
 });
 
+test("sorts by the next key where infinite numbers tie, as rows in memory do", async () => {
+  const [first, second, third] = ordersFrom(6, 3);
+  const rows = [
+    { ...first!, amount: Infinity, weight: 2 },
+    { ...second!, amount: Infinity, weight: 1 },
+    { ...third!, amount: -Infinity, weight: 0 },
+  ];
+  const sorts = [
+    { key: "amount", direction: "descending" },
+    { key: "weight", direction: "ascending" },
+  ] as const;
+  expect((await answerOf(memoryOf(rows), { filters: [], sorts })).ids).toEqual(["o1", "o0", "o2"]);
+  await expectSame(rows, [{ filters: [], sorts }]);
+});
+
 test("groups the same way as rows in memory", async () => {
   await expectSame(
     ordersFrom(3, 800),

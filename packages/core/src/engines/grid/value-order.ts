@@ -4,5 +4,5 @@ export const isMissing = (value: unknown) => value === undefined || value === nu
 
 export const compareValues = (a: unknown, b: unknown) =>
   (typeof a === "number" && typeof b === "number") || (a instanceof Date && b instanceof Date)
-    ? Number(a) - Number(b)
+    ? Number(a) - Number(b) || 0
     : textOrder.compare(String(a), String(b));
