@@ -1,3 +1,5 @@
+"use client";
+
 import { timeToasts, untimed } from "@culmen/core";
 import { createToaster as createQueue } from "@ui-sdk/react/toast";
 
