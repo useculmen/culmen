@@ -71,7 +71,7 @@ export function createIconViewer(
     };
     if (playing !== undefined) {
       const t = (now - playing) / MOTION_DURATION;
-      moveIcon(icon, t < 1 ? playedAt(Math.max(0, t)) : 0);
+      moveIcon(icon, t < 1 ? playedAt(icon.shape.motion, Math.max(0, t)) : 0);
       if (t >= 1) playing = undefined;
     }
     turnIcon(icon, turn);

@@ -210,7 +210,9 @@ export default {
       "M8.25 10.4l3-6.4a1.55 1.55 0 0 1 2.95 0.65V8.9h4.25a2.5 2.5 0 0 1 2.45 3l-1.2 6a2.9 2.9 0 0 1-2.85 2.35h-7.6a1 1 0 0 1-1-1z",
     ],
     peak: "M4 11v9",
-    motion: "draw",
+    motion: "sweep",
+    origin: [4, 20],
+    moves: "all",
   },
   dislike: {
     means: "This is not good",
@@ -219,7 +221,9 @@ export default {
       "M8.25 13.6l3 6.4a1.55 1.55 0 0 0 2.95-0.65V15.1h4.25a2.5 2.5 0 0 0 2.45-3l-1.2-6a2.9 2.9 0 0 0-2.85-2.35h-7.6a1 1 0 0 0-1 1z",
     ],
     peak: "M4 13V4",
-    motion: "draw",
+    motion: "tilt",
+    origin: [4, 4],
+    moves: "all",
   },
   call: {
     means: "Talk by phone",
@@ -228,7 +232,9 @@ export default {
       "M5.3 3.25h2.5a1.65 1.65 0 0 1 1.55 1.15l0.9 2.8a1.65 1.65 0 0 1-0.5 1.75L8.3 10.2a12 12 0 0 0 5.5 5.5l1.25-1.45a1.65 1.65 0 0 1 1.75-0.5l2.8 0.9a1.65 1.65 0 0 1 1.15 1.55v2.5a2 2 0 0 1-2.15 2.05A17 17 0 0 1 3.25 5.4 2 2 0 0 1 5.3 3.25z",
     ],
     peak: "M14.5 3.5a6.3 6.3 0 0 1 6 6",
-    motion: "draw",
+    motion: "swing",
+    origin: [8.5, 15.5],
+    moves: "all",
   },
   announcement: {
     means: "News for everyone",

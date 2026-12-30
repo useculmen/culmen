@@ -10,6 +10,7 @@ export default defineSpec({
   behavior: [
     "An icon given by its name loads the drawings of every icon the first time one shows, and keeps its space until then. Import the icon when you know it, so it is there at once and the app ships only what it uses.",
     "When an imported icon changes to another, the shapes both share stay in place and the others come in, so change the icon of one Icon instead of showing a second one.",
+    "An animated icon plays its motion once when the pointer or the keyboard focus reaches the control around it, and on a press where the screen has no hover. It stays still for people who ask for reduced motion.",
     "The icon of a file's type has a color of its own for light and dark mode. Set --culmen-icon-file to draw them all in one color.",
   ],
   parts: {

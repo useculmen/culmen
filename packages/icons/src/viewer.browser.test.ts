@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { commands, userEvent } from "vitest/browser";
-import { approvalIcon, deleteIcon, visibleIcon } from "./models.ts";
+import { approvalIcon, deleteIcon, notificationIcon, visibleIcon } from "./models.ts";
 import { createIconViewer, type IconViewer } from "./viewer.ts";
 
 let canvas: HTMLCanvasElement;
@@ -92,7 +92,7 @@ test("shows another icon and finish", async () => {
   expect(difference(deletion, await settled())).toBeGreaterThan(1);
 });
 
-test.each([approvalIcon, deleteIcon, visibleIcon])(
+test.each([approvalIcon, deleteIcon, notificationIcon, visibleIcon])(
   "plays the motion of $name and returns to rest",
   async (icon) => {
     await commands.emulateReducedMotion(false);

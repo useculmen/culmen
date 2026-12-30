@@ -28,7 +28,7 @@ export default {
     spots: [
       "M15.25 7.83A0.7 0.7 0 0 1 16.17 8.75L14.01 13.65A0.7 0.7 0 0 1 13.65 14.01L8.75 16.17A0.7 0.7 0 0 1 7.83 15.25L9.99 10.35A0.7 0.7 0 0 1 10.35 9.99z",
     ],
-    motion: "turn",
+    motion: "swing",
     origin: [12, 12],
   },
   navigation: {
@@ -78,7 +78,8 @@ export default {
     ],
     line: "M6.5 12.1v4.3c0 1.7 2.5 3.1 5.5 3.1s5.5-1.4 5.5-3.1v-4.3",
     peak: "M21 13.6v4",
-    motion: "draw",
+    motion: "swing",
+    origin: [21, 13.6],
   },
   sun: {
     means: "Light mode or daytime",

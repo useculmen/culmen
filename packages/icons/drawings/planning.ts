@@ -47,7 +47,9 @@ export default {
     body: ["M4.25 13a7.75 7.75 0 1 0 15.5 0 7.75 7.75 0 1 0-15.5 0z"],
     line: "M3 6.75L6.25 4M21 6.75L17.75 4",
     peak: "M12 9.1V13l2.6 1.7",
-    motion: "draw",
+    motion: "swing",
+    origin: [12, 13],
+    moves: "all",
   },
   wait: {
     means: "This takes a while",
@@ -157,6 +159,7 @@ export default {
     spots: ["M13.3 9a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0z"],
     peak: "M6.4 16.1c-1.6 0.6-2.6 2.2-2.9 4.4 2.2-0.3 3.8-1.3 4.4-2.9",
     motion: "fly",
+    moves: "all",
   },
   streak: {
     means: "Many days in a row",
@@ -175,8 +178,9 @@ export default {
     spots: [
       "M11.54 6.77A0.5 0.5 0 0 1 12.46 6.77L12.93 7.82A0.3 0.3 0 0 0 13.17 7.99L14.32 8.12A0.5 0.5 0 0 1 14.6 8.99L13.74 9.76A0.3 0.3 0 0 0 13.65 10.04L13.89 11.17A0.5 0.5 0 0 1 13.15 11.71L12.15 11.14A0.3 0.3 0 0 0 11.85 11.14L10.85 11.71A0.5 0.5 0 0 1 10.11 11.17L10.35 10.04A0.3 0.3 0 0 0 10.26 9.76L9.4 8.99A0.5 0.5 0 0 1 9.68 8.12L10.83 7.99A0.3 0.3 0 0 0 11.07 7.82z",
     ],
-    motion: "pop",
-    origin: [12, 9.3],
+    motion: "swing",
+    origin: [12, 2.75],
+    moves: "all",
     filled: true,
     overlap: "line",
   },

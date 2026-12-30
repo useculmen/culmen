@@ -32,13 +32,14 @@ To use the sprite instead, serve it from your own origin and preload it. Each sy
 
 Each icon has one part that carries its meaning, the peak, on a quieter base. Custom properties reach both, in the sprite too:
 
-| Property             | Sets                                                    |
-| -------------------- | ------------------------------------------------------- |
-| `--culmen-icon-peak` | The color of the peak                                   |
-| `--culmen-icon-body` | The fill of the shape behind the lines                  |
-| `--culmen-icon-play` | How far the icon's motion has gone, from 0 at rest to 1 |
+| Property              | Sets                                                                                    |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| `--culmen-icon-peak`  | The color of the peak                                                                   |
+| `--culmen-icon-body`  | The fill of the shape behind the lines                                                  |
+| `--culmen-icon-play`  | How far the icon's motion has gone, from 0 at rest to 1, and just below 0 as it settles |
+| `--culmen-icon-swing` | The same for an icon that hangs or rings, from -1 to 1                                  |
 
-In `@culmen/css`, `data-two-tone` on the icon colors both parts from the theme, and `data-animated` plays the motion once on hover and on keyboard focus. Nothing moves for people who ask for reduced motion.
+In `@culmen/css`, `data-two-tone` on the icon colors both parts from the theme, and `data-animated` plays the motion once on hover and on keyboard focus, and on a press where the screen has no hover. An icon moves the way its object does: a bell swings, a rocket lifts off. Nothing moves for people who ask for reduced motion.
 
 ## Scenes for empty screens
 

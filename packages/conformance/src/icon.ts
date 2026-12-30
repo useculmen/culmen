@@ -122,8 +122,8 @@ export function describeIcon(render: Render) {
     test.each([
       ["dialog", "none"],
       ["toolbar", "none"],
-      ["button", "culmen-icon-play"],
-      ["menuitem", "culmen-icon-play"],
+      ["button", "culmen-icon-play, culmen-icon-swing"],
+      ["menuitem", "culmen-icon-play, culmen-icon-swing"],
     ])("hovering the text beside it in a %s", async (role, motion) => {
       const host = document.createElement("div");
       host.setAttribute("role", role);

@@ -1,13 +1,12 @@
 import { poses, type Motion, type Pose } from "../src/motion.ts";
 
-const play = "var(--culmen-icon-play,0)";
-
 export function motionStyle(
   { motion, origin }: { motion: Motion; origin?: [number, number] },
   index: number,
 ) {
+  const play = `var(--culmen-icon-${motion === "swing" ? "swing" : "play"},0)`;
   if (motion === "draw")
-    return `stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(${play}*1.1px)`;
+    return `stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:max(0px,calc(${play}*1.1px))`;
   const pose: Pose = poses[motion](index);
   const grow = (amount = pose.scale ?? 0) => `calc(1 + ${play}*${amount})`;
   const moves = [
