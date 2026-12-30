@@ -29,6 +29,7 @@ const catalog = {
 };
 const catalogs = { [culmenCatalogId]: catalog };
 
+const total = "${/total} runs";
 const response = `How the runs went.
 
 <Select label="Step" items={[{"value": "all", "label": "All"}]} value={{"@path": "/step"}} />
@@ -39,7 +40,7 @@ const response = `How the runs went.
 Newest first.
 
 <Card.Footer>
-<Stat label="Total" value={{"@call": "formatString", "args": {"value": "\${/total} runs"}}} />
+<Stat label="Total" value={{"@call": "formatString", "args": {"value": "${total}"}}} />
 </Card.Footer>
 </Card>`;
 
