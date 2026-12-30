@@ -128,7 +128,10 @@ export const moveOffset = (offset: number, before: string, after: string): numbe
   let shift = 0;
   for (const { from, to, text } of textEdits(before, after)) {
     if (from > offset) break;
-    if (to > offset) return from + shift + Math.min(offset - from, text.length);
+    if (to > offset) {
+      const into = Math.min(offset - from, text.length);
+      return from + shift + (isInPair(text, into) ? into - 1 : into);
+    }
     const isTypedAfter = from === offset && !text.endsWith("\n");
     if (!isTypedAfter) shift += text.length - (to - from);
   }

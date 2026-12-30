@@ -14,7 +14,7 @@ const apply = (before: string, after: string) => {
   return edits;
 };
 
-const plain = (text: string) => text.replace("|", "");
+const plain = (text: string) => text.replaceAll("|", "");
 
 test("two changes far apart leave the text between them alone", () => {
   expect(apply("* one\n* two\n* three\n", "- one\n* two\n- three\n")).toEqual([
@@ -45,6 +45,8 @@ test.each([
 
 test("an emoji that changes stays whole", () => {
   expect(apply("a 😀 b", "a 😁 b")).toEqual([{ from: 2, to: 4, text: "😁" }]);
+  expect(apply("𝐚𝐛", "𝐚𝐜")).toEqual([{ from: 2, to: 4, text: "𝐜" }]);
+  expect(moveOffset(1, "co", "😀 lo")).toBe(0);
 });
 
 test.each([
