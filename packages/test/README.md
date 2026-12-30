@@ -51,7 +51,7 @@ const person = await openApp((root) => {
 | `close()`                               | Closes the dialog or menu on top with Escape                                                                                                                                                        |
 | `sees(...texts)`, `doesNotSee(...)`     | Waits until a text shows, or is gone. Text that only a screen reader reads does not count                                                                                                           |
 | `reads({ name: value })`                | Waits until a field, a term of a list or, in a row, a column has this value. A control that is on or off reads as `on` or `off`                                                                     |
-| `hears(text)`                           | Waits until a screen reader is told this, and fails when it is said twice                                                                                                                           |
+| `hears(text)`                           | Waits until a screen reader is told this, listens until nothing more is said, and fails when it is said twice                                                                                       |
 | `hasNotHeard(text)`                     | Checks that a screen reader was not told this up to now. It does not wait                                                                                                                           |
 | `isOn(name)`                            | Waits until the focus is on this control or heading                                                                                                                                                 |
 

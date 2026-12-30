@@ -131,13 +131,13 @@ const spoil = async (change: (button: HTMLElement) => void) => {
   return person;
 };
 
-const openForm = (fields: string) =>
+const openForm = (fields: string, patience = 100) =>
   openApp(
     (root) => {
       root.innerHTML = `<main>${fields}</main>`;
       return () => root.replaceChildren();
     },
-    { patience: 100 },
+    { patience },
   );
 
 export function describePerson(render: Render) {
@@ -326,14 +326,20 @@ export function describePerson(render: Render) {
       expect(await problemOf(person.isOn("City"))).toContain('The focus is on button "Send"');
     });
 
-    test("fails for a sentence that is said twice, or that should not be said", async () => {
-      const person = await openForm("<p>Saved</p>");
-      sharedAnnouncer().say("Trip saved");
-      sharedAnnouncer().say("Trip saved");
+    test.for([
+      { between: [], when: "at once" },
+      { between: ["The bus leaves at noon"], when: "after another sentence" },
+    ])("fails for a sentence that is said twice, $when", async ({ between }) => {
+      const person = await openForm("<p>Saved</p>", 2000);
+      for (const text of ["Trip saved", ...between, "Trip saved"]) sharedAnnouncer().say(text);
       expect(await problemOf(person.hears("Trip saved"))).toContain("It was said 2 times");
+    });
+
+    test("fails for a sentence that should not be said", async () => {
+      const person = await openForm("<p>Saved</p>");
       sharedAnnouncer().say("Trip found");
       await expect
-        .poll(() => problemOf(person.hasNotHeard("Trip found")), { timeout: 3000 })
+        .poll(() => problemOf(person.hasNotHeard("Trip found")), { timeout: 5000 })
         .toContain("It was said");
     });
 
