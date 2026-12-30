@@ -1,4 +1,6 @@
+import { Markdown } from "@culmen/react/markdown";
 import { createServerFn } from "@tanstack/react-start";
+import { renderServerComponent } from "@tanstack/react-start/rsc";
 import { articles, findArticles, type Article } from "./articles.server.ts";
 import { textOf } from "./text.ts";
 
@@ -12,9 +14,16 @@ export const listArticles = createServerFn()
 
 export const readArticle = createServerFn()
   .validator((id: string) => textOf(id))
-  .handler(({ data }) => {
+  .handler(async ({ data }) => {
     const article = articles.find(({ id }) => id === data);
     if (!article) return null;
     const related = articles.filter(({ id, topic }) => id !== data && topic === article.topic);
-    return { ...article, related: related.map(asCard) };
+    const { title, topic, updatedAt, body } = article;
+    return {
+      title,
+      topic,
+      updatedAt,
+      body: await renderServerComponent(<Markdown>{body}</Markdown>),
+      related: related.map(asCard),
+    };
   });

@@ -13,7 +13,7 @@ import { Stack } from "@culmen/react/stack";
 import { Text } from "@culmen/react/text";
 import { TextField } from "@culmen/react/text-field";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { listArticles } from "../help/articles.functions.ts";
+import { listArticles } from "../help/articles.functions.tsx";
 import { textOf } from "../help/text.ts";
 import { PageButton, PageLink } from "../links.tsx";
 
