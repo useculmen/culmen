@@ -5,8 +5,10 @@ import { clipboardEvent } from "@culmen/conformance/clipboard";
 import {
   dataGridColumns,
   describeDataGrid,
+  describeSharedGrid,
   type DataGridContract,
 } from "@culmen/conformance/data-grid";
+import { stockColumns } from "@culmen/conformance/samples/shared-grid";
 import { afterEach, beforeEach, expect, test, vi, type MockInstance } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useState } from "react";
@@ -43,6 +45,13 @@ describeDataGrid((props, container) => {
     },
   };
 });
+
+describeSharedGrid((you, container) =>
+  mount(
+    <DataGrid aria-label="Stock" source={you.source} columns={stockColumns} people={you.people} />,
+    container,
+  ),
+);
 
 const cells = () =>
   [...document.querySelectorAll('[role="gridcell"]')].map(({ textContent }) => textContent);

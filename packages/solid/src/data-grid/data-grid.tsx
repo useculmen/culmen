@@ -42,9 +42,13 @@ import {
   columnType,
   createCellText,
   createGrid,
+  createGridPresence,
   hasColumnMenu,
   headerBands,
   headerRow,
+  noGridPeople,
+  peopleInCell,
+  peopleInRow,
   insetProperties,
   insetValues,
   shownWidths,
@@ -59,9 +63,11 @@ import {
   type GridCell,
   type GridColumn,
   type GridEditor,
+  type GridPlace,
   type GridRow,
   type RowSource,
 } from "@culmen/core/engines/grid";
+import type { SharedPeople } from "@culmen/core/engines/together";
 import { measuredWidth, type ColumnAction } from "@culmen/core/engines/columns";
 import type spec from "@culmen/core/specs/data-grid";
 import { Button } from "../button/button.tsx";
@@ -75,6 +81,8 @@ import type { DataGridMenuProps } from "./data-grid-menu.tsx";
 import { createSpeaker } from "../speaker.ts";
 
 type DataGridSpecProps = SpecProps<typeof spec>;
+
+export type { GridPlace };
 
 export interface DataGridColumnProps<T extends object> extends GridColumn<T> {
   cell?: (value: unknown, row: T) => JSX.Element;
@@ -101,6 +109,7 @@ export interface DataGridProps<T extends object>
   collapsedGroups?: readonly string[];
   defaultCollapsedGroups?: readonly string[];
   staged?: StagedChanges;
+  people?: SharedPeople<GridPlace>;
   isOutline?: boolean;
   empty?: JSX.Element;
   toolbar?: JSX.Element;
@@ -239,6 +248,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     "collapsedGroups",
     "defaultCollapsedGroups",
     "staged",
+    "people",
     "isOutline",
     "empty",
     "onSortChange",
@@ -373,6 +383,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   let rows!: HTMLDivElement;
   let over: HTMLDivElement | undefined;
   let holdsFocus = false;
+  const [isInside, setInside] = createSignal(false);
   let pressedActive = false;
   let hidden = false;
 
@@ -594,6 +605,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
 
   const onFocusIn = (event: FocusEvent) => {
     holdsFocus = true;
+    setInside(true);
     const cell = cellOf(event);
     const isLink = (event.target as Element).matches(".culmen-data-grid__link");
     if (!cell || (grid.activate(cell, changeFrom("cell-edit", event)) && !isLink)) return;
@@ -608,6 +620,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
       const stays = !from.isConnected || !document.hasFocus();
       if (stays || viewport.contains(document.activeElement)) return;
       holdsFocus = false;
+      setInside(false);
       grid.saveEditor(changeFrom("cell-edit", event));
     });
   };
@@ -814,6 +827,34 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     { defer: true },
   );
 
+  const [there, setThere] = createSignal(noGridPeople);
+  const presence = createMemo(() => props.people && createGridPresence(props.people));
+  createEffect(presence, (people) => {
+    if (!people) {
+      setThere(noGridPeople);
+      return;
+    }
+    const read = () => setThere(people.read());
+    const stop = people.subscribe(read);
+    read();
+    return () => {
+      stop();
+      people.moveTo(null);
+    };
+  });
+  const activeRow = createMemo(() => rowAt(blocks(), lines().rowAt(active().row) ?? -1)?.id);
+  const activePeople = () => {
+    const here = peopleInCell(peopleInRow(there(), activeRow()), active().key);
+    return here && t("dataGrid.here", { names: here.names });
+  };
+  createEffect(
+    () => ({
+      people: presence(),
+      at: isInside() ? { line: active().row, column: active().key, row: activeRow() } : null,
+    }),
+    ({ people, at }) => people?.moveTo(at),
+  );
+
   const hasMenu = (column: GridColumn<T>) => hasColumnMenu(column, canArrange());
   const isDragged = (key: string, kind: ColumnDrag["kind"]) =>
     columnDrag()?.kind === kind && columnDrag()?.key === key;
@@ -843,6 +884,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
       const found = row();
       return found && stagedCells().get(found.id);
     });
+    const others = createMemo(() => peopleInRow(there(), row()?.id));
     const activeKey = createMemo(() => (active().row === line.index ? active().key : undefined));
     const selected = createMemo(() => {
       const area = range();
@@ -895,6 +937,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
       >
         <For each={columns()}>
           {(column, at) => {
+            const here = () => peopleInCell(others(), column.key);
             const status = () => cellStatus(rowDrafts(), column.key, rowStaged()?.get(column.key));
             const content = () => {
               const found = row();
@@ -925,6 +968,8 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
                 aria-describedby={activeKey() === column.key && problem() ? messageId : undefined}
                 tabindex={activeKey() === column.key ? "0" : "-1"}
                 data-align={columnAlign(column)}
+                aria-description={here() && t("dataGrid.here", { names: here()!.names })}
+                data-people={here()?.names}
                 data-pin={column.pin}
                 data-status={status()}
                 data-referred={
@@ -933,7 +978,10 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
                     : undefined
                 }
                 aria-selected={isSelected(at()) ? "true" : undefined}
-                style={inset(column)}
+                style={{
+                  ...inset(column),
+                  ...(here() && { "--culmen-data-grid-person": here()!.hue }),
+                }}
               >
                 {isDrawnByCell(column) && content()}
               </div>
@@ -1144,7 +1192,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
                     {(found) => (
                       <div class="culmen-data-grid__problem" data-status={found().status}>
                         <span id={messageId} class="culmen-data-grid__message">
-                          {found().message}
+                          {[found().message, activePeople()].filter(Boolean).join(" ")}
                         </span>
                         <Show when={found().status !== "invalid"}>
                           <span class="culmen-data-grid__choices">

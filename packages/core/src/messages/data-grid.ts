@@ -30,6 +30,7 @@ export const dataGridMessages = {
   "dataGrid.notCopied": "The rows changed in the meantime, so nothing was copied. Try again.",
   "dataGrid.notReferred": "The rows changed in the meantime, so no reference was made. Try again.",
   "dataGrid.nothingToRedo": "There is nothing to redo.",
+  "dataGrid.here": "Also here: {names}",
   "dataGrid.nothingToUndo": "There is nothing to undo.",
   "dataGrid.outOfView": "{column}, in a row out of view: {message}",
   "dataGrid.refer": "Refer to this cell",

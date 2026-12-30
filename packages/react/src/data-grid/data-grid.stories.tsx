@@ -12,6 +12,7 @@ import type { FilterField, GridFilter } from "@culmen/core/filter";
 import spec from "@culmen/core/specs/data-grid";
 import { createReferences, type Reference } from "@culmen/core";
 import { orderColumns, orderFilters, type Order } from "@culmen/conformance/samples/ten-million";
+import { openSharedGrid, stockColumns } from "@culmen/conformance/samples/shared-grid";
 import { startOrders } from "@culmen/conformance/samples/start-ten-million";
 import { useEffect, useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -381,4 +382,17 @@ export const LoadFailed: Story = {
 
 export const NoResults: Story = {
   args: { filters: [{ key: "customer", operator: "is", values: ["Nobody"] }] },
+};
+
+function SharedGrid() {
+  const [{ you }] = useState(openSharedGrid);
+  return (
+    <div style={{ inlineSize: "min(34rem, 100%)", blockSize: "14rem" }}>
+      <DataGrid aria-label="Stock" source={you.source} columns={stockColumns} people={you.people} />
+    </div>
+  );
+}
+
+export const EditedTogether: Story = {
+  render: () => <SharedGrid />,
 };
