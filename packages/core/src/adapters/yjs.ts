@@ -8,6 +8,7 @@ import type {
   SharedText,
 } from "../engines/together/index.ts";
 import { keepEqual } from "../keep-equal.ts";
+import { sameValue } from "../same-value.ts";
 import { moveEdits, textEdits } from "../text-edits.ts";
 
 interface Opened {
@@ -199,7 +200,7 @@ export const yjsPeople = <Place>(
   const read = () =>
     [...awareness.getStates()].flatMap(
       ([client, { person, [field]: place }]): SharedPerson<Place>[] =>
-        client === awareness.clientID || !isActor(person)
+        client === awareness.clientID || !isActor(person) || place === undefined
           ? []
           : [{ ...person, key: String(client), place: (place ?? null) as Place | null }],
     );
@@ -221,10 +222,11 @@ export const yjsPeople = <Place>(
   const tellPlace = () => {
     clearTimeout(telling);
     telling = undefined;
+    if (!sameValue(awareness.getStates().get(awareness.clientID)?.["person"], me))
+      awareness.setLocalStateField("person", me);
     awareness.setLocalStateField(field, place);
   };
 
-  awareness.setLocalStateField("person", me);
   tellPlace();
   awareness.on("change", follow);
 
@@ -240,10 +242,9 @@ export const yjsPeople = <Place>(
     destroy: () => {
       awareness.off("change", follow);
       clearTimeout(reading);
+      clearTimeout(telling);
       isOpen = false;
-      place = null;
-      tellPlace();
-      awareness.setLocalStateField("person", null);
+      awareness.setLocalStateField(field, undefined);
     },
   };
 };

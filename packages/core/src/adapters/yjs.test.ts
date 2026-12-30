@@ -88,6 +88,10 @@ test("text that was started before another person's words arrived keeps them", (
   meet();
   ann.write("Please Go", { from: "Go" });
   expect(ann.read()).toBe("Please Go now");
+  ben.write("Now, Go now");
+  meet();
+  ann.write("Please Go now!", { from: "Please Go now" });
+  expect(ann.read()).toBe(ben.read().replace("Go now", "Go now!"));
 });
 
 test("two people change one record and both changes stay", () => {
@@ -193,6 +197,37 @@ test("people see where the others are, and one person in two tabs is there twice
   ben.destroy();
   vi.runAllTimers();
   expect(ann.others().map(({ key }) => key)).toEqual(["3"]);
+});
+
+test("one person in two editors leaves each on its own, and comes back after a break", () => {
+  const { states, open } = createAwareness();
+  const ann = open(1);
+  const me = { kind: "person", id: "ann" } as const;
+  const [text, board] = ["text", "board"].map((field) => yjsPeople<string>(ann, me, { field }));
+  const [readers, movers] = ["text", "board"].map((field) =>
+    yjsPeople<string>(open(2), { kind: "person", id: "ben" }, { field }),
+  );
+  text!.destroy();
+  board!.moveTo("card");
+  vi.runAllTimers();
+  expect(readers!.others()).toEqual([]);
+  expect(movers!.others()).toEqual([{ ...me, key: "1", place: "card" }]);
+  states.set(1, {});
+  board!.moveTo("other card");
+  vi.runAllTimers();
+  expect(movers!.others()).toEqual([{ ...me, key: "1", place: "other card" }]);
+});
+
+test("a change that is about something else leaves the list of people as it is", () => {
+  const { open } = createAwareness();
+  const ann = yjsPeople<string>(open(1), { kind: "person", id: "ann" });
+  yjsPeople<string>(open(2), { kind: "person", id: "ben" });
+  vi.runAllTimers();
+  const before = ann.others();
+  open(2).setLocalStateField("color", "red");
+  vi.runAllTimers();
+  expect(before).toHaveLength(1);
+  expect(ann.others()).toBe(before);
 });
 
 test("records with a number as their place follow it as a number", () => {
