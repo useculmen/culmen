@@ -111,10 +111,10 @@ const Line = (props: { line: LogLine; words: LogWords; query: string; isCurrent:
         </time>{" "}
       </Show>
       <Show when={props.line.level}>
-        <span class="culmen-log-viewer__level">{props.words.level(props.line.level)}</span>{" "}
+        <span class="culmen-log-viewer__level">{props.words.level(props.line.level)} </span>
       </Show>
       <Show when={props.line.source}>
-        <span class="culmen-log-viewer__source">{props.line.source}</span>{" "}
+        <span class="culmen-log-viewer__source">{props.line.source} </span>
       </Show>
       <span class="culmen-log-viewer__text">
         <For each={parts()} keyed={false}>
@@ -122,6 +122,25 @@ const Line = (props: { line: LogLine; words: LogWords; query: string; isCurrent:
         </For>
       </span>
     </div>
+  );
+};
+
+const Jump = (props: { arrived: number; onPress: (event: MouseEvent) => void }) => {
+  const { t, locale } = useMessages(logViewerMessages);
+  const [atFocus, setAtFocus] = createSignal<number>();
+  const named = () => atFocus() ?? props.arrived;
+  return (
+    <IconButton
+      class="culmen-log-viewer__jump"
+      icon={arrowDownIcon}
+      aria-label={named() > 0 ? t("logViewer.newLines", { count: named() }) : t("logViewer.jump")}
+      variant="outline"
+      size="sm"
+      data-count={props.arrived > 0 ? props.arrived.toLocaleString(locale()) : undefined}
+      onFocus={() => setAtFocus(props.arrived)}
+      onBlur={() => setAtFocus(undefined)}
+      onClick={(event) => props.onPress(event)}
+    />
   );
 };
 
@@ -271,7 +290,9 @@ export function LogViewer(props: LogViewerProps) {
             start={<Icon icon={searchIcon} size="sm" decorative />}
             end={
               <Show when={isSearching()}>
-                <span class="culmen-log-viewer__found">{foundText()}</span>
+                <span class="culmen-log-viewer__found" aria-hidden="true">
+                  {foundText()}
+                </span>
               </Show>
             }
             value={query()}
@@ -372,16 +393,9 @@ export function LogViewer(props: LogViewerProps) {
           </p>
         </Show>
         <Show when={merged.live && !following()}>
-          <IconButton
-            class="culmen-log-viewer__jump"
-            icon={arrowDownIcon}
-            aria-label={
-              arrived() > 0 ? t("logViewer.newLines", { count: arrived() }) : t("logViewer.jump")
-            }
-            variant="outline"
-            size="sm"
-            data-count={arrived() > 0 ? arrived().toLocaleString(locale()) : undefined}
-            onClick={(event) => {
+          <Jump
+            arrived={arrived()}
+            onPress={(event) => {
               follow(true, "jump-press", event);
               list().focus({ preventScroll: true });
             }}

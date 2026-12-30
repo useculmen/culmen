@@ -350,7 +350,12 @@ export function describeLogViewer(render: Render, { scripted = true } = {}) {
       const { part, setLines, unmount } = await mount({ ...live, defaultFollowing: false });
       await setLines(more);
       expect(part("jump")!.ariaLabel).toBe("20 new lines");
+      part("jump")!.focus();
       await setLines(more.slice(305));
+      expect(part("jump")!.ariaLabel).toBe("20 new lines");
+      expect(part("jump")!.dataset["count"]).toBe("15");
+      part("jump")!.blur();
+      await settle();
       expect(part("jump")!.ariaLabel).toBe("15 new lines");
       unmount();
       const errors = more.slice(300).filter(({ level }) => level === "error").length;
