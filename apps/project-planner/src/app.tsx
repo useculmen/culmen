@@ -1,5 +1,6 @@
 import "@culmen/css/app-shell.css";
 import "@culmen/css/button.css";
+import "@culmen/css/change-review.css";
 import "@culmen/css/empty.css";
 import "@culmen/css/heading.css";
 import "@culmen/css/icon-button.css";
@@ -8,10 +9,13 @@ import "@culmen/css/text.css";
 import "@culmen/css/toast.css";
 import "@culmen/css/toggle.css";
 import "@culmen/css/toggle-group.css";
+import "@culmen/css/voice-session.css";
+import type { VoiceTransport } from "@culmen/core/engines/voice-session";
 import { urlText } from "@culmen/core/url-state";
 import { moonIcon, sunIcon } from "@culmen/icons";
 import { AppShell } from "@culmen/solid/app-shell";
 import { Button } from "@culmen/solid/button";
+import { ChangeReview } from "@culmen/solid/change-review";
 import { Empty } from "@culmen/solid/empty";
 import { Heading } from "@culmen/solid/heading";
 import { IconButton } from "@culmen/solid/icon-button";
@@ -21,6 +25,7 @@ import { Toaster } from "@culmen/solid/toast";
 import { Toggle } from "@culmen/solid/toggle";
 import { ToggleGroup } from "@culmen/solid/toggle-group";
 import { createUrlState } from "@culmen/solid/url-state";
+import { VoiceSession } from "@culmen/solid/voice-session";
 import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
 import { firstWorkday, today } from "./plan/days.ts";
 import { createPlanner, PlannerContext } from "./plan/planner.ts";
@@ -32,6 +37,7 @@ import { BoardView } from "./views/board.tsx";
 import { ListView } from "./views/list.tsx";
 import { CalendarView, PeopleView } from "./views/schedule.tsx";
 import { TimelineView } from "./views/timeline.tsx";
+import { createSpeakAndPoint } from "./voice/speak-and-point.ts";
 
 const views = ["timeline", "list", "board", "calendar", "people"] as const;
 
@@ -56,8 +62,9 @@ function ThemeButton() {
   );
 }
 
-function ProjectPlanner() {
+function ProjectPlanner(props: { voice?: () => Promise<VoiceTransport> }) {
   const planner = createPlanner();
+  const { staged, log, transport } = createSpeakAndPoint(planner, () => props.voice!());
   const [address, setView] = createUrlState("view", urlText("timeline"), { history: "push" });
   const [openId, setOpenId] = createUrlState("task", urlText());
   const [draft, setDraft] = createSignal<NewTask | null>(null);
@@ -153,6 +160,12 @@ function ProjectPlanner() {
               </Switch>
             </Show>
           </AppShell.Main>
+          <footer class="talk">
+            <ChangeReview staged={staged} />
+            <Show when={props.voice}>
+              <VoiceSession transport={transport} log={log} runId="plan" agent="Planner" />
+            </Show>
+          </footer>
         </div>
         <TaskDrawer
           task={planner.find(openId())}
@@ -167,10 +180,10 @@ function ProjectPlanner() {
   );
 }
 
-export function App() {
+export function App(props: { voice?: () => Promise<VoiceTransport> }) {
   return (
     <ThemeProvider>
-      <ProjectPlanner />
+      <ProjectPlanner {...props} />
     </ThemeProvider>
   );
 }

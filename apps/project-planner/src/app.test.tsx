@@ -1,20 +1,26 @@
 import "@culmen/tokens/theme.css";
 import "./app.css";
 import { render } from "@solidjs/web";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import type { ToolResult } from "@culmen/core/engines/bridge";
+import type { VoiceConnection, VoiceTransport } from "@culmen/core/engines/voice-session";
 import { page, userEvent } from "vitest/browser";
 import { screenProblems } from "../../screens.ts";
 import { App } from "./app.tsx";
 import { inWeek } from "./plan/days.ts";
 import { showDates } from "./plan/task.ts";
+import { respond } from "./voice/sample-agent.ts";
 
 let dispose: () => void;
 
 const address = location.href;
 
-const open = (search = "") => {
+const open = (search = "", voice?: () => Promise<VoiceTransport>) => {
   history.replaceState(null, "", search || location.pathname);
-  dispose = render(() => <App />, document.body.appendChild(document.createElement("div")));
+  dispose = render(
+    () => <App {...(voice && { voice })} />,
+    document.body.appendChild(document.createElement("div")),
+  );
 };
 
 const press = (name: string) => page.getByRole("button", { name, exact: true }).click();
@@ -34,6 +40,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   dispose();
   document.body.replaceChildren();
   history.replaceState(null, "", address);
@@ -176,4 +183,129 @@ test("a saved plan of another shape gives way to the sample", async () => {
   localStorage.setItem("project-planner", '[{"id":"a"}]');
   open("?view=list");
   await expect.element(page.getByText("2 of 7 tasks done")).toBeVisible();
+});
+
+const silence = () => new AudioContext().createMediaStreamDestination().stream;
+
+const createScriptedVoice = () => {
+  const answers = new Map<string, (result: ToolResult) => void>();
+  let connection!: VoiceConnection;
+  let count = 0;
+  vi.spyOn(navigator.mediaDevices, "getUserMedia").mockImplementation(async () => silence());
+  const voice = async (): Promise<VoiceTransport> => ({
+    connect: async (given) => {
+      connection = given;
+      return {
+        sound: silence(),
+        cut: () => undefined,
+        close: () => undefined,
+        answer: (id, result) => answers.get(id)?.(result),
+      };
+    },
+  });
+  const say = async (text: string, points: readonly string[]) => {
+    const id = `person-${++count}`;
+    const start = performance.now() / 1000;
+    const words: { text: string; start: number; end: number }[] = [];
+    connection.onEvent({ type: "person-started", id });
+    const spoken = text.split(" ");
+    const pointAt = [...points];
+    for (const [index, word] of spoken.entries()) {
+      if (pointAt.length > 0 && /^(this|that|these)$/.test(spoken[index]!)) {
+        const task = row(pointAt.shift()!).getByRole("cell").nth(1);
+        await userEvent.hover(task);
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
+      const now = performance.now() / 1000 - start + 0.3;
+      words.push({ text: word, start: now, end: now });
+    }
+    await userEvent.hover(page.getByRole("heading", { level: 1 }));
+    connection.onEvent({ type: "person-stopped", id });
+    connection.onEvent({ type: "person-text", id, text, done: true, words });
+    return respond(
+      (tool, input) =>
+        new Promise((resolve) => {
+          const call = `call-${++count}`;
+          answers.set(call, resolve);
+          connection.onEvent({ type: "tool-call", id: call, tool, input });
+        }),
+    );
+  };
+  return { voice, say };
+};
+
+const review = () => page.getByRole("region", { name: /changes? to review/ });
+
+test("a person points at a task and says a change, which waits until they keep it", async () => {
+  const { voice, say } = createScriptedVoice();
+  open("?view=list", voice);
+  await press("Start talking");
+  await expect.element(page.getByText("Listening")).toBeVisible();
+  const before = showDates({ start: inWeek(3, 2) });
+  const after = showDates({ start: inWeek(4, 1) });
+
+  expect(await say("move this a week later", [])).toBe(
+    "Which task do you mean? Point at it while you say this.",
+  );
+  expect(await say("move this a week later", ["Build the pages"])).toContain(
+    `That also moves Check with a screen reader to`,
+  );
+  await expect
+    .element(page.getByText("move this a week later [Build the pages]"))
+    .toBeInTheDocument();
+  expect(row("Build the pages").element().hasAttribute("data-culmen-pointed")).toBe(true);
+  await expect.element(row("Launch").getByText(before)).toBeVisible();
+  expect(localStorage.getItem("project-planner")).toBeNull();
+  expect(await screenProblems()).toEqual([]);
+
+  await page.getByRole("button", { name: "Keep: Launch: dates" }).click();
+  await expect.element(row("Launch").getByText(after)).toBeVisible();
+  await press("Undo all");
+  await expect.element(review()).not.toBeInTheDocument();
+  await press("Undo");
+  await expect.element(row("Launch").getByText(before)).toBeVisible();
+
+  await say("move this a week later", ["Build the pages"]);
+  await page.getByRole("button", { name: "Keep: Build the pages: dates" }).click();
+  await expect
+    .element(
+      review()
+        .getByText(/Keep all of these changes together/)
+        .first(),
+    )
+    .toBeVisible();
+  await press("Keep all");
+  await expect.element(row("Launch").getByText(after)).toBeVisible();
+});
+
+test("a second request for a task replaces the first, and take that back removes it", async () => {
+  const { voice, say } = createScriptedVoice();
+  open("?view=list", voice);
+  await press("Start talking");
+  await expect.element(page.getByText("Listening")).toBeVisible();
+  await say("move this a week later", ["Launch"]);
+  await say("move this two weeks later", ["Launch"]);
+  await expect.element(review().getByText(showDates({ start: inWeek(5, 2) }))).toBeVisible();
+  await say("give this to Mona", ["Launch"]);
+  await say("take that back", []);
+  await expect.element(review()).not.toBeInTheDocument();
+});
+
+test("a proposal for a task that was deleted leaves the review with the next request", async () => {
+  const { voice, say } = createScriptedVoice();
+  open("?view=list", voice);
+  await press("Start talking");
+  await expect.element(page.getByText("Listening")).toBeVisible();
+  await say("give this to Mona", ["Launch"]);
+  await expect.element(page.getByRole("button", { name: "Keep: Launch: owner" })).toBeVisible();
+  await row("Launch").getByRole("button", { name: "Launch" }).click();
+  await press("Delete task");
+  await new Promise((resolve) => setTimeout(resolve, 1600));
+  await say("give this to Mona", ["Build the pages"]);
+  await expect
+    .element(page.getByRole("button", { name: "Keep: Build the pages: owner" }))
+    .toBeVisible();
+  await expect
+    .element(page.getByRole("button", { name: "Keep: Launch: owner" }))
+    .not.toBeInTheDocument();
 });
