@@ -330,6 +330,7 @@ function ListControl(props: OwnFieldProps) {
       description={field().detail}
       error={props.own.error}
       disabled={shared().disabled}
+      aria-describedby={shared()["aria-describedby"]}
       rows={(props.own.rows ?? []).map(({ id }) => id)}
       rowLabel={(index) => rowLabel(field(), index)}
       addLabel={field().addLabel ?? t("form.addRow")}

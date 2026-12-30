@@ -1109,6 +1109,10 @@ export function describeSharedForm(render: RenderShared) {
         input("notes").getAttribute("aria-describedby")!.split(" ").at(-1)!,
       );
       expect(notes!.getAttribute("aria-label")).toBe("Also here: Tom");
+      const guests = host.querySelector(".culmen-field-list")!.getAttribute("aria-describedby")!;
+      expect(document.getElementById(guests.split(" ").at(-1)!)?.getAttribute("aria-label")).toBe(
+        "Also here: Planner",
+      );
       input("title").focus();
       await expect.poll(placeOfYou).toEqual({ field: "title" });
       host.querySelector<HTMLElement>(".culmen-field-list input")!.focus();

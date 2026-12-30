@@ -315,7 +315,7 @@ function RangeControl({ own, isFocused }: BuiltInProps) {
 function ListControl({ own }: OwnFieldProps) {
   const { session, t, rowLabel } = useForm();
   const controls = useControls();
-  const { label, description, error, disabled } = useShared(own);
+  const { label, description, error, disabled, "aria-describedby": people } = useShared(own);
   const field = own.field as ListField;
   const { name, fields } = field;
   return (
@@ -324,6 +324,7 @@ function ListControl({ own }: OwnFieldProps) {
       description={description}
       error={error}
       disabled={disabled}
+      aria-describedby={people}
       rows={(own.rows ?? []).map(({ id }) => id)}
       rowLabel={(index) => rowLabel(field, index)}
       addLabel={field.addLabel ?? t("form.addRow")}
