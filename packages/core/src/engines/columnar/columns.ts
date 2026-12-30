@@ -1,0 +1,77 @@
+import { isMissing } from "../grid/value-order.ts";
+
+export type ColumnType = "text" | "number" | "date";
+
+export interface NumberColumn {
+  type: "number" | "date";
+  values: Float64Array;
+}
+
+export interface TextColumn {
+  type: "text";
+  codes: Uint32Array;
+  entries: unknown[];
+  codeOf: Map<unknown, number> | undefined;
+}
+
+export type Column = NumberColumn | TextColumn;
+
+const manyEntries = 2 ** 20;
+
+const mostKnown = 2 ** 23;
+
+const isoDate = /^\d{4}-\d{2}-\d{2}(?:T|$)/;
+
+export const newColumn = (type: ColumnType): Column =>
+  type === "text"
+    ? { type, codes: new Uint32Array(0), entries: [], codeOf: new Map() }
+    : { type, values: new Float64Array(0) };
+
+const toNumber = (type: NumberColumn["type"], value: unknown): number => {
+  if (isMissing(value)) return Number.NaN;
+  if (type === "date" && value instanceof Date) return value.getTime();
+  if (typeof value === "number") return value + 0;
+  const time = type === "date" && isoDate.test(String(value)) ? Date.parse(String(value)) : NaN;
+  if (!Number.isNaN(time)) return time;
+  throw new TypeError(`A column of type "${type}" cannot hold ${JSON.stringify(value)}.`);
+};
+
+const toCode = (column: TextColumn, row: number, value: unknown): number => {
+  const { entries, codeOf } = column;
+  const known = codeOf?.get(value);
+  if (known !== undefined) return known;
+  const code = entries.push(value) - 1;
+  codeOf?.set(value, code);
+  const isMostlyNew = entries.length % manyEntries === 0 && entries.length * 2 > row;
+  if (isMostlyNew || entries.length >= mostKnown) column.codeOf = undefined;
+  return code;
+};
+
+export const readValue = (column: Column | undefined, row: number): unknown => {
+  if (!column) return undefined;
+  if (column.type === "text") return column.entries[column.codes[row]!];
+  const value = column.values[row]!;
+  if (Number.isNaN(value)) return null;
+  return column.type === "date" ? new Date(value) : value;
+};
+
+export const writeValue = (column: Column, row: number, value: unknown) => {
+  if (column.type === "text") column.codes[row] = toCode(column, row, value);
+  else column.values[row] = toNumber(column.type, value);
+};
+
+const grown = (size: number, needed: number) =>
+  size === 0 ? needed : Math.max(needed, Math.ceil(size * 1.5));
+
+export const makeRoom = (column: Column, needed: number) => {
+  if (column.type === "text") {
+    if (column.codes.length >= needed) return;
+    const codes = new Uint32Array(grown(column.codes.length, needed));
+    codes.set(column.codes);
+    column.codes = codes;
+  } else if (column.values.length < needed) {
+    const values = new Float64Array(grown(column.values.length, needed));
+    values.set(column.values);
+    column.values = values;
+  }
+};

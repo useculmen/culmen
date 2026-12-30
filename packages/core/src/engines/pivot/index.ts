@@ -1,5 +1,6 @@
 export type * from "./source.ts";
 export { createMemoryPivot, type MemoryPivotOptions } from "./memory.ts";
+export { connectPivot, servePivot } from "./remote.ts";
 export { pivotSummaries } from "./summary.ts";
 export * from "./layout.ts";
 export * from "./model.ts";

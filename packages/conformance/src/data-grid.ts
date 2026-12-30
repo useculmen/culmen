@@ -767,6 +767,27 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       expect(grid.scrollTop).toBe(0);
     });
 
+    test("keeps to the same rows on a long way by wheel through ten million", async () => {
+      const { grid, header, scrollTo } = await mount({ source: manyTasks(() => 10_000_000) });
+      const firstShown = () => {
+        const { bottom } = header(1).getBoundingClientRect();
+        const first = [
+          ...grid.querySelectorAll('[role="row"] > [aria-colindex="1"][role="gridcell"]'),
+        ].find((entry) => entry.getBoundingClientRect().top >= bottom - 1);
+        return Number(first?.parentElement!.ariaRowIndex) - 1;
+      };
+      await scrollTo(grid.scrollHeight / 2);
+      const start = firstShown();
+      let shifts = 0;
+      for (let step = 1; step <= 80; step++) {
+        const wanted = grid.scrollTop + 36 * 100;
+        await scrollTo(wanted);
+        if (Math.abs(grid.scrollTop - wanted) > 36) shifts++;
+        expect(firstShown()).toBe(start + step * 100);
+      }
+      expect(shifts).toBeGreaterThan(0);
+    });
+
     test("holds the focus itself while the active cell is away, and goes back at the next key", async () => {
       const { grid, cell, press, click, scrollTo } = await mount();
       await click(cell(3, 2));

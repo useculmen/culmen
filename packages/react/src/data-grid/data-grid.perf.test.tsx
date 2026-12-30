@@ -1,10 +1,13 @@
 import "@culmen/css/data-grid.css";
 import "@culmen/tokens/theme.css";
+import { startOrders } from "@culmen/conformance/samples/start-ten-million";
+import { orderColumns } from "@culmen/conformance/samples/ten-million";
 import { connectRows, createMemoryRows, type GridColumn } from "@culmen/core/engines/grid";
 import { flushSync } from "react-dom";
+import type { GridFilter } from "@culmen/core/filter";
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { commands, userEvent } from "vitest/browser";
-import { mount as mountIn } from "../story-support/mount.tsx";
+import { mount as mountIn, mountWith } from "../story-support/mount.tsx";
 import { DataGrid } from "./data-grid.tsx";
 
 const samples = 100;
@@ -186,3 +189,75 @@ describe("DataGrid performance with 100,000 rows and 12 columns", () => {
     expect(longest).toBeLessThan(200);
   });
 });
+
+test("sorts, filters and scrolls ten million rows in a worker without a slow frame", async ({
+  annotate,
+}) => {
+  document.body.classList.add("culmen");
+  const host = document.createElement("div");
+  host.style.cssText = "inline-size: 48rem; block-size: 40rem";
+  document.body.append(host);
+  const orders = startOrders();
+  const { dispose: stopDrawing, set: setFilters } = mountWith<GridFilter[]>(
+    [],
+    (filters) => (
+      <DataGrid aria-label="Orders" source={orders.rows} columns={orderColumns} filters={filters} />
+    ),
+    host,
+  );
+  dispose = stopDrawing;
+  const first = (column: number) =>
+    host.querySelector(`[role="gridcell"][aria-colindex="${column}"]`)?.textContent;
+  const viewport = host.querySelector<HTMLElement>(".culmen-data-grid__viewport")!;
+  let longest = 0;
+  let last = performance.now();
+  const timer = setInterval(() => {
+    longest = Math.max(longest, performance.now() - last);
+    last = performance.now();
+  });
+  const said: string[] = [];
+  const time = async (name: string, act: () => unknown, done: () => boolean) => {
+    const start = performance.now();
+    await act();
+    await expect.poll(done, { timeout: 30_000, interval: 5 }).toBe(true);
+    said.push(`${name} ${(performance.now() - start).toFixed(0)} ms`);
+  };
+  await time(
+    "made",
+    () => {},
+    () => first(1) === "1",
+  );
+  await userEvent.keyboard("{Tab}{ArrowUp}{ArrowRight}{ArrowRight}{ArrowRight}");
+  await time(
+    "sorted by total both ways",
+    () => userEvent.keyboard("{Enter}{Enter}"),
+    () => first(4) === "99,999.99",
+  );
+  await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
+  await time(
+    "sorted by customer",
+    () => userEvent.keyboard("{Enter}"),
+    () => first(2) === "Customer 1",
+  );
+  await time(
+    "filtered",
+    () => setFilters([{ key: "region", operator: "is", values: ["East"] }]),
+    () => viewport.ariaRowCount === "2000001",
+  );
+  await time(
+    "went to the last row",
+    () => {
+      viewport.scrollTop = viewport.scrollHeight;
+    },
+    () =>
+      (host.querySelector('[aria-rowindex="2000001"] > [aria-colindex="2"]')?.textContent ?? "") !==
+      "",
+  );
+  clearInterval(timer);
+  orders.stop();
+  dispose?.();
+  dispose = undefined;
+  document.body.replaceChildren();
+  await annotate(`${said.join(", ")}, longest block ${longest.toFixed(0)} ms`);
+  expect(longest).toBeLessThan(200);
+}, 60_000);
