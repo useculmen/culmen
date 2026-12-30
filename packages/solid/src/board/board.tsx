@@ -7,6 +7,7 @@ import {
   merge,
   omit,
   onCleanup,
+  onSettled,
   Show,
   untrack,
 } from "solid-js";
@@ -17,6 +18,7 @@ import {
   cardsByColumn,
   createBoardPresence,
   dropCard,
+  keepBoardFocus,
   type BoardCard,
   type BoardChangeDetails,
   type BoardColumn,
@@ -171,6 +173,7 @@ export function Board<T extends BoardCard>(props: BoardProps<T>) {
   };
   const [there, setThere] = createSignal(nobody);
   const presence = createMemo(() => props.people && createBoardPresence(props.people));
+  onSettled(() => root && keepBoardFocus(root));
   createEffect(presence, (people) => {
     if (!people || !root) {
       setThere(nobody);
@@ -194,10 +197,11 @@ export function Board<T extends BoardCard>(props: BoardProps<T>) {
 
   const Card = (cardProps: { id: string }) => {
     const card = createMemo(() => byId().get(cardProps.id), { equals: sameFields });
+    const peopleId = createUniqueId();
     const handle = {
       get "aria-describedby"() {
         const people = peopleAt(there(), cardProps.id);
-        return people ? `${id}-hint ${id}-people-${cardProps.id}` : `${id}-hint`;
+        return people ? `${id}-hint ${peopleId}` : `${id}-hint`;
       },
       get "aria-current"() {
         return props.current === cardProps.id ? ("true" as const) : undefined;
@@ -253,7 +257,7 @@ export function Board<T extends BoardCard>(props: BoardProps<T>) {
               {(others) => (
                 <div
                   class="culmen-board__people"
-                  id={`${id}-people-${cardProps.id}`}
+                  id={peopleId}
                   role="group"
                   aria-label={t("board.here", { names: namesOf(others()) })}
                 >

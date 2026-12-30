@@ -374,6 +374,8 @@ export type RenderShared = (
   container: HTMLElement,
 ) => () => void;
 
+const hide = (event: Event) => event.stopImmediatePropagation();
+
 export function describeSharedBoard(render: RenderShared) {
   const open = () => {
     const opened = openBoard();
@@ -448,6 +450,34 @@ export function describeSharedBoard(render: RenderShared) {
       await expect.poll(placeOfYou).toBeNull();
       const { violations } = await axe.run(document.body);
       expect(violations.map(({ id }) => id)).toEqual([]);
+    });
+
+    test("the focus goes to the next card when someone removes the card it is on", async () => {
+      const { tom, part, host } = open();
+      const after = { id: "two words", label: "Send it", column: "todo", order: "zz" };
+      tom.cards.change([{ type: "added", id: after.id, after }]);
+      tom.people.moveTo({ card: after.id });
+      await expect.poll(() => part(after.id, "people")?.textContent).toBe("Tom");
+      const [, described] = part(after.id, "handle")!.getAttribute("aria-describedby")!.split(" ");
+      expect(document.getElementById(described!)).toBe(part(after.id, "people"));
+      const placeOfYou = () => tom.people.others().find(({ id }) => id === "you")?.place ?? null;
+      const remove = (id: string) => {
+        const before = tom.cards.records().find((card) => card.id === id)!;
+        tom.cards.change([{ type: "removed", id, before }]);
+      };
+      part("photos", "handle")!.focus();
+      remove("photos");
+      await expect.poll(() => document.activeElement).toBe(part(after.id, "handle"));
+      await expect.poll(placeOfYou).toEqual({ card: after.id });
+      remove(after.id);
+      await expect.poll(() => document.activeElement).toBe(part("copy", "handle"));
+
+      addEventListener("focusout", hide, true);
+      onTestFinished(() => removeEventListener("focusout", hide, true));
+      remove("copy");
+      await expect.poll(placeOfYou).toBeNull();
+      expect(host.querySelector(".culmen-board__empty")).not.toBeNull();
+      expect(document.activeElement).toBe(document.body);
     });
   });
 }

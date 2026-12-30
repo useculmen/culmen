@@ -72,6 +72,7 @@ function CardParts<T extends BoardCard>({
   const { t } = useMessages(boardMessages);
   const { id, label } = card;
   const part = { value: id };
+  const peopleId = useId();
   return (
     <Part of={board} slot="card" keyed={part} as="li" className="culmen-board__card" data-card={id}>
       <Part
@@ -81,7 +82,7 @@ function CardParts<T extends BoardCard>({
         as="button"
         render={href === undefined ? <button type="button" /> : <a href={href} draggable={false} />}
         className="culmen-board__handle"
-        aria-describedby={others ? `${hintId} ${hintId}-${id}` : hintId}
+        aria-describedby={others ? `${hintId} ${peopleId}` : hintId}
         aria-current={isCurrent ? "true" : undefined}
         onClick={(event) => actions.press(id, event)}
       >
@@ -109,7 +110,7 @@ function CardParts<T extends BoardCard>({
       {others && (
         <div
           className="culmen-board__people"
-          id={`${hintId}-${id}`}
+          id={peopleId}
           role="group"
           aria-label={t("board.here", { names: namesOf(others) })}
         >

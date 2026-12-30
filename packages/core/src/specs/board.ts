@@ -25,6 +25,7 @@ export default defineSpec({
     "The menu loads when it is first opened",
     "Several people and agents can move cards on one board at the same time. Give each card an order with orderCards, keep the cards in shared records, such as yjsRecords from @culmen/core/adapters/yjs, and write each move with movePatches. Two moves of different cards both stay. When two people move the same card, it goes to one of the two places on every screen",
     'createRecordSteps from @culmen/core/engines/together keeps the person\'s own changes to shared records, so an app\'s Undo button takes back only those. Set its together option to [["column", "order"]], so a card goes back to its whole place. A field that someone else changed since keeps its new value',
+    "When the app or another person removes the card with the focus, the focus goes to the next card in the column, or else to the one before it",
     "Given people, each card shows the names of the others who are on it, and tells them which card this person is on: the one with the focus, or else the current one",
     "The board has two tab stops. A link or button that an app puts on a card adds its own",
   ],

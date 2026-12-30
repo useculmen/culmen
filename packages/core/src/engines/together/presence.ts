@@ -30,6 +30,7 @@ export const createPresence = <Place>(
 ) => {
   let shown = nobody;
   let focused: string | null = null;
+  let held: Element | null = null;
   let opened: string | null = null;
   let told: string | null = null;
 
@@ -40,7 +41,8 @@ export const createPresence = <Place>(
     people.moveTo(key === null ? null : placeAt(key));
   };
   const focusOn = (target: EventTarget | null) => {
-    focused = target instanceof Element ? (keyAt(target) ?? null) : null;
+    held = target instanceof Element ? target : null;
+    focused = (held && keyAt(held)) ?? null;
     tell();
   };
 
@@ -65,9 +67,14 @@ export const createPresence = <Place>(
       const leave = ({ relatedTarget }: FocusEvent) => focusOn(relatedTarget);
       const { activeElement } = root.ownerDocument;
       focusOn(root.contains(activeElement) ? activeElement : null);
+      const watch = new MutationObserver(() => {
+        if (held && !root.contains(held)) focusOn(null);
+      });
+      watch.observe(root, { childList: true, subtree: true });
       root.addEventListener("focusin", enter);
       root.addEventListener("focusout", leave);
       return () => {
+        watch.disconnect();
         root.removeEventListener("focusin", enter);
         root.removeEventListener("focusout", leave);
         opened = null;

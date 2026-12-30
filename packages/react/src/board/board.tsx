@@ -5,6 +5,7 @@ import {
   cardsByColumn,
   createBoardPresence,
   dropCard,
+  keepBoardFocus,
   type BoardCard,
   type BoardChangeDetails,
   type BoardColumn,
@@ -119,6 +120,7 @@ export function Board<T extends BoardCard>({
     readNobody,
   );
   useEffect(() => presence?.follow(root.current!), [presence]);
+  useEffect(() => keepBoardFocus(root.current!), []);
   const [Menu, setMenu] = useState<LoadedMenu>();
   const [menu, setPlace] = useState<MenuPlace | null>(null);
   const [menuFocus, setMenuFocus] = useState<MenuFocus | null>(null);
