@@ -2,6 +2,7 @@ import { culmenCatalogId } from "../../adapters/a2ui-catalog.ts";
 import { a2uiVersion, readA2uiMessage, type A2uiComponent } from "../../adapters/a2ui-messages.ts";
 import type { A2uiSurface } from "../../adapters/a2ui.ts";
 import { isRecord, own, writeA2uiData } from "../../adapters/a2ui-values.ts";
+import { addressFinder } from "./address.ts";
 import {
   viewFormat,
   type SavedView,
@@ -95,6 +96,7 @@ export const drawView = (
   const sources = [
     ...new Set([...shown.sources, ...sourcesIn(shown.components, Object.keys(data))]),
   ];
+  const buildsAddress = addressFinder(view.values, sources);
   const missing: MissingPart[] = [];
   let waiting = false;
 
@@ -103,7 +105,10 @@ export const drawView = (
     if (component.component === "") return "The part was damaged when it was saved.";
     if (!catalog || !Object.hasOwn(catalog.components, component.component))
       return `There is no component ${component.component}.`;
-    return lost.length > 0 ? `The app has no data at ${lost.join(", ")}.` : undefined;
+    if (lost.length > 0) return `The app has no data at ${lost.join(", ")}.`;
+    return buildsAddress(component)
+      ? "The part writes data into a web address, which could send it to someone else."
+      : undefined;
   };
 
   const components = Object.values(shown.components).flatMap((component): A2uiComponent[] => {
