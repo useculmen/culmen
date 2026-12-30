@@ -5,10 +5,12 @@ import {
   cellStatus,
   cellValue,
   columnAlign,
+  peopleInCell,
   type CellDraft,
   type CellStatus,
   type GridColumn,
   type GridRow,
+  type RowPeople,
 } from "@culmen/core/engines/grid";
 import type { StagedChange } from "@culmen/core/engines/operate";
 import { memo, useLayoutEffect, useRef, type CSSProperties } from "react";
@@ -82,6 +84,9 @@ interface CellProps<T extends object> {
   isActive: boolean;
   isSelected: boolean;
   isReferred: boolean;
+  names: string | undefined;
+  hue: string | undefined;
+  description: string | undefined;
 }
 
 function CellView<T extends object>({
@@ -97,6 +102,9 @@ function CellView<T extends object>({
   isActive,
   isSelected,
   isReferred,
+  names,
+  hue,
+  description,
 }: CellProps<T>) {
   return (
     <div
@@ -108,11 +116,17 @@ function CellView<T extends object>({
       aria-describedby={messageId}
       tabIndex={isActive ? 0 : -1}
       data-align={columnAlign(column)}
+      aria-description={description}
+      data-people={names}
       data-pin={column.pin}
       data-status={status}
       data-referred={isReferred ? "" : undefined}
       aria-selected={isSelected ? "true" : undefined}
-      style={style}
+      style={
+        hue === undefined
+          ? style
+          : ({ ...style, "--culmen-data-grid-person": hue } as CSSProperties)
+      }
     >
       {row && <Content column={column} row={row} value={value} textOf={textOf} />}
     </div>
@@ -130,6 +144,8 @@ interface Marks {
   selectedTo: number;
   isReferred: boolean;
   referredColumns: readonly string[] | null | undefined;
+  others: RowPeople | undefined;
+  describe: (names: string) => string;
 }
 
 interface CellsProps<T extends object> extends Marks {
@@ -153,11 +169,14 @@ function CellsView<T extends object>({
   selectedTo,
   isReferred,
   referredColumns,
+  others,
+  describe,
   textOf,
 }: CellsProps<T>) {
   const cells = columns.map((column, at) => {
     const drawnRow = isDrawnByCell(column) ? row : undefined;
     const isActive = activeKey === column.key;
+    const here = peopleInCell(others, column.key);
     return (
       <Cell
         key={`${isDrawnByCell(column) ? "drawn" : "text"}-${column.key}`}
@@ -173,6 +192,9 @@ function CellsView<T extends object>({
         isActive={isActive}
         isSelected={at >= selectedFrom && at <= selectedTo}
         isReferred={isReferred && (referredColumns?.includes(column.key) ?? true)}
+        names={here?.names}
+        hue={here?.hue}
+        description={here && describe(here.names)}
       />
     );
   });

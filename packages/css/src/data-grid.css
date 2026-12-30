@@ -15,6 +15,7 @@
     --culmen-data-grid-pinned: 0rem;
     --culmen-data-grid-rows: 0;
     --culmen-data-grid-level: 0;
+    --culmen-data-grid-person: var(--culmen-color-chart-1);
 
     position: relative;
     display: flex;
@@ -207,6 +208,45 @@
 
       &:focus {
         outline-style: solid;
+      }
+    }
+
+    &[data-people] {
+      box-shadow: inset 0 0 0 var(--culmen-focus-ring-width) var(--culmen-data-grid-person);
+
+      &:not([data-status])::after {
+        content: attr(data-people) / "";
+        position: absolute;
+        inset-block: var(--culmen-focus-ring-width);
+        inset-inline-end: var(--culmen-focus-ring-width);
+        max-inline-size: 60%;
+        overflow: hidden;
+        padding-inline: var(--culmen-space-1);
+        background: color-mix(
+          in oklab,
+          var(--culmen-data-grid-person) 24%,
+          var(--culmen-color-bg-surface)
+        );
+        color: var(--culmen-color-fg-default);
+        font-size: var(--culmen-font-size-100);
+        line-height: calc(
+          var(--culmen-data-grid-row-size) - var(--culmen-border-width-hairline) - 2 *
+            var(--culmen-focus-ring-width)
+        );
+        text-overflow: ellipsis;
+      }
+
+      &[data-align="end"]:not([data-status])::after {
+        inset-inline: var(--culmen-focus-ring-width) auto;
+      }
+
+      @media (forced-colors: active) {
+        outline: var(--culmen-focus-ring-width) dotted CanvasText;
+        outline-offset: calc(-1 * var(--culmen-focus-ring-width));
+
+        &:focus {
+          outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+        }
       }
     }
 

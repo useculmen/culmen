@@ -12,6 +12,7 @@ import type { FilterField, GridFilter } from "@culmen/core/filter";
 import spec from "@culmen/core/specs/data-grid";
 import { createReferences, type Reference } from "@culmen/core";
 import { orderColumns, orderFilters, type Order } from "@culmen/conformance/samples/ten-million";
+import { openSharedGrid, stockColumns } from "@culmen/conformance/samples/shared-grid";
 import { startOrders } from "@culmen/conformance/samples/start-ten-million";
 import { createSignal, For, onCleanup, onSettled, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -380,4 +381,17 @@ export const LoadFailed: Story = {
 
 export const NoResults: Story = {
   args: { filters: [{ key: "customer", operator: "is", values: ["Nobody"] }] },
+};
+
+function SharedGrid() {
+  const { you } = openSharedGrid();
+  return (
+    <div style={{ "inline-size": "min(34rem, 100%)", "block-size": "14rem" }}>
+      <DataGrid aria-label="Stock" source={you.source} columns={stockColumns} people={you.people} />
+    </div>
+  );
+}
+
+export const EditedTogether: Story = {
+  render: () => <SharedGrid />,
 };

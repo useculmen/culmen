@@ -15,6 +15,8 @@ export default defineSpec({
     "Sorting very many rows takes long enough to hold up the page. Give createMemoryRows to serveRows in a worker, and pass connectRows(worker) to the grid as its source.",
     "For millions of rows, use createColumnarTable from @culmen/core/engines/columnar in the worker, name each column text, number or date, and give its rows to serveRows. It keeps numbers and dates in typed arrays and each different text once. addColumns takes whole columns, and add takes row objects. It is tested with ten million rows in a desktop browser, where a sort by one column takes about half a second to a second. Ten million rows of five columns take about 0.8 GB of memory, and up to 1.8 GB while they load.",
     "In a columnar table, a text column where almost every value differs, such as an email address, costs more memory. With ten million of them the first sort takes about six seconds, and later ones less than one. It takes about three times as long in a language that sorts some letter pairs as one letter, such as Czech or Danish. The page stays free while the worker sorts.",
+    "Several people and agents can edit one grid at the same time. createSharedRows makes a RowSource from shared records, such as yjsRecords from @culmen/core/adapters/yjs. Edits of different cells in one row all stay, and a row that someone else adds goes to its place in the sorting while the others keep theirs. A selected range moves with its rows. When someone removes the row that a person is on, typing changes nothing until the person goes to a cell. When someone else changed a cell while a person was editing it, the grid asks which value to keep. Edits made while apart are joined without a question, and the same value shows on every screen.",
+    "Given people, a cell shows the names of the others who are on it, and tells them which cell this person is on. A cell with a mark of its own, such as a clash, shows only their color, and its message says the names. Undo in the grid takes back only what was changed in it, and leaves a cell that someone else changed since.",
     "The grid fills its container and scrolls inside it, so give the container a height. Every row has the same height, set by density.",
     "Only the rows near the view are in the page and only they are loaded. A row that is still loading shows a gray bar in each cell after a short wait.",
     "After an edit a row keeps its place, even when its new value would sort or filter it elsewhere. The next sort or filter puts it right.",
@@ -112,6 +114,8 @@ export default defineSpec({
     columns: "The columns, in order, each with its key, header and how it shows, sorts and edits",
     groupBy: "The key of the column whose values group the rows",
     staged: "Changes an agent wants to make, shown in their cells for the person to keep or undo",
+    people:
+      "Who else is in the grid and on which cell, such as yjsPeople of @culmen/core/adapters/yjs",
     isOutline: "Draws the rows as a tree, from the outline that the source gives each row",
     empty: 'Shown when there are no rows; default "No results."',
     onCellsChange:
@@ -159,6 +163,7 @@ export default defineSpec({
     "data-loading",
     "data-drop",
     "data-moving",
+    "data-people",
     "data-pin",
     "data-referred",
     "data-resizing",
@@ -179,6 +184,7 @@ export default defineSpec({
     "--culmen-data-grid-pinned",
     "--culmen-data-grid-rows",
     "--culmen-data-grid-level",
+    "--culmen-data-grid-person",
   ],
   keyboard: {
     Tab: "enter the grid at the active cell, then leave it. In an editor, save and move to the next cell",

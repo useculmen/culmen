@@ -30,6 +30,7 @@ export const dataGridMessages = {
   "dataGrid.notCopied": "The rows changed in the meantime, so nothing was copied. Try again.",
   "dataGrid.notReferred": "The rows changed in the meantime, so no reference was made. Try again.",
   "dataGrid.nothingToRedo": "There is nothing to redo.",
+  "dataGrid.here": "Also here: {names}",
   "dataGrid.nothingToUndo": "There is nothing to undo.",
   "dataGrid.outOfView": "{column}, in a row out of view: {message}",
   "dataGrid.refer": "Refer to this cell",
@@ -43,6 +44,8 @@ export const dataGridMessages = {
   "dataGrid.referredClosed": "{label} is in a closed group.",
   "dataGrid.referredFiltered": "{label} is hidden by the filters.",
   "dataGrid.referredUnloaded": "{label} could not be found in these rows.",
+  "dataGrid.rowGone":
+    "The row you were on is no longer here. Go to a cell before you change something.",
   "dataGrid.ruleGroup": "({rules})",
   "dataGrid.selected": "Selected {first}, row {top}, to {last}, row {bottom}",
   "dataGrid.sortRemoved": "Sort removed",

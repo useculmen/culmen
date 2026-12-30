@@ -131,6 +131,67 @@ test("a range ends when its rows are no longer the same", () => {
   expect(grid.range()).toBeNull();
 });
 
+const rowFor = (id: string) => ({
+  id,
+  version: "0",
+  data: { id, title: id, points: 1, status: "todo" } as Task,
+});
+
+const changing = () => {
+  let list = Array.from({ length: 4 }, (_, at) => `t${at}`);
+  let tell: ((ids: readonly string[]) => void) | undefined;
+  const written: string[] = [];
+  const opened = open({
+    query: () => ({ rows: list.map(rowFor), total: list.length }),
+    commit: async (edits) => {
+      written.push(...edits.map(({ rowId }) => rowId));
+      return edits.map(() => ({ status: "saved" as const, version: "1" }));
+    },
+    subscribe: (listener) => {
+      tell = listener;
+      return () => {};
+    },
+  });
+  const show = (...ids: string[]) => {
+    list = ids;
+    tell!([]);
+  };
+  return { ...opened, show, written };
+};
+
+test("a range follows its rows, and ends when a row comes between them", () => {
+  const { grid, press, show } = changing();
+  press("ArrowDown");
+  press("ArrowDown", shift);
+  show("new", "t0", "t1", "t2", "t3");
+  expect(grid.range()).toMatchObject({ top: 2, bottom: 3 });
+  expect(grid.state().active.row).toBe(2);
+  show("t1", "t2", "t3");
+  expect(grid.range()).toMatchObject({ top: 0, bottom: 1 });
+  show("t1", "new", "t2", "t3");
+  expect(grid.range()).toBeNull();
+});
+
+test("nothing is written in the next row when someone removes the row a person is on", async () => {
+  const { grid, press, paste, show, written } = changing();
+  press("ArrowDown");
+  show("t0", "t2", "t3");
+  expect(grid.state().notice).toBe("");
+  expect(press("x")).toBe("done");
+  press("Delete");
+  paste("x");
+  expect(grid.cut()).toBeUndefined();
+  expect(grid.state().editor).toBeNull();
+  expect(grid.state().notice).toMatch(/^The row you were on is no longer here/);
+  await settled();
+  expect(written).toEqual([]);
+  press("ArrowDown");
+  expect(grid.state().notice).toBe("");
+  press("Delete");
+  await settled();
+  expect(written).toEqual(["t3"]);
+});
+
 test("copied cells paste back as the same values", () => {
   for (const locale of ["en", "de", "fr", "hi"]) {
     const { grid, press, paste, shown } = open(memory(20), { locale });

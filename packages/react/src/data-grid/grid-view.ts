@@ -36,6 +36,7 @@ export interface GridElements {
 }
 
 export interface GridScreen {
+  setInside: (isInside: boolean) => void;
   setAlignEnd: (alignEnd: boolean) => void;
   openMenu: (anchor: HTMLElement, column: ColumnMenu | null) => void;
 }
@@ -516,6 +517,7 @@ export function createGridView<T extends object>(
     }),
     onFocus: inGrid((event: FocusEvent) => {
       holdsFocus = true;
+      screen.setInside(true);
       const cell = cellOf(event);
       const isLink = (event.target as Element).matches(".culmen-data-grid__link");
       if (!cell || (grid.activate(cell, changeFrom("cell-edit", event)) && !isLink)) return;
@@ -529,6 +531,7 @@ export function createGridView<T extends object>(
         const stays = !from.isConnected || !document.hasFocus();
         if (stays || viewport.contains(document.activeElement)) return;
         holdsFocus = false;
+        screen.setInside(false);
         grid.saveEditor(changeFrom("cell-edit", event));
       });
     }),

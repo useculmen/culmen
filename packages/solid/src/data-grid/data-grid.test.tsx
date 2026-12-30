@@ -1,7 +1,12 @@
 import "@culmen/css/data-grid.css";
 import { createMemoryRows } from "@culmen/core/engines/grid";
 import { clipboardEvent } from "@culmen/conformance/clipboard";
-import { dataGridColumns, describeDataGrid } from "@culmen/conformance/data-grid";
+import {
+  dataGridColumns,
+  describeDataGrid,
+  describeSharedGrid,
+} from "@culmen/conformance/data-grid";
+import { stockColumns } from "@culmen/conformance/samples/shared-grid";
 import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, expect, test, vi, type MockInstance } from "vitest";
@@ -33,6 +38,17 @@ describeDataGrid((props, container) => {
       flush();
     },
   };
+});
+
+describeSharedGrid((you, container) => {
+  const dispose = render(
+    () => (
+      <DataGrid aria-label="Stock" source={you.source} columns={stockColumns} people={you.people} />
+    ),
+    container,
+  );
+  flush();
+  return dispose;
 });
 
 const cells = () =>

@@ -23,11 +23,12 @@ import { openZip } from "@culmen/core/engines/zip";
 import type { GridFilter } from "@culmen/core/filter";
 import spec from "@culmen/core/specs/data-grid";
 import type { UrlLink } from "@culmen/core/url-state";
-import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { clipboardEvent } from "./clipboard.ts";
 import { renderMarkup, structure } from "./markup.ts";
 import { expectNoAxeViolations } from "./overlay.ts";
+import { openGrid } from "./samples/shared-grid.ts";
 
 export interface GridTask {
   id: string;
@@ -2109,6 +2110,123 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       });
       await settle();
       expect(saved).toEqual([]);
+    });
+  });
+}
+
+export type SharedGridHand = ReturnType<typeof openGrid>["you"];
+
+type RenderShared = (you: SharedGridHand, container: HTMLElement) => () => void;
+
+export function describeSharedGrid(render: RenderShared) {
+  const open = async () => {
+    const opened = openGrid();
+    const host = document.createElement("main");
+    host.style.blockSize = "20rem";
+    host.style.inlineSize = "40rem";
+    document.body.append(host);
+    const dispose = render(opened.you, host);
+    onTestFinished(() => {
+      dispose();
+      host.remove();
+    });
+    const cell = (row: number, column: number) =>
+      host.querySelector<HTMLElement>(
+        `[aria-rowindex="${row + 1}"] > [role="gridcell"][aria-colindex="${column}"]`,
+      )!;
+    await expect.poll(() => cell(4, 1)?.textContent).toBe("Oat milk");
+    const row = (at: number) => [1, 2, 3].map((column) => cell(at, column).textContent);
+    const placeOfYou = () =>
+      opened.tom.people.others().find(({ id }) => id === "you")?.place ?? null;
+    return { ...opened, host, cell, row, placeOfYou, dispose };
+  };
+
+  describe("DataGrid with others in it", () => {
+    test("two people edit one row, and both edits stay", async () => {
+      const { tom, cell, row } = await open();
+      await userEvent.click(cell(1, 1));
+      await userEvent.keyboard("{Enter} and more");
+      tom.write("cups", { count: 90 });
+      await expect.poll(() => cell(1, 3).textContent).toBe("90");
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => row(1)).toEqual(["Paper cups and more", "A1", "90"]);
+      expect(tom.items.records()[0]).toMatchObject({ name: "Paper cups and more", count: 90 });
+      await userEvent.keyboard("{Control>}z{/Control}");
+      await expect.poll(() => row(1)).toEqual(["Paper cups", "A1", "90"]);
+    });
+
+    test("one cell that two people edit asks which value to keep", async () => {
+      const { tom, host, cell } = await open();
+      tom.people.moveTo({ row: "lids", column: "shelf" });
+      await userEvent.click(cell(2, 2));
+      await userEvent.keyboard("{Enter}");
+      expect(document.activeElement!.getAttribute("aria-description")).toBe("Also here: Tom");
+      await userEvent.keyboard("{Control>}a{/Control}B7");
+      tom.write("lids", { shelf: "B9" });
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => cell(2, 2).dataset["status"]).toBe("conflict");
+      await userEvent.keyboard("{ArrowUp}");
+      await expect
+        .poll(() => host.querySelector(".culmen-data-grid__message")?.textContent)
+        .toMatch(/B9.*Also here: Tom$/);
+      await userEvent.click(page.getByRole("button", { name: "Keep mine" }));
+      await expect.poll(() => tom.items.records()[1]!.shelf).toBe("B7");
+    });
+
+    test("rows that others add and remove show, and edits made apart are joined", async () => {
+      const { you, tom, cell, row, leave, comeBack } = await open();
+      leave();
+      await userEvent.click(cell(1, 2));
+      await userEvent.keyboard("D4{Enter}");
+      await expect.poll(() => you.items.records()[0]!.shelf).toBe("D4");
+      const syrup = { id: "syrup", name: "Syrup", shelf: "C2", count: 5, order: "Zz" };
+      const [, , beans] = tom.items.records();
+      tom.items.change([
+        { type: "added", id: "syrup", after: syrup },
+        { type: "removed", id: "beans", before: beans! },
+      ]);
+      tom.write("cups", { count: 1 });
+      comeBack();
+      await expect.poll(() => row(1)).toEqual(["Syrup", "C2", "5"]);
+      await expect.poll(() => row(2)).toEqual(["Paper cups", "D4", "1"]);
+      expect(row(4)).toEqual(["Oat milk", "C1", "48"]);
+      expect(tom.items.records()).toEqual(you.items.records());
+    });
+
+    test("typing changes nothing when someone just removed the row", async () => {
+      const { tom, cell, row } = await open();
+      await userEvent.click(cell(2, 1));
+      tom.items.change([{ type: "removed", id: "lids", before: tom.items.records()[1]! }]);
+      await expect.poll(() => cell(2, 1).textContent).toBe("Coffee beans");
+      await userEvent.keyboard("Cup lids");
+      expect(row(2)).toEqual(["Coffee beans", "B2", "36"]);
+      await expect
+        .element(page.getByText(/^The row you were on is no longer here/).first())
+        .toBeVisible();
+      await userEvent.keyboard("{ArrowUp}{ArrowDown}Beans{Enter}");
+      await expect.poll(() => row(2)).toEqual(["Beans", "B2", "36"]);
+    });
+
+    test("a cell shows who is on it, and tells the others where the person is", async () => {
+      const { tom, planner, cell, placeOfYou, dispose } = await open();
+      tom.people.moveTo({ row: "lids", column: "count" });
+      planner.people.moveTo({ row: "lids", column: "count" });
+      await expect.poll(() => cell(2, 3).dataset["people"]).toBe("Tom, Planner");
+      expect(cell(2, 3).getAttribute("aria-description")).toBe("Also here: Tom, Planner");
+      await expectNoAxeViolations();
+      tom.people.moveTo(null);
+      await expect.poll(() => cell(2, 3).dataset["people"]).toBe("Planner");
+      expect(placeOfYou()).toBeNull();
+      await userEvent.click(cell(3, 1));
+      await expect.poll(placeOfYou).toEqual({ row: "beans", column: "name" });
+      await userEvent.keyboard("{ArrowDown}{ArrowRight}");
+      await expect.poll(placeOfYou).toEqual({ row: "milk", column: "shelf" });
+      (document.activeElement as HTMLElement).blur();
+      await expect.poll(placeOfYou).toBeNull();
+      await userEvent.click(cell(1, 1));
+      await expect.poll(placeOfYou).toEqual({ row: "cups", column: "name" });
+      dispose();
+      await expect.poll(placeOfYou).toBeNull();
     });
   });
 }

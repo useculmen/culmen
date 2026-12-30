@@ -235,6 +235,8 @@ const replaces = (key: GridKey) =>
   !key.metaKey &&
   ((!key.ctrlKey && !key.altKey) || key.getModifierState("AltGraph"));
 
+const isModifier = ({ key }: GridKey) => ["Shift", "Control", "Alt", "Meta"].includes(key);
+
 export const cellStatus = (
   row: ReadonlyMap<string, CellDraft> | undefined,
   key: string,
@@ -301,6 +303,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   };
   let done: (readonly Step[])[] = [];
   let undone: (readonly Step[])[] = [];
+  let isRowGone = false;
 
   const update = (patch: Partial<GridState<T, C>>) => {
     const moved = patch.active !== undefined && patch.active !== state.active;
@@ -379,6 +382,16 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
       Math.min(active.row, last);
     const keepsRange =
       !swapped && !refolded && lines.shape === oldLines.shape && hasSameRows(blocks);
+    const movedRange =
+      keepsRange || swapped || refolded ? null : followRange(blocks, (row) => lines.lineOf(row));
+    const activeId = rowOf(active)?.id;
+    isRowGone ||=
+      !swapped &&
+      !refolded &&
+      !openEditor &&
+      activeId !== undefined &&
+      lineOf(activeId) === undefined &&
+      last >= 0;
     update({
       order,
       blocks,
@@ -390,7 +403,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
       failure: rows.failure(),
       active: active.row === activeRow ? active : { ...active, row: activeRow },
       editor: openEditor,
-      ...(!keepsRange && { range: null }),
+      ...(!keepsRange && { range: movedRange }),
       ...(rows.failure() && !state.failure && { announcement: t("dataGrid.loadFailed") }),
     });
     if (editor && ((swapped && editedRow === undefined) || edited?.isHidden)) settleEditor();
@@ -411,6 +424,21 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
         )
       );
     });
+  };
+
+  const followRange = (blocks: GridBlocks<T>, lineOfRow: (row: number) => number) => {
+    const area = state.range && chosen();
+    const rows = area && loadedRows(state.blocks, area);
+    const from = rows?.[0] && indexOfRow(blocks, rows[0].id);
+    if (from === undefined || !rows!.every(({ id }, at) => rowAt(blocks, from + at)?.id === id))
+      return null;
+    const { anchor, end } = state.range!;
+    const moved = (cell: GridCell) => {
+      const row = state.lines.rowAt(cell.row);
+      return row === undefined ? null : { ...cell, row: lineOfRow(row - area!.top + from) };
+    };
+    const [start, stop] = [moved(anchor), moved(end)];
+    return start && stop && { anchor: start, end: stop };
   };
 
   const columnOf = (key: string) => state.columns.find((column) => column.key === key);
@@ -787,6 +815,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
 
   const activate = (cell: GridCell, details: ChangeDetails): boolean => {
     const { active, editor } = state;
+    isRowGone = false;
     if (editor && (editor.row !== cell.row || editor.key !== cell.key) && !saveEditor(details))
       return false;
     if (active.row !== cell.row || active.key !== cell.key) update({ active: cell });
@@ -829,6 +858,12 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   };
 
   const say = (notice: string) => update({ notice, announcement: notice });
+
+  const refusesInNextRow = () => {
+    const message = t("dataGrid.rowGone");
+    if (isRowGone && state.notice !== message) say(message);
+    return isRowGone;
+  };
 
   const withRows = <R>(
     area: GridRange,
@@ -915,7 +950,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     | { text: string | Promise<string | undefined>; clear: (details: ChangeDetails) => void }
     | undefined => {
     const area = chosen();
-    if (!area) return undefined;
+    if (!area || refusesInNextRow()) return undefined;
     const from = book;
     const within = columnsIn(area);
     const textFor = createCopyText(options.locale());
@@ -949,7 +984,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   const paste = (text: string, details: ChangeDetails) => {
     const from = chosen();
     const { active } = state;
-    if (!from || text === "" || !book.source.commit) return;
+    if (!from || text === "" || !book.source.commit || refusesInNextRow()) return;
     const cells = textToCells(text);
     const area = pasteRange(from, cells);
     const bottom = Math.min(area.bottom, state.total! - 1);
@@ -1502,6 +1537,9 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     forget();
     if (state.editor) return pressInEditor(key, make);
     const { active } = state;
+    const writes = replaces(key) || key.key === "Delete" || key.key === "Backspace";
+    if (writes && refusesInNextRow()) return "done";
+    if (!isModifier(key)) isRowGone = false;
     if (state.notice !== "") update({ notice: "" });
     const ranged = pressForRange(key, make, rtl);
     if (ranged) return ranged;

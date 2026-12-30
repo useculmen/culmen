@@ -4,10 +4,14 @@ import { columnsMessages, dataGridMessages } from "@culmen/core";
 import {
   columnLayout,
   createCellText,
+  createGridPresence,
   headerRow,
   headerRows,
   insetProperties,
   insetValues,
+  noGridPeople,
+  peopleInCell,
+  peopleInRow,
   rowAt,
   shownWidths,
   stagedCount,
@@ -16,6 +20,7 @@ import {
 import type { ExportFormat } from "@culmen/core/engines/export";
 import {
   memo,
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -41,6 +46,10 @@ import type { DataGridProps } from "./types.ts";
 const noFormats: readonly ExportFormat[] = [];
 
 const messages = { ...dataGridMessages, ...columnsMessages };
+
+const neverChanges = () => () => undefined;
+
+const readNobody = () => noGridPeople;
 
 const loadMenu = () => import("./data-grid-menu.tsx");
 
@@ -84,6 +93,7 @@ export function DataGrid<T extends object>({
   onCollapsedGroupsChange,
   onCellsChange,
   onExport,
+  people,
   surface,
   references,
   onRefer,
@@ -138,6 +148,7 @@ export function DataGrid<T extends object>({
     onCellsChange,
   };
 
+  const [isInside, setInside] = useState(false);
   const [alignEnd, setAlignEnd] = useState(false);
   const [LoadedMenu, setLoadedMenu] = useState<LoadedMenu>();
   const [menu, setMenu] = useState<{
@@ -158,6 +169,7 @@ export function DataGrid<T extends object>({
         defaultColumnWidths,
       },
       {
+        setInside,
         setAlignEnd,
         openMenu: (anchor, column) => {
           setMenu({ anchor, column, open: true });
@@ -188,6 +200,21 @@ export function DataGrid<T extends object>({
   useReferenceSurface(surface, references, view.reference);
 
   const { columns, span, shownRows, active, editor, lines, total } = state;
+  const presence = useMemo(() => people && createGridPresence(people), [people]);
+  const there = useSyncExternalStore(
+    presence ? presence.subscribe : neverChanges,
+    presence ? presence.read : readNobody,
+    readNobody,
+  );
+  const activeRow = rowAt(state.blocks, lines.rowAt(active.row) ?? -1)?.id;
+  useEffect(
+    () =>
+      presence?.moveTo(isInside ? { line: active.row, column: active.key, row: activeRow } : null),
+    [presence, isInside, active.row, active.key, activeRow],
+  );
+  useEffect(() => () => presence?.moveTo(null), [presence]);
+  const describe = useMemo(() => (names: string) => t("dataGrid.here", { names }), [t]);
+  const here = peopleInCell(peopleInRow(there, activeRow), active.key);
   const textOf = useMemo(() => createCellText(locale), [locale]);
   const { columnDrag, columnWidths: keptWidths } = state;
   const layout = useMemo(
@@ -256,6 +283,8 @@ export function DataGrid<T extends object>({
         selectedTo={isSelected ? range.right : -1}
         isReferred={isReferred}
         referredColumns={isReferred ? state.referred?.columns : undefined}
+        others={peopleInRow(there, row?.id)}
+        describe={describe}
         isEditable={grid.isEditable}
         textOf={textOf}
       />
@@ -367,14 +396,15 @@ export function DataGrid<T extends object>({
                     key={`${editor.record.id}-${editor.key}`}
                     column={layerColumn}
                     text={editor.text}
-                    describedBy={openProblem === null ? undefined : messageId}
+                    problem={openProblem === null ? undefined : messageId}
+                    people={here && describe(here.names)}
                     onType={grid.type}
                   />
                 )}
                 {problem && (
                   <div className="culmen-data-grid__problem" data-status={problem.status}>
                     <span id={messageId} className="culmen-data-grid__message">
-                      {problem.message}
+                      {[problem.message, here && describe(here.names)].filter(Boolean).join(" ")}
                     </span>
                     {problem.status !== "invalid" && (
                       <span className="culmen-data-grid__choices">
