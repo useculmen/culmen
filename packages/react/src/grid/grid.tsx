@@ -1,5 +1,3 @@
-"use client";
-
 import { createElement } from "react";
 import { classes } from "../classes.ts";
 import type { GridProps } from "./types.ts";

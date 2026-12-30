@@ -7,6 +7,32 @@ import { mount as mountElement, mountWith } from "../story-support/mount.tsx";
 import { Markdown } from "./markdown.tsx";
 import type { MarkdownProps } from "./types.ts";
 
+test("draws again what a new function draws, wherever it stands, and nothing else", () => {
+  const source =
+    "## Title [1](cite:one)\n\nPlain\n\n> **[@Mona](mention:mona)**\n>\n> ```ts\n> let a\n> ```\n\n| [1](cite:one) |\n| --- |\n| [1](cite:one) |";
+  const container = document.body.appendChild(document.createElement("div"));
+  const { set, dispose } = mountWith(
+    { mark: "a" },
+    ({ mark }) => (
+      <Markdown
+        citation={() => <i>{mark}</i>}
+        mention={() => <i>{mark}</i>}
+        code={() => <i>{mark}</i>}
+      >
+        {source}
+      </Markdown>
+    ),
+    container,
+  );
+  const drawn = () => Array.from(container.querySelectorAll("i"), (mark) => mark.textContent);
+  const before = drawn();
+  expect(before).toEqual(["a", "a", "a", "a", "a"]);
+  set({ mark: "b" });
+  expect(drawn()).toEqual(before.map(() => "b"));
+  dispose();
+  container.remove();
+});
+
 const written = (first: string, props: Partial<MarkdownProps>, container: HTMLElement) => {
   const { set, dispose } = mountWith(
     { source: first, streaming: true },

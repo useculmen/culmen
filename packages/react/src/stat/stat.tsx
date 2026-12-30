@@ -1,5 +1,3 @@
-"use client";
-
 import { trendingDownIcon, trendingUpIcon } from "@culmen/icons";
 import { classes } from "../classes.ts";
 import { Icon } from "../icon/icon.tsx";

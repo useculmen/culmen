@@ -1,5 +1,3 @@
-"use client";
-
 import type { CodeHighlighter, CodeToken } from "@culmen/core";
 import { useMemo } from "react";
 import { ExactText } from "../hidden-text.tsx";

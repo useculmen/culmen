@@ -1,5 +1,3 @@
-"use client";
-
 import { sparklinePaths, sparklineSize } from "@culmen/core/sparkline";
 import { useMemo } from "react";
 import { classes } from "../classes.ts";

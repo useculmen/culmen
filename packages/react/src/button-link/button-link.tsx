@@ -1,5 +1,3 @@
-"use client";
-
 import { buttonLook } from "../button/look.ts";
 import { classes } from "../classes.ts";
 import { Icon } from "../icon/icon.tsx";

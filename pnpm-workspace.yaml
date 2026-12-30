@@ -41,6 +41,7 @@ catalog:
   "@ui-sdk/react": 0.1.0-beta.26
   "@ui-sdk/solid": 0.1.0-beta.26
   "@vitejs/plugin-react": 6.3.1
+  "@vitejs/plugin-rsc": 0.5.41
   "@vitest/browser-playwright": 5.1.2
   "axe-core": 4.14.1
   "babel-plugin-react-compiler": 1.0.0

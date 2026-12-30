@@ -1,5 +1,3 @@
-"use client";
-
 import { useId } from "react";
 import { classes } from "../classes.ts";
 import { present } from "../present.ts";

@@ -112,6 +112,17 @@ test("a missing article answers with 404 and a way back", async () => {
   await expect.poll(focused).toBe("How can we help?");
 });
 
+test("an article sends its text without the script that draws it", async () => {
+  const scripts: string[] = [];
+  page.on("request", (request) => scripts.push(new URL(request.url()).pathname));
+  await open("/articles/use-the-api");
+  await page.getByRole("heading", { name: "Export your data with the API" }).waitFor();
+  expect(await page.locator(".culmen-markdown [data-token]").count()).toBeGreaterThan(0);
+  expect(scripts.filter((path) => path.includes("/dist/stack/"))).not.toEqual([]);
+  expect(scripts.filter((path) => path.includes("/dist/markdown/"))).toEqual([]);
+  expect(warnings).toEqual([]);
+});
+
 test("the search keeps its words in the address, and Back brings the old list", async () => {
   await open("/");
   await page.getByLabel("Search the articles").fill("password");

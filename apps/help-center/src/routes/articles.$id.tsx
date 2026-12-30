@@ -5,12 +5,11 @@ import "@culmen/css/page-header.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/time.css";
 import { Heading } from "@culmen/react/heading";
-import { Markdown } from "@culmen/react/markdown";
 import { PageHeader } from "@culmen/react/page-header";
 import { Stack } from "@culmen/react/stack";
 import { Time } from "@culmen/react/time";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { readArticle } from "../help/articles.functions.ts";
+import { readArticle } from "../help/articles.functions.tsx";
 import { PageLink } from "../links.tsx";
 
 export const Route = createFileRoute("/articles/$id")({
@@ -37,7 +36,7 @@ function ArticlePage() {
           </>
         }
       />
-      <Markdown>{body}</Markdown>
+      {body}
       {related.length > 0 && (
         <Stack as="section" gap="2" aria-labelledby="related">
           <Heading id="related" level={2} size="md">
