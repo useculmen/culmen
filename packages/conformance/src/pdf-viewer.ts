@@ -167,6 +167,8 @@ export function describePdfViewer(render: Render, renderLive?: RenderLive) {
       await drawn(1);
       expect(pageAt(1).getAttribute("aria-label")).toBe("Page 1");
       expect(pageAt(1).textContent).toContain("Sheet 1");
+      await expect.poll(() => pageAt(1).querySelectorAll("br").length).toBeGreaterThan(0);
+      await expect.poll(() => pageAt(1).querySelectorAll("br[role]").length).toBe(0);
       await goTo("30");
       await drawn(30);
       expect(pageAt(1).childElementCount).toBe(0);
