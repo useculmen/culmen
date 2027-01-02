@@ -21,7 +21,7 @@ const connect = async () => {
     void client.send({ jsonrpc: "2.0", id, method, params });
     return promise;
   };
-  await ask("initialize", {
+  const hello = await ask("initialize", {
     protocolVersion: "2025-06-18",
     capabilities: {},
     clientInfo: { name: "test", version: "1.0.0" },
@@ -39,7 +39,7 @@ const connect = async () => {
     const { content } = answer.result as { content: { text: string }[] };
     return content.map(({ text }) => text).join("\n\n");
   };
-  return { read, call };
+  return { read, call, hello };
 };
 
 test.each([
@@ -119,4 +119,21 @@ test.each(calls)("%s needs a framework and names it: %j", async (name, input, sa
   expect(await call(name, input)).toContain("package.json lists @culmen/solid");
   for (const framework of frameworks)
     expect(await call(name, { ...input, framework })).toContain(says[framework]);
+});
+
+test("the server says which version it answers for", async () => {
+  const { hello } = await connect();
+  expect(JSON.stringify(hello)).toContain("These answers are for Culmen 1.0.0.");
+});
+
+test("a search names the words that no component mentions", async () => {
+  const { call } = await connect();
+  const answer = await call("search_components", {
+    queries: ["kubernetes chart", "modal"],
+    framework: "react",
+  });
+  expect(JSON.parse(answer)).toMatchObject({
+    searches: [{ unknownWords: ["kubernetes"] }, { query: "modal" }],
+  });
+  expect(answer.match(/unknownWords/g)).toHaveLength(1);
 });
