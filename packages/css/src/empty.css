@@ -52,7 +52,6 @@
   }
 
   .culmen-empty__title {
-    text-wrap: balance;
     max-inline-size: 100%;
     margin: 0;
     font-family: var(--culmen-font-family-heading);
@@ -62,7 +61,6 @@
   }
 
   .culmen-empty__description {
-    text-wrap: pretty;
     max-inline-size: min(40ch, 100%);
     margin: 0;
     color: var(--culmen-color-fg-muted);
