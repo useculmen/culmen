@@ -76,6 +76,16 @@ export function describeSpinner(render: Render) {
       await expect.poll(() => Number(getComputedStyle(root).opacity)).toBeGreaterThan(0);
     });
 
+    test.runIf(server.browser === "chromium")("keeps the gap in forced colors", async () => {
+      await commands.emulateForcedColors(true);
+      try {
+        const { borderInlineStartColor, borderInlineEndColor } = getComputedStyle(mount());
+        expect(borderInlineEndColor).not.toBe(borderInlineStartColor);
+      } finally {
+        await commands.emulateForcedColors(false);
+      }
+    });
+
     test("grows with each size and stays round", () => {
       const sizes = spec.props.size.type.map((size) => mount({ size }).getBoundingClientRect());
       for (const { width, height } of sizes) expect(width).toBe(height);
