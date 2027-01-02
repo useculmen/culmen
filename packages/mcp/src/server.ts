@@ -37,6 +37,64 @@ const forFramework = (framework: Framework) =>
 
 const text = (value: string) => ({ content: [{ type: "text" as const, text: value }] });
 
+const data = <T extends Record<string, unknown>>(value: T) => ({
+  ...text(JSON.stringify(value)),
+  structuredContent: value,
+});
+
+const failed = (problem: string) => ({ ...text(problem), isError: true });
+
+const componentSearches = z.object({
+  framework: z.enum(frameworks),
+  searches: z.array(
+    z.object({
+      query: z.string(),
+      unknownWords: z
+        .array(z.string())
+        .optional()
+        .describe("Words of the query that no component mentions"),
+      results: z.array(
+        z.object({
+          id: z.string(),
+          name: z.string(),
+          category: z.string(),
+          status: z.string(),
+          since: z.string(),
+          summary: z.string(),
+        }),
+      ),
+    }),
+  ),
+});
+
+const planFindings = z.object({
+  framework: z.enum(frameworks),
+  summary: z.string(),
+  findings: z.array(
+    z.object({
+      path: z.string().describe("Where in the plan it is"),
+      severity: z.enum(["error", "note"]),
+      message: z.string(),
+    }),
+  ),
+});
+
+const iconSearches = z.object({
+  searches: z.array(
+    z.object({
+      query: z.string(),
+      results: z.array(
+        z.object({
+          name: z.string(),
+          import: z.string().describe("The name to import from @culmen/icons"),
+          means: z.string(),
+          area: z.string(),
+        }),
+      ),
+    }),
+  ),
+});
+
 const planNode: z.ZodType<PlanNode> = z.lazy(() =>
   z.object({
     component: z.string().describe("Component or part, such as Button or Dialog.Content"),
@@ -49,7 +107,7 @@ const planNode: z.ZodType<PlanNode> = z.lazy(() =>
 );
 
 const missing = (names: readonly string[]) =>
-  text(`Culmen has no component named ${names.join(", ")}. Use search_components to find one.`);
+  failed(`Culmen has no component named ${names.join(", ")}. Use search_components to find one.`);
 
 export const createServer = (
   catalog: readonly Entry[],
@@ -71,27 +129,22 @@ export const createServer = (
         queries: z.array(z.string().min(1)).min(1).max(8),
         framework: appFramework,
       }),
+      outputSchema: componentSearches,
       annotations: { readOnlyHint: true },
     },
     ({ queries, framework }) =>
-      text(
-        JSON.stringify(
-          {
-            framework,
-            searches: queries.map((query) => {
-              const components = inFramework(catalog, framework);
-              const unknown = unknownWords(components, query);
-              return {
-                query,
-                ...(unknown.length > 0 && { unknownWords: unknown }),
-                results: search(components, query, 5, framework),
-              };
-            }),
-          },
-          null,
-          2,
-        ),
-      ),
+      data({
+        framework,
+        searches: queries.map((query) => {
+          const components = inFramework(catalog, framework);
+          const unknown = unknownWords(components, query);
+          return {
+            query,
+            ...(unknown.length > 0 && { unknownWords: unknown }),
+            results: search(components, query, 5, framework),
+          };
+        }),
+      }),
   );
 
   server.registerTool(
@@ -110,11 +163,9 @@ export const createServer = (
       const entry = find(catalog, name);
       if (!entry) return missing([name]);
       if (entry.examples[framework] === undefined) return text(notInReact(entry));
-      return text(
-        sections
-          ? `${forFramework(framework)}\n\n${page(catalog, entry, sections, framework)}`
-          : JSON.stringify({ framework, ...outline(catalog, entry, framework) }, null, 2),
-      );
+      return sections
+        ? text(`${forFramework(framework)}\n\n${page(catalog, entry, sections, framework)}`)
+        : data({ framework, ...outline(catalog, entry, framework) });
     },
   );
 
@@ -145,15 +196,17 @@ export const createServer = (
       description:
         "Check a planned tree of components, their parts and prop values against the published types and the specs before writing code. It also finds dialogs without a name and controls inside controls. Returns errors to fix and notes.",
       inputSchema: z.object({ plan: z.array(planNode).min(1), framework: appFramework }),
+      outputSchema: planFindings,
       annotations: { readOnlyHint: true },
     },
     ({ plan, framework }) => {
       const findings = plan.flatMap((node) => checkPlan(catalog, node, undefined, framework));
-      return text(
+      const errors = findings.filter(({ severity }) => severity === "error").length;
+      const summary =
         findings.length === 0
           ? `No problems found in names, props and nesting for ${frameworkNames[framework]}.`
-          : JSON.stringify({ framework, findings }, null, 2),
-      );
+          : `Errors to fix: ${errors}. Notes: ${findings.length - errors}.`;
+      return data({ framework, summary, findings });
     },
   );
 
@@ -164,16 +217,11 @@ export const createServer = (
       description:
         "Find icons by what they mean, such as ['delete a file', 'human approval']. Send up to 8 queries at once. Import a result from @culmen/icons by its import name, or its filled form from @culmen/icons/filled. For the type of a file, use fileTypeIcon from @culmen/icons instead.",
       inputSchema: z.object({ queries: z.array(z.string().min(1)).min(1).max(8) }),
+      outputSchema: iconSearches,
       annotations: { readOnlyHint: true },
     },
     ({ queries }) =>
-      text(
-        JSON.stringify(
-          queries.map((query) => ({ query, results: searchIcons(query) })),
-          null,
-          2,
-        ),
-      ),
+      data({ searches: queries.map((query) => ({ query, results: searchIcons(query) })) }),
   );
 
   server.registerTool(
@@ -220,7 +268,7 @@ export const createServer = (
         catalog.map(({ spec }) => spec),
         input,
       );
-      if (problem !== undefined) return { ...text(problem), isError: true };
+      if (problem !== undefined) return failed(problem);
       const list = notes.map((note) => `- ${note}`).join("\n");
       return {
         content: [
