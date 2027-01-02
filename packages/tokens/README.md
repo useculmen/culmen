@@ -18,7 +18,7 @@ When the device asks for more contrast, that element takes high contrast colors,
 
 To change a single value, override its `--culmen-*` property on the `.culmen` root, or on `.culmen[data-mode]`. Declarations on `:root` do not reach inside it. Such a value also replaces the high contrast one, so set that too, on `.culmen[data-contrast="more"]`, and on `.culmen:not([data-contrast="standard"])` inside `@media (prefers-contrast: more)`. For a whole theme, use [`defineTheme`](#themes).
 
-Everything that scrolls inside that element gets a slim scrollbar in the `--culmen-color-border-control` color. The page's own scrollbar keeps its full width. Set `scrollbar-width: auto` on an element to give it a full-width scrollbar.
+Everything that scrolls inside that element gets a slim scrollbar in the `--culmen-color-border-control` color. It has its full width when the device or `data-contrast` asks for more contrast. The page's own scrollbar always keeps its full width. Set `scrollbar-width: auto` on an element to give it a full-width scrollbar.
 
 ```html
 <html class="culmen" data-mode="dark">
