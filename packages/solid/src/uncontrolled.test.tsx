@@ -9,6 +9,8 @@ import { NativeSelect } from "./native-select/native-select.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
 import { OtpField } from "./otp-field/otp-field.tsx";
 import { PasswordField } from "./password-field/password-field.tsx";
+import { PromptEditor } from "./prompt-editor/prompt-editor.tsx";
+import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
 import { Rating } from "./rating/rating.tsx";
 import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
@@ -123,11 +125,15 @@ test.each<[string, (ref: (element: HTMLElement) => void) => JSX.Element]>([
   ["RadioGroup", (ref) => <RadioGroup label="Role" items={items} ref={ref} />],
   ["SegmentedControl", (ref) => <SegmentedControl label="Role" items={items} ref={ref} />],
   ["NativeSelect", (ref) => <NativeSelect label="Role" items={items} ref={ref} />],
+  ["PromptInput", (ref) => <PromptInput aria-label="Prompt" onSubmit={() => {}} ref={ref} />],
+  ["PromptEditor", (ref) => <PromptEditor aria-label="Prompt" onSubmit={() => {}} ref={ref} />],
 ])("%s gives its control to the caller's ref", (_, view) => {
   const refs: HTMLElement[] = [];
   const dispose = render(() => view((element) => refs.push(element)), document.body);
   flush();
-  expect(refs).toEqual([document.querySelector("fieldset, select, input, textarea")]);
+  expect(refs).toEqual([
+    document.querySelector("fieldset, select, input, textarea, [role=textbox]"),
+  ]);
   dispose();
 });
 

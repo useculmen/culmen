@@ -30,6 +30,12 @@ const reset = async (form: HTMLFormElement) => {
   await new Promise((resolve) => setTimeout(resolve, 10));
 };
 
+test("hands the field its ref", () => {
+  const ref = { current: null as HTMLTextAreaElement | null };
+  const { field } = show({ ref, onSubmit: () => {} });
+  expect(ref.current).toBe(field);
+});
+
 test("sends the text it shows after its form is reset", async () => {
   const onSubmit = vi.fn();
   const { field } = show({ defaultValue: "Hello", onSubmit });

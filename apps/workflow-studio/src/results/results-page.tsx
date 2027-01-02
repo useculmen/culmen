@@ -47,6 +47,7 @@ export function ResultsPage() {
   const [isEditing, setEditing] = createSignal(false);
   const [link, setLink] = createUrlState("view", urlText());
   let page!: HTMLDivElement;
+  let askField!: HTMLTextAreaElement;
 
   const shown = createMemo(() => since(studio.runs(), Number(days())));
   const missing = createMemo(() =>
@@ -107,7 +108,7 @@ export function ResultsPage() {
   };
   const startChange = (view: SavedView) => {
     studio.questions.setChangingId(view.id);
-    requestAnimationFrame(() => page.querySelector<HTMLElement>(".ask textarea")?.focus());
+    requestAnimationFrame(() => askField.focus());
   };
 
   return (
@@ -174,7 +175,12 @@ export function ResultsPage() {
               />
             )}
           </Show>
-          <Ask runs={shown()} days={Number(days())} onKeep={keepAnswer} />
+          <Ask
+            runs={shown()}
+            days={Number(days())}
+            onKeep={keepAnswer}
+            fieldRef={(element) => (askField = element)}
+          />
           <DashboardGrid
             aria-label="Results of the workflow"
             headingLevel={2}
