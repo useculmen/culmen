@@ -2547,6 +2547,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     test("offers emoji by name after a colon and two letters and inserts the character", async () => {
       const onValueChange = vi.fn();
       const { field } = live({ emoji: true, onValueChange });
+      await import("@culmen/core/emoji");
       await typeInto(field, "Ship it :r");
       expect(options()).toHaveLength(0);
       await userEvent.keyboard("ocket");
