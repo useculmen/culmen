@@ -3,7 +3,7 @@ import spec from "@culmen/core/specs/app-shell";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
-import { userEvent } from "vitest/browser";
+import { server, userEvent } from "vitest/browser";
 
 export const appShellFixture = { header: "Culmen", main: "Dashboard" } as const;
 
@@ -16,6 +16,23 @@ export type Render = (props: AppShellContract, container: HTMLElement) => () => 
 const skip = (root: HTMLElement) =>
   root.querySelector<HTMLAnchorElement>(".culmen-app-shell__skip")!;
 const main = (root: HTMLElement) => root.querySelector<HTMLElement>("main")!;
+
+const scrolled = (root: HTMLElement) => {
+  root.parentElement!.style.cssText = "";
+  main(root).innerHTML =
+    '<div class="bar"><button>Bold</button><button>Italic</button></div><p></p><button>Save</button><h2 id="plan">Plan</h2><p></p>';
+  const bar = root.querySelector<HTMLElement>(".bar")!;
+  bar.style.cssText = "position: sticky; inset-block-start: 3rem";
+  for (const space of root.querySelectorAll("p")) space.style.blockSize = "120rem";
+  return root;
+};
+
+const startsBelow = (target: HTMLElement, show: () => void) => {
+  scrollBy(0, target.getBoundingClientRect().top);
+  show();
+  const header = document.querySelector("header")!.getBoundingClientRect();
+  expect(target.getBoundingClientRect().top).toBeGreaterThanOrEqual(header.bottom);
+};
 
 export function describeAppShell(render: Render, { scripted = true } = {}) {
   const disposers: (() => void)[] = [];
@@ -96,6 +113,26 @@ export function describeAppShell(render: Render, { scripted = true } = {}) {
       host.scrollTop = 400;
       const header = root.querySelector("header")!;
       expect(header.getBoundingClientRect().top).toBe(host.getBoundingClientRect().top);
+    });
+
+    test("keeps a linked heading clear of the header", () => {
+      const heading = scrolled(mount()).querySelector("h2")!;
+      startsBelow(heading, () => heading.scrollIntoView());
+    });
+
+    test.skipIf(server.browser === "webkit")("keeps a focused control clear of the header", () => {
+      const button = scrolled(mount()).querySelector<HTMLElement>("p + button")!;
+      startsBelow(button, () => button.focus());
+    });
+
+    test("leaves the page where it is while focus moves through sticky bars", () => {
+      const root = scrolled(mount());
+      root.querySelector("header")!.innerHTML = "<button>Menu</button><button>Search</button>";
+      scrollTo(0, 600);
+      for (const button of root.querySelectorAll<HTMLElement>("header button, .bar button")) {
+        button.focus();
+        expect(scrollY).toBe(600);
+      }
     });
 
     test("forwards class to the root", () => {

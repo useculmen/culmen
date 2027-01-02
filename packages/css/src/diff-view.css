@@ -46,6 +46,10 @@
     border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-diff-view-border);
   }
 
+  .culmen-diff-view__header ~ .culmen-diff-view__pre button {
+    scroll-margin-block-start: 3rem;
+  }
+
   .culmen-diff-view__file {
     overflow-wrap: anywhere;
     font-weight: var(--culmen-font-weight-semibold);
