@@ -13,8 +13,7 @@ import { IconButton } from "@culmen/react/icon-button";
 import { MessageFeed } from "@culmen/react/message-feed";
 import { Sidebar } from "@culmen/react/sidebar";
 import { SplitView } from "@culmen/react/split-view";
-import { toast } from "@culmen/react/toast";
-import { useCallback, useEffect, useEffectEvent, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Entry } from "../chat/chat.ts";
 import { nothingYet } from "../chat/store.ts";
 import {
@@ -26,9 +25,9 @@ import {
   useQuiet,
   useWhere,
 } from "../chat/use-chat.ts";
-import { focusOn, headingOnScreen } from "../focus.ts";
 import { Composer } from "./composer.tsx";
 import { EntryMessage } from "./entry-message.tsx";
+import { useOlderUntil, useTryAgain } from "./loading.ts";
 import { Thread } from "./thread.tsx";
 
 const keyOf = (entry: Entry) => entry.id;
@@ -57,29 +56,6 @@ function PlaceBar(props: { place: string; isQuiet: boolean; onQuiet: (isQuiet: b
       />
     </header>
   );
-}
-
-export function useOlderUntil(place: string, isMissing: boolean, onGone: () => void) {
-  const chat = useChat();
-  const { hasOlder, status, entries } =
-    useChatState(({ messages }) => messages[place]) ?? nothingYet;
-  const count = entries.length;
-  const lookFurther = useEffectEvent(() => {
-    if (hasOlder) return chat.load(place);
-    onGone();
-    toast.info("That message is not here any more.");
-  });
-  useEffect(() => {
-    if (isMissing && status === "done" && count >= 0) lookFurther();
-  }, [isMissing, status, count]);
-}
-
-export function useTryAgain(place: string) {
-  const chat = useChat();
-  return () => {
-    focusOn(headingOnScreen());
-    chat.load(place);
-  };
 }
 
 function Channel({ place }: { place: string }) {
