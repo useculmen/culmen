@@ -28,6 +28,7 @@ export function FileChanges(props: FileChangesProps) {
               <Dynamic
                 component={props.onSelect ? "button" : "span"}
                 class="culmen-file-changes__path"
+                translate="no"
                 type={props.onSelect ? "button" : undefined}
                 onClick={() => props.onSelect?.(file())}
               >

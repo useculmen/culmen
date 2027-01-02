@@ -257,7 +257,9 @@ export function DiffView(props: DiffViewProps) {
     <figure {...rest} class={["culmen-diff-view", merged.class]} data-layout={merged.layout}>
       <figcaption class="culmen-diff-view__header">
         <Show when={merged.fileName}>
-          <span class="culmen-diff-view__file">{merged.fileName}</span>
+          <span class="culmen-diff-view__file" translate="no">
+            {merged.fileName}
+          </span>
         </Show>
         <span class="culmen-diff-view__stats">
           <span class="culmen-diff-view__added">+{diff().additions}</span>

@@ -139,7 +139,7 @@ export default defineSpec({
     },
   },
   markup: {
-    html: `<figure class="culmen-diff-view"><figcaption class="culmen-diff-view__header"><span class="culmen-diff-view__file"></span><span class="culmen-diff-view__stats"><span class="culmen-diff-view__added">+2</span><span class="culmen-diff-view__removed">−1</span></span></figcaption><pre class="culmen-diff-view__pre" tabindex="0"><code class="culmen-diff-view__code">${lines.join("")}</code></pre></figure>`,
+    html: `<figure class="culmen-diff-view"><figcaption class="culmen-diff-view__header"><span class="culmen-diff-view__file" translate="no"></span><span class="culmen-diff-view__stats"><span class="culmen-diff-view__added">+2</span><span class="culmen-diff-view__removed">−1</span></span></figcaption><pre class="culmen-diff-view__pre" tabindex="0"><code class="culmen-diff-view__code">${lines.join("")}</code></pre></figure>`,
     slots: { fileName: ".culmen-diff-view__file" },
     attributes: { layout: "data-layout" },
   },

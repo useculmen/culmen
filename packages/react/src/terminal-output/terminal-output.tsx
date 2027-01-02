@@ -84,7 +84,11 @@ export function TerminalOutput({
       data-follow={follow ? "" : undefined}
     >
       <figcaption className="culmen-terminal-output__header">
-        {command && <span className="culmen-terminal-output__command">{command}</span>}
+        {command && (
+          <span className="culmen-terminal-output__command" translate="no">
+            {command}
+          </span>
+        )}
         <span className="culmen-terminal-output__status">
           {statusLabel ?? t(`terminalOutput.${status}`)}
         </span>

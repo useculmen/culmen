@@ -19,11 +19,18 @@ const File = memo(function File({ path, status, additions, deletions, onSelect }
   return (
     <li className="culmen-file-changes__file" data-status={status}>
       {onSelect ? (
-        <button className="culmen-file-changes__path" type="button" onClick={() => onSelect(path)}>
+        <button
+          className="culmen-file-changes__path"
+          translate="no"
+          type="button"
+          onClick={() => onSelect(path)}
+        >
           {path}
         </button>
       ) : (
-        <span className="culmen-file-changes__path">{path}</span>
+        <span className="culmen-file-changes__path" translate="no">
+          {path}
+        </span>
       )}
       <span className="culmen-file-changes__status">{t(`fileChanges.${status}`)}</span>
       <span className="culmen-file-changes__stats">

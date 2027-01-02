@@ -89,7 +89,9 @@ export function TerminalOutput(props: TerminalOutputProps) {
     >
       <figcaption class="culmen-terminal-output__header">
         <Show when={merged.command}>
-          <span class="culmen-terminal-output__command">{merged.command}</span>
+          <span class="culmen-terminal-output__command" translate="no">
+            {merged.command}
+          </span>
         </Show>
         <span class="culmen-terminal-output__status">
           {merged.statusLabel ?? t(`terminalOutput.${merged.status}`)}

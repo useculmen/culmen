@@ -177,7 +177,11 @@ export function DiffView({
   return (
     <figure {...rest} className={classes("culmen-diff-view", className)} data-layout={layout}>
       <figcaption className="culmen-diff-view__header">
-        {fileName && <span className="culmen-diff-view__file">{fileName}</span>}
+        {fileName && (
+          <span className="culmen-diff-view__file" translate="no">
+            {fileName}
+          </span>
+        )}
         <span className="culmen-diff-view__stats">
           <span className="culmen-diff-view__added">+{diff.additions}</span>
           <span className="culmen-diff-view__removed">−{diff.deletions}</span>

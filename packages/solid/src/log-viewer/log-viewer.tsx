@@ -117,9 +117,11 @@ const Line = (props: { line: LogLine; words: LogWords; query: string; isCurrent:
         <span class="culmen-log-viewer__level">{props.words.level(props.line.level)} </span>
       </Show>
       <Show when={props.line.source}>
-        <span class="culmen-log-viewer__source">{props.line.source} </span>
+        <span class="culmen-log-viewer__source" translate="no">
+          {props.line.source}{" "}
+        </span>
       </Show>
-      <span class="culmen-log-viewer__text">
+      <span class="culmen-log-viewer__text" translate="no">
         <For each={parts()} keyed={false}>
           {(part) => <Part part={part()} />}
         </For>

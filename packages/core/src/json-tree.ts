@@ -198,6 +198,9 @@ export interface JsonRow {
   children?: JsonRow[];
 }
 
+export const isJsonText = ({ kind, children }: JsonRow): boolean =>
+  kind === "rest" || children !== undefined;
+
 type Translate = TranslateGroup<typeof jsonViewMessages>;
 
 const nameOf = (key: string) => {

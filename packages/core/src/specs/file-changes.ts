@@ -4,7 +4,7 @@ const stat = (part: string, text: string) =>
   text && `<span class="culmen-file-changes__${part}">${text}</span>`;
 
 const file = (status: string, label: string, path: string, added: string, removed: string) =>
-  `<li class="culmen-file-changes__file" data-status="${status}"><span class="culmen-file-changes__path">${path}</span><span class="culmen-file-changes__status">${label}</span><span class="culmen-file-changes__stats">${stat("added", added)}${stat("removed", removed)}</span></li>`;
+  `<li class="culmen-file-changes__file" data-status="${status}"><span class="culmen-file-changes__path" translate="no">${path}</span><span class="culmen-file-changes__status">${label}</span><span class="culmen-file-changes__stats">${stat("added", added)}${stat("removed", removed)}</span></li>`;
 
 export default defineSpec({
   name: "FileChanges",

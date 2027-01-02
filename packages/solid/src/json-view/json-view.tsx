@@ -1,6 +1,7 @@
 import { createMemo, createSignal, omit, Show, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
+  isJsonText,
   jsonRows,
   jsonSummary,
   jsonTree,
@@ -30,10 +31,14 @@ export interface JsonViewProps extends Omit<
 const Entry = (props: { row: JsonRow }) => (
   <span class="culmen-json-view__entry" data-kind={props.row.kind}>
     <Show when={props.row.name !== undefined}>
-      <span class="culmen-json-view__key">{props.row.name}</span>
+      <span class="culmen-json-view__key" translate="no">
+        {props.row.name}
+      </span>
       {": "}
     </Show>
-    <span class="culmen-json-view__value">{props.row.text}</span>
+    <span class="culmen-json-view__value" translate={isJsonText(props.row) ? undefined : "no"}>
+      {props.row.text}
+    </span>
     <Show when={props.row.note}>
       {(note) => (
         <>
