@@ -5,6 +5,7 @@ import { createJobList } from "@culmen/core/engines/jobs";
 import spec from "@culmen/core/specs/data-import";
 import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { pressNextChoice } from "./next-choice.ts";
 import { expectNoAxeViolations } from "./overlay.ts";
 import {
   customerFields,
@@ -398,8 +399,7 @@ export function describeDataImport(render: Render, isLive = false) {
       await expect.element(list).toBeVisible();
       const first = list.element() as HTMLSelectElement;
       const before = first.selectedIndex;
-      first.focus();
-      await userEvent.keyboard("{ArrowDown}");
+      await pressNextChoice(first);
       await expect.poll(() => first.isConnected).toBe(false);
       await expect.element(list).toBeVisible();
       await expect.poll(() => document.activeElement).toBe(list.element());
@@ -413,8 +413,8 @@ export function describeDataImport(render: Render, isLive = false) {
       const { select, button } = replacing("Bharat");
       await expect.element(select).toBeVisible();
       expect(button().disabled).toBe(true);
-      (select.element() as HTMLSelectElement).focus();
-      await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+      await pressNextChoice(select.element() as HTMLSelectElement);
+      await pressNextChoice(select.element() as HTMLSelectElement);
       expect(document.activeElement).toBe(select.element());
       await select.selectOptions("India");
       expect(counts()).toEqual(["2 rows are ready", "4 rows have a problem"]);

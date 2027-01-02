@@ -9,6 +9,9 @@ export default defineSpec({
   since: "0.2",
   summary:
     "Chooses one value with the browser's own select inside a Field, styled to match Select. Works without JavaScript and uses the platform picker on phones.",
+  behavior: [
+    "With a mouse, a browser that can style the list of a select shows it in Culmen's look. Phones, tablets and other browsers show their own list.",
+  ],
   parts: {
     root: { element: "div" },
     label: { element: "label" },
@@ -56,8 +59,8 @@ export default defineSpec({
     "--culmen-field-error-fg",
   ],
   keyboard: {
-    ArrowDown: "choose the next option, or open the picker on some platforms",
-    ArrowUp: "choose the previous option",
+    ArrowDown: "open the styled list, or choose the next option where the browser shows its own",
+    ArrowUp: "open the styled list, or choose the previous option where the browser shows its own",
     Space: "open the picker",
     "Alt+ArrowDown": "open the picker",
   },

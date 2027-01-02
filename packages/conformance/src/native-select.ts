@@ -1,6 +1,7 @@
 import spec from "@culmen/core/specs/native-select";
 import type { SpecProps } from "@culmen/core";
 import { describeField, type FieldContract, type Render } from "./field.ts";
+import { pressNextChoice } from "./next-choice.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 
@@ -44,10 +45,62 @@ export function describeNativeSelect(
     test("chooses with the keyboard and skips disabled options", async () => {
       const select = mount({ placeholder: "Choose a role" });
       expect(select.value).toBe("");
-      select.focus();
       await userEvent.selectOptions(select, "editor");
-      await userEvent.keyboard("{ArrowDown}");
+      await pressNextChoice(select);
       expect(select.value).toBe("admin");
+    });
+
+    test.runIf(CSS.supports("appearance", "base-select"))(
+      "opens its own list below the control, at least as wide",
+      async () => {
+        const select = mount({ placeholder: "Choose a role" });
+        await userEvent.click(select);
+        expect(select.matches(":open")).toBe(true);
+        const near = select.getBoundingClientRect();
+        const shown = [...select.options].filter((option) => option.checkVisibility());
+        expect(shown.map(({ label }) => label)).toEqual(
+          nativeSelectItems.map(({ label }) => label),
+        );
+        for (const option of shown) {
+          const { top, height } = option.getBoundingClientRect();
+          expect(top).toBeGreaterThan(near.bottom);
+          expect(height).toBeGreaterThanOrEqual(24);
+        }
+        expect(getComputedStyle(select, "::picker(select)").inlineSize).toBe(`${near.width}px`);
+        await userEvent.click(shown[1]!);
+        expect(select.value).toBe("editor");
+      },
+    );
+
+    test.runIf(scripted && CSS.supports("appearance", "base-select"))(
+      "keeps the keys of its open list from the page",
+      async () => {
+        const heard = vi.fn();
+        const listening = new AbortController();
+        document.addEventListener("keydown", ({ key }) => heard(key), {
+          signal: listening.signal,
+        });
+        const select = mount();
+        await userEvent.click(select);
+        await userEvent.keyboard("a");
+        await userEvent.keyboard("{Enter}");
+        expect(select.value).toBe("admin");
+        await userEvent.click(select);
+        await userEvent.keyboard("{Escape}");
+        expect(select.matches(":open")).toBe(false);
+        expect(heard).not.toHaveBeenCalled();
+        await userEvent.keyboard("{Escape}");
+        expect(heard).toHaveBeenCalledExactlyOnceWith("Escape");
+        listening.abort();
+      },
+    );
+
+    test("keeps a long choice on one line inside the control", () => {
+      const select = mount();
+      select.style.inlineSize = "8rem";
+      select.options[0]!.textContent = "Can view everything but not change it";
+      expect(select.scrollHeight).toBeLessThanOrEqual(select.clientHeight);
+      expect(getComputedStyle(select).overflowX).not.toBe("visible");
     });
 
     test("shows the first option without a placeholder", () => {
