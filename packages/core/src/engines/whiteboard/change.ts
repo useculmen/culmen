@@ -44,6 +44,16 @@ export const compareWhiteboards = <O extends WhiteboardObject>(
   before: WhiteboardContent<O>,
   after: WhiteboardContent<O>,
 ): WhiteboardChange<O> => {
+  const hasSameIds =
+    before.objects.length === after.objects.length &&
+    before.objects.every(({ id }, index) => id === after.objects[index]!.id);
+  if (hasSameIds)
+    return {
+      objects: before.objects.flatMap((object, index) => {
+        const next = after.objects[index]!;
+        return next === object ? [] : (compareObjects(object, next) ?? []);
+      }),
+    };
   const earlier = objectsById(before);
   const later = objectsById(after);
   return {

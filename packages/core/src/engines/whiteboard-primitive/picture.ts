@@ -1,4 +1,5 @@
 import {
+  areasTouch,
   connectorPath,
   isPointInside,
   itemTextSize,
@@ -438,4 +439,36 @@ export const startSheet = (
   pen.setTransform(scale, 0, 0, scale, -x * scale, -y * scale);
   pen.direction = direction;
   return pen;
+};
+
+export const repaint = (
+  pen: CanvasRenderingContext2D,
+  { x, y }: WhiteboardArea,
+  scale: number,
+  stale: readonly WhiteboardArea[],
+  paint: (pen: CanvasRenderingContext2D, isTouched: (area: WhiteboardArea) => boolean) => void,
+) => {
+  const spots = stale.map((area) => {
+    const left = Math.floor((area.x - x) * scale) - 2;
+    const top = Math.floor((area.y - y) * scale) - 2;
+    const right = Math.ceil((area.x + area.width - x) * scale) + 2;
+    const bottom = Math.ceil((area.y + area.height - y) * scale) + 2;
+    return { x: left, y: top, width: right - left, height: bottom - top };
+  });
+  const areas = spots.map((spot) => ({
+    x: x + spot.x / scale,
+    y: y + spot.y / scale,
+    width: spot.width / scale,
+    height: spot.height / scale,
+  }));
+  const placed = pen.getTransform();
+  pen.save();
+  pen.resetTransform();
+  pen.beginPath();
+  for (const spot of spots) pen.rect(spot.x, spot.y, spot.width, spot.height);
+  pen.clip();
+  for (const spot of spots) pen.clearRect(spot.x, spot.y, spot.width, spot.height);
+  pen.setTransform(placed);
+  paint(pen, (item) => areas.some((area) => areasTouch(area, item)));
+  pen.restore();
 };

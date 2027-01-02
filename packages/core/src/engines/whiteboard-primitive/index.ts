@@ -46,7 +46,6 @@ import {
   whiteboardTemplates,
   scaledArea,
   snapToItems,
-  whiteboardChildren,
   copyWhiteboardItems,
   newWhiteboardItems,
   noteHeightFor,
@@ -55,10 +54,7 @@ import {
   strokePath,
   strokeThrough,
   thicknessOf,
-  whiteboardGroups,
   whiteboardPenChoices,
-  whiteboardReadingOrder,
-  whiteboardStack,
   withDescendants,
   type NewWhiteboardObject,
   type PlacedWhiteboardConnector,
@@ -91,10 +87,12 @@ import {
   paintChosen,
   paintItem,
   readInks,
+  repaint,
   sheetScale,
   startSheet,
   type PictureWords,
 } from "./picture.ts";
+import { readWhiteboard } from "./read-board.ts";
 import {
   chooseFiles,
   holdsFiles,
@@ -103,6 +101,8 @@ import {
   sizeOfImage,
   type ComingImage,
 } from "./images.ts";
+
+export { readWhiteboard } from "./read-board.ts";
 
 export type WhiteboardView = Viewport;
 
@@ -316,37 +316,40 @@ const areaAroundStroke = ({ x, y, width, height }: WhiteboardArea) => ({
   height: height + 16,
 });
 
-const roomOf = (item: PlacedWhiteboardItem) =>
-  item.kind === "connector" || item.kind === "frame"
-    ? { x: item.x - 100, y: item.y - 40, width: item.width + 200, height: item.height + 80 }
-    : item.kind === "stroke"
-      ? areaAroundStroke(item)
-      : item;
+const fewestLetters = 4;
 
-const otherSide = (side: Side) => (side === "from" ? "to" : "from");
+const halfLabel = ({ text = "" }: PlacedWhiteboardItem & { text?: string | undefined }) =>
+  Math.max(40, 10 * (text.split("\n").length + Math.ceil(text.length / fewestLetters)));
 
-const readBoard = (board: Board) => {
-  const placed = { ...board, objects: placeWhiteboardItems(board) };
-  const children = whiteboardChildren(placed);
-  const stack = whiteboardStack(placed);
+const roomOf = (item: PlacedWhiteboardItem) => {
+  if (item.kind === "stroke") return areaAroundStroke(item);
+  if (item.kind !== "connector" && item.kind !== "frame") return item;
+  const above = item.kind === "connector" ? halfLabel(item) : 40;
   return {
-    children,
-    stack,
-    groups: whiteboardGroups(stack),
-    reading: whiteboardReadingOrder(children),
-    places: Object.fromEntries(placed.objects.map((item) => [item.id, item])),
-    layers: Object.fromEntries(stack.map(({ id }, index) => [id, index + 1])),
+    x: item.x - 100,
+    y: item.y - above,
+    width: item.width + 200,
+    height: item.height + 2 * above,
   };
 };
 
-const boards = new WeakMap<Board, ReturnType<typeof readBoard>>();
+const otherSide = (side: Side) => (side === "from" ? "to" : "from");
 
-export const readWhiteboard = (board: Board) => {
-  const known = boards.get(board);
-  if (known) return known;
-  const read = readBoard(board);
-  boards.set(board, read);
-  return read;
+const mostStale = 24;
+
+const staleAreas = (
+  before: readonly PlacedWhiteboardItem[],
+  now: readonly PlacedWhiteboardItem[],
+): readonly WhiteboardArea[] | undefined => {
+  if (before.length !== now.length) return undefined;
+  const areas: WhiteboardArea[] = [];
+  for (const [index, item] of now.entries()) {
+    const old = before[index]!;
+    if (old === item) continue;
+    if (old.id !== item.id || areas.length >= mostStale) return undefined;
+    areas.push(roomOf(old), roomOf(item));
+  }
+  return areas;
 };
 
 const firstView = (board: Board): WhiteboardView => {
@@ -833,7 +836,11 @@ export const whiteboardPrimitive = definePrimitive({
     const withConnectors = (
       edits: readonly Edit[],
       isTouched: (connector: PlacedWhiteboardConnector) => boolean,
+      isAdding = false,
     ): Edit[] => {
+      const isNeeded =
+        isAdding || read().stack.some((item) => item.kind === "connector" && isTouched(item));
+      if (!isNeeded) return [...edits];
       const result = editWhiteboard(boardNow(), edits);
       if ("problem" in result) return [...edits];
       const next = readWhiteboard(result.board);
@@ -1139,7 +1146,7 @@ export const whiteboardPrimitive = definePrimitive({
         return parent === undefined ? item : { ...item, parent };
       });
       const own = new Set(made.map(({ id }) => id));
-      const edits = withConnectors([{ type: "add", objects }], ({ id }) => own.has(id));
+      const edits = withConnectors([{ type: "add", objects }], ({ id }) => own.has(id), true);
       if (!edit(edits, reason, event)) return false;
       const ids = roots.map(({ id }) => id);
       store.set({ opened: null });
@@ -1929,6 +1936,7 @@ export const whiteboardPrimitive = definePrimitive({
       move.pointerdown(event, id, el);
     };
 
+    const noneLifted: ReadonlySet<string> = new Set();
     const liftedIds = (() => {
       let known: { by: readonly unknown[]; ids: ReadonlySet<string> } | undefined;
       return (state: WhiteboardPrimitiveState): ReadonlySet<string> => {
@@ -1944,8 +1952,8 @@ export const whiteboardPrimitive = definePrimitive({
           for (const { id, ...item } of Object.values(places))
             if (item.kind === "connector")
               if (ids.has(item.from.object ?? "") || ids.has(item.to.object ?? "")) ids.add(id);
-        known = { by, ids };
-        return ids;
+        known = { by, ids: ids.size === 0 ? noneLifted : ids };
+        return known.ids;
       };
     })();
 
@@ -1994,6 +2002,7 @@ export const whiteboardPrimitive = definePrimitive({
       };
       let sheet: { area: WhiteboardArea; scale: number; inks: ReturnType<typeof readInks> };
       let painted: readonly unknown[] = [];
+      let stacked: readonly PlacedWhiteboardItem[] = [];
       let lifted: readonly unknown[] = [];
       let settling: ReturnType<typeof setTimeout> | undefined;
       let isWaiting = false;
@@ -2009,10 +2018,26 @@ export const whiteboardPrimitive = definePrimitive({
         const ids = liftedIds(state);
         const now = [places, area, ids, editing];
         const isSharp = sheet?.scale === scale;
-        if (!isSame(painted, now) || (isSettled && !isSharp)) {
+        const stale =
+          isSharp && isSame(painted.slice(1), now.slice(1))
+            ? staleAreas(stacked, stack)
+            : undefined;
+        if (stale) {
+          painted = now;
+          stacked = stack;
+          lifted = [];
+          const seen = stale.filter((each) => areasTouch(each, area));
+          if (seen.length > 0)
+            repaint(picture!.pen, area, scale, seen, (pen, isTouched) => {
+              for (const item of stack)
+                if (!ids.has(item.id) && isTouched(roomOf(item)))
+                  paintItem(pen, item, sheet.inks, view.zoom, item.id === editing);
+            });
+        } else if (!isSame(painted, now) || (isSettled && !isSharp)) {
           clearTimeout(settling);
           settling = undefined;
           painted = now;
+          stacked = stack;
           lifted = [];
           sheet = { area, scale, inks: readInks(inks, words) };
           const pen = startSheet(canvas, area, scale, sheet.inks.direction);

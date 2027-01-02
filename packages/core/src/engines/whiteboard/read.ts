@@ -37,10 +37,10 @@ export const withDescendants = <O extends WhiteboardObject>(
   children: WhiteboardChildren<O>,
   objects: readonly O[],
 ): O[] =>
-  objects.flatMap((object) => [
-    object,
-    ...withDescendants(children, children.get(object.id) ?? []),
-  ]);
+  objects.flatMap((object) => {
+    const inside = children.get(object.id);
+    return inside ? [object, ...withDescendants(children, inside)] : object;
+  });
 
 export const whiteboardStack = <O extends WhiteboardObject>(board: WhiteboardContent<O>): O[] => {
   const children = whiteboardChildren(board);

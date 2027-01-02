@@ -152,8 +152,7 @@ const ObjectList = memo(function ObjectParts({
 }: ObjectsProps) {
   const { t, locale } = useMessages(whiteboardMessages);
   const drawn = useBoardState(canvas, "drawn");
-  const { places, reading, groups } = readWhiteboard(board);
-  const positions = new Map(reading.map(({ id }, index) => [id, index + 1]));
+  const { places, positions, groups } = readWhiteboard(board);
   return (
     <Part
       of={canvas}
@@ -184,7 +183,7 @@ const ObjectList = memo(function ObjectParts({
                 locale,
               )}
               position={positions.get(id)!}
-              count={reading.length}
+              count={positions.size}
             />
           )
         );
