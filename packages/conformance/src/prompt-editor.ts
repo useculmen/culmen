@@ -16,7 +16,7 @@ import {
 } from "@culmen/core";
 import { drawnIcon, renderMarkup, structure, type Structure } from "./markup.ts";
 import { expectNoAxeViolations as expectNoViolations } from "./overlay.ts";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { commands as browserCommands, server, userEvent } from "vitest/browser";
 import { clipboardEvent } from "./clipboard.ts";
 import { canRecord, pressToSpeak, startListening } from "./voice-input.ts";
@@ -984,12 +984,18 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     });
 
     test("speaks the option count once typing pauses, not on every keystroke", async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      onTestFinished(() => void vi.useRealTimers());
       const { field, status } = live({ mentions });
-      await typeInto(field, "@");
-      expect(status!.textContent).toBe("");
-      await userEvent.keyboard("h");
-      expect(status!.textContent).toBe("");
-      await vi.waitFor(() => expect(status!.textContent).toBe("1 option. Enter to insert it."));
+      for (const key of ["@", "h"]) {
+        await typeInto(field, key);
+        vi.advanceTimersByTime(300);
+        await frame();
+        expect(status!.textContent).toBe("");
+      }
+      vi.advanceTimersByTime(100);
+      await frame();
+      expect(status!.textContent).toBe("1 option. Enter to insert it.");
     });
 
     test("shows at most eight options in a popup that does not scroll", async () => {
@@ -2488,6 +2494,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     test("inserts a picked emoji at the caret as one undo step", async () => {
       const onValueChange = vi.fn();
       const { root, field } = live({ emoji: true, onValueChange });
+      await import("@culmen/core/emoji");
       await typeInto(field, "Thanks all{ArrowLeft>4/}");
       await userEvent.click(root.querySelector(".culmen-prompt-editor__emoji")!);
       const search = await vi.waitFor(() => {

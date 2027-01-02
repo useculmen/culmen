@@ -3,6 +3,7 @@ import spec from "@culmen/core/specs/voice-input";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { describeStatic } from "./static.ts";
+import { createTone } from "./tone.ts";
 
 export interface VoiceInputContract extends SpecProps<typeof spec> {
   class?: string;
@@ -21,16 +22,6 @@ const words = (root: Element) => part(root, "status").textContent;
 
 export const canRecord = typeof MediaRecorder !== "undefined";
 
-const createMicrophone = () => {
-  const context = new AudioContext();
-  const tone = context.createOscillator();
-  const output = context.createMediaStreamDestination();
-  tone.connect(output);
-  tone.start();
-  void context.resume();
-  return output.stream;
-};
-
 const giveMicrophone = (stream: () => Promise<MediaStream>) =>
   vi.spyOn(navigator.mediaDevices, "getUserMedia").mockImplementation(stream);
 
@@ -39,7 +30,7 @@ const isRecording = (stream: MediaStream) =>
 
 export const pressToSpeak = async (root: HTMLElement) => {
   let stream!: MediaStream;
-  giveMicrophone(async () => (stream = createMicrophone()));
+  giveMicrophone(async () => (stream = createTone()));
   await userEvent.click(part(root, "toggle"));
   return () => stream;
 };
@@ -103,7 +94,7 @@ export function describeVoiceInput(render: Render, { scripted = true } = {}) {
     });
 
     test("asks for the default microphone, or for the chosen one without insisting on it", async () => {
-      const ask = giveMicrophone(async () => createMicrophone());
+      const ask = giveMicrophone(async () => createTone());
       const roots = [mount(), mount({ microphone: "" }), mount({ microphone: "headset" })];
       expect(ask).not.toHaveBeenCalled();
       for (const root of roots) {
@@ -119,7 +110,7 @@ export function describeVoiceInput(render: Render, { scripted = true } = {}) {
 
     test("starts once for a double click and for Enter held down", async () => {
       const onRecord = vi.fn();
-      const ask = giveMicrophone(() => Promise.resolve(createMicrophone()));
+      const ask = giveMicrophone(() => Promise.resolve(createTone()));
       const root = mount({ onRecord });
       const toggle = part(root, "toggle");
       await userEvent.dblClick(toggle);
@@ -170,7 +161,7 @@ export function describeVoiceInput(render: Render, { scripted = true } = {}) {
     });
 
     test("lets go of a microphone that comes after the person stopped waiting", async () => {
-      const stream = createMicrophone();
+      const stream = createTone();
       const { promise, resolve: allow } = Promise.withResolvers<MediaStream>();
       giveMicrophone(() => promise);
       const root = mount();
@@ -195,7 +186,7 @@ export function describeVoiceInput(render: Render, { scripted = true } = {}) {
       const root = mount();
       await userEvent.click(part(root, "toggle"));
       await expect.poll(() => words(root)).toBe(text);
-      giveMicrophone(() => Promise.resolve(createMicrophone()));
+      giveMicrophone(() => Promise.resolve(createTone()));
       await userEvent.click(part(root, "toggle"));
       await expect.poll(() => root.dataset.status).toBe("running");
     });

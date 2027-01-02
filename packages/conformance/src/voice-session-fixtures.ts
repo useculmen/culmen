@@ -1,15 +1,6 @@
 import { createRunLog } from "@culmen/core/engines/runs";
 import type { HeardMessage, VoiceEvent, VoiceTransport } from "@culmen/core/engines/voice-session";
-
-const createTone = () => {
-  const context = new AudioContext();
-  const tone = context.createOscillator();
-  const output = context.createMediaStreamDestination();
-  tone.connect(output);
-  tone.start();
-  void context.resume();
-  return output.stream;
-};
+import { createTone } from "./tone.ts";
 
 export const createVoiceFixture = () => {
   const microphones: MediaStream[] = [];
