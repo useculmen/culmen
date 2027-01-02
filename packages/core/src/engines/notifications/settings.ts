@@ -12,7 +12,7 @@ export interface NotificationChoice {
 export interface NotificationTopic {
   id: string;
   label: string;
-  detail?: string | undefined;
+  description?: string | undefined;
   group?: string | undefined;
   choices: readonly NotificationChoice[];
 }

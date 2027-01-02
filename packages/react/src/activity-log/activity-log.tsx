@@ -17,7 +17,7 @@ interface EntryProps {
 }
 
 const Entry = memo(function Entry({ entry, now, onUndo, onExtend }: EntryProps) {
-  const { title, detail, time, tone = "neutral", undo } = entry;
+  const { title, description, time, tone = "neutral", undo } = entry;
   const titleId = useId();
   return (
     <li className="culmen-activity-log__entry" data-tone={tone}>
@@ -31,7 +31,7 @@ const Entry = memo(function Entry({ entry, now, onUndo, onExtend }: EntryProps) 
           <span className="culmen-activity-log__gap">{",\u00a0"}</span>
         </span>
       )}
-      {detail && <span className="culmen-activity-log__detail">{detail}</span>}
+      {description && <span className="culmen-activity-log__description">{description}</span>}
       {undo && (
         <UndoDeadline
           className="culmen-activity-log__undo"
@@ -73,7 +73,7 @@ export function ActivityLog({
     const last = known.current ?? new Set(kept.map(keyOf));
     known.current = new Set(kept.map(keyOf));
     for (const { item } of kept.slice(kept.findLastIndex((entry) => last.has(keyOf(entry))) + 1)) {
-      const text = item.detail ? `${item.title}, ${item.detail}` : item.title;
+      const text = item.description ? `${item.title}, ${item.description}` : item.title;
       if (item.tone === "danger") announce(text, { from });
       else announce(text, { priority: "whenever", topic: from, from });
     }

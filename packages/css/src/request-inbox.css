@@ -100,7 +100,7 @@
     font-weight: var(--culmen-font-weight-medium);
   }
 
-  .culmen-request-inbox__detail,
+  .culmen-request-inbox__description,
   .culmen-request-inbox__meta {
     color: var(--culmen-color-fg-muted);
     font-size: var(--culmen-font-size-200);
@@ -110,7 +110,7 @@
     }
   }
 
-  .culmen-request-inbox__detail {
+  .culmen-request-inbox__description {
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;

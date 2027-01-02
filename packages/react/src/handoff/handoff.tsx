@@ -19,7 +19,7 @@ export function Handoff({
   title,
   from,
   to,
-  detail,
+  description,
   note: givenNote,
   status: givenStatus,
   defaultStatus = "waiting",
@@ -90,7 +90,7 @@ export function Handoff({
         <Icon icon={handoffIcons[status]} size="sm" decorative />
         <span>{statusText()}</span>
       </p>
-      {detail && <p className="culmen-handoff__detail">{detail}</p>}
+      {description && <p className="culmen-handoff__description">{description}</p>}
       {note && <p className="culmen-handoff__note">{note}</p>}
       {isMine && status === "running" && (
         <div className="culmen-handoff__field">

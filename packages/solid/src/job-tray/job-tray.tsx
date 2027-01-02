@@ -174,8 +174,8 @@ function Row(props: { job: Job }) {
       <Icon class="culmen-job-tray__icon" icon={jobIcons[props.job.status]} size="sm" decorative />
       <div class="culmen-job-tray__content">
         <span class="culmen-job-tray__name">{props.job.title}</span>
-        <Show when={props.job.detail}>
-          <span class="culmen-job-tray__detail">{props.job.detail}</span>
+        <Show when={props.job.description}>
+          <span class="culmen-job-tray__description">{props.job.description}</span>
         </Show>
         <Show when={isActive() && (progress() !== null || props.job.status === "running")}>
           <Progress.Root

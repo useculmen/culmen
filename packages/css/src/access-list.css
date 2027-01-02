@@ -94,7 +94,7 @@
     grid-template-columns: auto minmax(0, 1fr) auto var(--culmen-access-list-end);
     grid-template-areas:
       "avatar name role remove"
-      "avatar detail role remove"
+      "avatar description role remove"
       ". problem problem problem";
     align-items: center;
     column-gap: var(--culmen-space-3);
@@ -105,7 +105,7 @@
       grid-template-columns: auto minmax(0, 1fr) auto auto var(--culmen-access-list-end);
       grid-template-areas:
         "avatar name resend role remove"
-        "avatar detail resend role remove"
+        "avatar description resend role remove"
         ". problem problem problem problem";
     }
 
@@ -121,8 +121,8 @@
       grid-area: name;
     }
 
-    & > .culmen-access-list__detail {
-      grid-area: detail;
+    & > .culmen-access-list__description {
+      grid-area: description;
     }
 
     & > .culmen-access-list__role,
@@ -138,7 +138,7 @@
       grid-area: problem;
     }
 
-    &:not(:has(> .culmen-access-list__detail)) > .culmen-access-list__name {
+    &:not(:has(> .culmen-access-list__description)) > .culmen-access-list__name {
       grid-row: 1 / span 2;
     }
 
@@ -148,7 +148,7 @@
         grid-template-columns: auto auto minmax(0, 1fr) var(--culmen-access-list-end);
         grid-template-areas:
           "avatar name name remove"
-          "avatar detail detail remove"
+          "avatar description description remove"
           ". role resend ."
           ". problem problem problem";
       }
@@ -180,7 +180,7 @@
     font-weight: var(--culmen-font-weight-medium);
   }
 
-  .culmen-access-list__detail {
+  .culmen-access-list__description {
     color: var(--culmen-color-fg-muted);
     font-size: var(--culmen-font-size-200);
   }

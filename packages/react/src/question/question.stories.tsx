@@ -11,9 +11,9 @@ const meta = {
   args: {
     prompt: "Which database should I set up?",
     options: [
-      { value: "postgres", label: "Postgres", detail: "Already runs in staging" },
-      { value: "sqlite", label: "SQLite", detail: "No server to manage" },
-      { value: "later", label: "Decide later", detail: "Keep the in-memory store for now" },
+      { value: "postgres", label: "Postgres", description: "Already runs in staging" },
+      { value: "sqlite", label: "SQLite", description: "No server to manage" },
+      { value: "later", label: "Decide later", description: "Keep the in-memory store for now" },
     ],
     onAnswer: fn(),
     onSkip: fn(),
@@ -39,7 +39,7 @@ export const SeveralAnswers: Story = {
       { value: "format", label: "Format" },
       { value: "lint", label: "Lint" },
       { value: "types", label: "Type check" },
-      { value: "tests", label: "Tests", detail: "Only the tests the change affects" },
+      { value: "tests", label: "Tests", description: "Only the tests the change affects" },
     ],
   },
 };

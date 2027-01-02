@@ -5,8 +5,8 @@ const box = (label: string, attributes = "") =>
 
 const none = '<span class="culmen-notification-settings__none" aria-hidden="true">–</span>';
 
-const topic = (id: string, label: string, detail: string, html: string) =>
-  `<li class="culmen-notification-settings__topic"><div class="culmen-notification-settings__row" role="group" aria-labelledby="${id}-label" aria-describedby="${id}-detail"><div class="culmen-notification-settings__text"><span class="culmen-notification-settings__label" id="${id}-label">${label}</span><span class="culmen-notification-settings__detail" id="${id}-detail">${detail}</span></div>${html}</div></li>`;
+const topic = (id: string, label: string, description: string, html: string) =>
+  `<li class="culmen-notification-settings__topic"><div class="culmen-notification-settings__row" role="group" aria-labelledby="${id}-label" aria-describedby="${id}-description"><div class="culmen-notification-settings__text"><span class="culmen-notification-settings__label" id="${id}-label">${label}</span><span class="culmen-notification-settings__description" id="${id}-description">${description}</span></div>${html}</div></li>`;
 
 const mentions = topic(
   "mentions",
@@ -52,7 +52,7 @@ export default defineSpec({
     row: { element: "div" },
     text: { element: "div" },
     label: { element: "span" },
-    detail: { element: "span" },
+    description: { element: "span" },
     way: { element: "label" },
     none: { element: "span" },
     reason: { element: "p" },
@@ -78,7 +78,7 @@ export default defineSpec({
       of: {
         id: { type: "string", required: true, holds: "What tells the topic apart" },
         label: { type: "string", required: true, holds: "The name of the topic" },
-        detail: { type: "string", holds: "When a notification of this topic is sent" },
+        description: { type: "string", holds: "When a notification of this topic is sent" },
         group: { type: "string", holds: "The name of the group the topic stands in" },
         choices: {
           type: "list",

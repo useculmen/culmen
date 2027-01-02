@@ -6,7 +6,7 @@ import { Menu } from "../menu/menu.tsx";
 export interface PanelMenuItem {
   value: string;
   label: string;
-  detail?: string | undefined;
+  description?: string | undefined;
   disabled?: boolean | undefined;
 }
 
@@ -21,8 +21,8 @@ function Label(props: { item: PanelMenuItem }) {
   return (
     <span class="culmen-artifact-panel__option">
       <span>{props.item.label}</span>
-      <Show when={props.item.detail}>
-        <span class="culmen-artifact-panel__option-detail">{props.item.detail}</span>
+      <Show when={props.item.description}>
+        <span class="culmen-artifact-panel__option-description">{props.item.description}</span>
       </Show>
     </span>
   );

@@ -3,7 +3,7 @@ import type { CodeTokenKind } from "../../highlight.ts";
 export interface CodeCompletion {
   label: string;
   insert?: string;
-  detail?: string;
+  description?: string;
 }
 
 export type CodeCompletions = readonly (string | CodeCompletion)[];

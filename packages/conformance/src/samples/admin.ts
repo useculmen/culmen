@@ -26,10 +26,10 @@ export const memberFields: FilterField[] = [
 ];
 
 export const memberRoles: readonly AccessRole[] = [
-  { value: "Owner", label: "Owner", detail: "Runs the workspace and its billing." },
-  { value: "Admin", label: "Admin", detail: "Manages people and settings." },
-  { value: "Editor", label: "Editor", detail: "Creates and changes projects." },
-  { value: "Viewer", label: "Viewer", detail: "Reads and comments." },
+  { value: "Owner", label: "Owner", description: "Runs the workspace and its billing." },
+  { value: "Admin", label: "Admin", description: "Manages people and settings." },
+  { value: "Editor", label: "Editor", description: "Creates and changes projects." },
+  { value: "Viewer", label: "Viewer", description: "Reads and comments." },
 ];
 
 export const memberAccess: readonly AccessEntry[] = members

@@ -83,8 +83,8 @@ export const describeSummary = (
 export const describeEnded = (ended: readonly Job[], t: JobTranslate): string => {
   const [only] = ended;
   if (only && ended.length === 1) {
-    const { status, title, detail, error } = only;
-    const more = status === "failed" ? error : detail;
+    const { status, title, description, error } = only;
+    const more = status === "failed" ? error : description;
     const text = t(status === "failed" ? "jobTray.stopped" : "jobTray.finished", { title });
     return more ? `${sentence(text)} ${more}` : text;
   }

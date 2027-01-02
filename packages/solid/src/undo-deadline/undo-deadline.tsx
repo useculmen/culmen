@@ -47,7 +47,7 @@ export function UndoDeadline(props: UndoDeadlineProps) {
     "items",
     "status",
     "until",
-    "detail",
+    "description",
     "label",
     "now",
     "onUndo",
@@ -103,7 +103,7 @@ export function UndoDeadline(props: UndoDeadlineProps) {
         class="culmen-undo-deadline__undo"
         variant="outline"
         size="sm"
-        aria-describedby={`${id}-description${merged.detail ? ` ${id}-detail` : ""}`}
+        aria-describedby={`${id}-deadline${merged.description ? ` ${id}-description` : ""}`}
         aria-disabled={isOpen() ? undefined : "true"}
         onClick={(event) => {
           const sum = pressed();
@@ -130,14 +130,14 @@ export function UndoDeadline(props: UndoDeadlineProps) {
       </Show>
       <p class="culmen-undo-deadline__line" role="status" ref={line}>
         <span class="culmen-undo-deadline__time">{undoText(moment(), t, locale())}</span>
-        <Show when={merged.detail}>
+        <Show when={merged.description}>
           {" · "}
-          <span class="culmen-undo-deadline__detail" id={`${id}-detail`}>
-            {merged.detail}
+          <span class="culmen-undo-deadline__description" id={`${id}-description`}>
+            {merged.description}
           </span>
         </Show>
       </p>
-      <span class="culmen-undo-deadline__description" id={`${id}-description`} hidden>
+      <span class="culmen-undo-deadline__deadline" id={`${id}-deadline`} hidden>
         {undoText(moment(), t, locale(), true)}
       </span>
     </div>

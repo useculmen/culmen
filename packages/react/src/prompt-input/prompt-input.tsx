@@ -277,7 +277,7 @@ export function PromptInput({
           aria-label={optionsLabel ?? t("promptInput.options")}
         >
           {options.map((option, index) => {
-            const detail = option.description ?? option.label;
+            const description = option.description ?? option.label;
             return (
               <li
                 key={option.value}
@@ -292,7 +292,9 @@ export function PromptInput({
                   {trigger?.char}
                   {option.value}
                 </span>
-                {detail && <span className="culmen-prompt-input__option-detail">{detail}</span>}
+                {description && (
+                  <span className="culmen-prompt-input__option-description">{description}</span>
+                )}
               </li>
             );
           })}

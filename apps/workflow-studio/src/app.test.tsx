@@ -67,7 +67,7 @@ const orderOf = async (workflow: Workflow, ticket: Ticket) => {
     onChange: () => {},
     runStep: async ({ id }) => {
       order.push(id);
-      return { detail: "" };
+      return { description: "" };
     },
   });
   return order;

@@ -6,8 +6,8 @@ const input = (value: string, key: number) =>
 const hint = (key: number) =>
   `<kbd class="culmen-kbd culmen-question__key" aria-hidden="true">${key}</kbd>`;
 
-const option = (key: number, value: string, label: string, detail: string) =>
-  `<label class="culmen-question__option">${input(value, key)}<span class="culmen-question__label">${label}</span><span class="culmen-question__detail">${detail}</span>${hint(key)}</label>`;
+const option = (key: number, value: string, label: string, description: string) =>
+  `<label class="culmen-question__option">${input(value, key)}<span class="culmen-question__label">${label}</span><span class="culmen-question__description">${description}</span>${hint(key)}</label>`;
 
 const button = (part: string, type: string, variant: string, label: string) =>
   `<button class="culmen-button culmen-question__${part}" data-variant="${variant}" data-size="sm" type="${type}"><span class="culmen-button__label">${label}</span></button>`;
@@ -32,7 +32,7 @@ export default defineSpec({
     option: { element: "label" },
     input: { element: "input" },
     label: { element: "span" },
-    detail: { element: "span" },
+    description: { element: "span" },
     key: { element: "kbd" },
     other: { element: "input" },
     note: { element: "label" },
@@ -54,7 +54,7 @@ export default defineSpec({
       of: {
         value: { type: "string", required: true, holds: "What the app gets when it is chosen" },
         label: { type: "string", required: true, holds: "The answer" },
-        detail: { type: "string", holds: "What the answer means, in a few words" },
+        description: { type: "string", holds: "What the answer means, in a few words" },
       },
       holds: "The answers to choose from, the likeliest first",
     },

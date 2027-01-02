@@ -3,8 +3,8 @@ import { createSignal } from "solid-js";
 import { packers, sampleOrders } from "./sample.ts";
 
 const about = [
-  { title: "has a payment that failed", detail: "The card has expired.", isUnread: true },
-  { title: "was sent back", detail: "The parcel was damaged.", isUnread: true },
+  { title: "has a payment that failed", description: "The card has expired.", isUnread: true },
+  { title: "was sent back", description: "The parcel was damaged.", isUnread: true },
   { title: "is late to ship" },
   { title: "was moved to you" },
 ];

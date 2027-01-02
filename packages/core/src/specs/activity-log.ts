@@ -1,7 +1,7 @@
 import { defineSpec } from "../spec.ts";
 
-const entry = (tone: string, title: string, detail: string, time: string) =>
-  `<li class="culmen-activity-log__entry" data-tone="${tone}"><span class="culmen-activity-log__marker" aria-hidden="true"></span><span class="culmen-activity-log__title">${title}</span><span class="culmen-activity-log__time">${time}<span class="culmen-activity-log__gap">,\u00a0</span></span><span class="culmen-activity-log__detail">${detail}</span></li>`;
+const entry = (tone: string, title: string, description: string, time: string) =>
+  `<li class="culmen-activity-log__entry" data-tone="${tone}"><span class="culmen-activity-log__marker" aria-hidden="true"></span><span class="culmen-activity-log__title">${title}</span><span class="culmen-activity-log__time">${time}<span class="culmen-activity-log__gap">,\u00a0</span></span><span class="culmen-activity-log__description">${description}</span></li>`;
 
 export default defineSpec({
   name: "ActivityLog",
@@ -22,7 +22,7 @@ export default defineSpec({
     title: { element: "span" },
     time: { element: "span" },
     gap: { element: "span" },
-    detail: { element: "span" },
+    description: { element: "span" },
     undo: { element: "div" },
   },
   props: {},
@@ -36,12 +36,12 @@ export default defineSpec({
   },
   spoken: {
     "An entry joins": {
-      says: { holds: "Its title and detail. A newer entry replaces one that waits" },
+      says: { holds: "Its title and description. A newer entry replaces one that waits" },
       priority: "whenever",
       level: "brief",
     },
     "An entry with the tone `danger` joins": {
-      says: { holds: "Its title and detail" },
+      says: { holds: "Its title and description" },
       priority: "next",
       level: "brief",
     },

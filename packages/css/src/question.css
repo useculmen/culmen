@@ -90,7 +90,7 @@
     font-weight: var(--culmen-font-weight-medium);
   }
 
-  .culmen-question__detail {
+  .culmen-question__description {
     grid-column: 2;
     color: var(--culmen-color-fg-muted);
   }

@@ -8,7 +8,7 @@ export const invitationStatuses = ["pending", "expired"] as const;
 export interface AccessRole {
   value: string;
   label: string;
-  detail?: string | undefined;
+  description?: string | undefined;
 }
 
 export interface AccessEntry {

@@ -11,7 +11,7 @@ describeHandoff(({ class: className, ...props }, container) =>
     <Handoff
       title="Sign in to the supplier portal"
       from="Order agent"
-      detail="The portal asks for a code from your phone."
+      description="The portal asks for a code from your phone."
       {...props}
       className={className}
     />,

@@ -165,7 +165,7 @@
   }
 
   .culmen-notification-center__title,
-  .culmen-notification-center__detail {
+  .culmen-notification-center__description {
     unicode-bidi: isolate;
   }
 
@@ -206,13 +206,13 @@
     }
   }
 
-  .culmen-notification-center__detail,
+  .culmen-notification-center__description,
   .culmen-notification-center__time,
   .culmen-notification-center__empty {
     color: var(--culmen-color-fg-muted);
   }
 
-  .culmen-notification-center__detail,
+  .culmen-notification-center__description,
   .culmen-notification-center__time,
   .culmen-notification-center__problem {
     font-size: var(--culmen-font-size-200);

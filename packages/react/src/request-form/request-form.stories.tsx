@@ -10,7 +10,7 @@ const meta = {
   parameters: { spec },
   args: {
     title: "Where should I deploy the preview?",
-    detail: "I need these before I can start the deploy.",
+    description: "I need these before I can start the deploy.",
     fields: [
       { name: "name", label: "Name", type: "text", required: true, value: "checkout-preview" },
       {
@@ -19,7 +19,7 @@ const meta = {
         type: "choice",
         required: true,
         options: [
-          { value: "eu", label: "Europe", detail: "Closest to your team" },
+          { value: "eu", label: "Europe", description: "Closest to your team" },
           { value: "us", label: "United States" },
         ],
       },
@@ -46,10 +46,10 @@ export const EveryKindOfField: Story = {
   parameters: { ready: ".culmen-date-picker" },
   args: {
     title: "Set up the customer call",
-    detail: undefined,
+    description: undefined,
     fields: [
       { name: "topic", label: "Topic", type: "text", required: true },
-      { name: "guest", label: "Guest", type: "email", detail: "They get the invitation." },
+      { name: "guest", label: "Guest", type: "email", description: "They get the invitation." },
       { name: "link", label: "Link to the ticket", type: "url" },
       {
         name: "start",

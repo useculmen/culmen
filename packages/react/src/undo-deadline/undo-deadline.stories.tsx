@@ -41,7 +41,7 @@ export const EveryState: Story = {
 };
 
 export const MoreTime: Story = {
-  args: { until: undoNow + 45_000, detail: "The email goes out then.", onExtend: fn() },
+  args: { until: undoNow + 45_000, description: "The email goes out then.", onExtend: fn() },
 };
 
 export const AfterToolCall: Story = {

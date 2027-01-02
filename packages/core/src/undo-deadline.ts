@@ -13,7 +13,7 @@ export type UndoTime = "open" | "soon" | "closed";
 export interface UndoState {
   status?: UndoStatus;
   until?: number;
-  detail?: string;
+  description?: string;
 }
 
 export interface UndoItem {

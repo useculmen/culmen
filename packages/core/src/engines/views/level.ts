@@ -37,6 +37,24 @@ export const catalogSteps: readonly CatalogStep[] = [
     option: "ready",
     becomes: "done",
   },
+  {
+    level: 2,
+    component: "CodeField",
+    prop: "completions/*/detail",
+    becomes: "description",
+  },
+  {
+    level: 2,
+    component: "RequestInbox",
+    prop: "items/*/detail",
+    becomes: "description",
+  },
+  {
+    level: 2,
+    component: "Timeline",
+    prop: "events/*/detail",
+    becomes: "description",
+  },
 ];
 
 export const levelAfter = (steps: readonly CatalogStep[]) =>

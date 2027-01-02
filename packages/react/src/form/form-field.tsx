@@ -67,10 +67,10 @@ const inputs: Partial<Record<string, { type: string; step?: string }>> = {
 };
 
 const itemsOf = (field: Field) =>
-  optionsOf(field).map(({ value, label, detail }) => ({
+  optionsOf(field).map(({ value, label, description }) => ({
     value,
     label,
-    ...(detail === undefined ? {} : { description: detail }),
+    ...(description === undefined ? {} : { description }),
   }));
 
 const peopleId = (id: string, inputName: string) => `${partId(id, inputName)}-people`;
@@ -80,7 +80,7 @@ function useShared({ key, field, error, inputName }: FieldState) {
   const others = useThere(key);
   return {
     label: field.label,
-    description: field.detail,
+    description: field.description,
     error,
     invalid: error !== undefined,
     required: field.required === true,

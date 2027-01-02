@@ -73,7 +73,7 @@ export default defineSpec({
     showNewest: { element: "button" },
     menu: { element: "div" },
     option: { element: "span" },
-    optionDetail: { element: "span" },
+    optionDescription: { element: "span" },
   },
   props: {},
   data: {

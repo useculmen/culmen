@@ -87,7 +87,7 @@
     white-space: nowrap;
   }
 
-  .culmen-activity-log__detail {
+  .culmen-activity-log__description {
     grid-column: 2 / -1;
     color: var(--culmen-color-fg-muted);
     overflow-wrap: anywhere;

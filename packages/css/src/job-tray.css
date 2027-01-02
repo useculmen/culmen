@@ -139,13 +139,13 @@
     font-weight: var(--culmen-font-weight-medium);
   }
 
-  .culmen-job-tray__detail,
+  .culmen-job-tray__description,
   .culmen-job-tray__meta,
   .culmen-job-tray__problem {
     font-size: var(--culmen-font-size-200);
   }
 
-  .culmen-job-tray__detail,
+  .culmen-job-tray__description,
   .culmen-job-tray__meta,
   .culmen-job-tray__empty {
     color: var(--culmen-color-fg-muted);

@@ -60,7 +60,7 @@
   }
 
   .culmen-notification-settings__label,
-  .culmen-notification-settings__detail {
+  .culmen-notification-settings__description {
     display: block;
   }
 
@@ -68,7 +68,7 @@
     font-weight: var(--culmen-font-weight-medium);
   }
 
-  .culmen-notification-settings__detail,
+  .culmen-notification-settings__description,
   .culmen-notification-settings__reason,
   .culmen-notification-settings__problem,
   .culmen-notification-settings__empty {

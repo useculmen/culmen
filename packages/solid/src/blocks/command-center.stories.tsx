@@ -136,7 +136,7 @@ function CommandCenter(props: {
               title: approval.title,
               kind: "approval" as const,
               agent: task,
-              detail: repository,
+              description: repository,
             },
           ]
         : [],
@@ -182,7 +182,7 @@ function CommandCenter(props: {
         },
         approval: {
           title: "Allow drop_table to run?",
-          detail: "Drops the table invoices_old. Reports that still read it stop working.",
+          description: "Drops the table invoices_old. Reports that still read it stop working.",
           risk: "high",
         },
       }),
@@ -487,7 +487,7 @@ function CommandCenter(props: {
                               onApprove={() => answer(true)}
                               onDeny={() => answer(false)}
                             >
-                              {approval.detail}
+                              {approval.description}
                             </ApprovalRequest>
                           </div>
                         )}

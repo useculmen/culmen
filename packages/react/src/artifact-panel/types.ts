@@ -48,7 +48,7 @@ export interface ArtifactPanelProps extends Omit<
 export interface PanelMenuItem {
   value: string;
   label: string;
-  detail?: string | undefined;
+  description?: string | undefined;
   disabled?: boolean | undefined;
 }
 

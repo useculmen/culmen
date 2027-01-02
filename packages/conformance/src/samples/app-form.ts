@@ -10,7 +10,7 @@ export const contactFields = defineFields([
     name: "email",
     label: "Email",
     type: "email",
-    detail: "We only use it to answer.",
+    description: "We only use it to answer.",
     autocomplete: "email",
     required: true,
   },
@@ -44,7 +44,7 @@ export const taskFields = defineFields([
     problems: { missing: "Choose the first day." },
     required: true,
   },
-  { name: "end", label: "End", type: "date", detail: "Leave it empty for a milestone." },
+  { name: "end", label: "End", type: "date", description: "Leave it empty for a milestone." },
 ]);
 
 export const taskStart: FormStartOf<typeof taskFields> = {
@@ -63,12 +63,18 @@ export const memberFields = defineFields([
     label: "Role",
     type: "choice",
     options: [
-      { value: "viewer", label: "Viewer", detail: "Reads projects" },
-      { value: "editor", label: "Editor", detail: "Changes projects" },
+      { value: "viewer", label: "Viewer", description: "Reads projects" },
+      { value: "editor", label: "Editor", description: "Changes projects" },
     ],
     required: true,
   },
-  { name: "budget", label: "Monthly budget", type: "integer", min: 0, detail: "In US dollars." },
+  {
+    name: "budget",
+    label: "Monthly budget",
+    type: "integer",
+    min: 0,
+    description: "In US dollars.",
+  },
 ]);
 
 export const memberStart: FormStartOf<typeof memberFields> = {
@@ -95,7 +101,7 @@ export const settingFields = defineFields([
     label: "Weekly digest",
     type: "boolean",
     control: "switch",
-    detail: "An email every Monday with what changed.",
+    description: "An email every Monday with what changed.",
   },
   {
     name: "events",
@@ -119,7 +125,7 @@ export const tripFields = defineFields([
     name: "stops",
     label: "Stops",
     type: "list",
-    detail: "The driver visits them in this order.",
+    description: "The driver visits them in this order.",
     rowLabel: "Stop",
     addLabel: "Add stop",
     required: true,
@@ -171,7 +177,7 @@ export const serverFields = defineFields([
     name: "secret",
     label: "Admin password",
     type: "password",
-    detail: "At least 8 characters.",
+    description: "At least 8 characters.",
     min: 8,
     required: true,
   },
@@ -191,7 +197,7 @@ export const leaveFields = defineFields([
     label: "Work email",
     type: "email",
     autocomplete: "email",
-    detail: "We send the decision here.",
+    description: "We send the decision here.",
     required: true,
   },
   {
@@ -209,14 +215,14 @@ export const leaveFields = defineFields([
     label: "Cover",
     type: "text",
     multiline: true,
-    detail: "Who picks up your work while you are away?",
+    description: "Who picks up your work while you are away?",
     required: true,
   },
   {
     name: "documents",
     label: "Supporting documents",
     type: customType<File[]>(),
-    detail: "Optional. PDF or image, up to 5 MB each.",
+    description: "Optional. PDF or image, up to 5 MB each.",
   },
 ]);
 

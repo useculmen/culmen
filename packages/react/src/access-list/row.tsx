@@ -54,9 +54,9 @@ export function Row({
   const role = state.value ?? entry.role;
   const choices = canChange ? roleChoices(entry, roles, { ownerRole, isOnlyOwner }) : [];
   const notes = accessNotes(entry, isOnlyOwner, t);
-  const detailId = notes.length > 0 ? `${id}-detail` : undefined;
+  const descriptionId = notes.length > 0 ? `${id}-description` : undefined;
   const problemId = state.refusal ? `${id}-problem` : undefined;
-  const describedBy = [detailId, problemId].filter(Boolean).join(" ") || undefined;
+  const describedBy = [descriptionId, problemId].filter(Boolean).join(" ") || undefined;
   return (
     <li
       className="culmen-access-list__item"
@@ -74,7 +74,7 @@ export function Row({
         )}
       </span>
       {notes.length > 0 && (
-        <span className="culmen-access-list__detail" id={detailId}>
+        <span className="culmen-access-list__description" id={descriptionId}>
           {notes.map(({ before, time, after }, index) => (
             <Fragment key={index}>
               {index > 0 && " · "}

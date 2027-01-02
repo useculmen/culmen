@@ -24,7 +24,7 @@ function DateText({ text, ...rest }: DateTextProps) {
   );
 }
 
-interface EventRowProps extends Pick<TimelineEvent, "title" | "detail"> {
+interface EventRowProps extends Pick<TimelineEvent, "title" | "description"> {
   tone: TimelineEvent["tone"];
   label: string | undefined;
   dateTime: string | undefined;
@@ -32,7 +32,7 @@ interface EventRowProps extends Pick<TimelineEvent, "title" | "detail"> {
 
 const EventRow = memo(function EventRow({
   title,
-  detail,
+  description,
   tone = "neutral",
   label,
   dateTime,
@@ -42,7 +42,7 @@ const EventRow = memo(function EventRow({
       <span className="culmen-timeline__marker" aria-hidden="true" />
       <span className="culmen-timeline__title">{title}</span>
       {label && <DateText className="culmen-timeline__time" dateTime={dateTime} text={label} />}
-      {present(detail) && <span className="culmen-timeline__detail">{detail}</span>}
+      {present(description) && <span className="culmen-timeline__description">{description}</span>}
     </li>
   );
 });
@@ -92,7 +92,7 @@ export function Timeline({
                 <EventRow
                   key={event.id}
                   title={event.title}
-                  detail={event.detail}
+                  description={event.description}
                   tone={event.tone}
                   {...time}
                 />

@@ -293,13 +293,13 @@
     overflow-wrap: anywhere;
   }
 
-  .culmen-artifact-panel__option-detail {
+  .culmen-artifact-panel__option-description {
     color: var(--culmen-color-fg-muted);
     font-size: var(--culmen-font-size-200);
   }
 
   @media (forced-colors: active) {
-    .culmen-artifact-panel__option-detail {
+    .culmen-artifact-panel__option-description {
       color: inherit;
     }
 

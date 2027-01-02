@@ -1,5 +1,5 @@
 export interface ComparedResponse {
   id: string;
   label: string;
-  detail?: string;
+  description?: string;
 }

@@ -32,7 +32,7 @@ const invitation = "Grace Lin invited you to Design reviews";
 const report = "The weekly report is ready";
 
 const items = {
-  mention: `<li class="${block}__item" data-unread>${dot}${avatar("Omar Haddad", "OH")}<div class="${block}__content"><a class="${block}__link" href="#/launch-plan">${title(mention)}${unread}</a><span class="${block}__detail">Can you check the dates before we send it?</span>${time("2026-03-12T11:05:00Z", "11:05 AM")}</div>${readButton(`Mark as read: ${mention}`, "check")}</li>`,
+  mention: `<li class="${block}__item" data-unread>${dot}${avatar("Omar Haddad", "OH")}<div class="${block}__content"><a class="${block}__link" href="#/launch-plan">${title(mention)}${unread}</a><span class="${block}__description">Can you check the dates before we send it?</span>${time("2026-03-12T11:05:00Z", "11:05 AM")}</div>${readButton(`Mark as read: ${mention}`, "check")}</li>`,
   invitation: `<li class="${block}__item" data-unread>${dot}${avatar("Grace Lin", "GL")}<div class="${block}__content"><span class="${block}__text">${title(invitation)}${unread}</span>${time("2026-03-12T09:41:00Z", "9:41 AM")}<div class="${block}__actions">${button("action", "outline", "Join", `Join: ${invitation}`)}${button("action", "outline", "Decline", `Decline: ${invitation}`)}</div></div>${readButton(`Mark as read: ${invitation}`, "check")}</li>`,
   report: `<li class="${block}__item"><div class="${block}__content"><a class="${block}__link" href="#/weekly-report">${title(report)}</a>${time("2026-03-11T16:20:00Z", "4:20 PM")}</div>${readButton(`Mark as unread: ${report}`, "circle-dot")}</li>`,
 };
@@ -79,7 +79,7 @@ export default defineSpec({
     link: { element: "a" },
     text: { element: "span" },
     title: { element: "span" },
-    detail: { element: "span" },
+    description: { element: "span" },
     time: { element: "time" },
     problem: { element: "p" },
     actions: { element: "div" },
@@ -101,7 +101,7 @@ export default defineSpec({
           required: true,
           holds: "What happened, in a sentence that makes sense alone, because it is announced",
         },
-        detail: { type: "string", holds: "More about it, such as the start of a message" },
+        description: { type: "string", holds: "More about it, such as the start of a message" },
         time: {
           type: "string",
           required: true,

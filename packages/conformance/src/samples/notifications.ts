@@ -4,7 +4,7 @@ export const notifications: readonly NotificationItem[] = [
   {
     id: "mention",
     title: "Omar Haddad mentioned you in Launch plan",
-    detail: "Can you check the dates before we send it?",
+    description: "Can you check the dates before we send it?",
     time: "2026-03-12T11:05:00Z",
     isUnread: true,
     href: "#/launch-plan",
@@ -30,7 +30,7 @@ export const notifications: readonly NotificationItem[] = [
   {
     id: "reply",
     title: "Ada Okafor replied to your comment",
-    detail: "Agreed, let us take the second version.",
+    description: "Agreed, let us take the second version.",
     time: "2026-03-11T10:12:00Z",
     href: "#/comment",
     by: { kind: "person", id: "ada", name: "Ada Okafor" },
@@ -41,7 +41,7 @@ export const newNotifications: readonly NotificationItem[] = [
   {
     id: "payment",
     title: "The payment of Harbor Foods failed",
-    detail: "The card has expired.",
+    description: "The card has expired.",
     time: "2026-03-12T11:32:00Z",
     isUnread: true,
     href: "#/payment",

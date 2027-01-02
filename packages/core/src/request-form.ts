@@ -25,7 +25,7 @@ export interface FormField {
   name: string;
   label: string;
   type: FormFieldType;
-  detail?: string;
+  description?: string;
   required?: boolean;
   options?: readonly QuestionOption[];
   min?: number;

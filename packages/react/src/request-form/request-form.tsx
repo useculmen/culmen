@@ -52,7 +52,7 @@ const FormControl = memo(function FormControl({
   disabled,
 }: FormControlProps) {
   const { t } = useMessages(requestFormMessages);
-  const { type, label, detail, required = false, options = [], value } = field;
+  const { type, label, description, required = false, options = [], value } = field;
   const defaultValue = formInputValue(field);
   const input = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => {
@@ -61,7 +61,7 @@ const FormControl = memo(function FormControl({
   }, [type, defaultValue]);
   const shared = {
     label,
-    ...(detail === undefined ? {} : { description: detail }),
+    ...(description === undefined ? {} : { description }),
     name,
     required: required && (type !== "choices" || !!field.min),
     invalid: problem !== undefined,
@@ -71,14 +71,14 @@ const FormControl = memo(function FormControl({
   const items = options.map((option, index) => ({
     value: String(index),
     label: option.label,
-    ...(option.detail === undefined ? {} : { description: option.detail }),
+    ...(option.description === undefined ? {} : { description: option.description }),
   }));
 
   if (type === "date")
     return <DayField {...shared} defaultValue={defaultValue ?? ""} disabled={disabled} />;
   if (type === "boolean")
     return (
-      <Checkbox name={name} description={detail} defaultChecked={value === true}>
+      <Checkbox name={name} description={description} defaultChecked={value === true}>
         {label}
       </Checkbox>
     );
@@ -96,7 +96,7 @@ const FormControl = memo(function FormControl({
     const chosen = formChoice(field, value);
     const choices = required ? items : [...items, { value: "", label: t("requestForm.none") }];
     const isLong =
-      items.length > mostRadios && options.every((option) => option.detail === undefined);
+      items.length > mostRadios && options.every((option) => option.description === undefined);
     return isLong ? (
       <NativeSelect
         {...shared}
@@ -140,7 +140,7 @@ export function RequestForm({
   disabled = false,
   title,
   fields,
-  detail,
+  description,
   submitLabel,
   skipLabel,
   onAnswer,
@@ -150,7 +150,7 @@ export function RequestForm({
   ...rest
 }: RequestFormProps) {
   const { t } = useMessages(requestFormMessages);
-  const request = useKept({ title, detail, fields });
+  const request = useKept({ title, description, fields });
   const [asked, setAsked] = useState({ request, turn: 0 });
   const [problems, setProblems] = useState(noProblems);
   if (asked.request !== request) {
@@ -191,7 +191,7 @@ export function RequestForm({
     >
       <fieldset className="culmen-request-form__group" disabled={disabled}>
         <legend className="culmen-request-form__title">{title}</legend>
-        {detail && <p className="culmen-request-form__detail">{detail}</p>}
+        {description && <p className="culmen-request-form__description">{description}</p>}
         <div className="culmen-request-form__fields" key={asked.turn}>
           {request.fields.map((field, index) => (
             <FormControl

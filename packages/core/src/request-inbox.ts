@@ -15,7 +15,7 @@ export interface RequestRow {
   title: string;
   kind: RequestKind;
   agent?: string;
-  detail?: string;
+  description?: string;
   note?: string;
   blocks?: number;
 }

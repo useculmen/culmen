@@ -142,7 +142,7 @@ const optionsOf = (schema: Schema): QuestionRequest["options"] => {
           {
             value: option.const,
             label: typeof option.title === "string" ? option.title : option.const,
-            ...(typeof option.description === "string" ? { detail: option.description } : {}),
+            ...(typeof option.description === "string" ? { description: option.description } : {}),
           },
         ]
       : [],
@@ -299,7 +299,7 @@ const fieldFrom = (
     name,
     label: typeof schema.title === "string" ? schema.title : name,
     type,
-    ...(typeof schema.description === "string" ? { detail: schema.description } : {}),
+    ...(typeof schema.description === "string" ? { description: schema.description } : {}),
     ...(required ? { required } : {}),
     ...(options.length > 0 ? { options } : {}),
     ...(min !== undefined ? { min } : {}),

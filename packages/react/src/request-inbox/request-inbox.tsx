@@ -45,7 +45,7 @@ const Request = memo(function Request({
   title,
   kind,
   agent,
-  detail,
+  description,
   note,
   blocks = 0,
   isOpen,
@@ -74,7 +74,7 @@ const Request = memo(function Request({
         />
         <span className="culmen-request-inbox__content">
           <span className="culmen-request-inbox__title">{title}</span>
-          {detail && <span className="culmen-request-inbox__detail">{detail}</span>}
+          {description && <span className="culmen-request-inbox__description">{description}</span>}
           <span className="culmen-request-inbox__meta">
             <span className="culmen-request-inbox__kind">{t(`requestInbox.${kind}`)}</span>
             {agent && <span className="culmen-request-inbox__agent">{agent}</span>}

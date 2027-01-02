@@ -27,7 +27,7 @@ export interface HandoffProps extends Omit<
   title: string;
   from: string;
   to?: string;
-  detail?: string;
+  description?: string;
   note?: string;
   status?: HandoffStatus;
   defaultStatus?: HandoffStatus;
@@ -42,7 +42,7 @@ export function Handoff(props: HandoffProps) {
     "title",
     "from",
     "to",
-    "detail",
+    "description",
     "note",
     "status",
     "defaultStatus",
@@ -122,8 +122,8 @@ export function Handoff(props: HandoffProps) {
         <Icon icon={handoffIcons[status()]} size="sm" decorative />
         <span>{statusText()}</span>
       </p>
-      <Show when={props.detail}>
-        <p class="culmen-handoff__detail">{props.detail}</p>
+      <Show when={props.description}>
+        <p class="culmen-handoff__description">{props.description}</p>
       </Show>
       <Show when={note()}>
         <p class="culmen-handoff__note">{note()}</p>

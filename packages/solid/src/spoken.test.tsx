@@ -309,7 +309,7 @@ test("the newest of several entries is read, and each failure", async () => {
       setEntries((all) => [
         ...all,
         { title: "Fixed the loop" },
-        { title: "Tests failed", detail: "3 of 128", tone: "danger" },
+        { title: "Tests failed", description: "3 of 128", tone: "danger" },
         { title: "Trying again" },
       ]),
     ),

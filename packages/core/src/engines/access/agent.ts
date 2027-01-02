@@ -59,10 +59,10 @@ export const accessOffers = (
               ...(isOutside && { isOutside }),
             }),
           ),
-          roles: roles().map(({ value, label: name, detail }) => ({
+          roles: roles().map(({ value, label: name, description }) => ({
             value,
             label: name,
-            ...(detail && { detail }),
+            ...(description && { description }),
           })),
           ...(general && { general: entryState(state, generalAccess).value ?? general.value }),
           ...(canInvite && { invitation: draft() }),

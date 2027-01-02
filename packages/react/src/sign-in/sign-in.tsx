@@ -127,7 +127,7 @@ export function SignIn({
           className="culmen-sign-in__alert"
           tone="danger"
           title={problem.title}
-          description={problem.detail}
+          description={problem.description}
         />
       )}
       {view.isDone && (

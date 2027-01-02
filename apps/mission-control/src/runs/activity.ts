@@ -22,11 +22,11 @@ const describe = (event: RunEvent): ActivityEntry | undefined => {
     case "run.status":
       return endings[event.status];
     case "artifact":
-      return { title: "Changed a file", detail: event.artifact.title };
+      return { title: "Changed a file", description: event.artifact.title };
     case "request":
-      return { title: "Asked you", detail: event.request.title };
+      return { title: "Asked you", description: event.request.title };
     case "comment":
-      return { title: "You commented", detail: event.body };
+      return { title: "You commented", description: event.body };
     case "request.closed":
       if (event.how !== "answered") return undefined;
       return {

@@ -55,10 +55,13 @@ export function PermissionRules(props: PermissionRulesProps) {
         <ul class="culmen-permission-rules__list" role="list" ref={list}>
           <For each={props.items} keyed={(item) => item.id}>
             {(item) => {
-              const detailId = createUniqueId();
+              const descriptionId = createUniqueId();
               const decision = createMemo(() => item().decision);
-              const detail = () =>
-                [item().detail, item().setBy && t("permissionRules.setBy", { name: item().setBy! })]
+              const description = () =>
+                [
+                  item().description,
+                  item().setBy && t("permissionRules.setBy", { name: item().setBy! }),
+                ]
                   .filter(Boolean)
                   .join(" · ");
               const isFixed = () => !!item().setBy || !props.onDecisionChange;
@@ -71,9 +74,9 @@ export function PermissionRules(props: PermissionRulesProps) {
                     decorative
                   />
                   <span class="culmen-permission-rules__rule">{item().title}</span>
-                  <Show when={detail()}>
-                    <span class="culmen-permission-rules__detail" id={detailId}>
-                      {detail()}
+                  <Show when={description()}>
+                    <span class="culmen-permission-rules__description" id={descriptionId}>
+                      {description()}
                     </span>
                   </Show>
                   <Show
@@ -94,7 +97,7 @@ export function PermissionRules(props: PermissionRulesProps) {
                       <select
                         class="culmen-native-select__input"
                         aria-label={item().title}
-                        aria-describedby={detail() ? detailId : undefined}
+                        aria-describedby={description() ? descriptionId : undefined}
                         value={decision()}
                         onChange={(event) => {
                           const next = event.currentTarget.value as PermissionDecision;
@@ -114,7 +117,7 @@ export function PermissionRules(props: PermissionRulesProps) {
                   <Show when={props.onRemove && !item().setBy}>
                     <IconButton
                       class="culmen-permission-rules__remove"
-                      aria-describedby={detail() ? detailId : undefined}
+                      aria-describedby={description() ? descriptionId : undefined}
                       onKeyDown={ignoreHeldEnter}
                       icon={closeIcon}
                       size="sm"

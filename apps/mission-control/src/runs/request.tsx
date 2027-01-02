@@ -72,7 +72,7 @@ export function OpenRequest(props: { run: RunState; request: RunRequest; onAnswe
             onApprove={(_, optionId) => decide("approve", optionId)}
             onDeny={(optionId) => decide("deny", optionId)}
           >
-            {open().detail}
+            {open().description}
           </ApprovalRequest>
         )}
       </Match>

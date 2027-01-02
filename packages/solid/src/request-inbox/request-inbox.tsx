@@ -158,8 +158,8 @@ export function RequestInbox(props: RequestInboxProps) {
                   />
                   <span class="culmen-request-inbox__content">
                     <span class="culmen-request-inbox__title">{item().title}</span>
-                    <Show when={item().detail}>
-                      <span class="culmen-request-inbox__detail">{item().detail}</span>
+                    <Show when={item().description}>
+                      <span class="culmen-request-inbox__description">{item().description}</span>
                     </Show>
                     <span class="culmen-request-inbox__meta">
                       <span class="culmen-request-inbox__kind">

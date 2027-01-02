@@ -47,7 +47,7 @@ export function Invite({ session, state, given, canResend, onResend, onSend }: I
   const { problems, outside, over } = checkInvitation(state, given);
   const role = chosenRole(state, given);
   const roles = inviteRoles(given.roles, given.ownerRole);
-  const detail = roles.find(({ value }) => value === role)?.detail;
+  const description = roles.find(({ value }) => value === role)?.description;
   const most = given.maxInvites ?? 20;
   const general = isMissing
     ? t("accessList.missing")
@@ -129,7 +129,7 @@ export function Invite({ session, state, given, canResend, onResend, onSend }: I
         label={t("accessList.role")}
         items={roles}
         value={role}
-        aria-describedby={detail ? `${id}-detail` : undefined}
+        aria-describedby={description ? `${id}-description` : undefined}
         onValueChange={session.setRole}
       />
       <Button
@@ -143,9 +143,9 @@ export function Invite({ session, state, given, canResend, onResend, onSend }: I
       >
         {t("accessList.send")}
       </Button>
-      {detail && (
-        <p className="culmen-access-list__note" id={`${id}-detail`}>
-          {detail}
+      {description && (
+        <p className="culmen-access-list__note" id={`${id}-description`}>
+          {description}
         </p>
       )}
       {hasProblems && (

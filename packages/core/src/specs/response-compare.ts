@@ -1,7 +1,13 @@
 import { defineSpec } from "../spec.ts";
 
-const response = (name: string, detail: string, shown: boolean, primary: boolean, text: string) =>
-  `<div class="culmen-response-compare__response" role="group" aria-label="${name}"${shown ? ' data-shown=""' : ""}${primary ? ' data-primary=""' : ""}><div class="culmen-response-compare__header"><span class="culmen-response-compare__name">${name}</span><span class="culmen-response-compare__detail">${detail}</span><button class="culmen-button culmen-response-compare__use" type="button" aria-label="${primary ? "In use" : "Use this response"}: ${name}" aria-pressed="${primary}" data-variant="ghost" data-size="sm"><span class="culmen-button__label">${primary ? "In use" : "Use this response"}</span></button></div><div class="culmen-response-compare__body">${text}</div></div>`;
+const response = (
+  name: string,
+  description: string,
+  shown: boolean,
+  primary: boolean,
+  text: string,
+) =>
+  `<div class="culmen-response-compare__response" role="group" aria-label="${name}"${shown ? ' data-shown=""' : ""}${primary ? ' data-primary=""' : ""}><div class="culmen-response-compare__header"><span class="culmen-response-compare__name">${name}</span><span class="culmen-response-compare__description">${description}</span><button class="culmen-button culmen-response-compare__use" type="button" aria-label="${primary ? "In use" : "Use this response"}: ${name}" aria-pressed="${primary}" data-variant="ghost" data-size="sm"><span class="culmen-button__label">${primary ? "In use" : "Use this response"}</span></button></div><div class="culmen-response-compare__body">${text}</div></div>`;
 
 const choice = (name: string, shown: boolean) =>
   `<button class="culmen-response-compare__choice" type="button" aria-pressed="${shown}">${name}</button>`;
@@ -28,7 +34,7 @@ export default defineSpec({
     response: { element: "div" },
     header: { element: "div" },
     name: { element: "span" },
-    detail: { element: "span" },
+    description: { element: "span" },
     use: { element: "button" },
     body: { element: "div" },
   },
@@ -45,7 +51,7 @@ export default defineSpec({
           required: true,
           holds: "Who gave the response, such as the name of the model",
         },
-        detail: { type: "string", holds: "A short note, such as the time it took" },
+        description: { type: "string", holds: "A short note, such as the time it took" },
       },
       holds: "The responses, in order",
     },

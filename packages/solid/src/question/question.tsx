@@ -131,8 +131,8 @@ export function Question(props: QuestionProps) {
                   aria-keyshortcuts={answerKey(index())}
                 />
                 <span class="culmen-question__label">{option().label}</span>
-                <Show when={option().detail}>
-                  <span class="culmen-question__detail">{option().detail}</span>
+                <Show when={option().description}>
+                  <span class="culmen-question__description">{option().description}</span>
                 </Show>
                 <Hint index={index()} />
               </label>

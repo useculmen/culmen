@@ -20,7 +20,7 @@ const fields = defineFields([
     name: "email",
     label: "Email",
     type: "email",
-    detail: "We only use it to answer.",
+    description: "We only use it to answer.",
     autocomplete: "email",
     required: true,
   },

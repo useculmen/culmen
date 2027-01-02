@@ -21,7 +21,7 @@ import type { PermissionRulesProps } from "./types.ts";
 interface RuleProps {
   id: string;
   title: string;
-  detail: string | undefined;
+  description: string | undefined;
   decision: PermissionDecision;
   setBy: string | undefined;
   isFixed: boolean;
@@ -33,7 +33,7 @@ interface RuleProps {
 const Rule = memo(function Rule({
   id,
   title,
-  detail,
+  description,
   decision,
   setBy,
   isFixed,
@@ -42,11 +42,11 @@ const Rule = memo(function Rule({
   onRemove,
 }: RuleProps) {
   const { t } = useMessages(permissionRulesMessages);
-  const detailId = useId();
-  const note = [detail, setBy && t("permissionRules.setBy", { name: setBy })]
+  const descriptionId = useId();
+  const note = [description, setBy && t("permissionRules.setBy", { name: setBy })]
     .filter(Boolean)
     .join(" · ");
-  const describedBy = note ? detailId : undefined;
+  const describedBy = note ? descriptionId : undefined;
   return (
     <li className="culmen-permission-rules__item" data-decision={decision}>
       <Icon
@@ -57,7 +57,7 @@ const Rule = memo(function Rule({
       />
       <span className="culmen-permission-rules__rule">{title}</span>
       {note && (
-        <span className="culmen-permission-rules__detail" id={detailId}>
+        <span className="culmen-permission-rules__description" id={descriptionId}>
           {note}
         </span>
       )}
@@ -143,12 +143,12 @@ export function PermissionRules({
       </p>
       {items.length > 0 ? (
         <ul className="culmen-permission-rules__list" role="list" ref={list}>
-          {items.map(({ id, title: rule, detail, decision, setBy }) => (
+          {items.map(({ id, title: rule, description, decision, setBy }) => (
             <Rule
               key={id}
               id={id}
               title={rule}
-              detail={detail}
+              description={description}
               decision={decision}
               setBy={setBy}
               isFixed={!!setBy || !onDecisionChange}

@@ -44,10 +44,10 @@ export const notificationOffers = (
           unread: session.unread(items, unread),
           notifications: found
             .slice(0, mostRead)
-            .map(({ id, title, detail, time, href, by, actions = [] }) => ({
+            .map(({ id, title, description, time, href, by, actions = [] }) => ({
               id,
               title,
-              ...(detail && { detail }),
+              ...(description && { description }),
               time,
               isUnread: states.get(id)!.isUnread,
               ...(safeUrl(href) && { href }),
@@ -128,10 +128,10 @@ export const notificationSettingsOffers = (
       const labels = new Map(ways.map(({ value, label: name }) => [value, name]));
       return {
         ...(status !== "done" && { status }),
-        topics: topics.map(({ id, label: name, detail, group, choices }) => ({
+        topics: topics.map(({ id, label: name, description, group, choices }) => ({
           id,
           label: name,
-          ...(detail && { detail }),
+          ...(description && { description }),
           ...(group && { group }),
           ways: choices
             .filter(({ way }) => labels.has(way))

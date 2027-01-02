@@ -5,7 +5,13 @@ import { createStagedChanges, type WriteResult } from "../operate/staged.ts";
 import { createFormSession, defineFields, type FormSessionOptions } from "./index.ts";
 
 const fields = defineFields([
-  { name: "email", label: "Work email", type: "email", required: true, detail: "For the answer." },
+  {
+    name: "email",
+    label: "Work email",
+    type: "email",
+    required: true,
+    description: "For the answer.",
+  },
   { name: "team", label: "Team", type: "choice", options: ["Design", "Platform"], required: true },
   { name: "days", label: "Days", type: "choices", options: ["mon", "tue"] },
   { name: "leave", label: "Leave", type: "date-range" },

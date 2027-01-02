@@ -6,9 +6,9 @@ import { describeStatic, type StaticRender } from "./static.ts";
 export type Render = StaticRender<typeof spec>;
 
 export const activityLogFixture: readonly ActivityEntry[] = [
-  { title: "Read the failing test", detail: "upload.test.ts", time: "10:41" },
-  { title: "Fixed the retry loop", detail: "2 files changed", time: "10:43", tone: "success" },
-  { title: "Test run failed", detail: "3 of 128 tests failed", time: "10:44", tone: "danger" },
+  { title: "Read the failing test", description: "upload.test.ts", time: "10:41" },
+  { title: "Fixed the retry loop", description: "2 files changed", time: "10:43", tone: "success" },
+  { title: "Test run failed", description: "3 of 128 tests failed", time: "10:44", tone: "danger" },
 ];
 
 export function describeActivityLog(render: Render) {

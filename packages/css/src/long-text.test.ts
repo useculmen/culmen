@@ -13,9 +13,9 @@ const specs = import.meta.glob<ComponentSpec>("../../core/src/specs/*.ts", {
 const longText = `${"a".repeat(32)}@${"b".repeat(27)}.com`;
 
 const freeText = {
-  "access-list": ".culmen-access-list__name, .culmen-access-list__detail",
+  "access-list": ".culmen-access-list__name, .culmen-access-list__description",
   "load-state": ".culmen-alert__title, .culmen-empty__title",
-  "undo-deadline": ".culmen-undo-deadline__detail",
+  "undo-deadline": ".culmen-undo-deadline__description",
   accordion: ".culmen-accordion__trigger",
   "agent-status": ".culmen-agent-status__label",
   alert: ".culmen-alert__title, .culmen-alert__description",
@@ -31,7 +31,7 @@ const freeText = {
   "change-review":
     ".culmen-change-review__title, .culmen-change-review__label, .culmen-change-review__before, .culmen-change-review__after, .culmen-change-review__note",
   checklist:
-    ".culmen-checklist__title, .culmen-checklist__description, .culmen-checklist__label, .culmen-checklist__detail",
+    ".culmen-checklist__title, .culmen-checklist__description, .culmen-checklist__label, .culmen-checklist__task-description",
   checkbox: ".culmen-checkbox__label",
   "checkbox-group": ".culmen-checkbox-group__label, .culmen-checkbox__label",
   checkpoint: ".culmen-checkpoint__label",
@@ -53,7 +53,7 @@ const freeText = {
   "pdf-viewer": ".culmen-pdf-viewer__message",
   form: ".culmen-field__label, .culmen-field__description, .culmen-checkbox__label, .culmen-form__status",
   "flow-canvas": ".culmen-flow-canvas__node:first-of-type .culmen-flow-canvas__handle",
-  handoff: ".culmen-handoff__title, .culmen-handoff__from, .culmen-handoff__detail",
+  handoff: ".culmen-handoff__title, .culmen-handoff__from, .culmen-handoff__description",
   gantt: ".culmen-gantt__name",
   "flow-walkthrough": ".culmen-flow-walkthrough__name, .culmen-flow-walkthrough__title",
   funnel: ".culmen-funnel__label",
@@ -77,18 +77,18 @@ const freeText = {
   markdown: ".culmen-markdown",
   meter: ".culmen-meter__label",
   "notification-center":
-    ".culmen-notification-center__title, .culmen-notification-center__detail, .culmen-notification-center__name",
+    ".culmen-notification-center__title, .culmen-notification-center__description, .culmen-notification-center__name",
   "notification-settings":
-    ".culmen-notification-settings__label, .culmen-notification-settings__detail, .culmen-notification-settings__heading, .culmen-notification-settings__reason, .culmen-notification-settings__way .culmen-checkbox__label",
+    ".culmen-notification-settings__label, .culmen-notification-settings__description, .culmen-notification-settings__heading, .culmen-notification-settings__reason, .culmen-notification-settings__way .culmen-checkbox__label",
   "page-header": ".culmen-page-header__title, .culmen-page-header__description",
-  "permission-rules": ".culmen-permission-rules__rule, .culmen-permission-rules__detail",
+  "permission-rules": ".culmen-permission-rules__rule, .culmen-permission-rules__description",
   plan: ".culmen-plan__title, .culmen-plan__label",
   "plan-review": ".culmen-plan-review__title, .culmen-plan-review__label",
   progress: ".culmen-progress__label",
-  "request-form": ".culmen-request-form__title, .culmen-request-form__detail",
+  "request-form": ".culmen-request-form__title, .culmen-request-form__description",
   "message-parts": ".culmen-message-parts__name",
   question:
-    ".culmen-question__prompt, .culmen-question__label, .culmen-question__detail, .culmen-question__note-label",
+    ".culmen-question__prompt, .culmen-question__label, .culmen-question__description, .culmen-question__note-label",
   prose: ".culmen-prose",
   "radio-group": ".culmen-radio-group__label, .culmen-radio-group__text",
   "range-slider": ".culmen-range-slider__label",
@@ -114,7 +114,7 @@ const freeText = {
   "terminal-output": ".culmen-terminal-output__command",
   text: ".culmen-text",
   "text-field": ".culmen-field__label, .culmen-field__description, .culmen-field__error",
-  timeline: ".culmen-timeline__title, .culmen-timeline__detail",
+  timeline: ".culmen-timeline__title, .culmen-timeline__description",
   "tool-call": ".culmen-tool-call__tool",
   "table-of-contents": ".culmen-table-of-contents__link",
   "tool-call-group": ".culmen-tool-call-group__label",

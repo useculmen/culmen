@@ -208,7 +208,7 @@
     font-weight: var(--culmen-font-weight-medium);
   }
 
-  .culmen-prompt-input__option-detail {
+  .culmen-prompt-input__option-description {
     overflow: hidden;
     color: var(--culmen-color-fg-muted);
     font-size: var(--culmen-font-size-200);

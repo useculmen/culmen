@@ -18,18 +18,18 @@ const meta = {
         id: "delivered",
         time: "2026-08-20T14:05Z",
         title: "Delivered",
-        detail: "Signed for at the front desk",
+        description: "Signed for at the front desk",
         tone: "success",
       },
       {
         id: "failed",
         time: "2026-08-20T09:40Z",
         title: "Delivery failed",
-        detail: "Nobody was at the address",
+        description: "Nobody was at the address",
         tone: "danger",
       },
       { id: "shipped", time: "2026-08-19T18:10Z", title: "Shipped from Rotterdam" },
-      { id: "placed", time: "2026-08-19T16:30Z", title: "Order placed", detail: "3 items" },
+      { id: "placed", time: "2026-08-19T16:30Z", title: "Order placed", description: "3 items" },
     ],
   },
   render: (args) => (
@@ -55,7 +55,7 @@ export const ByMonth: Story = {
         id: "comments",
         time: "2026-06-18",
         title: "Comments received",
-        detail: "Two changes to the payment terms",
+        description: "Two changes to the payment terms",
       },
       { id: "signed", time: "2026-07-01", title: "Signed by both sides", tone: "success" },
       { id: "renewal", time: "2027-07-01", title: "Renewal due" },
@@ -74,7 +74,7 @@ export const LongText: Story = {
             id: "note",
             time: "2026-08-20T14:05Z",
             title: "The delivery address was changed to the warehouse behind the main building",
-            detail: (
+            description: (
               <>
                 See <Link href="#order">order-2026-08-20-rotterdam-warehouse-delivery-0001</Link>
               </>

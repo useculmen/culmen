@@ -20,8 +20,8 @@ export type RenderLive = (
 ) => { update: (responses: readonly ComparedText[]) => void; dispose: () => void };
 
 export const responsesFixture: readonly ComparedText[] = [
-  { id: "swift", label: "Swift", detail: "1.2 s", text: "Yes." },
-  { id: "deep", label: "Deep", detail: "8 s", text: "Yes, because it is anchored." },
+  { id: "swift", label: "Swift", description: "1.2 s", text: "Yes." },
+  { id: "deep", label: "Deep", description: "8 s", text: "Yes, because it is anchored." },
 ];
 
 const bodies = (root: HTMLElement) => [

@@ -11,7 +11,8 @@ const meta = {
   args: {
     title: "Sign in to the supplier portal",
     from: "Order agent",
-    detail: "The portal asks for a code from your phone. The order is filled in and not sent yet.",
+    description:
+      "The portal asks for a code from your phone. The order is filled in and not sent yet.",
     onStatusChange: fn(),
   },
   render: (args) => (
@@ -38,6 +39,6 @@ export const BetweenAgents: Story = {
     title: "Pay the open invoice",
     to: "Payments agent",
     status: "running",
-    detail: "Invoice 2041 is approved up to €4,800.",
+    description: "Invoice 2041 is approved up to €4,800.",
   },
 };

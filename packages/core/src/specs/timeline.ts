@@ -1,8 +1,8 @@
 import { timelineData } from "../engines/time/events.ts";
 import { defineSpec } from "../spec.ts";
 
-const event = (tone: string, title: string, time: string, clock: string, detail?: string) =>
-  `<li class="culmen-timeline__event" data-tone="${tone}"><span class="culmen-timeline__marker" aria-hidden="true"></span><span class="culmen-timeline__title">${title}</span><time class="culmen-timeline__time" datetime="${time}">${clock}</time>${detail ? `<span class="culmen-timeline__detail">${detail}</span>` : ""}</li>`;
+const event = (tone: string, title: string, time: string, clock: string, description?: string) =>
+  `<li class="culmen-timeline__event" data-tone="${tone}"><span class="culmen-timeline__marker" aria-hidden="true"></span><span class="culmen-timeline__title">${title}</span><time class="culmen-timeline__time" datetime="${time}">${clock}</time>${description ? `<span class="culmen-timeline__description">${description}</span>` : ""}</li>`;
 
 const group = (id: string, date: string, label: string, events: string) =>
   `<div class="culmen-timeline__group"><time class="culmen-timeline__heading" id="${id}" datetime="${date}">${label}</time><ol class="culmen-timeline__events" role="list" aria-labelledby="${id}">${events}</ol></div>`;
@@ -28,7 +28,7 @@ export default defineSpec({
     marker: { element: "span" },
     title: { element: "span" },
     time: { element: "time" },
-    detail: { element: "span" },
+    description: { element: "span" },
   },
   props: {
     groupBy: { type: ["day", "month", "none"], default: "day" },

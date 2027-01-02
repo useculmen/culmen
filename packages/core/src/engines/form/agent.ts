@@ -18,7 +18,7 @@ const dataOf = (field: Field): DataSpec => {
   const options = optionsOf(field);
   const holds = [
     field.label,
-    field.detail,
+    field.description,
     formats[field.type],
     field.type === "choices" && `Any of: ${options.map(({ value }) => value).join(", ")}`,
     field.required && "Required before it is sent",

@@ -125,7 +125,7 @@
     font-weight: var(--culmen-font-weight-medium);
   }
 
-  .culmen-response-compare__detail {
+  .culmen-response-compare__description {
     color: var(--culmen-color-fg-muted);
     font-size: var(--culmen-font-size-200);
   }

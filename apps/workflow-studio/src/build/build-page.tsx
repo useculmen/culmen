@@ -179,13 +179,13 @@ export function BuildPage() {
               <Show when={chosen()}>
                 {(step) => (
                   <Stack gap="4">
-                    <Show when={resultOf(step())?.detail}>
-                      {(detail) => (
+                    <Show when={resultOf(step())?.description}>
+                      {(description) => (
                         <Stack gap="1" class="result">
                           <Text size="sm" tone="muted">
                             Result of the test run
                           </Text>
-                          <Text size="sm">{detail()}</Text>
+                          <Text size="sm">{description()}</Text>
                         </Stack>
                       )}
                     </Show>

@@ -106,7 +106,7 @@ function Task(props: {
             <span class="culmen-checklist__optional">{t("checklist.optional")}</span>
           </Show>
           <Show when={isShown(description())}>
-            <div class="culmen-checklist__detail">{description()}</div>
+            <div class="culmen-checklist__task-description">{description()}</div>
           </Show>
         </div>
         <Show when={isShown(actions())}>

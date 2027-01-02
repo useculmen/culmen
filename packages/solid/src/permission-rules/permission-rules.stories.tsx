@@ -7,8 +7,13 @@ import { PermissionRules, type PermissionRulesProps } from "./permission-rules.t
 
 const items: PermissionRule[] = [
   { id: "read", title: "Read orders and invoices", decision: "allow" },
-  { id: "mail", title: "Send email", detail: "To people outside the company", decision: "ask" },
-  { id: "pay", title: "Pay invoices", detail: "Up to €500", decision: "ask" },
+  {
+    id: "mail",
+    title: "Send email",
+    description: "To people outside the company",
+    decision: "ask",
+  },
+  { id: "pay", title: "Pay invoices", description: "Up to €500", decision: "ask" },
   { id: "delete", title: "Delete invoices", decision: "deny", setBy: "Finance" },
 ];
 

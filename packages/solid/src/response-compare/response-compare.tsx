@@ -67,8 +67,10 @@ export function ResponseCompare<Response extends ComparedResponse>(
               >
                 <div class="culmen-response-compare__header">
                   <span class="culmen-response-compare__name">{response().label}</span>
-                  <Show when={response().detail}>
-                    <span class="culmen-response-compare__detail">{response().detail}</span>
+                  <Show when={response().description}>
+                    <span class="culmen-response-compare__description">
+                      {response().description}
+                    </span>
                   </Show>
                   <Show when={props.onPrimaryChange}>
                     <Button

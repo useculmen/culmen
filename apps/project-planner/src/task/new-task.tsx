@@ -33,7 +33,7 @@ const fields = defineFields([
     problems: { missing: "Choose the first day." },
     required: true,
   },
-  { name: "end", label: "End", type: "date", detail: "Leave it empty for a milestone." },
+  { name: "end", label: "End", type: "date", description: "Leave it empty for a milestone." },
 ]);
 
 export function NewTaskDialog(props: { draft: NewTask | null; onClose: () => void }) {

@@ -9,11 +9,11 @@ export default defineSpec({
   summary:
     "Says whether an action can still be undone and until when, with a button that undoes it. After the deadline it says since when it is too late.",
   behavior: [
-    "The app undoes the action and sets `status`. Check the deadline again on the server, because a press can arrive late. If it does, set `failed` with a `detail` that says why.",
+    "The app undoes the action and sets `status`. Check the deadline again on the server, because a press can arrive late. If it does, set `failed` with a `description` that says why.",
     "`until` is a time in milliseconds. More than an hour ahead it shows as a clock time, then the minutes count down, and in the last minute the seconds. Pass `now` with the time of the server, so a wrong clock on the device does not matter. Know the difference between the clocks before the component first shows.",
     "For a request that did several things, such as sending five emails, pass `items` in place of `status` and `until`, and one press undoes them all. The line says how many can still be undone and shows the deadline that comes first, because until then the press reaches everything it names. When that deadline passes, the count drops and the next one shows. Keep numbers out of `label`, because the count changes.",
     "`onUndo` and `onExtend` get the ids of the items that could be undone at the press. While one item runs, the others can still be undone. Set all of them to `running`, and then each to `done` or `failed` in one change, so the result is announced once. It says how many are undone when only some are.",
-    "`detail` adds a sentence, such as what ends the time or why the action cannot be undone.",
+    "`description` adds a sentence, such as what ends the time or why the action cannot be undone.",
     "After a failure the button stays until the deadline, so the person can try again.",
     "Give `onExtend` when the app chose the time limit itself and could allow more. WCAG 2.2.1 asks for that unless the limit is essential or longer than 20 hours. It shows a button for more time, and the last minute is then announced once.",
     "The countdown itself is not announced. A hidden text describes the button with the clock time of the deadline instead, and in the last minute says only that, because NVDA reads a description again each time it changes. A deadline that passes while a button has focus is announced, and so is a smaller number of items.",
@@ -28,8 +28,8 @@ export default defineSpec({
     extend: { element: "button" },
     line: { element: "p" },
     time: { element: "span" },
-    detail: { element: "span" },
     description: { element: "span" },
+    deadline: { element: "span" },
   },
   props: {
     status: { type: undoStatuses, default: "idle" },
@@ -50,7 +50,7 @@ export default defineSpec({
       holds: "What one press undoes, in place of a single status and until",
     },
     until: { type: "number", holds: "When the time to undo ends, in milliseconds" },
-    detail: {
+    description: {
       type: "string",
       holds: "A sentence on what ends the time, or why undo is impossible",
     },
@@ -86,11 +86,11 @@ export default defineSpec({
     },
   },
   markup: {
-    html: '<div class="culmen-undo-deadline" role="group" data-time="open"><button class="culmen-button culmen-undo-deadline__undo" data-variant="outline" data-size="sm" type="button" aria-describedby="undo-description undo-detail"><span class="culmen-button__label">Undo</span></button><p class="culmen-undo-deadline__line" role="status"><span class="culmen-undo-deadline__time"></span> · <span class="culmen-undo-deadline__detail" id="undo-detail"></span></p><span class="culmen-undo-deadline__description" id="undo-description" hidden></span></div>',
+    html: '<div class="culmen-undo-deadline" role="group" data-time="open"><button class="culmen-button culmen-undo-deadline__undo" data-variant="outline" data-size="sm" type="button" aria-describedby="undo-deadline-time undo-description"><span class="culmen-button__label">Undo</span></button><p class="culmen-undo-deadline__line" role="status"><span class="culmen-undo-deadline__time"></span> · <span class="culmen-undo-deadline__description" id="undo-description"></span></p><span class="culmen-undo-deadline__deadline" id="undo-deadline-time" hidden></span></div>',
     slots: {
       time: ".culmen-undo-deadline__time",
-      detail: ".culmen-undo-deadline__detail",
       description: ".culmen-undo-deadline__description",
+      deadline: ".culmen-undo-deadline__deadline",
     },
     attributes: { status: "data-status" },
   },

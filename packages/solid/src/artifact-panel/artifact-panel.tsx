@@ -90,7 +90,7 @@ export interface ArtifactPanelProps extends Omit<
   children?: JSX.Element | ((shown: ArtifactShown) => JSX.Element);
 }
 
-const detail = (...texts: (string | undefined)[]) => texts.filter(Boolean).join(" · ");
+const joined = (...texts: (string | undefined)[]) => texts.filter(Boolean).join(" · ");
 
 const focusable =
   'a[href], button:enabled, input:enabled, select:enabled, textarea:enabled, [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
@@ -418,7 +418,7 @@ export function ArtifactPanel(props: ArtifactPanelProps) {
                     items={rows().map((entry) => ({
                       value: entry.id,
                       label: entry.title,
-                      detail: detail(kindOf(entry), stateOf(newestVersion(entry))),
+                      description: joined(kindOf(entry), stateOf(newestVersion(entry))),
                     }))}
                     value={id()}
                     onPick={(next, origin) => {
@@ -553,7 +553,7 @@ export function ArtifactPanel(props: ArtifactPanelProps) {
                           .map((entry) => ({
                             value: String(entry.version),
                             label: t("artifactPanel.version", { version: entry.version }),
-                            detail: detail(
+                            description: joined(
                               entry.version === newest() ? t("artifactPanel.newest") : undefined,
                               stateOf(entry),
                               entry.note,

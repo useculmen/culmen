@@ -530,7 +530,7 @@ test("the newest of several entries is read, and each failure", async () => {
   const more: ActivityEntry[] = [
     ...first,
     { title: "Fixed the loop" },
-    { title: "Tests failed", detail: "3 of 128", tone: "danger" },
+    { title: "Tests failed", description: "3 of 128", tone: "danger" },
     { title: "Trying again" },
   ];
   const set = show(first, (entries) => <ActivityLog entries={entries} />);

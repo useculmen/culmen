@@ -718,7 +718,7 @@ test("in a job list the import goes on after unmount, shows there and is retried
   await calls[4]!.done({ refused: [{ row: 0, message: "Known." }] });
   expect(calls.map(({ context }) => context.first)).toEqual([0, 0, 2, 2, 4]);
   expect(list.read()).toMatchObject([
-    { id, status: "done", done: 5, detail: "5 of 5 rows imported. 1 row refused" },
+    { id, status: "done", done: 5, description: "5 of 5 rows imported. 1 row refused" },
   ]);
   expect(onDone).toHaveBeenCalledOnce();
 });

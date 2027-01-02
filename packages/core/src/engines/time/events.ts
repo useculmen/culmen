@@ -6,7 +6,7 @@ export interface TimelineEvent {
   id: string;
   time: string;
   title: string;
-  detail?: string;
+  description?: string;
   tone?: ActivityTone;
 }
 
@@ -22,7 +22,7 @@ export const timelineData = {
         holds: "When it happens, as YYYY-MM-DD or an ISO date and time",
       },
       title: { type: "string", required: true, holds: "What happened, in a few words" },
-      detail: { type: "string", holds: "More about it, on a line below the title" },
+      description: { type: "string", holds: "More about it, on a line below the title" },
       tone: {
         type: "option",
         options: activityTones,

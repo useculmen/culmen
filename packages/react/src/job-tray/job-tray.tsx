@@ -150,8 +150,18 @@ const Row = memo(function Row({
 }) {
   const { t, locale } = useMessages(jobTexts);
   const job = useJob(list, id);
-  const { title, detail, status, by, endedAt, error, canCancel, isCanceling, canRetry, result } =
-    job;
+  const {
+    title,
+    description,
+    status,
+    by,
+    endedAt,
+    error,
+    canCancel,
+    isCanceling,
+    canRetry,
+    result,
+  } = job;
   const isActive = isActiveJob(job);
   const progress = jobProgress(job);
   const amount = jobAmount(job, t, locale);
@@ -162,7 +172,7 @@ const Row = memo(function Row({
       <Icon className="culmen-job-tray__icon" icon={jobIcons[status]} size="sm" decorative />
       <div className="culmen-job-tray__content">
         <span className="culmen-job-tray__name">{title}</span>
-        {detail && <span className="culmen-job-tray__detail">{detail}</span>}
+        {description && <span className="culmen-job-tray__description">{description}</span>}
         {isActive && (progress !== null || status === "running") && (
           <Progress
             className="culmen-job-tray__progress"

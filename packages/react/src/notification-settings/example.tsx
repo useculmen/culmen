@@ -10,7 +10,7 @@ export function Example() {
     {
       id: "mentions",
       label: "Mentions",
-      detail: "Someone writes your name.",
+      description: "Someone writes your name.",
       choices: [
         { way: "app", isOn: true },
         { way: "email", isOn: false },

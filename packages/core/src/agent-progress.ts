@@ -13,7 +13,7 @@ import type { UndoState } from "./undo-deadline.ts";
 export interface QuestionOption {
   value: string;
   label: string;
-  detail?: string;
+  description?: string;
 }
 
 export interface QuestionAnswer {
@@ -29,7 +29,7 @@ export type ActivityTone = (typeof activityTones)[number];
 export interface ActivityEntry {
   id?: string;
   title: string;
-  detail?: string;
+  description?: string;
   time?: string;
   tone?: ActivityTone;
   undo?: UndoState;

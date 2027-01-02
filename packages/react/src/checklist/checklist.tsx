@@ -52,7 +52,9 @@ const Task = memo(
             {optional && (
               <span className="culmen-checklist__optional">{t("checklist.optional")}</span>
             )}
-            {present(description) && <div className="culmen-checklist__detail">{description}</div>}
+            {present(description) && (
+              <div className="culmen-checklist__task-description">{description}</div>
+            )}
           </div>
           {hasActions && (
             <div className="culmen-checklist__actions" role="group" aria-labelledby={labelId}>

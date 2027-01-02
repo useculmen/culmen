@@ -163,7 +163,7 @@ export function SignIn(props: SignInProps) {
             class="culmen-sign-in__alert"
             tone="danger"
             title={shown().title}
-            description={shown().detail}
+            description={shown().description}
           />
         )}
       </Show>

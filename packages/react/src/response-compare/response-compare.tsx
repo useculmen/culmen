@@ -44,7 +44,7 @@ export function ResponseCompare<Response extends ComparedResponse>({
       )}
       <div className="culmen-response-compare__responses">
         {responses.map((response) => {
-          const { id, label, detail } = response;
+          const { id, label, description } = response;
           const isPrimary = primary === id;
           const action = t(isPrimary ? "responseCompare.used" : "responseCompare.use");
           return (
@@ -58,7 +58,9 @@ export function ResponseCompare<Response extends ComparedResponse>({
             >
               <div className="culmen-response-compare__header">
                 <span className="culmen-response-compare__name">{label}</span>
-                {detail && <span className="culmen-response-compare__detail">{detail}</span>}
+                {description && (
+                  <span className="culmen-response-compare__description">{description}</span>
+                )}
                 {onPrimaryChange && (
                   <Button
                     className="culmen-response-compare__use"

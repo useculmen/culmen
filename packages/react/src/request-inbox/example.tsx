@@ -11,7 +11,7 @@ const requests: RequestRow[] = [
     title: "Run the database migration",
     kind: "approval",
     agent: "Release agent",
-    detail: "Adds a column to 2 million rows",
+    description: "Adds a column to 2 million rows",
   },
   { id: "region", title: "Which region should the test use?", kind: "question" },
 ];

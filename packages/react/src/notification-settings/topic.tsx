@@ -52,15 +52,15 @@ export function Topic({ topic, ways, changes, canChange, onPress }: TopicProps) 
         className="culmen-notification-settings__row"
         role="group"
         aria-labelledby={`${id}-label`}
-        aria-describedby={topic.detail ? `${id}-detail` : undefined}
+        aria-describedby={topic.description ? `${id}-description` : undefined}
       >
         <div className="culmen-notification-settings__text">
           <span className="culmen-notification-settings__label" id={`${id}-label`}>
             {topic.label}
           </span>
-          {topic.detail && (
-            <span className="culmen-notification-settings__detail" id={`${id}-detail`}>
-              {topic.detail}
+          {topic.description && (
+            <span className="culmen-notification-settings__description" id={`${id}-description`}>
+              {topic.description}
             </span>
           )}
         </div>

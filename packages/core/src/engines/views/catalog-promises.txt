@@ -377,6 +377,8 @@ CodeField | is a component
 CodeField/completions | may be left out
 CodeField/completions | takes | list
 CodeField/completions | takes | list of string
+CodeField/completions/*/description | may be left out
+CodeField/completions/*/description | takes | string
 CodeField/completions/*/detail | may be left out
 CodeField/completions/*/detail | takes | string
 CodeField/completions/*/insert | may be left out
@@ -1311,6 +1313,8 @@ RequestInbox/items/*/agent | may be left out
 RequestInbox/items/*/agent | takes | string
 RequestInbox/items/*/blocks | may be left out
 RequestInbox/items/*/blocks | takes | number
+RequestInbox/items/*/description | may be left out
+RequestInbox/items/*/description | takes | string
 RequestInbox/items/*/detail | may be left out
 RequestInbox/items/*/detail | takes | string
 RequestInbox/items/*/id | takes | string
@@ -1874,6 +1878,8 @@ TimeField/value | keeps | null
 TimeField/value | keeps | string
 Timeline | is a component
 Timeline/events | takes | list
+Timeline/events/*/description | may be left out
+Timeline/events/*/description | takes | string
 Timeline/events/*/detail | may be left out
 Timeline/events/*/detail | takes | string
 Timeline/events/*/id | takes | string

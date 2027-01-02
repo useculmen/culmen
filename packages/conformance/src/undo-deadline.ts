@@ -34,7 +34,7 @@ const minute = 60_000;
 const t = translateGroup(undoDeadlineMessages);
 
 export const renderUndoMarkup: Render = (
-  { items, status, until, now: clock, detail, class: className },
+  { items, status, until, now: clock, description, class: className },
   container,
 ) => {
   const moment = undoSum(items ?? undoItem(status, until), clock?.());
@@ -42,8 +42,8 @@ export const renderUndoMarkup: Render = (
     {
       status: moment.status,
       time: undoText(moment, t, undefined),
-      description: undoText(moment, t, undefined, true),
-      ...(detail && { detail }),
+      deadline: undoText(moment, t, undefined, true),
+      ...(description && { description }),
       ...(className && { class: className }),
     },
     container,
@@ -74,7 +74,7 @@ export function describeUndoDeadline(render: Render, { scripted = true } = {}) {
   const mount = describeStatic<typeof spec, UndoDeadlineContract>(
     spec,
     render,
-    { now: () => now, until: now + 28.5 * minute, detail: "The bank then sends the money." },
+    { now: () => now, until: now + 28.5 * minute, description: "The bank then sends the money." },
     renderUndoMarkup,
   );
 
@@ -98,7 +98,7 @@ export function describeUndoDeadline(render: Render, { scripted = true } = {}) {
           { id: "b", until: now + 4 * minute },
           { id: "c", until: now },
         ],
-        detail: "Each email is sent then.",
+        description: "Each email is sent then.",
       });
       expect(button(root).checkVisibility()).toBe(true);
       expect(root.querySelector("p")!.textContent).toBe(

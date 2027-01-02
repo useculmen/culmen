@@ -7,7 +7,7 @@ export type PermissionDecision = (typeof permissionDecisions)[number];
 export interface PermissionRule {
   id: string;
   title: string;
-  detail?: string;
+  description?: string;
   decision: PermissionDecision;
   setBy?: string;
 }

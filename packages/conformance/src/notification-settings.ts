@@ -44,7 +44,7 @@ const topics: readonly NotificationTopic[] = [
   {
     id: "mentions",
     label: "Mentions",
-    detail: "Someone writes your name.",
+    description: "Someone writes your name.",
     choices: [
       { way: "app", isOn: true },
       { way: "email", isOn: false },
@@ -53,7 +53,7 @@ const topics: readonly NotificationTopic[] = [
   {
     id: "sign-ins",
     label: "New sign-ins",
-    detail: "Your account opens on a new device.",
+    description: "Your account opens on a new device.",
     group: "Account",
     choices: [{ way: "email", isOn: false, fixed: "Email is off for your organization." }],
   },

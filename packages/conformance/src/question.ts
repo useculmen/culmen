@@ -8,9 +8,9 @@ export type QuestionContract = StaticContract<typeof spec> & { prompt: string };
 export type Render = (props: QuestionContract, container: HTMLElement) => () => void;
 
 export const questionFixture: readonly QuestionOption[] = [
-  { value: "postgres", label: "Postgres", detail: "Already runs in staging" },
-  { value: "sqlite", label: "SQLite", detail: "No server to manage" },
-  { value: "later", label: "Decide later", detail: "Keep the in-memory store for now" },
+  { value: "postgres", label: "Postgres", description: "Already runs in staging" },
+  { value: "sqlite", label: "SQLite", description: "No server to manage" },
+  { value: "later", label: "Decide later", description: "Keep the in-memory store for now" },
 ];
 
 const named = (label: HTMLLabelElement) =>
@@ -37,9 +37,9 @@ export function describeQuestion(render: Render) {
       );
     });
 
-    test("names each option by its label and detail", () => {
+    test("names each option by its label and description", () => {
       expect(radios(mount()).map((input) => named(input.labels![0]!))).toEqual([
-        ...questionFixture.map((option) => option.label + option.detail),
+        ...questionFixture.map((option) => option.label + option.description),
         "Other",
       ]);
     });

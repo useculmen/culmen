@@ -182,7 +182,7 @@ interface AlertCardProps {
 }
 
 function AlertCard({
-  alert: { id, level, since, title, detail },
+  alert: { id, level, since, title, description },
   service,
   href,
   isAcknowledged,
@@ -204,7 +204,7 @@ function AlertCard({
             {title}
           </Heading>
           <Text as="p" size="sm" tone="muted">
-            {detail}
+            {description}
           </Text>
           <Stack direction="row" align="center" justify="between" gap="3" wrap>
             <Link href={href} onClick={onShow}>

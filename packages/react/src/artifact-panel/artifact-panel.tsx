@@ -53,7 +53,7 @@ interface Place {
   ids: readonly string[];
 }
 
-const detail = (...texts: (string | undefined)[]) => texts.filter(Boolean).join(" · ");
+const joined = (...texts: (string | undefined)[]) => texts.filter(Boolean).join(" · ");
 
 const isSameList = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((value, index) => value === b[index]);
@@ -330,7 +330,7 @@ export function ArtifactPanel({
                 items={items.map((entry) => ({
                   value: entry.id,
                   label: entry.title,
-                  detail: detail(kindOf(entry), stateOf(newestVersion(entry))),
+                  description: joined(kindOf(entry), stateOf(newestVersion(entry))),
                 }))}
                 value={id}
                 onPick={(next, origin) => {
@@ -405,7 +405,7 @@ export function ArtifactPanel({
                     .map((entry) => ({
                       value: String(entry.version),
                       label: t("artifactPanel.version", { version: entry.version }),
-                      detail: detail(
+                      description: joined(
                         entry.version === newest ? t("artifactPanel.newest") : undefined,
                         stateOf(entry),
                         entry.note,

@@ -191,7 +191,7 @@ function AlertCard(props: {
             {props.alert.title}
           </Heading>
           <Text as="p" size="sm" tone="muted">
-            {props.alert.detail}
+            {props.alert.description}
           </Text>
           <Stack direction="row" align="center" justify="between" gap="3" wrap>
             <Link href={props.href} onClick={() => props.onShow()}>

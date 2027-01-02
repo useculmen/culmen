@@ -9,7 +9,7 @@ export interface NotificationAction {
 export interface NotificationItem {
   id: string;
   title: string;
-  detail?: string | undefined;
+  description?: string | undefined;
   time: string;
   isUnread?: boolean | undefined;
   href?: string | undefined;
