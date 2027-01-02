@@ -5,6 +5,7 @@ import { render } from "@solidjs/web";
 import { toText } from "@ui-sdk/solid/token-input";
 import { createSignal, flush } from "solid-js";
 import { expect, test } from "vitest";
+import "../emoji-picker/emoji-panel.tsx";
 import { PromptEditor } from "./prompt-editor.tsx";
 
 describePromptEditor(

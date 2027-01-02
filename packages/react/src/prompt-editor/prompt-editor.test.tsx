@@ -5,6 +5,7 @@ import { Activity, StrictMode, useState } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { mount, mountWith } from "../story-support/mount.tsx";
+import "../emoji-picker/emoji-panel.tsx";
 import { PromptEditor } from "./prompt-editor.tsx";
 import type { PromptEditorProps } from "./types.ts";
 
