@@ -177,7 +177,7 @@ test("a move redraws only its branches when the app stores new objects", async (
   const kept = ["docs", "guide", "api", "src", "main"].map(item);
   item("notes").focus();
   await press("Right");
-  await expect.poll(outline).toBe("docs guide api src main notes");
+  await expect.poll(() => item("notes").getAttribute("aria-level")).toBe("2");
+  expect(outline()).toBe("docs guide api src main notes");
   expect(["docs", "guide", "api", "src", "main"].map(item)).toEqual(kept);
-  expect(item("notes").getAttribute("aria-level")).toBe("2");
 });
