@@ -2528,6 +2528,13 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await vi.waitFor(() => expect(status!.textContent).toBe(description.textContent));
     });
 
+    test("turns off the browser's own suggestions only where it offers completions", () => {
+      const { field } = live({});
+      expect(field.getAttribute("writingsuggestions")).toBeNull();
+      const { field: completing } = live({ complete: completes(" world") });
+      expect(completing.getAttribute("writingsuggestions")).toBe("false");
+    });
+
     test("accepts with Tab as one undo step and reports the change as a completion", async () => {
       const onValueChange = vi.fn();
       const { field, status } = live({

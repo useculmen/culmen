@@ -53,9 +53,10 @@ interface PartProps {
 
 interface TextProps extends PartProps {
   attributes: FieldAttributes;
+  hasCompletions: boolean;
 }
 
-function Text({ editor, attributes }: TextProps) {
+function Text({ editor, attributes, hasCompletions }: TextProps) {
   const description = useId();
   const completion = useEditorState(editor, (state) => state.completion);
   const describedBy = [attributes["aria-describedby"], completion && description]
@@ -64,6 +65,7 @@ function Text({ editor, attributes }: TextProps) {
   return (
     <>
       <TokenInputEditor
+        {...(hasCompletions ? { writingsuggestions: "false" } : {})}
         {...(attributes as ComponentProps<typeof TokenInputEditor>)}
         className="culmen-prompt-editor__field"
         aria-describedby={describedBy || undefined}
@@ -193,6 +195,7 @@ export interface FieldProps extends OptionsProps {
   defaultValue: PromptValue;
   disabled: boolean;
   attributes: FieldAttributes;
+  hasCompletions: boolean;
 }
 
 export function Field({
@@ -201,6 +204,7 @@ export function Field({
   defaultValue,
   disabled,
   attributes,
+  hasCompletions,
   mentions,
   commands,
   templates,
@@ -223,7 +227,7 @@ export function Field({
       onValueChange={editor.session.onChange}
       onSubmit={(_value, { event }) => editor.session.onEnter(event)}
     >
-      <SteadyText editor={editor} attributes={attributes} />
+      <SteadyText editor={editor} attributes={attributes} hasCompletions={hasCompletions} />
       <SteadyOptions
         editor={editor}
         mentions={mentions}

@@ -534,6 +534,7 @@ export function PromptEditor(props: PromptEditorProps) {
           onSubmit={(_value, { event }) => session.onEnter(event)}
         >
           <TokenInputEditor
+            writingsuggestions={merged.complete ? "false" : undefined}
             {...rest}
             class="culmen-prompt-editor__field"
             aria-describedby={
