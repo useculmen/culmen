@@ -2,6 +2,7 @@ import spec from "@culmen/core/specs/comments";
 import type { ChangeDetails, CommentPlaces, CommentThread, ReactionChange } from "@culmen/core";
 import { describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
+import { commandEnter } from "./command-enter.ts";
 import { renderMarkup } from "./markup.ts";
 import { describeStatic, type StaticContract } from "./static.ts";
 
@@ -10,6 +11,7 @@ type Address = { threadId: string; id: string };
 export type CommentsContract = StaticContract<typeof spec> & {
   threads?: readonly CommentThread[];
   places?: CommentPlaces;
+  submitShortcut?: "enter" | "mod+enter";
   onAdd?: (comment: { threadId: string; body: string }, details: ChangeDetails) => void;
   onEdit?: (comment: Address & { body: string }, details: ChangeDetails) => void;
   onDelete?: (comment: Address, details: ChangeDetails) => void;
@@ -143,6 +145,16 @@ export function describeComments(render: Render, { scripted = true } = {}) {
       await userEvent.keyboard("{Escape}");
       expect(onCurrentChange.mock.calls[0]![0]).toBeNull();
       expect(document.activeElement).toBe(part(root, "about"));
+    });
+
+    test("with mod+enter, Enter starts a new line in a reply", async () => {
+      const onAdd = vi.fn();
+      const root = mount({ onAdd, submitShortcut: "mod+enter" });
+      field(root).focus();
+      await userEvent.keyboard("On{Enter}it");
+      expect(onAdd).not.toHaveBeenCalled();
+      await userEvent.keyboard(commandEnter);
+      expect(onAdd.mock.calls[0]![0]).toEqual({ threadId: "late", body: "On\nit" });
     });
 
     test("resolves a thread, and reopens one from the view of resolved threads", async () => {

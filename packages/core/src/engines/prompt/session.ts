@@ -409,29 +409,29 @@ export function createPromptSession({
     return true;
   };
 
-  const sendTheOtherWay = (event: KeyboardEvent) => {
-    if (event.key !== "Enter" || event.shiftKey || isComposingKey(event) || !hasCommandKey(event))
-      return false;
-    const other = otherPromptWay(options());
-    if (!options().streaming || !other || menu.isOpen()) return false;
-    if (event.target !== controller.editor.element) return false;
+  const sendByCommandKey = (event: KeyboardEvent) => {
+    if (options().submitShortcut === "mod+enter" || event.defaultPrevented) return;
+    if (event.key !== "Enter" || event.shiftKey || event.altKey) return;
+    if (isComposingKey(event) || !hasCommandKey(event)) return;
     event.preventDefault();
-    event.stopPropagation();
-    if (!event.repeat) send(other);
-    return true;
+    if (!event.repeat) send(otherPromptWay(options()));
   };
 
   const sendPastEmoji = (event: KeyboardEvent) => {
-    if (event.key !== "Enter" || event.shiftKey || isComposingKey(event)) return;
+    if (event.key !== "Enter" || event.shiftKey) return;
+    if (isComposingKey(event)) return;
     if (menu.getMatch()?.trigger !== ":") return;
     const list = controller.editor.element?.getAttribute("aria-controls");
     if (list && document.getElementById(list)?.querySelector("[role=option]")) return;
+    const { submitShortcut } = options();
+    const isCommand = hasCommandKey(event);
     event.preventDefault();
     event.stopPropagation();
-    const wanted =
-      options().streaming && hasCommandKey(event) ? otherPromptWay(options()) : undefined;
+    const wanted = submitShortcut === "enter" && isCommand ? otherPromptWay(options()) : undefined;
     menu.close();
-    if (!event.repeat) send(wanted);
+    if (submitShortcut === "mod+enter" && !isCommand)
+      write("input-change", () => controller.insert("\n"));
+    else if (!event.repeat) send(wanted);
   };
 
   const label = (text: string) =>
@@ -503,11 +503,12 @@ export function createPromptSession({
     onKeyDown: (event: KeyboardEvent) => {
       if (event.target !== controller.editor.element) return;
       formatByKey(event);
+      sendByCommandKey(event);
       if (takeBackLast(event)) return;
       history.keydown(event);
     },
     onKeyDownCapture: (event: KeyboardEvent) => {
-      if (!sendTheOtherWay(event) && options().emoji) sendPastEmoji(event);
+      if (options().emoji) sendPastEmoji(event);
     },
     onDragOver: (event: DragEvent) => {
       if (!isAttachable() || !event.dataTransfer?.types.includes("Files")) return;

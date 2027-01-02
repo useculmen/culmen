@@ -42,9 +42,10 @@ export interface ThreadProps {
   isOpen: boolean;
   offers: Offers;
   mentions: PromptOptionSource | undefined;
+  submitShortcut: "enter" | "mod+enter" | undefined;
 }
 
-export function Thread({ panel, thread, isOpen, offers, mentions }: ThreadProps) {
+export function Thread({ panel, thread, isOpen, offers, mentions, submitShortcut }: ThreadProps) {
   const { t } = useMessages(commentsMessages);
   const bodyId = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -126,6 +127,7 @@ export function Thread({ panel, thread, isOpen, offers, mentions }: ThreadProps)
             canReact={offers.react}
             edits={edits}
             mentions={mentions}
+            submitShortcut={submitShortcut}
             onEdit={startEditing}
             onSave={saveEdit}
             onStopEditing={stopEditing}
@@ -147,6 +149,7 @@ export function Thread({ panel, thread, isOpen, offers, mentions }: ThreadProps)
           placeholder={t(mentions ? "comments.replyHint" : "comments.reply")}
           submitLabel={t("comments.reply")}
           mentions={mentions}
+          submitShortcut={submitShortcut}
           onSend={(body, event) => panel.send(id, body, event)}
         />
       )}

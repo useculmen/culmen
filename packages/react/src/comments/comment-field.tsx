@@ -14,6 +14,7 @@ export interface CommentFieldProps {
   placeholder?: string | undefined;
   submitLabel: string;
   mentions: PromptOptionSource | undefined;
+  submitShortcut: "enter" | "mod+enter" | undefined;
   onSend: (text: string, event: Event | undefined) => void;
   onEscape?: ((event: SyntheticEvent) => void) | undefined;
   children?: ReactNode;
@@ -31,6 +32,7 @@ function Editor({
   placeholder,
   submitLabel,
   mentions,
+  submitShortcut,
   onSend,
   problemId,
 }: EditorProps) {
@@ -44,6 +46,7 @@ function Editor({
       placeholder={placeholder}
       value={value}
       mentions={mentions}
+      submitShortcut={submitShortcut}
       onValueChange={(next, details) => {
         if (details.reason !== "submit") drafts.write(id, next);
       }}

@@ -34,6 +34,7 @@ export function Comments({
   defaultView = "open",
   onViewChange,
   mentions,
+  submitShortcut,
   mention,
   children,
   onAdd,
@@ -161,6 +162,7 @@ export function Comments({
                 isShown={id === shown}
                 offers={offers}
                 mentions={typeof mentions === "function" ? panel.findMentions : mentions}
+                submitShortcut={submitShortcut}
               />
             ))}
           </ol>

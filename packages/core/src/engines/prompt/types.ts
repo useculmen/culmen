@@ -59,6 +59,7 @@ export interface PromptSessionOptions {
   queue: readonly QueuedPrompt[];
   tools: readonly PromptTool[];
   whileStreaming: "queue" | "steer";
+  submitShortcut: "enter" | "mod+enter";
   formatting: boolean | "open";
   emoji: boolean | (() => Promise<readonly EmojiGroup[]>);
   history?: readonly PromptValue[] | undefined;

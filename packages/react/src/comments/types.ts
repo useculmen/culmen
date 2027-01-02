@@ -50,6 +50,7 @@ export interface CommentsProps extends Omit<ComponentPropsWithRef<"section">, "c
   onResolve?: ((threadId: string, details: ChangeDetails<"resolve-press">) => void) | undefined;
   onReopen?: ((threadId: string, details: ChangeDetails<"reopen-press">) => void) | undefined;
   mentions?: PromptOptionSource | undefined;
+  submitShortcut?: "enter" | "mod+enter" | undefined;
   mention?: ((mention: MarkdownMention) => ReactNode) | undefined;
   children?: ((comment: ThreadComment, thread: CommentThread) => ReactNode) | undefined;
 }

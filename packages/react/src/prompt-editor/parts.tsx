@@ -23,7 +23,8 @@ import {
   typographyIcon,
   undoIcon,
 } from "@culmen/icons";
-import type { PointerEvent } from "react";
+import { useShortcutHint } from "@ui-sdk/react/shortcuts";
+import type { ComponentProps, PointerEvent } from "react";
 import { Attachments } from "../attachments/attachments.tsx";
 import type { AttachmentsProps } from "../attachments/types.ts";
 import { Button } from "../button/button.tsx";
@@ -207,4 +208,12 @@ export function Rejection({
   return (
     <Refusal key={rejected.id}>{describeRejections(rejected.list, limits, t, locale)}</Refusal>
   );
+}
+
+export function SubmitButton({
+  hasCommandKey,
+  ...rest
+}: ComponentProps<typeof IconButton> & { hasCommandKey: boolean }) {
+  const { ariaKeyshortcuts } = useShortcutHint("mod+enter");
+  return <IconButton {...rest} aria-keyshortcuts={hasCommandKey ? ariaKeyshortcuts : undefined} />;
 }

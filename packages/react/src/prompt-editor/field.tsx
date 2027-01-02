@@ -54,9 +54,10 @@ interface PartProps {
 interface TextProps extends PartProps {
   attributes: FieldAttributes;
   hasCompletions: boolean;
+  submitShortcut: "enter" | "mod+enter";
 }
 
-function Text({ editor, attributes, hasCompletions }: TextProps) {
+function Text({ editor, attributes, hasCompletions, submitShortcut }: TextProps) {
   const description = useId();
   const completion = useEditorState(editor, (state) => state.completion);
   const describedBy = [attributes["aria-describedby"], completion && description]
@@ -65,8 +66,8 @@ function Text({ editor, attributes, hasCompletions }: TextProps) {
   return (
     <>
       <TokenInputEditor
-        enterKeyHint="send"
         {...(hasCompletions ? { writingsuggestions: "false" } : {})}
+        enterKeyHint={submitShortcut === "enter" ? "send" : "enter"}
         {...(attributes as ComponentProps<typeof TokenInputEditor>)}
         className="culmen-prompt-editor__field"
         aria-describedby={describedBy || undefined}
@@ -197,6 +198,7 @@ export interface FieldProps extends OptionsProps {
   value: PromptValue | undefined;
   defaultValue: PromptValue;
   disabled: boolean;
+  submitShortcut: "enter" | "mod+enter";
   attributes: FieldAttributes;
   hasCompletions: boolean;
 }
@@ -206,6 +208,7 @@ export function Field({
   value,
   defaultValue,
   disabled,
+  submitShortcut,
   attributes,
   hasCompletions,
   mentions,
@@ -225,12 +228,17 @@ export function Field({
       {...shown}
       controller={editor.controller}
       disabled={disabled}
-      submitShortcut="enter"
+      submitShortcut={submitShortcut}
       getTokenDescription={(token) => describePromptToken(token, t)}
       onValueChange={editor.session.onChange}
       onSubmit={(_value, { event }) => editor.session.onEnter(event)}
     >
-      <SteadyText editor={editor} attributes={attributes} hasCompletions={hasCompletions} />
+      <SteadyText
+        editor={editor}
+        attributes={attributes}
+        hasCompletions={hasCompletions}
+        submitShortcut={submitShortcut}
+      />
       <SteadyOptions
         editor={editor}
         mentions={mentions}

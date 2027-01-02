@@ -21,6 +21,7 @@ import {
   createTokenInputController,
   type TokenInputValue,
 } from "@ui-sdk/solid/token-input";
+import { useShortcutHint } from "@ui-sdk/solid/shortcuts";
 import {
   TriggerMenu,
   TriggerMenuContent,
@@ -145,6 +146,7 @@ export interface PromptEditorProps
   onQueueOrderChange?: ((order: string[], details: ChangeDetails) => void) | undefined;
   onSteer?: ((value: PromptValue, text: string, choices: PromptChoices) => void) | undefined;
   whileStreaming?: "queue" | "steer";
+  submitShortcut?: "enter" | "mod+enter";
   transcribe?: ((sound: Blob, duration: number) => Promise<string>) | undefined;
   dictate?:
     | ((sound: AsyncIterable<Blob>, signal: AbortSignal) => AsyncIterable<string>)
@@ -206,6 +208,7 @@ export function PromptEditor(props: PromptEditorProps) {
       sendOptions: [],
       tools: [],
       whileStreaming: "queue",
+      submitShortcut: "enter",
       formatting: false,
       emoji: false,
     } as const,
@@ -229,6 +232,7 @@ export function PromptEditor(props: PromptEditorProps) {
     "onQueueOrderChange",
     "onSteer",
     "whileStreaming",
+    "submitShortcut",
     "transcribe",
     "dictate",
     "improve",
@@ -272,6 +276,7 @@ export function PromptEditor(props: PromptEditorProps) {
     "class",
   );
   const controller = createTokenInputController();
+  const sendKeys = useShortcutHint("mod+enter");
   const menu = createTriggerMenuController();
   const description = createUniqueId();
   const [draft, setDraft] = createSignal<PromptValue>();
@@ -415,7 +420,7 @@ export function PromptEditor(props: PromptEditorProps) {
   };
 
   createEffect(
-    () => Boolean(merged.onSteer || merged.emoji),
+    () => Boolean(merged.emoji),
     (capturing) => {
       if (!capturing) return;
       form.addEventListener("keydown", session.onKeyDownCapture, true);
@@ -528,14 +533,14 @@ export function PromptEditor(props: PromptEditorProps) {
           controller={controller}
           value={value() as TokenInputValue}
           disabled={merged.disabled}
-          submitShortcut="enter"
+          submitShortcut={merged.submitShortcut}
           getTokenDescription={(token) => describePromptToken(token, t)}
           onValueChange={session.onChange}
           onSubmit={(_value, { event }) => session.onEnter(event)}
         >
           <TokenInputEditor
-            enterkeyhint="send"
             writingsuggestions={merged.complete ? "false" : undefined}
+            enterkeyhint={merged.submitShortcut === "enter" ? "send" : "enter"}
             {...rest}
             class="culmen-prompt-editor__field"
             aria-describedby={
@@ -773,6 +778,11 @@ export function PromptEditor(props: PromptEditorProps) {
                   : (merged.submitLabel ?? t("promptInput.submit"))
               }
               aria-disabled={merged.streaming || canSend() ? undefined : "true"}
+              aria-keyshortcuts={
+                merged.submitShortcut === "mod+enter" && !merged.streaming
+                  ? sendKeys.ariaKeyshortcuts()
+                  : undefined
+              }
               disabled={merged.disabled}
             />
           </div>

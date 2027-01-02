@@ -74,6 +74,8 @@ export default defineSpec({
       "Where the target of each thread is, such as from createCommentPlaces, so its card lines up beside it",
     newThread:
       "A thread being started: a card with a field for its first comment shows until threads holds its id",
+    submitShortcut:
+      'The keys that send a comment: "enter", with Shift and Enter for a new line, or "mod+enter", with Enter for a new line and Ctrl or Command and Enter to send; "enter" by default',
     onAdd:
       "Runs with the thread id and body of a new comment or reply; adds the reply fields. Return a promise to show that it is saving; if it rejects, the text stays to send again",
     onDiscard:
@@ -277,7 +279,8 @@ export default defineSpec({
   keyboard: {
     Tab: "reach the switch between open and resolved, then each thread and its controls",
     "Enter / Space": "on the name of what a thread is about, open or close the thread",
-    Enter: "in a field, send the comment",
+    Enter: "in a field, send the comment, or start a new line when submitShortcut is mod+enter",
+    "Ctrl+Enter / Cmd+Enter": "in a field, send the comment",
     "Shift+Enter": "in a field, start a new line",
     "@": "in a field, list who can be mentioned",
     Escape:

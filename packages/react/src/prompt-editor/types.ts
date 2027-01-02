@@ -48,6 +48,7 @@ export interface PromptEditorProps
   onQueueOrderChange?: ((order: string[], details: ChangeDetails) => void) | undefined;
   onSteer?: ((value: PromptValue, text: string, choices: PromptChoices) => void) | undefined;
   whileStreaming?: "queue" | "steer" | undefined;
+  submitShortcut?: "enter" | "mod+enter" | undefined;
   transcribe?: ((sound: Blob, duration: number) => Promise<string>) | undefined;
   dictate?:
     | ((sound: AsyncIterable<Blob>, signal: AbortSignal) => AsyncIterable<string>)

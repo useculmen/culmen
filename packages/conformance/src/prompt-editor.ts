@@ -14,6 +14,7 @@ import {
   type QueuedPrompt,
   type SpecProps,
 } from "@culmen/core";
+import { commandEnter, enterPress } from "./command-enter.ts";
 import { drawnIcon, renderMarkup, structure, type Structure } from "./markup.ts";
 import { expectNoAxeViolations as expectNoViolations } from "./overlay.ts";
 import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
@@ -44,6 +45,7 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   onQueueOrderChange?: (order: string[], details: ChangeDetails) => void;
   onSteer?: (value: PromptValue, text: string, choices: PromptChoices) => void;
   whileStreaming?: "queue" | "steer";
+  submitShortcut?: "enter" | "mod+enter";
   tools?: readonly { id: string; label: string; description?: string; disabled?: boolean }[];
   activeTools?: readonly string[];
   defaultActiveTools?: readonly string[];
@@ -2370,6 +2372,84 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(onQueue).toHaveBeenLastCalledWith(["e"], "e", noChoices);
       expect(onQueue).toHaveBeenCalledTimes(3);
       expect(onSteer).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe("PromptEditor submit shortcut", () => {
+    test("sends with the command key too, in the only way there is", async () => {
+      const onSubmit = vi.fn();
+      const onQueue = vi.fn();
+      const onSteer = vi.fn();
+      const { field, update } = live({ onSubmit });
+      expect(field.getAttribute("enterkeyhint")).toBe("send");
+      await typeInto(field, `a${commandEnter}`);
+      expect(onSubmit).toHaveBeenLastCalledWith(["a"], "a", noChoices);
+      update({ streaming: true });
+      await typeInto(field, `b${commandEnter}`);
+      expect(shown(field)).toBe("b");
+      update({ onQueue });
+      await typeInto(field, commandEnter);
+      expect(onQueue).toHaveBeenLastCalledWith(["b"], "b", noChoices);
+      const steering = live({ streaming: true, onSteer });
+      await typeInto(steering.field, `c${commandEnter}`);
+      expect(onSteer).toHaveBeenLastCalledWith(["c"], "c", noChoices);
+      expect(onSubmit).toHaveBeenCalledOnce();
+    });
+
+    test("leaves the command key to an input method, and to an app that handles it", async () => {
+      const onSubmit = vi.fn();
+      const { root, field } = live({ onSubmit });
+      await typeInto(field, "a");
+      field.dispatchEvent(enterPress({ keyCode: 229 }));
+      expect(onSubmit).not.toHaveBeenCalled();
+      field.addEventListener("keydown", (event) => event.preventDefault());
+      field.dispatchEvent(enterPress({}));
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(root.contains(document.activeElement)).toBe(true);
+    });
+
+    test("with mod+enter, Enter adds a line and the command key sends", async () => {
+      const onSubmit = vi.fn();
+      const onQueue = vi.fn();
+      const onSteer = vi.fn();
+      const { field, submit, update } = live({ onSubmit, submitShortcut: "mod+enter" });
+      expect(field.getAttribute("enterkeyhint")).toBe("enter");
+      expect(submit.getAttribute("aria-keyshortcuts")).toMatch(/^(Control|Meta)\+Enter$/);
+      await typeInto(field, "a{Enter}b{Shift>}{Enter}{/Shift}c");
+      field.dispatchEvent(enterPress({ isComposing: true }));
+      expect(onSubmit).not.toHaveBeenCalled();
+      await userEvent.keyboard(commandEnter);
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(["a\nb\nc"], "a\nb\nc", noChoices);
+      expect(shown(field)).toBe("");
+      update({ streaming: true, onQueue, onSteer });
+      expect(submit.hasAttribute("aria-keyshortcuts")).toBe(false);
+      await typeInto(field, `d{Enter}e${commandEnter}`);
+      expect(onQueue).toHaveBeenCalledExactlyOnceWith(["d\ne"], "d\ne", noChoices);
+      update({ whileStreaming: "steer" });
+      await typeInto(field, `f${commandEnter}`);
+      expect(onSteer).toHaveBeenCalledExactlyOnceWith(["f"], "f", noChoices);
+    });
+
+    test("with mod+enter, Enter still inserts a highlighted option", async () => {
+      const onSubmit = vi.fn();
+      const { field } = live({ onSubmit, mentions, submitShortcut: "mod+enter" });
+      await typeInto(field, "@gr");
+      await vi.waitFor(() => expect(document.querySelector("[role=option]")).not.toBeNull());
+      await userEvent.keyboard(commandEnter);
+      expect(onSubmit).not.toHaveBeenCalled();
+      await userEvent.keyboard("{Enter}");
+      expect(field.querySelector("[data-token-type]")).not.toBeNull();
+      expect(shown(field)).not.toContain("\n");
+    });
+
+    test("with mod+enter, a name that matches no emoji takes a line or is sent", async () => {
+      const onSubmit = vi.fn();
+      const { field } = live({ onSubmit, emoji: true, submitShortcut: "mod+enter" });
+      await typeInto(field, "ok :zzq{Enter}:zzq");
+      expect(onSubmit).not.toHaveBeenCalled();
+      await userEvent.keyboard(commandEnter);
+      expect(onSubmit).toHaveBeenCalledOnce();
+      expect(onSubmit.mock.calls[0]![1]).toBe("ok :zzq\n:zzq");
     });
   });
 

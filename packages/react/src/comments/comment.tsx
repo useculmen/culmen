@@ -46,6 +46,7 @@ export interface CommentItemProps {
   canReact: boolean;
   edits: ReplyDrafts;
   mentions: PromptOptionSource | undefined;
+  submitShortcut: "enter" | "mod+enter" | undefined;
   onEdit: (comment: ThreadComment) => void;
   onSave: (id: string, body: string, event: Event | undefined) => void;
   onStopEditing: () => void;
@@ -62,6 +63,7 @@ export function CommentItem({
   canReact,
   edits,
   mentions,
+  submitShortcut,
   onEdit,
   onSave,
   onStopEditing,
@@ -121,6 +123,7 @@ export function CommentItem({
               label={t("comments.editText")}
               submitLabel={t("comments.save")}
               mentions={mentions}
+              submitShortcut={submitShortcut}
               onSend={(text, event) => onSave(id, text, event)}
               onEscape={(event) => {
                 event.stopPropagation();

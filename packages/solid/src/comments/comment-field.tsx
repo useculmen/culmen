@@ -11,6 +11,7 @@ export interface CommentFieldProps {
   submitLabel: string;
   value: PromptValue;
   mentions: PromptOptionSource | undefined;
+  submitShortcut: "enter" | "mod+enter" | undefined;
   isSaving?: boolean;
   hasFailed?: boolean | undefined;
   onWrite: (value: PromptValue) => void;
@@ -44,6 +45,7 @@ export function CommentField(props: CommentFieldProps) {
         submitLabel={props.submitLabel}
         value={props.value}
         {...(props.placeholder && { placeholder: props.placeholder })}
+        {...(props.submitShortcut && { submitShortcut: props.submitShortcut })}
         {...(props.mentions && { mentions: props.mentions })}
         onValueChange={(value, details) => {
           if (details.reason !== "submit") props.onWrite(value);
