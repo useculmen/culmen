@@ -60,6 +60,17 @@ export const writeValue = (column: Column, row: number, value: unknown) => {
   else column.values[row] = toNumber(column.type, value);
 };
 
+const isFloats = (values: ArrayLike<unknown>): values is Float64Array =>
+  values instanceof Float64Array;
+
+export const writeValues = (column: Column, from: number, values: ArrayLike<unknown>) => {
+  const { length } = values;
+  if (column.type !== "text" && isFloats(values)) {
+    const { values: into } = column;
+    for (let at = 0; at < length; at += 1) into[from + at] = values[at]! + 0;
+  } else for (let at = 0; at < length; at += 1) writeValue(column, from + at, values[at]);
+};
+
 const grown = (size: number, needed: number) =>
   size === 0 ? needed : Math.max(needed, Math.ceil(size * 1.5));
 

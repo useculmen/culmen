@@ -2,7 +2,12 @@ import type { Column, NumberColumn, TextColumn } from "./columns.ts";
 import { lastKey, type SortKey } from "./radix.ts";
 import { rankEntries, rankMore, type Ranked } from "./text-order.ts";
 
-const unitsOf: Record<NumberColumn["type"], readonly { times: number; per: number }[]> = {
+interface Unit {
+  times: number;
+  per: number;
+}
+
+const unitsOf: Record<NumberColumn["type"], readonly Unit[]> = {
   number: [
     { times: 1, per: 1 },
     { times: 100, per: 1 },
@@ -43,28 +48,18 @@ const textKey = (column: TextColumn, isDescending: boolean): SortKey => {
   };
 };
 
-const stepsOf = (type: NumberColumn["type"], values: Float64Array, rows: Uint32Array) => {
-  const units = unitsOf[type];
-  let unit = 0;
-  let { times, per } = units[0]!;
-  let low = Infinity;
-  let high = -Infinity;
+const stepsIn = (values: Float64Array, rows: Uint32Array, { times, per }: Unit) => {
+  const share = times / per;
+  let first = Infinity;
+  let last = -Infinity;
   for (let at = 0; at < rows.length; at += 1) {
     const value = values[rows[at]!]!;
-    if (Number.isNaN(value)) continue;
-    while ((Math.round((value * times) / per) * per) / times !== value) {
-      unit += 1;
-      const next = units[unit];
-      if (!next) return undefined;
-      ({ times, per } = next);
-    }
-    if (value < low) low = value;
-    if (value > high) high = value;
+    const step = Math.round(value * share);
+    if ((step * per) / times !== value && !Number.isNaN(value)) return undefined;
+    if (step < first) first = step;
+    if (step > last) last = step;
   }
-  const first = Math.round((low * times) / per);
-  const last = Math.round((high * times) / per);
-  const missing = low > high ? 0 : last - first + 1;
-  return missing < lastKey ? { times, per, first, last, missing } : undefined;
+  return { first, last, missing: first > last ? 0 : last - first + 1 };
 };
 
 const numberKey = (
@@ -72,16 +67,19 @@ const numberKey = (
   isDescending: boolean,
   sorted: Uint32Array,
 ): SortKey => {
-  const steps = stepsOf(type, values, sorted);
-  if (steps) {
-    const { times, per, first, last, missing } = steps;
+  for (const unit of unitsOf[type]) {
+    const steps = stepsIn(values, sorted, unit);
+    if (!steps) continue;
+    const { first, last, missing } = steps;
+    if (!(missing < lastKey)) break;
+    const share = unit.times / unit.per;
     return {
       parts: 1,
       size: missing + 1,
       fill: (_, rows, keys) => {
         for (let at = 0; at < rows.length; at += 1) {
           const value = values[rows[at]!]!;
-          const step = Math.round((value * times) / per);
+          const step = Math.round(value * share);
           keys[at] = Number.isNaN(value) ? missing : isDescending ? last - step : step - first;
         }
       },

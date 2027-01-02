@@ -100,6 +100,12 @@ const matchGroup = (columns: Columns, group: FilterGroup, size: number): Mask | 
     group.match,
   );
 
+const everyRow = (size: number) => {
+  const rows = new Uint32Array(size);
+  for (let row = 0; row < size; row += 1) rows[row] = row;
+  return rows;
+};
+
 export const matchingRows = (
   columns: Columns,
   filters: readonly FilterRule[],
@@ -112,15 +118,14 @@ export const matchingRows = (
     }),
     "all",
   );
-  if (!mask) return new Uint32Array(size).map((_, row) => row);
+  if (!mask) return everyRow(size);
   let count = 0;
-  for (const passes of mask) count += passes;
+  for (let row = 0; row < size; row += 1) count += mask[row]!;
   const rows = new Uint32Array(count);
   let to = 0;
-  for (let row = 0; row < size; row += 1) {
-    if (mask[row] === 0) continue;
+  for (let row = 0; to < count; row += 1) {
     rows[to] = row;
-    to += 1;
+    to += mask[row]!;
   }
   return rows;
 };
