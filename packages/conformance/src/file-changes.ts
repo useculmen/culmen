@@ -37,9 +37,9 @@ export function describeFileChanges(render: Render) {
           getComputedStyle(file, "::before").content,
         ]),
       ).toEqual([
-        ["Modified", '"M"'],
-        ["Added", '"A"'],
-        ["Deleted", '"D"'],
+        ["Modified", '"M" / ""'],
+        ["Added", '"A" / ""'],
+        ["Deleted", '"D" / ""'],
       ]);
     });
   });
