@@ -22,7 +22,7 @@ const placeInLayer = (area: HTMLTextAreaElement, runs: readonly CodeRun[], line:
   const at = line - run.first;
   if (drawn.firstElementChild) {
     const row = drawn.children[at];
-    return row && { row, before: 0, emptyLines: 0 };
+    return row && { row, before: 0, emptyLines: 0, isEmpty: false };
   }
   const above = run.lines.slice(0, at);
   const before = above.reduce((sum, { text }) => sum + text.length + 1, 0);
@@ -30,6 +30,7 @@ const placeInLayer = (area: HTMLTextAreaElement, runs: readonly CodeRun[], line:
     row: drawn,
     before,
     emptyLines: at - 1 - above.findLastIndex(({ text }) => text !== ""),
+    isEmpty: run.lines[at]?.text === "",
   };
 };
 
@@ -53,8 +54,8 @@ const rectAt = (area: HTMLTextAreaElement, runs: readonly CodeRun[], offset: num
   const { line, column } = lineAt(area.value, offset);
   const place = placeInLayer(area, runs, line);
   if (!place) return area.getBoundingClientRect();
-  const { row, before, emptyLines } = place;
-  const rect = caretIn(row, before + column);
+  const { row, before, emptyLines, isEmpty } = place;
+  const rect = isEmpty ? undefined : caretIn(row, before + column);
   if (rect) return rect;
   const { left: x, top, height } = row.getBoundingClientRect();
   const { paddingInlineStart, paddingBlockStart, lineHeight } = getComputedStyle(row);
