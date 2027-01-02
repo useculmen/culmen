@@ -3,7 +3,13 @@ import solid from "eslint-plugin-solid/configs/v2";
 
 export default defineConfig({
   jsPlugins: ["eslint-plugin-solid"],
+  plugins: ["oxc", "typescript", "unicorn", "import"],
   categories: { correctness: "error", suspicious: "error" },
+  rules: {
+    "import/no-cycle": "error",
+    "import/no-named-as-default": "off",
+    "import/no-unassigned-import": "off",
+  },
   overrides: [
     {
       files: ["packages/core/src/specs/**", "packages/core/src/adapters/**"],

@@ -9,7 +9,7 @@ import { nothingYet } from "../chat/store.ts";
 import { useChatState, useDescribe, useJump, useQuiet, useWhere } from "../chat/use-chat.ts";
 import { Composer } from "./composer.tsx";
 import { EntryMessage } from "./entry-message.tsx";
-import { useOlderUntil, useTryAgain } from "./place.tsx";
+import { useOlderUntil, useTryAgain } from "./loading.ts";
 
 const keyOf = (entry: Entry) => entry.id;
 
