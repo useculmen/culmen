@@ -87,6 +87,9 @@ export function PermissionRules(props: PermissionRulesProps) {
                     <div
                       class="culmen-native-select culmen-permission-rules__decision"
                       data-size="sm"
+                      data-choices={permissionDecisions
+                        .map((choice) => t(`permissionRules.${choice}`))
+                        .join("\n")}
                     >
                       <select
                         class="culmen-native-select__input"

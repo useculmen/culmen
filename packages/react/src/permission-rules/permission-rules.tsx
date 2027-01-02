@@ -64,7 +64,13 @@ const Rule = memo(function Rule({
       {isFixed ? (
         <span className="culmen-permission-rules__fixed">{t(`permissionRules.${decision}`)}</span>
       ) : (
-        <div className="culmen-native-select culmen-permission-rules__decision" data-size="sm">
+        <div
+          className="culmen-native-select culmen-permission-rules__decision"
+          data-size="sm"
+          data-choices={permissionDecisions
+            .map((choice) => t(`permissionRules.${choice}`))
+            .join("\n")}
+        >
           <select
             className="culmen-native-select__input"
             aria-label={title}

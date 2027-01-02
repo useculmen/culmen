@@ -93,7 +93,13 @@ export function Row(props: RowProps) {
         when={choices().length > 0}
         fallback={<span class="culmen-access-list__fixed">{roleLabel(role(), props.roles)}</span>}
       >
-        <div class="culmen-native-select culmen-access-list__role" data-size="sm">
+        <div
+          class="culmen-native-select culmen-access-list__role"
+          data-size="sm"
+          data-choices={choices()
+            .map(({ label }) => label)
+            .join("\n")}
+        >
           <select
             class="culmen-native-select__input"
             aria-label={t("accessList.roleOf", { name: props.entry.name })}

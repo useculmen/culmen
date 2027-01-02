@@ -95,6 +95,21 @@ export function describeNativeSelect(
       },
     );
 
+    test("stays as wide as its longest choice", () => {
+      const select = mount();
+      const { parentElement: control } = select;
+      control!.style.display = "inline-grid";
+      const widths = [...select.options].map((_, index) => {
+        select.selectedIndex = index;
+        return select.getBoundingClientRect().width;
+      });
+      expect(new Set(widths).size).toBe(1);
+      select.style.appearance = "none";
+      select.style.contain = "none";
+      control!.removeAttribute("data-choices");
+      expect(Math.abs(select.getBoundingClientRect().width - widths[0]!)).toBeLessThan(2.1);
+    });
+
     test("keeps a long choice on one line inside the control", () => {
       const select = mount();
       select.style.inlineSize = "8rem";

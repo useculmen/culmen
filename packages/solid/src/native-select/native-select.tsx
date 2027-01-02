@@ -81,6 +81,8 @@ export function NativeSelect(props: NativeSelectProps) {
   );
   const items = () =>
     merged.items.map((item) => (typeof item === "string" ? { value: item, label: item } : item));
+  const choices = () =>
+    [merged.placeholder ?? [], items().map(({ label }) => label)].flat().join("\n");
   return (
     <Field
       class={merged.class}
@@ -93,7 +95,7 @@ export function NativeSelect(props: NativeSelectProps) {
       invalid={merged.invalid}
     >
       {(control) => (
-        <div class="culmen-native-select" data-size={merged.size}>
+        <div class="culmen-native-select" data-size={merged.size} data-choices={choices()}>
           <select
             {...rest}
             {...control}

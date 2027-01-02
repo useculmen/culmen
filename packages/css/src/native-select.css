@@ -81,12 +81,26 @@
 
   @supports (appearance: base-select) {
     @media (hover: hover) and (pointer: fine) {
-      .culmen-native-select__input,
-      .culmen-native-select__input::picker(select) {
+      .culmen-native-select[data-choices]::before {
+        content: attr(data-choices);
+        grid-area: 1 / 1;
+        box-sizing: content-box;
+        block-size: 0;
+        padding-inline: var(--culmen-space-3) calc(var(--culmen-space-3) * 2 + 0.5em);
+        border-inline: var(--culmen-border-width-hairline) solid transparent;
+        overflow: clip;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        visibility: hidden;
+      }
+
+      .culmen-native-select[data-choices] > .culmen-native-select__input,
+      .culmen-native-select[data-choices] > .culmen-native-select__input::picker(select) {
         appearance: base-select;
       }
 
-      .culmen-native-select__input {
+      .culmen-native-select[data-choices] > .culmen-native-select__input {
+        contain: inline-size;
         display: flex;
         align-items: center;
         overflow: clip;

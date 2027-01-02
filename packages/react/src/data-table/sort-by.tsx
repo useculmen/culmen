@@ -15,7 +15,14 @@ export function SortBy({ choice, onSort }: SortByProps) {
   return (
     <label className="culmen-data-table__sort-by">
       {t("dataTable.sortBy")}
-      <span className="culmen-native-select" data-size="sm">
+      <span
+        className="culmen-native-select"
+        data-size="sm"
+        data-choices={[
+          t("dataTable.sortNone"),
+          ...choice.choices.map(({ label, column }) => t(label, { column })),
+        ].join("\n")}
+      >
         <select
           className="culmen-native-select__input"
           value={choice.value}

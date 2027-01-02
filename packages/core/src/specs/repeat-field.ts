@@ -76,7 +76,7 @@ export default defineSpec({
     },
   },
   markup: {
-    html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="control"></label><div class="culmen-repeat-field" role="group" aria-labelledby="label"><div class="culmen-native-select"><select class="culmen-native-select__input" id="control" aria-labelledby="label" aria-describedby="description error" aria-invalid="false"><option value="">Does not repeat</option><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option><option value="year">Yearly</option></select></div><output class="culmen-repeat-field__summary" aria-live="polite"></output></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
+    html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="control"></label><div class="culmen-repeat-field" role="group" aria-labelledby="label"><div class="culmen-native-select" data-choices="Does not repeat&#10;Daily&#10;Weekly&#10;Monthly&#10;Yearly"><select class="culmen-native-select__input" id="control" aria-labelledby="label" aria-describedby="description error" aria-invalid="false"><option value="">Does not repeat</option><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option><option value="year">Yearly</option></select></div><output class="culmen-repeat-field__summary" aria-live="polite"></output></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
     slots: {
       label: ".culmen-field__label",
       description: ".culmen-field__description",

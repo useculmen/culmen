@@ -485,7 +485,11 @@ export function TableView<T extends object>({
         {props.pageSizes && (
           <label className="culmen-data-table__page-size">
             {t("dataTable.rowsPerPage")}
-            <span className="culmen-native-select" data-size="sm">
+            <span
+              className="culmen-native-select"
+              data-size="sm"
+              data-choices={pageSizes.join("\n")}
+            >
               <select
                 className="culmen-native-select__input"
                 value={shown.pageSize}
