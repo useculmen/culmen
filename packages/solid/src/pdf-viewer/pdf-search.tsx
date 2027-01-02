@@ -1,3 +1,4 @@
+import { isComposingKey } from "@culmen/core/controls";
 import { pdfViewerMessages } from "@culmen/core";
 import { pdfSearchResult, type PdfViewState } from "@culmen/core/engines/pdf";
 import { chevronDownIcon, chevronUpIcon, closeIcon } from "@culmen/icons";
@@ -21,7 +22,7 @@ export function PdfSearch(props: {
       class="culmen-pdf-viewer__search"
       role="search"
       onKeyDown={(event) => {
-        if (event.key !== "Escape" || event.isComposing) return;
+        if (event.key !== "Escape" || isComposingKey(event)) return;
         event.preventDefault();
         event.stopPropagation();
         props.onClose();
@@ -37,7 +38,7 @@ export function PdfSearch(props: {
         value={props.query}
         onInput={(event) => props.onQuery(event.currentTarget.value)}
         onKeyDown={(event) => {
-          if (event.key !== "Enter" || event.isComposing) return;
+          if (event.key !== "Enter" || isComposingKey(event)) return;
           event.preventDefault();
           props.onStep(event.shiftKey ? -1 : 1);
         }}

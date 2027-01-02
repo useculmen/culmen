@@ -136,6 +136,10 @@ export function describeComments(render: Render, { scripted = true } = {}) {
       await userEvent.keyboard("On it{Enter}");
       expect(onAdd.mock.calls[0]![0]).toEqual({ threadId: "late", body: "On it" });
       expect(onAdd.mock.calls[0]![1]).toMatchObject({ reason: "add-press", source: "keyboard" });
+      field(root).dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", keyCode: 229, bubbles: true }),
+      );
+      expect(onCurrentChange).not.toHaveBeenCalled();
       await userEvent.keyboard("{Escape}");
       expect(onCurrentChange.mock.calls[0]![0]).toBeNull();
       expect(document.activeElement).toBe(part(root, "about"));

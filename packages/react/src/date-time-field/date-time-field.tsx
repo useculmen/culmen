@@ -20,6 +20,7 @@ import {
   shownDateTime,
   type DateTimeDraft,
   type DateTimeParts,
+  isComposingKey,
 } from "@culmen/core/controls";
 import { closeIcon } from "@culmen/icons";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -201,7 +202,8 @@ export function DateTimeField({
           }}
           onKeyDown={(event) => {
             onKeyDown?.(event);
-            if (event.key === "Enter") readDateText(event.nativeEvent);
+            if (event.key === "Enter" && !isComposingKey(event.nativeEvent))
+              readDateText(event.nativeEvent);
           }}
         >
           <div className="culmen-date-time-field__controls">

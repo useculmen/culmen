@@ -8,6 +8,7 @@ import {
   keepPress,
   refusalsIn,
   sendsOnEnter,
+  isComposingKey,
 } from "@culmen/core/controls";
 import {
   createFormPresence,
@@ -274,7 +275,7 @@ function Frame<const F extends readonly Field[]>({
       onKeyDown={(event) => {
         onKeyDown?.(event);
         const { key, target, currentTarget, defaultPrevented, repeat, nativeEvent } = event;
-        if (key !== "Enter" || defaultPrevented || nativeEvent.isComposing || repeat) return;
+        if (key !== "Enter" || defaultPrevented || isComposingKey(nativeEvent) || repeat) return;
         if (saveOn !== "change" || !sendsOnEnter(target, currentTarget)) return;
         event.preventDefault();
         currentTarget.requestSubmit();

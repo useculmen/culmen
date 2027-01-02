@@ -9,6 +9,7 @@ import {
   createTextRestore,
   isWritingText,
   writeTyped,
+  isComposingKey,
 } from "@culmen/core/controls";
 import {
   callingCode,
@@ -395,8 +396,7 @@ export function PhoneField({
             }}
             onKeyDown={(event) => {
               onKeyDown?.(event);
-              const { isComposing, keyCode } = event.nativeEvent;
-              if (event.key === "Enter" && !isComposing && keyCode !== 229) leave(event);
+              if (event.key === "Enter" && !isComposingKey(event.nativeEvent)) leave(event);
             }}
             onInvalid={(event) => {
               loadSoon();

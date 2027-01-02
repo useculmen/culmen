@@ -1,3 +1,4 @@
+import { isComposingKey } from "../../composing.ts";
 import { createInputHistory } from "@ui-sdk/core";
 import {
   fromText,
@@ -384,7 +385,7 @@ export function createPromptSession({
 
   const formatByKey = (event: KeyboardEvent) => {
     if (!options().formatting || options().disabled || event.shiftKey || event.altKey) return;
-    if (event.isComposing || !hasCommandKey(event)) return;
+    if (isComposingKey(event) || !hasCommandKey(event)) return;
     const wanted = keyFormats[letterOf(event)];
     if (!wanted) return;
     event.preventDefault();
@@ -401,7 +402,7 @@ export function createPromptSession({
     const last = options().queue.at(-1);
     if (event.key !== "ArrowUp" || !options().onEditQueued || !last || !isPromptBlank(value()))
       return false;
-    if (event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || event.isComposing)
+    if (event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || isComposingKey(event))
       return false;
     event.preventDefault();
     editQueued(last);
@@ -409,7 +410,7 @@ export function createPromptSession({
   };
 
   const sendTheOtherWay = (event: KeyboardEvent) => {
-    if (event.key !== "Enter" || event.shiftKey || event.isComposing || !hasCommandKey(event))
+    if (event.key !== "Enter" || event.shiftKey || isComposingKey(event) || !hasCommandKey(event))
       return false;
     const other = otherPromptWay(options());
     if (!options().streaming || !other || menu.isOpen()) return false;
@@ -421,7 +422,7 @@ export function createPromptSession({
   };
 
   const sendPastEmoji = (event: KeyboardEvent) => {
-    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    if (event.key !== "Enter" || event.shiftKey || isComposingKey(event)) return;
     if (menu.getMatch()?.trigger !== ":") return;
     const list = controller.editor.element?.getAttribute("aria-controls");
     if (list && document.getElementById(list)?.querySelector("[role=option]")) return;

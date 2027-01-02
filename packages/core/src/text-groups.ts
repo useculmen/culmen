@@ -1,3 +1,4 @@
+import { isComposingKey } from "./composing.ts";
 import type { ChangeDetails } from "./change.ts";
 import { changeFrom, createTextRestore } from "./controls.ts";
 import { canFormatTyped, isWritingText, writeTyped } from "./typed-text.ts";
@@ -130,8 +131,8 @@ export function watchTextGroups(input: HTMLInputElement, first: GroupedText, ini
   listen("beforeinput", () => before.remember(input));
   listen("input", read);
   listen("compositionend", read);
-  listen<KeyboardEvent>("keydown", ({ key, isComposing, keyCode }) => {
-    if (key === "Enter" && !isComposing && keyCode !== 229) tidy();
+  listen<KeyboardEvent>("keydown", (event) => {
+    if (event.key === "Enter" && !isComposingKey(event)) tidy();
   });
   listen("blur", () => {
     if (document.activeElement !== input) tidy();

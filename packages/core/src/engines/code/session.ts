@@ -1,3 +1,4 @@
+import { isComposingKey } from "../../composing.ts";
 import { submitForm } from "../../form-inputs.ts";
 import { hasCommandKey } from "../../prompt-keys.ts";
 import { insertOf, listCompletions, matchCompletions, wordBefore } from "./completions.ts";
@@ -286,7 +287,7 @@ export function createCodeSession(options: () => CodeSessionOptions) {
       queueMicrotask(() => ask(false));
     },
     press(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+      if (event.defaultPrevented || isComposingKey(event)) return;
       if (!area || area.disabled) return;
       if (pick(event) || (!area.readOnly && run(event))) event.preventDefault();
       else if (leavesWord.has(event.key)) close();

@@ -524,9 +524,10 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const onSubmit = vi.fn();
       const { field } = live({ onSubmit });
       await typeInto(field, "かな");
-      field.dispatchEvent(
-        new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true }),
-      );
+      for (const composing of [{ isComposing: true }, { keyCode: 229 }])
+        field.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Enter", bubbles: true, ...composing }),
+        );
       expect(onSubmit).not.toHaveBeenCalled();
     });
 

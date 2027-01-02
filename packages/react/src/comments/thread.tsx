@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "@culmen/core/controls";
 import {
   commentsMessages,
   createReplyDrafts,
@@ -80,6 +81,7 @@ export function Thread({ panel, thread, isOpen, offers, mentions }: ThreadProps)
       ref={root}
       onKeyDown={(event) => {
         if (event.key !== "Escape" || event.defaultPrevented || !isOpen) return;
+        if (isComposingKey(event.nativeEvent)) return;
         if (!event.currentTarget.contains(event.target as Node)) return;
         panel.close(event.nativeEvent);
         focusAbout(root.current);

@@ -1,3 +1,4 @@
+import { isComposingKey } from "@culmen/core/controls";
 import { createSignal, createUniqueId, For, Show, type Accessor } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { fromText } from "@ui-sdk/solid/token-input";
@@ -223,6 +224,7 @@ export function Thread(props: ThreadProps) {
       ref={root}
       onKeyDown={(event) => {
         if (event.key !== "Escape" || event.defaultPrevented || !props.isOpen) return;
+        if (isComposingKey(event)) return;
         props.onClose(event);
         focusAbout();
       }}

@@ -1,7 +1,7 @@
 "use client";
 
 import { inlineEditMessages } from "@culmen/core";
-import { changeFrom } from "@culmen/core/controls";
+import { changeFrom, isComposingKey } from "@culmen/core/controls";
 import { editIcon } from "@culmen/icons";
 import {
   useEffect,
@@ -154,7 +154,7 @@ function TextInput({
   }, [value]);
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (isComposingKey(event.nativeEvent)) return;
     if (event.key !== "Enter" && event.key !== "Escape") return;
     event.preventDefault();
     event.stopPropagation();

@@ -105,7 +105,9 @@ function Editing(props: { at: Spot; entry: Entry; onDone: () => void }) {
       ref={field}
       className="editing"
       onKeyDown={(event) => {
-        if (event.key !== "Escape" || event.defaultPrevented) return;
+        if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing)
+          return;
+        if (event.keyCode === 229) return;
         event.stopPropagation();
         close();
       }}

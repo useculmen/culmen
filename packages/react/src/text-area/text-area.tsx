@@ -1,7 +1,7 @@
 "use client";
 
 import { textAreaMessages } from "@culmen/core";
-import { setRefusal, submitForm } from "@culmen/core/controls";
+import { setRefusal, submitForm, isComposingKey } from "@culmen/core/controls";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { classes } from "../classes.ts";
 import { Field } from "../field/field.tsx";
@@ -113,7 +113,7 @@ export function TextArea({
               onKeyDown?.(event);
               if (submitShortcut === undefined || event.defaultPrevented) return;
               if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey)) return;
-              if (event.nativeEvent.isComposing) return;
+              if (isComposingKey(event.nativeEvent)) return;
               event.preventDefault();
               if (!event.repeat) submitForm(event.currentTarget.form);
             }}

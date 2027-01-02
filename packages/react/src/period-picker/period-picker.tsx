@@ -15,7 +15,7 @@ import {
   readTypedPeriod,
   type ChangeDetails,
 } from "@culmen/core";
-import { changeFrom, setRefusal } from "@culmen/core/controls";
+import { changeFrom, setRefusal, isComposingKey } from "@culmen/core/controls";
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { buttonLook } from "../button/look.ts";
@@ -189,7 +189,7 @@ export function PeriodPicker({
     if (event.type === "keydown" && field.value !== typed) announce(field.value, { from: field });
   });
   const pressKey = useEffectEvent((field: HTMLInputElement, event: KeyboardEvent) => {
-    if (event.isComposing || event.keyCode === 229) return;
+    if (isComposingKey(event)) return;
     if (event.key === "Enter") read(field, event);
     if (event.key !== "ArrowDown" || !event.altKey || isFixed || isOpen) return;
     event.preventDefault();

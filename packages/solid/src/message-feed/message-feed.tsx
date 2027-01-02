@@ -1,3 +1,4 @@
+import { isComposingKey } from "@culmen/core/controls";
 import {
   For,
   Show,
@@ -555,7 +556,8 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
           const element = (event.target as Element).closest<HTMLElement>(`.${itemClass}`);
           if (!element) return;
           if (event.target !== element) {
-            if (event.key === "Escape") element.focus({ preventScroll: true });
+            if (event.key === "Escape" && !isComposingKey(event))
+              element.focus({ preventScroll: true });
             return;
           }
           const place = places().get(element.dataset["key"]!)!;

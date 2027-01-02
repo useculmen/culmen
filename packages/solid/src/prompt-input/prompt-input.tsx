@@ -1,3 +1,4 @@
+import { isComposingKey } from "@culmen/core/controls";
 import { For, Show, createMemo, createSignal, createUniqueId, merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
@@ -337,7 +338,7 @@ export function PromptInput(props: PromptInputProps) {
           attach(pasted);
         }}
         onKeyDown={(event) => {
-          if (event.isComposing || (open() && navigate(event))) return;
+          if (isComposingKey(event) || (open() && navigate(event))) return;
           if (event.key !== "Enter" || event.shiftKey) return;
           event.preventDefault();
           if (!event.repeat) send();

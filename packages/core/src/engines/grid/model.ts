@@ -1,3 +1,4 @@
+import { isComposingKey } from "../../composing.ts";
 import { createChange, type ChangeDetails } from "../../change.ts";
 import type { DataTableSort } from "../../data-table.ts";
 import type { FilterRule } from "../../filter.ts";
@@ -212,7 +213,8 @@ export type GridKey = Pick<
   | "shiftKey"
   | "isComposing"
   | "getModifierState"
->;
+> &
+  Partial<Pick<KeyboardEvent, "keyCode">>;
 
 export type ChangeMaker = (
   reason: "sort-press" | "group-press" | "cell-edit" | "cell-clear" | "cell-undo" | "cell-redo",
@@ -1529,7 +1531,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   };
 
   const pressInEditor = (key: GridKey, make: ChangeMaker): "done" | undefined => {
-    if (key.isComposing) return undefined;
+    if (isComposingKey(key)) return undefined;
     if (key.key === "Escape") update({ editor: null });
     else if (key.key === "Enter" || key.key === "Tab") {
       if (!saveEditor(make("cell-edit"))) return "done";

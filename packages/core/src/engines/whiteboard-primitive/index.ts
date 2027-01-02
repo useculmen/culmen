@@ -1,3 +1,4 @@
+import { isComposingKey } from "../../composing.ts";
 import {
   announce,
   bindDrag,
@@ -2730,7 +2731,7 @@ export const whiteboardPrimitive = definePrimitive({
       on: {
         input: (event, { api }) => api.write((event.target as HTMLTextAreaElement).value),
         keydown: (event, { api, store }) => {
-          if (event.isComposing) return;
+          if (isComposingKey(event)) return;
           const { editing } = store.get();
           const kind = editing === null ? undefined : api.itemOf(editing)?.kind;
           const isTitle = kind === "frame" || kind === "image";

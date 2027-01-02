@@ -1,3 +1,4 @@
+import { isComposingKey } from "@culmen/core/controls";
 import { createMemo, createSignal, For, Match, merge, omit, Show, Switch, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
@@ -151,7 +152,7 @@ function FieldFilter(props: FieldFilterProps) {
                     defaultValue={untrack(() => current().values[at()] ?? "")}
                     onValueChange={(value, details) => write(at(), value, details)}
                     onKeyDown={(event) => {
-                      if (event.key !== "Enter" || event.isComposing) return;
+                      if (event.key !== "Enter" || isComposingKey(event)) return;
                       event.preventDefault();
                       close();
                     }}

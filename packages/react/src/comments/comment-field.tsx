@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "@culmen/core/controls";
 import { commentsMessages, isReplyWaiting, type ReplyDrafts } from "@culmen/core";
 import type { PromptOptionSource } from "@culmen/core/engines/prompt";
 import { useId, useRef, useSyncExternalStore, type ReactNode, type SyntheticEvent } from "react";
@@ -71,6 +72,7 @@ export function CommentField({ onEscape, children, onSend, ...rest }: CommentFie
       onSubmitCapture={remember}
       onKeyDown={(event) => {
         if (!event.currentTarget.contains(event.target as Node)) return;
+        if (isComposingKey(event.nativeEvent)) return;
         if (event.key === "Escape" && !event.defaultPrevented) onEscape?.(event);
       }}
     >
