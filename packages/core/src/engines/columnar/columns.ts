@@ -16,7 +16,7 @@ export interface TextColumn {
 
 export interface CodedValues {
   entries: readonly unknown[];
-  codes: Uint32Array | Uint16Array | Uint8Array | Int32Array;
+  codes: Uint32Array | Uint16Array | Uint8Array | Int32Array | Int16Array | Int8Array;
 }
 
 export type ColumnValues = ArrayLike<unknown> | CodedValues;

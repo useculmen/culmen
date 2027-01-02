@@ -32,6 +32,7 @@ test.each([
   [[Number.NaN, Infinity], false, [1, 0]],
   [[Number.NaN, -Infinity], true, [1, 0]],
   [[0.25, Number.NaN, -3, 7.5], true, [3, 0, 2, 1]],
+  [[0.125, 0, -0, 0, -1], false, [4, 1, 2, 3, 0]],
 ])("sorts %j with missing numbers last", (numbers, isDescending, wanted) => {
   const rows = Uint32Array.from(numbers, (_, at) => at);
   const column = { type: "number" as const, values: Float64Array.from(numbers) };
