@@ -2,9 +2,10 @@ import { generateHydrationScript, renderToString, type JSX } from "@solidjs/web"
 import { composeStories, setProjectAnnotations } from "storybook-solidjs-vite/next";
 import preview from "../../.storybook/preview.ts";
 
-const modules = import.meta.glob<Parameters<typeof composeStories>[0]>("../**/*.stories.tsx", {
-  base: "../",
-});
+const modules = import.meta.glob<Parameters<typeof composeStories>[0]>(
+  ["../**/*.stories.tsx", "./story-support/theme-page.tsx"],
+  { base: "../" },
+);
 
 export async function renderStory(path: string, name: string, timeZone?: string) {
   const load = modules[path];

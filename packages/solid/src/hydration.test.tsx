@@ -16,6 +16,7 @@ import * as textField from "./text-field/text-field.stories.tsx";
 import * as phoneField from "./phone-field/phone-field.stories.tsx";
 import * as requestForm from "./request-form/request-form.stories.tsx";
 import * as signIn from "./sign-in/sign-in.stories.tsx";
+import * as themePage from "./story-support/theme-page.tsx";
 import * as tracker from "./blocks/tracker.stories.tsx";
 
 setProjectAnnotations(preview);
@@ -123,6 +124,30 @@ const served = async (path: string, name: string) => {
   host.innerHTML = html;
   return host;
 };
+
+test("a stored color mode shows as the choice once a server render has hydrated", async () => {
+  const root = document.documentElement;
+  localStorage.setItem("culmen-mode", "dark");
+  root.dataset.mode = "dark";
+  const seen: unknown[] = [];
+  const observer = new MutationObserver(() => seen.push(root.dataset.mode));
+  observer.observe(root, { attributeFilter: ["data-mode"] });
+  onTestFinished(() => {
+    observer.disconnect();
+    localStorage.removeItem("culmen-mode");
+    delete root.dataset.mode;
+  });
+  const Story = composeStories(themePage).ThemePage as () => JSX.Element;
+  const host = await served("./story-support/theme-page.tsx", "ThemePage");
+  const pressed = () => host.querySelector("[aria-pressed=true]")!.textContent;
+  expect(pressed()).toBe("system");
+  dispose = hydrate(() => <Story />, host);
+  flush();
+  await expect.poll(pressed).toBe("dark");
+  expect(seen.filter((mode) => mode !== "dark")).toEqual([]);
+  host.querySelector("button")!.click();
+  await expect.poll(pressed).toBe("system");
+});
 
 test.each([
   ["untouched", undefined, "2026-10-14T13:30:00.000Z"],
