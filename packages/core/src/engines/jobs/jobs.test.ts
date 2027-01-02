@@ -538,6 +538,8 @@ test("an agent only reads the jobs, also when two trays offer the same list", as
   expect(tools()).toHaveLength(1);
   stopOther();
   expect(tools()).toHaveLength(0);
+  list.offer(offers, { noun: "sales export" });
+  expect(tools().map(({ name }) => name)).toEqual(["readSalesExport"]);
 });
 
 test("endings that come close together are told once, to one listener", async () => {

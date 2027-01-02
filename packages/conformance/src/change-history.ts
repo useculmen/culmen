@@ -291,7 +291,7 @@ export function describeChangeHistory(render: Render, { scripted = true } = {}) 
     test("an agent reads the history, and finds no way to restore", async () => {
       const operator = createOperator();
       onTestFinished(() => operator.destroy());
-      mount({ operator, actionNoun: "OrderHistory" });
+      mount({ operator, actionNoun: "Order history" });
       const agent = operator.agent({ id: "helper" });
       const tool = agent.tools().find(({ name }) => name === "readOrderHistory")!;
       expect(await tool.run({ field: "status", by: "Ada Okafor" })).toMatchObject({

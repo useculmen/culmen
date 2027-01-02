@@ -1,5 +1,6 @@
 import type { ActionSpec } from "../../contract.ts";
 import type { OfferedAction } from "../bridge/offers.ts";
+import { toolNoun } from "../bridge/tool-noun.ts";
 import { readTime } from "../time/calendar.ts";
 import { changeText, showsNothing, type HistoryFields } from "./change-text.ts";
 import { oldestToNewest, type HistoryChange, type HistoryEntry } from "./entry.ts";
@@ -36,7 +37,7 @@ export const historyActions = (
   read: () => HistoryAccess,
   noun = "History",
 ): Record<string, OfferedAction> => ({
-  [`read${noun}`]: {
+  [`read${toolNoun(noun)}`]: {
     spec: {
       summary: `Read who changed what in "${label}", and when, newest first. It gives at most ${mostEntries} entries`,
       inputs: {

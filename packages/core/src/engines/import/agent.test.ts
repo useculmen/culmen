@@ -65,6 +65,25 @@ test("offers five actions, and only the import itself is consequential", async (
   expect(operator.tools()).toEqual([]);
 });
 
+test("a noun of several words makes names that an agent can call", async () => {
+  const operator = createOperator();
+  const session = createImportSession<Fields>(() => ({
+    label: "Customers",
+    fields: customerFields,
+    onImport: () => undefined,
+  }));
+  onTestFinished(session.offer(operator, { noun: "sales order" }));
+  await vi.waitFor(() =>
+    expect(operator.tools().map(({ name }) => name)).toEqual([
+      "readSalesOrder",
+      "matchSalesOrderColumns",
+      "fixSalesOrderCells",
+      "skipSalesOrderRows",
+      "startSalesOrder",
+    ]),
+  );
+});
+
 test("an agent reads three samples of a column at most, whatever it does", async () => {
   const { session, call } = await open();
   await session.next();

@@ -216,5 +216,5 @@ test("says how to tell two forms on one screen apart", async () => {
     noun: "LeaveRequest",
   });
   await vi.waitFor(() => expect(report).toHaveBeenCalled());
-  expect(String(report.mock.calls[0]![0])).toContain("Give each form its own actionNoun.");
+  expect(String(report.mock.calls[0]![0])).toContain("Give each form its own short actionNoun.");
 });

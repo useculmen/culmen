@@ -1,4 +1,5 @@
 import { defineAction, type OfferedAction } from "../bridge/offers.ts";
+import { toolNoun } from "../bridge/tool-noun.ts";
 import { accessActions } from "./actions.ts";
 import { inviteRoles } from "./entries.ts";
 import { readEmails, uniqueEmails } from "./invitees.ts";
@@ -9,12 +10,6 @@ import {
   generalAccess,
   type AccessSession,
 } from "./session.ts";
-
-const toolNoun = (noun: string) =>
-  noun
-    .split(/[^A-Za-z0-9]+/)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join("");
 
 export const accessOffers = (
   session: AccessSession,

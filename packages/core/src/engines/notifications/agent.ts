@@ -1,17 +1,12 @@
 import type { LoadStatus } from "../../load-state.ts";
 import { safeUrl } from "../../message-files.ts";
 import { defineAction, type OfferedAction } from "../bridge/offers.ts";
+import { toolNoun } from "../bridge/tool-noun.ts";
 import { mostRead, notificationActions, notificationSettingsActions } from "./actions.ts";
 import { isRefusal, type ChangeOutcome, type RunningChange } from "./changes.ts";
 import type { NotificationItem } from "./item.ts";
 import { choiceKey, type NotificationTopic, type NotificationWay } from "./settings.ts";
 import type { NotificationSession } from "./session.ts";
-
-const toolNoun = (noun: string) =>
-  noun
-    .split(/[^A-Za-z0-9]+/)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join("");
 
 export interface NotificationAccess {
   items: readonly NotificationItem[];
