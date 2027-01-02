@@ -310,6 +310,7 @@ export function LogViewer(props: LogViewerProps) {
             label={<span class="culmen-visually-hidden">{t("logViewer.search")}</span>}
             placeholder={t("logViewer.search")}
             type="search"
+            enterkeyhint="search"
             size="sm"
             start={<Icon icon={searchIcon} size="sm" decorative />}
             end={

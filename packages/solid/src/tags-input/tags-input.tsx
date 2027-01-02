@@ -188,6 +188,7 @@ export function TagsInput(props: TagsInputProps) {
           </For>
           <input
             autocomplete="off"
+            enterkeyhint="enter"
             {...rest}
             {...control}
             ref={input}

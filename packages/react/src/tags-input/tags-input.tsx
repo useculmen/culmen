@@ -199,6 +199,7 @@ export function TagsInput({
             />
           ))}
           <input
+            enterKeyHint="enter"
             {...rest}
             {...control}
             ref={attach}

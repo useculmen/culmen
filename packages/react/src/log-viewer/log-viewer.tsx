@@ -322,6 +322,7 @@ export function LogViewer({
             label={<span className="culmen-visually-hidden">{t("logViewer.search")}</span>}
             placeholder={t("logViewer.search")}
             type="search"
+            enterKeyHint="search"
             size="sm"
             start={<Icon icon={searchIcon} size="sm" decorative />}
             end={

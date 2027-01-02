@@ -299,6 +299,7 @@ export function PromptInput({
         </ul>
       )}
       <textarea
+        enterKeyHint="send"
         {...rest}
         ref={attachField}
         className="culmen-prompt-input__field"

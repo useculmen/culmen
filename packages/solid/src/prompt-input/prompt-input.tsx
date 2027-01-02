@@ -310,6 +310,7 @@ export function PromptInput(props: PromptInputProps) {
         </ul>
       </Show>
       <textarea
+        enterkeyhint="send"
         {...rest}
         ref={field}
         class="culmen-prompt-input__field"

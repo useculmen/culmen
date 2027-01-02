@@ -65,6 +65,7 @@ function Text({ editor, attributes, hasCompletions }: TextProps) {
   return (
     <>
       <TokenInputEditor
+        enterKeyHint="send"
         {...(hasCompletions ? { writingsuggestions: "false" } : {})}
         {...(attributes as ComponentProps<typeof TokenInputEditor>)}
         className="culmen-prompt-editor__field"

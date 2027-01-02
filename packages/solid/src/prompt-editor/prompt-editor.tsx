@@ -534,6 +534,7 @@ export function PromptEditor(props: PromptEditorProps) {
           onSubmit={(_value, { event }) => session.onEnter(event)}
         >
           <TokenInputEditor
+            enterkeyhint="send"
             writingsuggestions={merged.complete ? "false" : undefined}
             {...rest}
             class="culmen-prompt-editor__field"
