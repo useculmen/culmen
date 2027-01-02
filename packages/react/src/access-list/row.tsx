@@ -68,7 +68,7 @@ export function Row({
         <ExactText text={name} kind="prose" />
         {entry.isYou && <Badge className="culmen-access-list__you">{t("accessList.you")}</Badge>}
         {entry.isOutside && (
-          <Badge className="culmen-access-list__outside" variant="warning">
+          <Badge className="culmen-access-list__outside" tone="warning">
             {t("accessList.outside")}
           </Badge>
         )}

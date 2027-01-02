@@ -9,6 +9,13 @@ export type CatalogStep = { readonly level: number; readonly component: string }
 );
 
 export const catalogSteps: readonly CatalogStep[] = [
+  { level: 2, component: "Alert", prop: "variant", becomes: "tone" },
+  { level: 2, component: "Badge", prop: "variant", becomes: "tone" },
+  { level: 2, component: "Sparkline", prop: "tone", option: "negative", becomes: "danger" },
+  { level: 2, component: "Sparkline", prop: "tone", option: "positive", becomes: "success" },
+  { level: 2, component: "Stat", prop: "tone", option: "negative", becomes: "danger" },
+  { level: 2, component: "Stat", prop: "tone", option: "positive", becomes: "success" },
+  { level: 2, component: "Text", prop: "tone", option: "default", becomes: "neutral" },
   {
     level: 2,
     component: "ArtifactPanel",

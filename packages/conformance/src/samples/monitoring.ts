@@ -41,7 +41,7 @@ export const healthWords: Record<Health, string> = {
   failing: "Failing",
 };
 
-export const healthVariants = {
+export const healthTones = {
   healthy: "success",
   slow: "warning",
   failing: "danger",

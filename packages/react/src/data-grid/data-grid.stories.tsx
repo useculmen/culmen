@@ -18,7 +18,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "../button/button.tsx";
 import { Badge } from "../badge/badge.tsx";
-import type { BadgeVariant } from "../badge/types.ts";
+import type { BadgeTone } from "../badge/types.ts";
 import { changeFrom } from "@culmen/core/controls";
 import { FilterBar } from "../filter-bar/filter-bar.tsx";
 import { DataGrid } from "./data-grid.tsx";
@@ -39,7 +39,7 @@ const customers = ["Northwind", "Contoso", "Fabrikam", "Adatum", "Litware", "Pro
 const owners = ["Mona Lee", "Silas Okafor", "Carla Ruiz", "Ken Adams"];
 const cities = ["Lisbon", "Osaka", "Nairobi", "Toronto", "Oslo"];
 const notes = ["", "Call before delivery", "Second reminder sent", ""];
-const statuses: Record<string, BadgeVariant> = {
+const statuses: Record<string, BadgeTone> = {
   Draft: "neutral",
   Sent: "accent",
   Paid: "success",
@@ -98,7 +98,7 @@ const status: DataGridColumnProps<Invoice> = {
   width: 7,
   options: Object.keys(statuses),
   editable: true,
-  cell: (value) => <Badge variant={statuses[String(value)] ?? "neutral"}>{String(value)}</Badge>,
+  cell: (value) => <Badge tone={statuses[String(value)] ?? "neutral"}>{String(value)}</Badge>,
 };
 const more: GridColumn<Invoice>[] = [
   { key: "owner", header: "Owner", width: 9, sortable: true, editable: true },

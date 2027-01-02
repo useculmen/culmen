@@ -94,7 +94,7 @@ export function BuildPage() {
   return (
     <div class="build">
       <Stack direction="row" align="center" gap="2" wrap>
-        <Badge class="push" variant={isLive() ? "success" : "warning"}>
+        <Badge class="push" tone={isLive() ? "success" : "warning"}>
           {isLive() ? "Live" : "Changes not live"}
         </Badge>
         <NativeSelect
@@ -149,7 +149,7 @@ export function BuildPage() {
               when={studio.test()}
               fallback={
                 <Show when={missingIn(step).length > 0}>
-                  <Badge variant="warning">Not set up</Badge>
+                  <Badge tone="warning">Not set up</Badge>
                 </Show>
               }
             >
@@ -159,7 +159,7 @@ export function BuildPage() {
                   if (result) return stepLooks[result.status];
                   return run().status === "running" ? stepLooks.waiting : stepLooks.skipped;
                 };
-                return <Badge variant={look().badge}>{look().label}</Badge>;
+                return <Badge tone={look().badge}>{look().label}</Badge>;
               }}
             </Show>
           )}

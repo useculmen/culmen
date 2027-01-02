@@ -112,7 +112,7 @@ const screens: Record<string, () => ReactNode> = {
   home: () => (
     <>
       <div>
-        <Badge variant="accent">2 of 3 done</Badge>
+        <Badge tone="accent">2 of 3 done</Badge>
       </div>
       <Checkbox defaultChecked>Create a workspace</Checkbox>
       <Checkbox defaultChecked>Pick a plan</Checkbox>

@@ -27,7 +27,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Variants: Story = {
+export const Tones: Story = {
   render: () => (
     <div
       style={{
@@ -37,13 +37,8 @@ export const Variants: Story = {
         inlineSize: "22rem",
       }}
     >
-      {spec.props.variant.type.map((variant) => (
-        <Alert
-          key={variant}
-          variant={variant}
-          title={copy[variant][0]}
-          description={copy[variant][1]}
-        />
+      {spec.props.tone.type.map((tone) => (
+        <Alert key={tone} tone={tone} title={copy[tone][0]} description={copy[tone][1]} />
       ))}
     </div>
   ),
@@ -52,7 +47,7 @@ export const Variants: Story = {
 export const AnnouncedWithAction: Story = {
   render: () => (
     <div style={{ inlineSize: "22rem" }}>
-      <Alert.Root variant="danger" role="alert">
+      <Alert.Root tone="danger" role="alert">
         <Alert.Title>Payment failed</Alert.Title>
         <Alert.Description>
           Your card was declined. <Link href="#billing">Update your card</Link> to keep your plan.
@@ -66,7 +61,7 @@ export const WithActions: Story = {
   render: () => (
     <div style={{ inlineSize: "22rem" }}>
       <Alert
-        variant="danger"
+        tone="danger"
         title={copy.danger[0]}
         description={copy.danger[1]}
         actions={
@@ -88,7 +83,7 @@ export const WithActions: Story = {
 export const OwnOrNoIcon: Story = {
   render: () => (
     <div className="culmen-stack" data-gap="3" style={{ inlineSize: "22rem" }}>
-      <Alert.Root variant="accent" icon="generate">
+      <Alert.Root tone="accent" icon="generate">
         <Alert.Title>New reports</Alert.Title>
         <Alert.Description>Export any table as CSV from its menu.</Alert.Description>
       </Alert.Root>
@@ -103,14 +98,14 @@ export const OwnOrNoIcon: Story = {
 export const LongContent: Story = {
   render: () => (
     <div className="culmen-stack" data-gap="3" style={{ inlineSize: "16rem" }}>
-      <Alert.Root variant="warning">
+      <Alert.Root tone="warning">
         <Alert.Title>Storage is almost full for the whole design systems workspace</Alert.Title>
         <Alert.Description>
           You have used 92% of the 500 GB included in your plan. Remove old exports or ask an owner
           to add space before uploads stop on the first of the month.
         </Alert.Description>
       </Alert.Root>
-      <Alert.Root variant="accent">
+      <Alert.Root tone="accent">
         <Alert.Description>
           Reports can now be exported as CSV from the menu of any table.
         </Alert.Description>

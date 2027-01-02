@@ -241,7 +241,7 @@ export function Thread(props: ThreadProps) {
           {about()}
         </button>
         <Show when={thread().unread}>
-          <Badge variant="accent">{t("comments.unread")}</Badge>
+          <Badge tone="accent">{t("comments.unread")}</Badge>
         </Show>
         <Show when={settles()}>
           <IconButton
@@ -272,7 +272,7 @@ export function Thread(props: ThreadProps) {
             <span>{t("comments.replies", { count: replies() })}</span>
           </Show>
           <Show when={thread().note}>
-            <Badge variant="accent">{thread().note}</Badge>
+            <Badge tone="accent">{thread().note}</Badge>
           </Show>
         </p>
       </Show>

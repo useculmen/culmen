@@ -5,7 +5,7 @@ import type { TextProps } from "./types.ts";
 export function Text({
   as = "span",
   size = "md",
-  tone = "default",
+  tone = "neutral",
   weight = "regular",
   truncate = false,
   className,

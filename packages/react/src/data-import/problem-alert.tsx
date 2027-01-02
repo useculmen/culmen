@@ -19,7 +19,7 @@ export function ProblemAlert({
   return (
     <Root
       className="culmen-data-import__missing"
-      variant="danger"
+      tone="danger"
       role="group"
       aria-labelledby={id}
       tabIndex={-1}

@@ -201,7 +201,7 @@ function RangeSwitch({ dashboard }: DashboardPart) {
 
 function FiguresFailed({ dashboard: { copy, refresh } }: DashboardPart) {
   return (
-    <Alert.Root variant="danger">
+    <Alert.Root tone="danger">
       <Alert.Title>{copy.failedTitle}</Alert.Title>
       <Alert.Description>
         <Stack gap="2" align="start">
@@ -360,7 +360,7 @@ const ProductRow = memo(function ProductRow({ copy, product, scale }: ProductRow
       <Table.Cell align="end">{amount(product.orders * scale, false)}</Table.Cell>
       <Table.Cell align="end">{amount(product.revenue * scale, true)}</Table.Cell>
       <Table.Cell>
-        <Badge variant={isUp ? "success" : "warning"}>{isUp ? copy.rising : copy.falling}</Badge>
+        <Badge tone={isUp ? "success" : "warning"}>{isUp ? copy.rising : copy.falling}</Badge>
       </Table.Cell>
     </Table.Row>
   );

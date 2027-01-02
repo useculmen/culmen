@@ -11,7 +11,7 @@ import spec from "@culmen/core/specs/data-table";
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Badge } from "../badge/badge.tsx";
-import type { BadgeVariant } from "../badge/types.ts";
+import type { BadgeTone } from "../badge/types.ts";
 import { Button } from "../button/button.tsx";
 import { FilterBar } from "../filter-bar/filter-bar.tsx";
 import { DataTable } from "./data-table.tsx";
@@ -34,7 +34,7 @@ const payments: Payment[] = [
   { id: "q8w7e6r5", email: "omar@acme.io", status: "Success", amount: 455 },
 ];
 
-const statuses: Record<string, BadgeVariant> = {
+const statuses: Record<string, BadgeTone> = {
   Success: "success",
   Processing: "accent",
   Pending: "warning",
@@ -58,7 +58,7 @@ const meta = {
         key: "status",
         header: "Status",
         cell: (payment: Payment) => (
-          <Badge variant={statuses[payment.status]!}>{payment.status}</Badge>
+          <Badge tone={statuses[payment.status]!}>{payment.status}</Badge>
         ),
       },
       {
@@ -219,7 +219,7 @@ export const ColumnMoveAndResize: Story = {
         key: "status",
         header: "Status",
         cell: (payment: Payment) => (
-          <Badge variant={statuses[payment.status]!}>{payment.status}</Badge>
+          <Badge tone={statuses[payment.status]!}>{payment.status}</Badge>
         ),
       },
       { key: "id", header: "Reference", nowrap: true, width: 8 },
@@ -411,7 +411,7 @@ const members: Member[] = [
   },
 ];
 
-const memberStatuses: Record<string, BadgeVariant> = {
+const memberStatuses: Record<string, BadgeTone> = {
   Active: "success",
   Invited: "accent",
   Suspended: "warning",
@@ -437,9 +437,7 @@ export const FoldsOnPhones: Story = {
             key: "status",
             header: "Status",
             essential: true,
-            cell: (member) => (
-              <Badge variant={memberStatuses[member.status]!}>{member.status}</Badge>
-            ),
+            cell: (member) => <Badge tone={memberStatuses[member.status]!}>{member.status}</Badge>,
           },
           {
             key: "seat",

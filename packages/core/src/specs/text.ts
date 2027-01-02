@@ -10,8 +10,8 @@ export default defineSpec({
   props: {
     size: { type: ["xs", "sm", "md", "lg"], default: "md" },
     tone: {
-      type: ["default", "muted", "accent", "success", "warning", "danger"],
-      default: "default",
+      type: ["neutral", "muted", "accent", "success", "warning", "danger"],
+      default: "neutral",
     },
     weight: { type: ["regular", "medium", "semibold"], default: "regular" },
     truncate: { type: "boolean", default: false },

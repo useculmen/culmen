@@ -14,7 +14,7 @@ export function Example() {
     <PageHeader
       title="Invoice 1042"
       documentTitle="Invoice 1042 · Billing"
-      status={<Badge variant={isSent ? "success" : "warning"}>{isSent ? "Sent" : "Draft"}</Badge>}
+      status={<Badge tone={isSent ? "success" : "warning"}>{isSent ? "Sent" : "Draft"}</Badge>}
       description="Due on January 30."
       actions={<Button onClick={() => setSent(true)}>Send</Button>}
     />

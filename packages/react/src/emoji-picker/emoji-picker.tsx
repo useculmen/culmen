@@ -1,6 +1,6 @@
 "use client";
 
-import { emojiPickerMessages, type EmojiTone } from "@culmen/core";
+import { emojiPickerMessages, type SkinTone } from "@culmen/core";
 import { emojiAddIcon } from "@culmen/icons";
 import { useMemo, useRef, useState } from "react";
 import { classes } from "../classes.ts";
@@ -20,9 +20,9 @@ export function EmojiPicker({
   load,
   custom,
   recent,
-  tone,
-  defaultTone = 0,
-  onToneChange,
+  skinTone,
+  defaultSkinTone = 0,
+  onSkinToneChange,
   onSelect,
   className,
   ref,
@@ -34,7 +34,7 @@ export function EmojiPicker({
   ...rest
 }: EmojiPickerProps) {
   const { t } = useMessages(emojiPickerMessages);
-  const [ownTone, setOwnTone] = useState<EmojiTone>(defaultTone);
+  const [ownSkinTone, setOwnSkinTone] = useState<SkinTone>(defaultSkinTone);
   const button = useRef<HTMLButtonElement>(null);
   const { open, loaded, close, trigger } = useLazyMenu(button, () => loadEmojiPanel(load));
   const attach = useMemo(() => mergeRefs(button, ref), [ref]);
@@ -79,12 +79,12 @@ export function EmojiPicker({
           groups={loaded.groups}
           custom={custom}
           recent={recent}
-          tone={tone ?? ownTone}
+          skinTone={skinTone ?? ownSkinTone}
           open={open !== null}
           onClose={close}
-          onToneChange={(next, details) => {
-            onToneChange?.(next, details);
-            if (tone === undefined && !details.canceled) setOwnTone(next);
+          onSkinToneChange={(next, details) => {
+            onSkinToneChange?.(next, details);
+            if (skinTone === undefined && !details.canceled) setOwnSkinTone(next);
           }}
           onSelect={(emoji, details) => onSelect?.(emoji, details)}
         />

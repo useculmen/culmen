@@ -17,7 +17,7 @@ import { startOrders } from "@culmen/conformance/samples/start-ten-million";
 import { createSignal, For, onCleanup, onSettled, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Button } from "../button/button.tsx";
-import { Badge, type BadgeVariant } from "../badge/badge.tsx";
+import { Badge, type BadgeTone } from "../badge/badge.tsx";
 import { changeFrom } from "../change.ts";
 import { FilterBar } from "../filter-bar/filter-bar.tsx";
 import { DataGrid, type DataGridColumnProps, type DataGridProps } from "./data-grid.tsx";
@@ -37,7 +37,7 @@ const customers = ["Northwind", "Contoso", "Fabrikam", "Adatum", "Litware", "Pro
 const owners = ["Mona Lee", "Silas Okafor", "Carla Ruiz", "Ken Adams"];
 const cities = ["Lisbon", "Osaka", "Nairobi", "Toronto", "Oslo"];
 const notes = ["", "Call before delivery", "Second reminder sent", ""];
-const statuses: Record<string, BadgeVariant> = {
+const statuses: Record<string, BadgeTone> = {
   Draft: "neutral",
   Sent: "accent",
   Paid: "success",
@@ -96,7 +96,7 @@ const status: DataGridColumnProps<Invoice> = {
   width: 7,
   options: Object.keys(statuses),
   editable: true,
-  cell: (value) => <Badge variant={statuses[String(value)] ?? "neutral"}>{String(value)}</Badge>,
+  cell: (value) => <Badge tone={statuses[String(value)] ?? "neutral"}>{String(value)}</Badge>,
 };
 const more: GridColumn<Invoice>[] = [
   { key: "owner", header: "Owner", width: 9, sortable: true, editable: true },

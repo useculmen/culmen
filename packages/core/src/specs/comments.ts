@@ -6,7 +6,7 @@ const icon = (name: string, size = "sm") =>
 const iconButton = (name: string, label: string, part: string, attributes = "") =>
   `<button aria-label="${label}"${attributes} type="button" class="culmen-button culmen-icon-button ${part}" data-variant="ghost" data-size="sm"><span class="culmen-button__label">${icon(name)}</span></button>`;
 
-const badge = (text: string) => `<span class="culmen-badge" data-variant="accent">${text}</span>`;
+const badge = (text: string) => `<span class="culmen-badge" data-tone="accent">${text}</span>`;
 
 const view = (value: string, text: string) =>
   `<label class="culmen-segmented-control__item"><input class="culmen-segmented-control__input" type="radio" name="comments-view" value="${value}" aria-invalid="false"><span class="culmen-segmented-control__text">${text}</span></label>`;

@@ -53,7 +53,7 @@ export function ResultStep() {
       </Show>
       <Show when={result()}>
         {(ended) => (
-          <Alert.Root variant={ended().status === "done" ? "success" : "neutral"}>
+          <Alert.Root tone={ended().status === "done" ? "success" : "neutral"}>
             <Alert.Title>
               {ended().status === "done"
                 ? t("dataImport.done", { count: importedRows(ended()) })

@@ -17,7 +17,7 @@ import {
   reactionsMessages,
   type ChangeDetails,
   type EmojiGroup,
-  type EmojiTone,
+  type SkinTone,
   type Reaction,
   type ReactionChange,
   type ReactionChoice,
@@ -46,7 +46,7 @@ export function Reactions(props: ReactionsProps) {
   const rest = omit(props, "reactions", "choices", "anyEmoji", "onReact", "class", "aria-label");
   const [open, setOpen] = createSignal(false);
   const choicesId = createUniqueId();
-  const [tone, setTone] = createSignal<EmojiTone>(0);
+  const [skinTone, setSkinTone] = createSignal<SkinTone>(0);
   const picker = createLazyMenu(async () => {
     const { anyEmoji } = props;
     const [{ EmojiPanel }, groups] = await Promise.all([
@@ -228,10 +228,10 @@ export function Reactions(props: ReactionsProps) {
               groups={groups}
               custom={[]}
               recent={[]}
-              tone={tone()}
+              skinTone={skinTone()}
               open={picker.open() !== null}
               onClose={picker.close}
-              onToneChange={setTone}
+              onSkinToneChange={setSkinTone}
               onSelect={({ character, name }, details) =>
                 props.onReact?.({ ...changeOf(character), label: name }, details)
               }

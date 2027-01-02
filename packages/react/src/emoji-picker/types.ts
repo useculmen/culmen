@@ -1,4 +1,4 @@
-import type { ChangeDetails, Emoji, EmojiGroup, EmojiTone, SpecProps } from "@culmen/core";
+import type { ChangeDetails, Emoji, EmojiGroup, SkinTone, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/emoji-picker";
 import type { IconSource } from "@culmen/icons";
 import type { IconButtonProps } from "../icon-button/types.ts";
@@ -14,9 +14,9 @@ export interface EmojiPickerProps
   load?: (() => Promise<readonly EmojiGroup[]>) | undefined;
   custom?: readonly Emoji[] | undefined;
   recent?: readonly string[] | undefined;
-  tone?: EmojiTone | undefined;
-  defaultTone?: EmojiTone | undefined;
-  onToneChange?: ((tone: EmojiTone, details: ChangeDetails) => void) | undefined;
+  skinTone?: SkinTone | undefined;
+  defaultSkinTone?: SkinTone | undefined;
+  onSkinToneChange?: ((skinTone: SkinTone, details: ChangeDetails) => void) | undefined;
   onSelect?: ((emoji: Emoji, details: ChangeDetails) => void) | undefined;
 }
 
@@ -26,9 +26,9 @@ export interface EmojiPanelProps {
   groups: readonly EmojiGroup[];
   custom?: readonly Emoji[] | undefined;
   recent?: readonly string[] | undefined;
-  tone: EmojiTone;
+  skinTone: SkinTone;
   open: boolean;
   onClose: () => void;
-  onToneChange: (tone: EmojiTone, details: ChangeDetails) => void;
+  onSkinToneChange: (skinTone: SkinTone, details: ChangeDetails) => void;
   onSelect: (emoji: Emoji, details: ChangeDetails) => void;
 }

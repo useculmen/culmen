@@ -172,7 +172,7 @@ export const statusIcon: Record<Issue["status"], { name: IconName; color: string
   Done: { name: "success", color: "var(--culmen-color-success-text)" },
 };
 
-export const priorityVariant = {
+export const priorityTone = {
   Urgent: "danger",
   High: "warning",
   Medium: "accent",

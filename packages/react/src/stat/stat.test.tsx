@@ -44,7 +44,7 @@ test.each([
   ["down", "trending-down"],
 ] as const)("leads a change with trend %s by its icon, whatever the tone", (trend, icon) => {
   const dispose = mount(
-    <Stat.Root tone="negative">
+    <Stat.Root tone="danger">
       <Stat.Change trend={trend}>{statFixture.change}</Stat.Change>
     </Stat.Root>,
     document.body,

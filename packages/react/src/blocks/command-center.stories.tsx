@@ -401,7 +401,7 @@ function RunsLoading() {
 
 function RunsFailed({ center }: CenterPart) {
   return (
-    <Alert.Root variant="danger">
+    <Alert.Root tone="danger">
       <Alert.Title>The runs did not load</Alert.Title>
       <Alert.Description>
         <Stack gap="2" align="start">

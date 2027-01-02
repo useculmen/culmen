@@ -33,11 +33,11 @@ export const InsideStat: Story = {
   render: () => (
     <Card.Root style={{ inlineSize: "16rem" }}>
       <Card.Content>
-        <Stat.Root tone="positive">
+        <Stat.Root tone="success">
           <Stat.Label>Revenue</Stat.Label>
           <Stat.Value>$48,250</Stat.Value>
           <Stat.Change trend="up">Up 12.4% from last month</Stat.Change>
-          <Sparkline values={revenue} tone="positive" area decorative />
+          <Sparkline values={revenue} tone="success" area decorative />
         </Stat.Root>
       </Card.Content>
     </Card.Root>

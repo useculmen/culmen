@@ -14,7 +14,7 @@ export interface TextProps
 
 export function Text(props: TextProps) {
   const merged = merge(
-    { as: "span", size: "md", tone: "default", weight: "regular", truncate: false } as const,
+    { as: "span", size: "md", tone: "neutral", weight: "regular", truncate: false } as const,
     props,
   );
   const rest = omit(merged, "as", "size", "tone", "weight", "truncate", "class");

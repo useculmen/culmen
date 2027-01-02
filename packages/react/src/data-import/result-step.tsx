@@ -82,7 +82,7 @@ function Ended({ result, sending }: { result: Result; sending: Sending }) {
   const lines = [...(isDone ? [] : [imported]), ...describeCounts({ result, sending }, t)];
   return (
     <>
-      <Alert variant={isDone ? "success" : "neutral"}>
+      <Alert tone={isDone ? "success" : "neutral"}>
         <Title>{isDone ? imported : t("dataImport.canceled")}</Title>
         {lines.length > 0 && (
           <Description>

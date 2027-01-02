@@ -46,22 +46,22 @@
       grid-template-columns: auto [text-start] minmax(0, 1fr) [text-end] auto;
     }
 
-    &[data-variant="accent"] {
+    &[data-tone="accent"] {
       --culmen-alert-tint: var(--culmen-color-accent-subtle);
       --culmen-alert-icon: var(--culmen-color-accent-border);
     }
 
-    &[data-variant="success"] {
+    &[data-tone="success"] {
       --culmen-alert-tint: var(--culmen-color-success-subtle);
       --culmen-alert-icon: var(--culmen-color-success-border);
     }
 
-    &[data-variant="warning"] {
+    &[data-tone="warning"] {
       --culmen-alert-tint: var(--culmen-color-warning-subtle);
       --culmen-alert-icon: var(--culmen-color-warning-border);
     }
 
-    &[data-variant="danger"] {
+    &[data-tone="danger"] {
       --culmen-alert-tint: var(--culmen-color-danger-subtle);
       --culmen-alert-icon: var(--culmen-color-danger-border);
     }

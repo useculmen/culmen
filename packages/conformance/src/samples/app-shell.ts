@@ -74,10 +74,10 @@ export const stats = [
     label: "Revenue",
     value: "$45,231",
     note: "+20.1% from last month",
-    tone: "positive",
+    tone: "success",
     trend: "up",
   },
-  { label: "Active users", value: "2,350", note: "+180 this week", tone: "positive", trend: "up" },
+  { label: "Active users", value: "2,350", note: "+180 this week", tone: "success", trend: "up" },
   { label: "Open issues", value: "12", note: "4 need review", tone: "neutral", trend: undefined },
 ] as const;
 

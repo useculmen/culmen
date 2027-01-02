@@ -59,9 +59,9 @@ export function describeBadge(render: Render) {
   });
 
   describe("Badge layout", () => {
-    test("gives every variant its own background", () => {
-      const backgrounds = spec.props.variant.type.map(
-        (variant) => getComputedStyle(mount({ variant })).backgroundColor,
+    test("gives every tone its own background", () => {
+      const backgrounds = spec.props.tone.type.map(
+        (tone) => getComputedStyle(mount({ tone })).backgroundColor,
       );
       expect(new Set(backgrounds).size).toBe(backgrounds.length);
     });
@@ -81,7 +81,7 @@ export function describeBadge(render: Render) {
     test.runIf(server.browser === "chromium")("keeps a visible border", async () => {
       await commands.emulateForcedColors(true);
       try {
-        const style = getComputedStyle(mount({ variant: "danger" }));
+        const style = getComputedStyle(mount({ tone: "danger" }));
         expect(style.borderTopStyle).toBe("solid");
         expect(style.borderTopWidth).toBe("1px");
       } finally {

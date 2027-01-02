@@ -71,7 +71,7 @@ export function RunNotice({ run, action, names, onDismiss }: RunNoticeProps) {
   return (
     <Alert.Root
       className="culmen-record-list__notice"
-      variant={status === "failed" ? "danger" : "neutral"}
+      tone={status === "failed" ? "danger" : "neutral"}
     >
       <Alert.Title>{title}</Alert.Title>
       {failures.length > 0 && (

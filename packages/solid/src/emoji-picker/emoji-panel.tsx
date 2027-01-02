@@ -12,7 +12,7 @@ import {
   emojiPickerMessages,
   emojiRowOf,
   emojiRows,
-  emojiTones,
+  skinTones,
   moveEmoji,
   recentEmoji,
   searchEmoji,
@@ -22,7 +22,7 @@ import {
   type EmojiGroup,
   type EmojiMove,
   type EmojiRow,
-  type EmojiTone,
+  type SkinTone,
 } from "@culmen/core";
 import { createPopoverController } from "@ui-sdk/solid/popover";
 import { changeFrom } from "../change.ts";
@@ -39,10 +39,10 @@ export interface EmojiPanelProps {
   groups: readonly EmojiGroup[];
   custom: readonly Emoji[];
   recent: readonly string[];
-  tone: EmojiTone;
+  skinTone: SkinTone;
   open: boolean;
   onClose: () => void;
-  onToneChange: (tone: EmojiTone, details: ChangeDetails) => void;
+  onSkinToneChange: (skinTone: SkinTone, details: ChangeDetails) => void;
   onSelect: (emoji: Emoji, details: ChangeDetails) => void;
 }
 
@@ -66,9 +66,9 @@ const rowsAround = 3;
 const cellsOf = (row: EmojiRow) =>
   "emoji" in row ? row.emoji.map((emoji, at) => ({ emoji, index: row.start + at })) : [];
 
-function Drawn(props: { emoji: Emoji; tone: EmojiTone }) {
+function Drawn(props: { emoji: Emoji; skinTone: SkinTone }) {
   return (
-    <Show when={props.emoji.image} fallback={toneEmoji(props.emoji, props.tone)}>
+    <Show when={props.emoji.image} fallback={toneEmoji(props.emoji, props.skinTone)}>
       {(image) => <img class="culmen-emoji-picker__image" src={image()} alt="" />}
     </Show>
   );
@@ -148,7 +148,7 @@ function PanelContent(props: EmojiPanelProps) {
   };
   const choose = (emoji: Emoji, event: Event) => {
     props.onSelect(
-      { ...emoji, character: toneEmoji(emoji, props.tone) },
+      { ...emoji, character: toneEmoji(emoji, props.skinTone) },
       changeFrom("item-press", event),
     );
     props.onClose();
@@ -227,7 +227,10 @@ function PanelContent(props: EmojiPanelProps) {
                   scrollTo(grid().rows.findIndex((row) => row.id === group().id) * view().row)
                 }
               >
-                <Show when={group().mark} fallback={<Drawn emoji={group().emoji[0]!} tone={0} />}>
+                <Show
+                  when={group().mark}
+                  fallback={<Drawn emoji={group().emoji[0]!} skinTone={0} />}
+                >
                   {group().mark}
                 </Show>
               </Toolbar.Button>
@@ -286,7 +289,7 @@ function PanelContent(props: EmojiPanelProps) {
                           }}
                           onClick={(event) => choose(cell().emoji, event)}
                         >
-                          <Drawn emoji={cell().emoji} tone={props.tone} />
+                          <Drawn emoji={cell().emoji} skinTone={props.skinTone} />
                         </div>
                       )}
                     </For>
@@ -307,22 +310,22 @@ function PanelContent(props: EmojiPanelProps) {
         <ToggleGroup
           class="culmen-emoji-picker__tones"
           aria-label={t("emojiPicker.tone")}
-          value={[String(props.tone)]}
+          value={[String(props.skinTone)]}
           onValueChange={(value, details) => {
-            const next = emojiTones.find((tone) => value.includes(String(tone)));
+            const next = skinTones.find((skinTone) => value.includes(String(skinTone)));
             if (next === undefined) details.cancel();
-            else props.onToneChange(next, details);
+            else props.onSkinToneChange(next, details);
           }}
         >
-          <For each={emojiTones}>
-            {(tone) => (
+          <For each={skinTones}>
+            {(skinTone) => (
               <Toggle
                 class="culmen-emoji-picker__tone"
                 size="sm"
-                value={String(tone)}
-                aria-label={t(toneNames[tone])}
+                value={String(skinTone)}
+                aria-label={t(toneNames[skinTone])}
               >
-                {toneEmoji(hand, tone)}
+                {toneEmoji(hand, skinTone)}
               </Toggle>
             )}
           </For>

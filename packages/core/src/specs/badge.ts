@@ -10,7 +10,7 @@ export default defineSpec({
     root: { element: "span" },
   },
   props: {
-    variant: {
+    tone: {
       type: ["neutral", "accent", "success", "warning", "danger"],
       default: "neutral",
     },
@@ -19,9 +19,9 @@ export default defineSpec({
   markup: {
     html: '<span class="culmen-badge"></span>',
     slots: { children: ".culmen-badge" },
-    attributes: { variant: "data-variant" },
+    attributes: { tone: "data-tone" },
   },
-  dataAttributes: ["data-variant"],
+  dataAttributes: ["data-tone"],
   cssVars: ["--culmen-badge-bg", "--culmen-badge-fg", "--culmen-badge-border"],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.3.1", "1.4.1", "1.4.3"] },

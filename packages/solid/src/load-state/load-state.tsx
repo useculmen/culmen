@@ -116,7 +116,7 @@ export function LoadState(props: LoadStateProps) {
       data-view={view()}
     >
       <Show when={view() === "stale"}>
-        <Alert.Root variant="warning" class="culmen-load-state__stale">
+        <Alert.Root tone="warning" class="culmen-load-state__stale">
           <Alert.Title>{t("loadState.stale", { name: props.label })}</Alert.Title>
           <Show when={loaded()}>
             <Alert.Description>{loaded()}</Alert.Description>

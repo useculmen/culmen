@@ -19,7 +19,7 @@ const replies: Record<string, Pick<Turn, "answer" | "app">> = {
 
 export const reply = (question: string): Pick<Turn, "answer" | "app"> =>
   replies[question] ?? {
-    answer: `<Alert title="Done" variant="success" description="${question.replaceAll('"', "")}" />`,
+    answer: `<Alert title="Done" tone="success" description="${question.replaceAll('"', "")}" />`,
   };
 
 export const seatsIn = (data: A2uiValue) =>

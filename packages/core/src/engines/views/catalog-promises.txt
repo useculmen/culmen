@@ -26,6 +26,12 @@ Alert/actions | takes | components
 Alert/description | may be left out
 Alert/description | takes | content
 Alert/title | takes | content
+Alert/tone | starts as | "neutral"
+Alert/tone | takes | "accent"
+Alert/tone | takes | "danger"
+Alert/tone | takes | "neutral"
+Alert/tone | takes | "success"
+Alert/tone | takes | "warning"
 Alert/variant | starts as | "neutral"
 Alert/variant | takes | "accent"
 Alert/variant | takes | "danger"
@@ -163,6 +169,12 @@ AvatarGroup/total | may be left out
 AvatarGroup/total | takes | number
 Badge | is a component
 Badge/children | takes | content
+Badge/tone | starts as | "neutral"
+Badge/tone | takes | "accent"
+Badge/tone | takes | "danger"
+Badge/tone | takes | "neutral"
+Badge/tone | takes | "success"
+Badge/tone | takes | "warning"
 Badge/variant | starts as | "neutral"
 Badge/variant | takes | "accent"
 Badge/variant | takes | "danger"
@@ -1575,9 +1587,11 @@ Sparkline/area | takes | true
 Sparkline/label | takes | string
 Sparkline/tone | starts as | "accent"
 Sparkline/tone | takes | "accent"
+Sparkline/tone | takes | "danger"
 Sparkline/tone | takes | "negative"
 Sparkline/tone | takes | "neutral"
 Sparkline/tone | takes | "positive"
+Sparkline/tone | takes | "success"
 Sparkline/values | takes | list of number
 Stack | is a component
 Stack/align | starts as | "stretch"
@@ -1618,9 +1632,11 @@ Stat/href | may be left out
 Stat/href | takes | url
 Stat/label | takes | content
 Stat/tone | starts as | "neutral"
+Stat/tone | takes | "danger"
 Stat/tone | takes | "negative"
 Stat/tone | takes | "neutral"
 Stat/tone | takes | "positive"
+Stat/tone | takes | "success"
 Stat/trend | may be left out
 Stat/trend | takes | "down"
 Stat/trend | takes | "up"
@@ -1743,10 +1759,12 @@ Text/size | takes | "md"
 Text/size | takes | "sm"
 Text/size | takes | "xs"
 Text/tone | starts as | "default"
+Text/tone | starts as | "neutral"
 Text/tone | takes | "accent"
 Text/tone | takes | "danger"
 Text/tone | takes | "default"
 Text/tone | takes | "muted"
+Text/tone | takes | "neutral"
 Text/tone | takes | "success"
 Text/tone | takes | "warning"
 Text/truncate | starts as | false

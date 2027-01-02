@@ -1,8 +1,8 @@
 import type { HistoryActor, HistoryEntry } from "@culmen/core/engines/history";
 
-export const statusVariant = { Packed: "accent", Shipped: "success", Cancelled: "danger" } as const;
+export const statusTone = { Packed: "accent", Shipped: "success", Cancelled: "danger" } as const;
 
-export type Status = keyof typeof statusVariant;
+export type Status = keyof typeof statusTone;
 
 export interface Item {
   sku: string;

@@ -14,7 +14,7 @@ export default defineSpec({
     end: { element: "path" },
   },
   props: {
-    tone: { type: ["accent", "neutral", "positive", "negative"], default: "accent" },
+    tone: { type: ["accent", "neutral", "success", "danger"], default: "accent" },
     area: { type: "boolean", default: false },
   },
   data: {

@@ -3,10 +3,6 @@ import { Alert } from "./alert.tsx";
 
 export function Example() {
   return (
-    <Alert
-      variant="danger"
-      title="Payment failed"
-      description="Update your card to keep your plan."
-    />
+    <Alert tone="danger" title="Payment failed" description="Update your card to keep your plan." />
   );
 }

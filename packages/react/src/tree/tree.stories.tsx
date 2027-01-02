@@ -76,7 +76,7 @@ export const CustomLabels: Story = {
       <span style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
         {item.label}
         {changed[item.value] && (
-          <Badge variant={changed[item.value] === "Added" ? "success" : "warning"}>
+          <Badge tone={changed[item.value] === "Added" ? "success" : "warning"}>
             {changed[item.value]}
           </Badge>
         )}

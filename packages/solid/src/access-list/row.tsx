@@ -64,7 +64,7 @@ export function Row(props: RowProps) {
           <Badge class="culmen-access-list__you">{t("accessList.you")}</Badge>
         </Show>
         <Show when={props.entry.isOutside}>
-          <Badge class="culmen-access-list__outside" variant="warning">
+          <Badge class="culmen-access-list__outside" tone="warning">
             {t("accessList.outside")}
           </Badge>
         </Show>

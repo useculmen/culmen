@@ -336,7 +336,7 @@ export function Steps({ className, ...rest }: FormPartProps) {
 
 const urgent = (): RegionOptions => ({ priority: "now" });
 
-function UrgentAlert(props: Pick<AlertProps, "variant" | "title">) {
+function UrgentAlert(props: Pick<AlertProps, "tone" | "title">) {
   const alert = useNotice<HTMLDivElement>(undefined, urgent);
   return <Alert {...props} role="alert" ref={alert} />;
 }
@@ -382,14 +382,14 @@ export function Problems({ className, ...rest }: FormPartProps) {
     <div {...rest} className={classes("culmen-form__problems", className)}>
       {conflict && (
         <UrgentAlert
-          variant="warning"
+          tone="warning"
           title={conflict.by ? t("form.conflictBy", { by: conflict.by }) : t("form.conflict")}
         />
       )}
       {alerts.map((message, index) => (
         <UrgentAlert
           key={`${alerts.slice(0, index).filter((other) => other === message).length} ${message}`}
-          variant="danger"
+          tone="danger"
           title={message}
         />
       ))}

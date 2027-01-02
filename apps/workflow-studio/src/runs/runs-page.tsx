@@ -169,7 +169,7 @@ export function RunsPage(props: { open: string | null; onOpen: (id: string | nul
             header: "Status",
             sortable: true,
             cell: (run) => (
-              <Badge variant={stepLooks[run.status].badge}>{stepLooks[run.status].label}</Badge>
+              <Badge tone={stepLooks[run.status].badge}>{stepLooks[run.status].label}</Badge>
             ),
           },
           {

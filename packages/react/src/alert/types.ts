@@ -6,7 +6,7 @@ import type { IconButtonProps } from "../icon-button/types.ts";
 
 type AlertSpecProps = SpecProps<typeof spec>;
 
-export type AlertVariant = NonNullable<AlertSpecProps["variant"]>;
+export type AlertTone = NonNullable<AlertSpecProps["tone"]>;
 
 export type AlertPartProps = ComponentPropsWithRef<"div">;
 

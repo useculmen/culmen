@@ -161,7 +161,7 @@ export function SignIn(props: SignInProps) {
         {(shown) => (
           <Alert
             class="culmen-sign-in__alert"
-            variant="danger"
+            tone="danger"
             title={shown().title}
             description={shown().detail}
           />
@@ -169,9 +169,7 @@ export function SignIn(props: SignInProps) {
       </Show>
       <Show
         when={!view().isDone}
-        fallback={
-          <Alert class="culmen-sign-in__alert" variant="success" title={t("signIn.done")} />
-        }
+        fallback={<Alert class="culmen-sign-in__alert" tone="success" title={t("signIn.done")} />}
       >
         <Show when={view().hasForm}>
           <form

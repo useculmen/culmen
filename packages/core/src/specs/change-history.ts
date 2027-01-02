@@ -36,7 +36,7 @@ const first = entry(
 
 const second = entry(
   "address",
-  `${avatar("P", "Planner")}<p class="culmen-change-history__header" id="address-header"><span class="culmen-change-history__by">Planner</span> <span class="culmen-badge culmen-change-history__kind" data-variant="neutral">Agent</span> ${time("2026-03-11T14:20:00.000Z", "Wednesday, March 11, 2026 at 2:20 PM", "2:20 PM")}</p>${button("restore", "address", "Restore", ' aria-haspopup="dialog" aria-expanded="false"')}<p class="culmen-change-history__summary">Read the reply of the customer</p>${changes(
+  `${avatar("P", "Planner")}<p class="culmen-change-history__header" id="address-header"><span class="culmen-change-history__by">Planner</span> <span class="culmen-badge culmen-change-history__kind" data-tone="neutral">Agent</span> ${time("2026-03-11T14:20:00.000Z", "Wednesday, March 11, 2026 at 2:20 PM", "2:20 PM")}</p>${button("restore", "address", "Restore", ' aria-haspopup="dialog" aria-expanded="false"')}<p class="culmen-change-history__summary">Read the reply of the customer</p>${changes(
     change(
       "words",
       "Note changed from …the parcel at the front desk, and take a picture of… to …the parcel at the side door, and take a picture of…",

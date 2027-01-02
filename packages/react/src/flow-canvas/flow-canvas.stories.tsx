@@ -76,7 +76,7 @@ export const ShowsARun: Story = {
   render: () => (
     <div style={{ blockSize: "26rem" }}>
       <FlowCanvas aria-label="Ticket workflow, last run" kinds={kinds} defaultFlow={run} readOnly>
-        {(node) => <Badge variant={tones[node.state]}>{node.state}</Badge>}
+        {(node) => <Badge tone={tones[node.state]}>{node.state}</Badge>}
       </FlowCanvas>
     </div>
   ),

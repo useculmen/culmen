@@ -18,7 +18,7 @@ export const members: Member[] = [
   { id: "mona", name: "Mona Castillo", email: "mona@acme.io", role: "Viewer", status: "Active" },
 ];
 
-export const statusVariant = { Active: "success", Invited: "accent", Suspended: "danger" } as const;
+export const statusTone = { Active: "success", Invited: "accent", Suspended: "danger" } as const;
 
 export const memberFields: FilterField[] = [
   { key: "role", label: "Role", options: ["Owner", "Admin", "Editor", "Viewer"] },

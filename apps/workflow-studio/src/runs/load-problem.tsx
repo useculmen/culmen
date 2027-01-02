@@ -11,7 +11,7 @@ export function LoadProblem(props: { onRetry: () => void }) {
     <div role="alert">
       <Show when={studio.history() === "failed"}>
         <Alert
-          variant="danger"
+          tone="danger"
           title="The earlier runs did not load"
           description="Check your connection, then try again."
           actions={

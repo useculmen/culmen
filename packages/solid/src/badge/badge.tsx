@@ -5,13 +5,13 @@ import type spec from "@culmen/core/specs/badge";
 
 type BadgeSpecProps = SpecProps<typeof spec>;
 
-export type BadgeVariant = NonNullable<BadgeSpecProps["variant"]>;
+export type BadgeTone = NonNullable<BadgeSpecProps["tone"]>;
 
 export interface BadgeProps
   extends BadgeSpecProps, Omit<JSX.HTMLAttributes<HTMLSpanElement>, keyof BadgeSpecProps> {}
 
 export function Badge(props: BadgeProps) {
-  const merged = merge({ variant: "neutral" } as const, props);
-  const rest = omit(merged, "variant", "class");
-  return <span {...rest} class={["culmen-badge", merged.class]} data-variant={merged.variant} />;
+  const merged = merge({ tone: "neutral" } as const, props);
+  const rest = omit(merged, "tone", "class");
+  return <span {...rest} class={["culmen-badge", merged.class]} data-tone={merged.tone} />;
 }

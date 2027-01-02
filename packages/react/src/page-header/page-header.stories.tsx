@@ -55,7 +55,7 @@ export const EveryPart: Story = {
         {...args}
         title="Invoice 1042"
         description="Due on January 30."
-        status={<Badge variant="warning">Draft</Badge>}
+        status={<Badge tone="warning">Draft</Badge>}
         breadcrumb={
           <Breadcrumb.Root>
             <Breadcrumb.Item href="#">Billing</Breadcrumb.Item>

@@ -1,7 +1,7 @@
 import "@culmen/css/emoji-picker.css";
 
 import spec from "@culmen/core/specs/emoji-picker";
-import type { EmojiTone } from "@culmen/core";
+import type { SkinTone } from "@culmen/core";
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { EmojiPicker } from "./emoji-picker.tsx";
@@ -22,7 +22,7 @@ export const ProjectIcon: Story = {
   render: () => {
     const [icon, setIcon] = useState("🚀");
     const [recent, setRecent] = useState<readonly string[]>(["🚀", "🎉", "👀"]);
-    const [tone, setTone] = useState<EmojiTone>(0);
+    const [skinTone, setSkinTone] = useState<SkinTone>(0);
     return (
       <div
         style={{
@@ -38,8 +38,8 @@ export const ProjectIcon: Story = {
           aria-label="Choose an icon for this project"
           size="sm"
           recent={recent}
-          tone={tone}
-          onToneChange={setTone}
+          skinTone={skinTone}
+          onSkinToneChange={setSkinTone}
           onSelect={({ character }) => {
             setIcon(character);
             setRecent((used) =>

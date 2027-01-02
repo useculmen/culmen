@@ -56,6 +56,7 @@ Specs, props, stories and docs use one word for each idea.
 - An event **repeats** by a rule, and each time it happens is an **occurrence**. All of them together, like one run of values in a chart, are a **series**. A **period** is one whole month, quarter or year.
 - A **view** is a screen that a person asked an agent for and kept. It shows the data of the app by **path** and holds none of it, and each such path the app fills is a **source**.
 - A **version** is one of several forms of a message, a plan or an **artifact**, which is something an agent made.
+- A **tone** is what a color means: `neutral`, `muted`, `accent`, `success`, `warning` or `danger`. A **variant** is how a component is drawn, such as `solid` or `outline`. `toast.error()` is the one exception, because UI SDK and every other toast library use that name.
 - How far work has got is its `status`: `idle`, `pending` (not started), `preparing` (input still being written), `waiting` (for a person), `running`, `paused`, `done`, `failed`, `denied`, `skipped` or `canceled`. A component takes only those that apply, and adds a word only for a stage that these do not cover, such as `uploading` for a file. `state` is for what a person changes, such as open or selected.
 
 ## Code

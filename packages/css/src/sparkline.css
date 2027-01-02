@@ -16,11 +16,11 @@
       --culmen-sparkline-color: var(--culmen-color-fg-muted);
     }
 
-    &[data-tone="positive"] {
+    &[data-tone="success"] {
       --culmen-sparkline-color: var(--culmen-color-success-text);
     }
 
-    &[data-tone="negative"] {
+    &[data-tone="danger"] {
       --culmen-sparkline-color: var(--culmen-color-danger-text);
     }
   }

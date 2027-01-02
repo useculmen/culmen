@@ -17,12 +17,10 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-export const Variants: Story = {
+export const Tones: Story = {
   render: () => (
     <div style={{ display: "flex", gap: "0.5rem", "flex-wrap": "wrap" }}>
-      <For each={spec.props.variant.type}>
-        {(variant) => <Badge variant={variant}>{variant}</Badge>}
-      </For>
+      <For each={spec.props.tone.type}>{(tone) => <Badge tone={tone}>{tone}</Badge>}</For>
     </div>
   ),
 };
