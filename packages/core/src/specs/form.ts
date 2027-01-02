@@ -141,6 +141,8 @@ export default defineSpec({
     Enter: "submit from a text field, or save it when the form saves on change",
     Space: "turn the focused checkbox or switch on or off",
     "ArrowDown / ArrowUp": "move between the options of one choice",
+    "Ctrl+Enter / Cmd+Enter":
+      "in a long text field, submit, or save it when the form saves on change",
   },
   a11y: {
     role: "form",

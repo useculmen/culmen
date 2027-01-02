@@ -23,6 +23,7 @@ export { closeTab } from "./tab-close.ts";
 export { watchClipboard } from "./focused-clipboard.ts";
 export { isFindKey, watchLogSelection, type LogSelection } from "./log-selection.ts";
 export { enterChatPanel, leaveChatPanel, watchChatPanel } from "./chat-panel.ts";
+export { hasCommandKey } from "./prompt-keys.ts";
 export * from "./date-time-field.ts";
 export * from "./tree-select.ts";
 export { createOrgChartView } from "./org-chart-view.ts";
@@ -40,6 +41,7 @@ export {
   setRefusal,
   showText,
   submitForm,
+  submitOnModEnter,
   typedText,
 } from "./form-inputs.ts";
 
@@ -245,8 +247,3 @@ export function valueOnTrack(
   const ratio = style.direction === "rtl" ? 1 - fraction : fraction;
   return Math.min(min + Math.round((ratio * (max - min)) / step) * step, max);
 }
-
-export const hasCommandKey = (event: KeyboardEvent) =>
-  /Mac|iPhone|iPad|iPod/.test(navigator.platform)
-    ? event.metaKey && !event.ctrlKey
-    : event.ctrlKey && !event.metaKey;

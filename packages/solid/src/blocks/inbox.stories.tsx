@@ -459,7 +459,6 @@ function Inbox(props: { initial?: Partial<Place> }) {
                           name="reply"
                           rows={3}
                           aria-keyshortcuts="R"
-                          submitShortcut="mod+enter"
                           value={drafts()[current().id] ?? ""}
                           onValueChange={(text) =>
                             setDrafts((all) => ({ ...all, [current().id]: text }))

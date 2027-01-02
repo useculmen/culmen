@@ -87,7 +87,6 @@ export function Editor({ text: given, onSave, onClose }: EditorProps) {
         rows={2}
         grow
         readOnly={isSaving}
-        submitShortcut="mod+enter"
         value={text}
         onValueChange={setText}
       />

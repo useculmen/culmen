@@ -98,6 +98,7 @@ export function Handoff({
             label={t("handoff.note", { name: from })}
             rows={2}
             grow
+            submitShortcut={null}
             value={draft}
             onValueChange={setDraft}
           />

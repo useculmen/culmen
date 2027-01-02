@@ -3,6 +3,7 @@ import type { ApprovalDecision, ApprovalOption } from "@culmen/core/engines/runs
 import spec from "@culmen/core/specs/approval-request";
 import { propCases, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
+import { submitsAround } from "./command-enter.ts";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
@@ -399,6 +400,15 @@ export function describeApprovalRequest(render: Render, { scripted = true } = {}
       await press("Use the original");
       await press("Allow");
       expect(onApprove.mock.lastCall![0]).toBe("rm -rf ./build");
+    });
+
+    test("neither allows nor submits a form around it from the field of the action", async () => {
+      const onApprove = vi.fn();
+      const { root } = mount({ action: "rm -rf ./build", editable: true, onApprove });
+      const buttons = [...root.querySelectorAll("button")];
+      await userEvent.click(buttons.find(({ textContent }) => textContent === "Edit")!);
+      expect(await submitsAround(root, root.querySelector("textarea")!)).toBe(0);
+      expect(onApprove).not.toHaveBeenCalled();
     });
 
     test("offers the agent's own answers, and says which one was pressed", async () => {

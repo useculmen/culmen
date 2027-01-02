@@ -18,6 +18,6 @@ export interface TextAreaProps
   value?: string;
   defaultValue?: string;
   characterLimit?: number;
-  submitShortcut?: "mod+enter";
+  submitShortcut?: "mod+enter" | null;
   onValueChange?: (value: string, details: ChangeDetails) => void;
 }

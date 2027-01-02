@@ -359,6 +359,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
             value={action()!}
             onValueChange={(text) => setDraft(text)}
             spellcheck="false"
+            submitShortcut={null}
             grow
           />
         </Show>

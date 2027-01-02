@@ -1,3 +1,5 @@
+import { isComposingKey } from "./composing.ts";
+import { hasCommandKey } from "./prompt-keys.ts";
 import { moveOffset, redoChange } from "./text-edits.ts";
 import type { FieldState, Refusal } from "./engines/form/index.ts";
 
@@ -83,6 +85,13 @@ export const submitForm = (form: HTMLFormElement | null) => {
   );
   if (button) button.click();
   else form?.requestSubmit();
+};
+
+export const submitOnModEnter = (event: KeyboardEvent, { form }: HTMLTextAreaElement) => {
+  if (event.key !== "Enter" || !hasCommandKey(event) || event.shiftKey || event.altKey) return;
+  if (!form || event.defaultPrevented || isComposingKey(event)) return;
+  event.preventDefault();
+  if (!event.repeat) submitForm(form);
 };
 
 const anyDate: Partial<Record<string, string>> = {

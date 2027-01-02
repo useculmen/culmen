@@ -271,6 +271,7 @@ export function ApprovalRequest({
             value={action}
             onValueChange={(text) => setDraft(text)}
             spellCheck={false}
+            submitShortcut={null}
             grow
           />
         ) : (

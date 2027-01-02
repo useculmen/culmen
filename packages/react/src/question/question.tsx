@@ -1,6 +1,7 @@
 "use client";
 
 import { answerKey, pickedByKey, questionMessages, takesText } from "@culmen/core";
+import { submitOnModEnter } from "@culmen/core/controls";
 import { memo, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { Button } from "../button/button.tsx";
 import { classes } from "../classes.ts";
@@ -157,6 +158,7 @@ export function Question({
               className="culmen-text-area culmen-question__note-input"
               name={`${name}-note`}
               rows={2}
+              onKeyDown={(event) => submitOnModEnter(event.nativeEvent, event.currentTarget)}
             />
           </label>
         )}

@@ -1,6 +1,8 @@
 import type { QuestionOption } from "@culmen/core";
 import spec from "@culmen/core/specs/question";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+import { commandEnter } from "./command-enter.ts";
 import { describeStatic, type StaticContract } from "./static.ts";
 
 export type QuestionContract = StaticContract<typeof spec> & { question: string };
@@ -23,7 +25,7 @@ const radios = (root: HTMLElement) => [
   ...root.querySelectorAll<HTMLInputElement>(".culmen-question__input"),
 ];
 
-export function describeQuestion(render: Render) {
+export function describeQuestion(render: Render, { scripted = true } = {}) {
   const mount = describeStatic(spec, render, { question: "Which database should I set up?" });
 
   describe("Question", () => {
@@ -82,6 +84,19 @@ export function describeQuestion(render: Render) {
     test("labels the note field", () => {
       const note = mount().querySelector<HTMLTextAreaElement>(".culmen-question__note-input")!;
       expect(note.labels[0]!.textContent).toBe("Add a note");
+    });
+
+    test.runIf(scripted)("answers once from the note, and not before a choice", async () => {
+      const root = mount();
+      const answered = vi.fn((event: Event) => event.preventDefault());
+      root.addEventListener("submit", answered, true);
+      root.querySelector<HTMLElement>(".culmen-question__note-input")!.focus();
+      await userEvent.keyboard(commandEnter);
+      expect(answered).not.toHaveBeenCalled();
+      radios(root)[0]!.click();
+      root.querySelector<HTMLElement>(".culmen-question__note-input")!.focus();
+      await userEvent.keyboard(commandEnter);
+      expect(answered).toHaveBeenCalledOnce();
     });
 
     test("turns every option, field and button off when disabled", () => {

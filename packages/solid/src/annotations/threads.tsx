@@ -146,7 +146,6 @@ export function Threads<About extends object>(props: ThreadsProps<About>) {
         label={t("annotations.write")}
         size="sm"
         rows="2"
-        submitShortcut="mod+enter"
         value={draft().body}
         onValueChange={(body) => props.drafts.write(draft().key, body)}
       />

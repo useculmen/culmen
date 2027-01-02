@@ -81,13 +81,7 @@ export function Prompt(props: {
             if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) close();
           }}
         >
-          <TextArea
-            label="Edit your prompt"
-            grow
-            submitShortcut="mod+enter"
-            value={draft() ?? ""}
-            onValueChange={setDraft}
-          />
+          <TextArea label="Edit your prompt" grow value={draft() ?? ""} onValueChange={setDraft} />
           <div class="prompt-actions">
             <Button variant="ghost" size="sm" onClick={close}>
               Cancel

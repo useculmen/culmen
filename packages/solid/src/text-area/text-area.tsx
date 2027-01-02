@@ -1,7 +1,7 @@
 import { createEffect, createSignal, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { textAreaMessages, type ChangeDetails, type SpecProps } from "@culmen/core";
-import { setRefusal, submitForm, isComposingKey } from "@culmen/core/controls";
+import { setRefusal, submitOnModEnter } from "@culmen/core/controls";
 import type spec from "@culmen/core/specs/text-area";
 import { Field } from "../field/field.tsx";
 import { callHandler, createResetEffect, createTextChange, textChangeKeys } from "../change.ts";
@@ -25,7 +25,7 @@ export interface TextAreaProps
   value?: string;
   defaultValue?: string;
   characterLimit?: number;
-  submitShortcut?: "mod+enter";
+  submitShortcut?: "mod+enter" | null;
   onValueChange?: (value: string, details: ChangeDetails) => void;
 }
 
@@ -33,7 +33,14 @@ const announceDelay = 1000;
 
 export function TextArea(props: TextAreaProps) {
   const merged = merge(
-    { size: "md", required: false, disabled: false, invalid: false, grow: false } as const,
+    {
+      size: "md",
+      required: false,
+      disabled: false,
+      invalid: false,
+      grow: false,
+      submitShortcut: "mod+enter",
+    } as const,
     props,
   );
   const rest = omit(
@@ -126,15 +133,7 @@ export function TextArea(props: TextAreaProps) {
             }}
             onKeyDown={(event) => {
               callHandler(merged.onKeyDown, event);
-              if (merged.submitShortcut === undefined || event.defaultPrevented) return;
-              if (
-                event.key !== "Enter" ||
-                !(event.metaKey || event.ctrlKey) ||
-                isComposingKey(event)
-              )
-                return;
-              event.preventDefault();
-              if (!event.repeat) submitForm(event.currentTarget.form);
+              if (merged.submitShortcut) submitOnModEnter(event, event.currentTarget);
             }}
           />
           <Show when={left() !== undefined}>
