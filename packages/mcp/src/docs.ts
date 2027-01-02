@@ -10,7 +10,7 @@ import {
   type Message,
   type MessageKey,
 } from "@culmen/core";
-import { declaringId, describeProp, type Part } from "./api.ts";
+import { declaringId, describeProp, isIconType, type Part } from "./api.ts";
 import { find, inFramework, type Entry, type Framework } from "./catalog.ts";
 
 export const sectionNames = [
@@ -70,10 +70,12 @@ export const related = (catalog: readonly Entry[], entry: Entry) => {
 
 const cell = (text: string) => text.replaceAll("|", "\\|");
 
-const dataRows = (specs: Record<string, DataSpec>) =>
+const dataRows = (specs: Record<string, DataSpec>, parts: readonly Part[] = []) =>
   Object.entries(specs).map(([name, data]) => [
     code(name),
-    code(cell(dataType(data))),
+    parts.some((part) => part.props.some((prop) => prop.name === name && isIconType(prop)))
+      ? "an icon from `@culmen/icons`, or its name"
+      : code(cell(dataType(data))),
     data.required ? "yes" : "no",
     data.holds,
   ]);
@@ -87,7 +89,9 @@ const actionText = ([name, action]: [string, NonNullable<ComponentSpec["actions"
   [
     `### ${name}`,
     `${action.summary}. Effect: ${action.effect}.`,
-    table(["Input", "Type", "Required", "Holds"], dataRows(action.inputs)),
+    Object.keys(action.inputs).length > 0
+      ? table(["Input", "Type", "Required", "Holds"], dataRows(action.inputs))
+      : "It takes no input.",
   ].join("\n\n");
 
 const everyPart = new Set(["children", "class", "className", "ref", "style"]);
@@ -215,7 +219,7 @@ const body = (
     data:
       spec.data &&
       [
-        table(["Prop", "Type", "Required", "Holds"], dataRows(spec.data)),
+        table(["Prop", "Type", "Required", "Holds"], dataRows(spec.data, parts)),
         ...(spec.needsApp
           ? ["What a person does in it reaches only the app, so the A2UI catalogue leaves it out."]
           : []),
@@ -354,7 +358,7 @@ export const outline = (
 
 const packages: Record<Framework, string> = {
   solid:
-    "Install `@culmen/solid`, `@culmen/css`, `@culmen/tokens`, `@culmen/icons` and `@culmen/core`.",
+    'Install `@culmen/solid`, `@culmen/css`, `@culmen/tokens`, `@culmen/icons` and `@culmen/core`. With Vite, also set `optimizeDeps: { exclude: ["@ui-sdk/core"] }` in its config, or overlays stop working together in development.',
   react:
     "Install `@culmen/react`, `@culmen/css`, `@culmen/tokens`, `@culmen/icons` and `@culmen/core`. It needs React 19.3 or later.",
 };

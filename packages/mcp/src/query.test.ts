@@ -47,6 +47,15 @@ const nested = (outer: string, inner: string): PlanNode => ({
 const checkValue = (component: string, props: Record<string, unknown>) =>
   messages({ component, props: { children: "Agree", ...props } });
 
+const checkIcon = (icon?: string) =>
+  messages({ component: "IconButton", props: { "aria-label": "Allow", icon } });
+
+const checkItem = (action: object) =>
+  checkPlan(catalog, {
+    component: "ActionGroup",
+    props: { "aria-label": "Order", actions: [action] },
+  });
+
 const inside = (inner: string, outer: string) => [
   `${inner} does not go inside ${outer}, which is a control itself. Put them side by side, or keep one of them.`,
 ];
@@ -143,6 +152,61 @@ describe("checkPlan", () => {
     expect(messages({ component: "Dialog.Root", props: { "data-testid": "edit" } })).toEqual([
       expect.stringContaining("Dialog.Root has no data-testid prop."),
     ]);
+  });
+
+  test("takes every icon by its name or import, and names the closest for another", () => {
+    for (const icon of ["approval", "approvalIcon", "file-type-pdf", 'fileTypeIcon("a.ts")']) {
+      expect(checkIcon(icon)).toEqual([]);
+    }
+    expect(checkIcon("trash-can")).toEqual([
+      expect.stringMatching(
+        /^icon takes an icon from @culmen\/icons or its name, not "trash-can"\. Closest: delete/,
+      ),
+    ]);
+    expect(checkIcon()).toEqual([expect.stringMatching(/^icon is required: /)]);
+  });
+
+  test("does not refuse what only code can pass, such as the icon of an item", () => {
+    expect(checkItem({ value: "new", label: "New", icon: "add" })).toEqual([
+      {
+        path: "ActionGroup",
+        severity: "note",
+        message:
+          "The docs do not list actions[0].icon. Keep it only when the type of actions has it.",
+      },
+    ]);
+    expect(checkItem({ value: "new" })).toEqual([
+      expect.objectContaining({
+        severity: "error",
+        message: expect.stringMatching(/^actions\[0\]\.label is required/),
+      }),
+    ]);
+    expect(checkItem({ value: "new", label: "New", icon: "nope" })).toEqual([
+      expect.objectContaining({
+        severity: "error",
+        message: expect.stringMatching(/^actions\[0\]\.icon takes an icon/),
+      }),
+    ]);
+    const preview = { href: "/", title: "Home", image: "data:image/png;base64,AA==" };
+    expect(messages({ component: "LinkPreview", props: preview })).toEqual([]);
+    const items = [{ type: "group", label: "Go to", items: [] }, { type: "separator" }];
+    expect(messages({ component: "CommandPalette", props: { items } })).toEqual([]);
+    const code = { label: "Code", groups: [4, 6, 5] };
+    expect(messages({ component: "TextField", props: code })).toEqual([]);
+    expect(messages({ component: "TextField", props: { ...code, groups: "4" } })).toHaveLength(1);
+    expect(messages({ component: "IconButton", props: { icon: "add", tooltip: false } })).toEqual([
+      expect.stringMatching(/^aria-label is required/),
+    ]);
+  });
+
+  test("checks the values of a row where the component takes only plain ones", () => {
+    const rows = [{ id: "a", parts: [{ id: "b" }] }];
+    const columns = [{ key: "id", header: "Id" }];
+    expect(messages({ component: "Table", props: { caption: "Parts", columns, rows } })).toEqual([
+      expect.stringMatching(/^rows\[0\]\.parts takes text, a number/),
+    ]);
+    const table = { caption: "Parts", columns: [], data: rows };
+    expect(messages({ component: "DataTable", props: table })).toEqual([]);
   });
 
   test("refuses a card in a card and allows a dialog in a dialog", () => {

@@ -1,7 +1,8 @@
-import { checkData } from "@culmen/core";
-import { declaringId, type Part, type PartProp } from "./api.ts";
+import { checkData, type DataSpec } from "@culmen/core";
+import { declaringId, isIconType, type Part, type PartProp } from "./api.ts";
 import { find, inFramework, type Entry, type Framework } from "./catalog.ts";
 import { sinceIn } from "./docs.ts";
+import { isIcon, searchIcons } from "./icons.ts";
 
 const words = (text: string) =>
   (
@@ -233,18 +234,29 @@ const simple: Readonly<Record<string, (value: unknown) => boolean>> = {
   true: (value) => value === true,
   false: (value) => value === false,
   null: (value) => value === null,
+  IconSource: (value) => typeof value !== "string" || isIcon(value),
   "string[]": (value) =>
     Array.isArray(value) && value.every((item: unknown) => typeof item === "string"),
   "number[]": (value) =>
     Array.isArray(value) && value.every((item: unknown) => typeof item === "number"),
 };
 
-const fits = (type: string, value: unknown) =>
-  type.split(" | ").some((each) => {
+const verdicts = (type: string, value: unknown) =>
+  type.split(" | ").map((each) => {
     const known = each.replace(/^readonly /, "");
     if (/^"[^"]*"$|^-?\d+$/.test(known)) return JSON.stringify(value) === known;
-    return simple[known]?.(value) ?? true;
+    return simple[known]?.(value);
   });
+
+const fits = (type: string, value: unknown) =>
+  verdicts(type, value).some((verdict) => verdict ?? true);
+
+const accepts = (type: string, value: unknown) => verdicts(type, value).includes(true);
+
+const wrongIcon = (name: string, value: unknown) => {
+  const near = searchIcons(String(value), 3).map((icon) => icon.name);
+  return `${name} takes an icon from @culmen/icons or its name, not ${JSON.stringify(value)}.${near.length > 0 ? ` Closest: ${near.join(", ")}.` : ""}`;
+};
 
 const checkValue = (
   catalog: readonly Entry[],
@@ -256,6 +268,7 @@ const checkValue = (
   const look = Object.hasOwn(owner.spec.props, prop.name) ? owner.spec.props[prop.name] : undefined;
   if (fits(prop.type, value)) return undefined;
   if (prop.type === "boolean") return `${prop.name} takes true or false.`;
+  if (isIconType(prop)) return wrongIcon(prop.name, value);
   const takes = look && look.type !== "boolean" ? `one of ${look.type.join(", ")}` : prop.type;
   return `${prop.name} takes ${takes}, not ${JSON.stringify(value)}.`;
 };
@@ -407,6 +420,83 @@ const checkTitle = (
     : [`${name} has no name. Add ${title}, or an aria-label when no title shows.`];
 };
 
+type Specs = Readonly<Record<string, DataSpec>>;
+
+const inCode = (specs: Specs, isIconProp: (name: string) => boolean): Record<string, DataSpec> =>
+  Object.fromEntries(
+    Object.entries(specs).map(([name, spec]): [string, DataSpec] => {
+      const { holds, required } = spec;
+      if (isIconProp(name) || (spec.type === "url" && spec.loads))
+        return [name, { type: "string", holds, ...(required && { required }) }];
+      return spec.type === "list" && typeof spec.of === "object"
+        ? [name, { ...spec, of: inCode(spec.of, () => false) }]
+        : [name, spec];
+    }),
+  );
+
+const isListed = (specs: Specs, [name = "", ...rest]: readonly string[]): boolean => {
+  const spec = Object.hasOwn(specs, name) ? specs[name] : undefined;
+  if (!spec || rest.length === 0) return spec !== undefined;
+  return (
+    spec.type === "list" &&
+    (spec.of === "row" || (typeof spec.of === "object" && isListed(spec.of, rest)))
+  );
+};
+
+const valueAt = (values: unknown, path: string) =>
+  path
+    .split(/[.[\]]+/)
+    .filter(Boolean)
+    .reduce<unknown>(
+      (value, key) =>
+        typeof value === "object" && value !== null
+          ? (value as Readonly<Record<string, unknown>>)[key]
+          : undefined,
+      values,
+    );
+
+const itemOf = (path: string) => path.slice(0, Math.max(0, path.lastIndexOf(".")));
+
+const checkGiven = (
+  specs: Specs,
+  given: Record<string, unknown>,
+  typesOf: (name: string) => readonly string[],
+): Omit<Finding, "path">[] => {
+  const problems = checkData(specs, given).map((problem) => ({
+    ...problem,
+    listed: isListed(specs, problem.name.replaceAll(/\[\d+\]/g, "").split(".")),
+  }));
+  const ofAnotherKind = new Set(
+    problems.flatMap(({ name, listed }) =>
+      !listed && name.endsWith("].type") ? [itemOf(name)] : [],
+    ),
+  );
+  return problems.flatMap(({ name, message, listed }): Omit<Finding, "path">[] => {
+    const [prop = ""] = name.split("[", 1);
+    const value = valueAt(given, name);
+    if (ofAnotherKind.has(itemOf(name))) return [];
+    if (name === prop && value !== undefined && typesOf(name).some((type) => accepts(type, value)))
+      return [];
+    const spec = specs[prop];
+    if (
+      name !== prop &&
+      spec?.type === "list" &&
+      spec.of === "row" &&
+      !typesOf(prop).some((type) => type.includes("RowValue"))
+    )
+      return [];
+    if (listed) return [{ severity: "error", message }];
+    return name.endsWith("].icon") && typeof value === "string" && !isIcon(value)
+      ? [{ severity: "error", message: wrongIcon(name, value) }]
+      : [
+          {
+            severity: "note",
+            message: `The docs do not list ${name}. Keep it only when the type of ${prop} has it.`,
+          },
+        ];
+  });
+};
+
 export const checkPlan = (
   catalog: readonly Entry[],
   node: PlanNode,
@@ -444,7 +534,11 @@ export const checkPlan = (
       ]),
       ...children,
     ];
-  const data = place.bare || place.name === entry.spec.name ? (entry.spec.data ?? {}) : {};
+  const propsNamed = (name: string) =>
+    place.parts.flatMap((part) => part.props.filter((prop) => prop.name === name));
+  const isIconProp = (name: string) => propsNamed(name).some(isIconType);
+  const data =
+    place.bare || place.name === entry.spec.name ? inCode(entry.spec.data ?? {}, isIconProp) : {};
   const props = Object.entries(node.props ?? {});
   const given = {
     ...(data["children"] && node.children?.length ? { children: node.children } : {}),
@@ -459,14 +553,16 @@ export const checkPlan = (
       message,
     })),
     ...props
-      .filter(([name]) => !Object.hasOwn(data, name))
+      .filter(([name]) => !Object.hasOwn(data, name) || isIconProp(name))
       .flatMap(([name, value]) =>
         checkProp(catalog, place, framework, name, value).map((finding): Finding => ({
           path,
           ...finding,
         })),
       ),
-    ...errors(checkData(data, given).map(({ message }) => message)),
+    ...checkGiven(data, given, (name) =>
+      isIconProp(name) ? [] : propsNamed(name).map(({ type }) => type),
+    ).map((finding): Finding => ({ path, ...finding })),
     ...children,
   ];
 };
