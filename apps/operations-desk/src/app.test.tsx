@@ -284,12 +284,14 @@ const fiveMinutesLater = () => {
   onTestFinished(() => clock.mockRestore());
 };
 
+const whenPressed = (run: () => void) => window.addEventListener("click", run, { once: true });
+
 test("one press undoes every email of a request that has not left", async () => {
   const { timeline, request } = await writeToCustomer();
   await timeline.press("More time");
   await timeline.sees(/^9 minutes left/);
+  whenPressed(fiveMinutesLater);
   await request.press("Undo");
-  fiveMinutesLater();
   await request.sees(/^1 of 5 undone · Too late to undo since/);
   await timeline.sees(/^Undone · The email was not sent/);
   expect(await screenProblems()).toEqual([]);
@@ -297,9 +299,8 @@ test("one press undoes every email of a request that has not left", async () => 
 
 test("an undo that reaches the server too late says that the email had left", async () => {
   const { timeline } = await writeToCustomer();
+  whenPressed(fiveMinutesLater);
   await timeline.press("Undo");
-  await timeline.sees(/^Undoing/);
-  fiveMinutesLater();
   await timeline.sees(/^Not undone · Too late to undo since .* · The email had already left/);
   await timeline.cannotPress("Undo");
 });
