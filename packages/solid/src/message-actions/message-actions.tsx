@@ -1,8 +1,9 @@
-import { createEffect, createSignal, For, merge, omit, Show } from "solid-js";
+import { createEffect, createSignal, For, merge, omit, Show, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { messageActionsMessages, type SpecProps } from "@culmen/core";
+import { messageActionsMessages, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/message-actions";
 import { dislikeIcon, likeIcon, refreshIcon, type IconSource } from "@culmen/icons";
+import { changeFrom } from "../change.ts";
 import { CopyControl } from "../copy-control.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
@@ -25,7 +26,9 @@ export interface MessageActionsProps
   "aria-label": string;
   copyText?: string | undefined;
   onRetry?: (() => void) | undefined;
-  onFeedback?: ((rating: MessageRating) => void) | undefined;
+  rating?: MessageRating | undefined;
+  defaultRating?: MessageRating | undefined;
+  onRatingChange?: ((rating: MessageRating, details: ChangeDetails) => void) | undefined;
   actions?: readonly MessageAction[] | undefined;
   copyLabel?: string;
   copiedLabel?: string;
@@ -41,23 +44,16 @@ export function MessageActions(props: MessageActionsProps) {
     level: "quiet",
     priority: isRefused ? "now" : "next",
   }));
-  const merged = merge(
-    {
-      visibility: "hover",
-      liked: false,
-      disliked: false,
-    } as const,
-    props,
-  );
+  const merged = merge({ visibility: "hover" } as const, props);
   const rest = omit(
     merged,
     "visibility",
     "actions",
-    "liked",
-    "disliked",
+    "rating",
+    "defaultRating",
     "copyText",
     "onRetry",
-    "onFeedback",
+    "onRatingChange",
     "copyLabel",
     "copiedLabel",
     "retryLabel",
@@ -65,6 +61,16 @@ export function MessageActions(props: MessageActionsProps) {
     "dislikeLabel",
     "class",
   );
+  const [ownRating, setOwnRating] = createSignal<MessageRating>(
+    untrack(() => props.defaultRating ?? null),
+  );
+  const rating = () => (merged.rating === undefined ? ownRating() : merged.rating);
+  const rate = (pressed: "like" | "dislike", event: MouseEvent) => {
+    const next = rating() === pressed ? null : pressed;
+    const details = changeFrom("trigger-press", event);
+    merged.onRatingChange?.(next, details);
+    if (!details.canceled) setOwnRating(next);
+  };
   const [status, setStatus] = createSignal("");
   createEffect(
     () => merged.copyText === undefined,
@@ -102,22 +108,22 @@ export function MessageActions(props: MessageActionsProps) {
           onClick={() => merged.onRetry?.()}
         />
       </Show>
-      <Show when={merged.onFeedback}>
+      <Show when={merged.onRatingChange}>
         <IconButton
           class="culmen-message-actions__like"
           icon={likeIcon}
           aria-label={merged.likeLabel ?? t("messageActions.like")}
           size="sm"
-          aria-pressed={merged.liked ? "true" : "false"}
-          onClick={() => merged.onFeedback?.(merged.liked ? null : "like")}
+          aria-pressed={rating() === "like" ? "true" : "false"}
+          onClick={(event) => rate("like", event)}
         />
         <IconButton
           class="culmen-message-actions__dislike"
           icon={dislikeIcon}
           aria-label={merged.dislikeLabel ?? t("messageActions.dislike")}
           size="sm"
-          aria-pressed={merged.disliked ? "true" : "false"}
-          onClick={() => merged.onFeedback?.(merged.disliked ? null : "dislike")}
+          aria-pressed={rating() === "dislike" ? "true" : "false"}
+          onClick={(event) => rate("dislike", event)}
         />
       </Show>
       <For each={merged.actions} keyed={false}>

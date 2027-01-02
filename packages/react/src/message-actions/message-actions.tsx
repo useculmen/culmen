@@ -1,8 +1,9 @@
 "use client";
 
 import { messageActionsMessages } from "@culmen/core";
+import { changeFrom } from "@culmen/core/controls";
 import { dislikeIcon, likeIcon, refreshIcon } from "@culmen/icons";
-import { useRef, useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import { classes } from "../classes.ts";
 import { CopyControl } from "../copy-control.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
@@ -12,11 +13,11 @@ import type { MessageActionsProps } from "./types.ts";
 
 export function MessageActions({
   visibility = "hover",
-  liked = false,
-  disliked = false,
+  rating: given,
+  defaultRating = null,
   copyText,
   onRetry,
-  onFeedback,
+  onRatingChange,
   actions = [],
   copyLabel,
   copiedLabel,
@@ -27,6 +28,14 @@ export function MessageActions({
   ...rest
 }: MessageActionsProps) {
   const { t } = useMessages(messageActionsMessages);
+  const [ownRating, setOwnRating] = useState(defaultRating);
+  const rating = given === undefined ? ownRating : given;
+  const rate = (pressed: "like" | "dislike", event: MouseEvent) => {
+    const next = rating === pressed ? null : pressed;
+    const details = changeFrom("trigger-press", event.nativeEvent);
+    onRatingChange?.(next, details);
+    if (!details.canceled) setOwnRating(next);
+  };
   const [status, setStatus] = useState("");
   const isRefused = useRef(false);
   const speaker = useSpeaker<HTMLSpanElement>(() => ({
@@ -65,23 +74,23 @@ export function MessageActions({
           onClick={() => onRetry()}
         />
       )}
-      {onFeedback && (
+      {onRatingChange && (
         <>
           <IconButton
             className="culmen-message-actions__like"
             icon={likeIcon}
             aria-label={likeLabel ?? t("messageActions.like")}
             size="sm"
-            aria-pressed={liked}
-            onClick={() => onFeedback(liked ? null : "like")}
+            aria-pressed={rating === "like"}
+            onClick={(event) => rate("like", event)}
           />
           <IconButton
             className="culmen-message-actions__dislike"
             icon={dislikeIcon}
             aria-label={dislikeLabel ?? t("messageActions.dislike")}
             size="sm"
-            aria-pressed={disliked}
-            onClick={() => onFeedback(disliked ? null : "dislike")}
+            aria-pressed={rating === "dislike"}
+            onClick={(event) => rate("dislike", event)}
           />
         </>
       )}

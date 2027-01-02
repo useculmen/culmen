@@ -1,4 +1,4 @@
-import type { SpecProps } from "@culmen/core";
+import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/message-actions";
 import type { IconSource } from "@culmen/icons";
 import type { ComponentPropsWithRef } from "react";
@@ -20,7 +20,9 @@ export interface MessageActionsProps
   "aria-label": string;
   copyText?: string | undefined;
   onRetry?: (() => void) | undefined;
-  onFeedback?: ((rating: MessageRating) => void) | undefined;
+  rating?: MessageRating | undefined;
+  defaultRating?: MessageRating | undefined;
+  onRatingChange?: ((rating: MessageRating, details: ChangeDetails) => void) | undefined;
   actions?: readonly MessageAction[] | undefined;
   copyLabel?: string;
   copiedLabel?: string;

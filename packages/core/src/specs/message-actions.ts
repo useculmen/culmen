@@ -11,7 +11,8 @@ export default defineSpec({
   summary:
     "The row of small icon buttons under a message: copy it, ask for another response, rate it as helpful or not, and the app's own actions, such as edit, pin or read aloud.",
   behavior: [
-    "Each action shows only when the app handles it: `copyText`, `onRetry`, `onFeedback` and its own `actions`.",
+    "Each action shows only when the app handles it: `copyText`, `onRetry`, `onRatingChange` and its own `actions`.",
+    "`onRatingChange` adds the two rating buttons. Pressing the pressed one takes the rating back.",
     "By default the row appears while the pointer is over the element that holds it, while focus is inside, or once the message is rated. Its place stays reserved, so nothing moves. On a phone or a tablet it is always shown. On a laptop with a touch screen a tap on the message shows it. Keep it shown under the newest response with `visibility`.",
     "Each button is named by its label, and the copy icon turns to a check while the copy is announced.",
     "A browser that refuses to copy leaves an error icon on Copy, and the component says Not copied.",
@@ -27,8 +28,6 @@ export default defineSpec({
   },
   props: {
     visibility: { type: ["hover", "always"], default: "hover" },
-    liked: { type: "boolean", default: false },
-    disliked: { type: "boolean", default: false },
   },
   data: {
     "aria-label": { type: "string", required: true, holds: "Which message the actions are for" },
@@ -37,10 +36,14 @@ export default defineSpec({
       holds: "The text that Copy puts on the clipboard. Without it there is no Copy",
     },
   },
+  state: {
+    rating: {
+      type: '"like" | "dislike" | null',
+      holds: "Which rating button is pressed; null for none, also after a person takes it back",
+    },
+  },
   other: {
     onRetry: "Adds the Retry button and runs when it is pressed, to ask for another response",
-    onFeedback:
-      "Adds the two rating buttons and runs with like or dislike, or null when the person takes the rating back; set liked or disliked to show it",
     actions: "The app's own buttons after the others, each with an icon, a label and onSelect",
     copyLabel: "Accessible name of the Copy button, Copy by default",
     copiedLabel: "What is said once the text has been copied, Copied by default",
@@ -58,8 +61,6 @@ export default defineSpec({
     slots: {},
     attributes: {
       visibility: "data-visibility",
-      liked: { on: ".culmen-message-actions__like", name: "aria-pressed" },
-      disliked: { on: ".culmen-message-actions__dislike", name: "aria-pressed" },
     },
   },
   dataAttributes: ["data-visibility"],

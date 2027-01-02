@@ -79,10 +79,9 @@ function Answer(props: { text: string }) {
       <MessageActions
         aria-label="Actions for this answer"
         copyText={props.text}
-        liked={rating() === "like"}
-        disliked={rating() === "dislike"}
+        rating={rating()}
         onRetry={() => {}}
-        onFeedback={setRating}
+        onRatingChange={setRating}
       />
     </>
   );

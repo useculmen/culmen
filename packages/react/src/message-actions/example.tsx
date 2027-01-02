@@ -10,9 +10,8 @@ export function Example() {
     <MessageActions
       aria-label="Actions for this response"
       copyText="Retry the upload in a loop."
-      liked={rating === "like"}
-      disliked={rating === "dislike"}
-      onFeedback={setRating}
+      rating={rating}
+      onRatingChange={setRating}
       onRetry={() => setRating(null)}
       visibility="always"
     />

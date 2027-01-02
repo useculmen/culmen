@@ -12,7 +12,7 @@ describeMessageActions(({ class: className, ...props }, container) =>
     <MessageActions
       copyText=""
       onRetry={() => {}}
-      onFeedback={() => {}}
+      onRatingChange={() => {}}
       {...props}
       className={className}
     />,

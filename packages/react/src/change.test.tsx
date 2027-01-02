@@ -67,6 +67,7 @@ import { Slider } from "./slider/slider.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
 import { Popover } from "./popover/index.ts";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
+import { MessageActions } from "./message-actions/message-actions.tsx";
 import { Reactions } from "./reactions/reactions.tsx";
 import { ResourceTimeline } from "./resource-timeline/resource-timeline.tsx";
 import { RequestInbox } from "./request-inbox/request-inbox.tsx";
@@ -329,6 +330,15 @@ const comment: Annotation = { id: "a", author: "Maya", body: "Why?", start: 0, e
 const liveControl = panelPart(".culmen-live-view__control");
 
 describeChanges([
+  {
+    name: "MessageActions",
+    reason: "trigger-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: (container) => container.querySelector("button:last-of-type")!.ariaPressed,
+    ...view((change) => <MessageActions aria-label="Answer" onRatingChange={change} />),
+  },
   {
     name: "McpAppFrame",
     reason: "app-request",

@@ -119,10 +119,9 @@ export const AnsweredTurn: Story = {
               aria-label="Actions for this answer"
               copyText={answer}
               visibility="always"
-              liked={rating() === "like"}
-              disliked={rating() === "dislike"}
+              rating={rating()}
               onRetry={() => replay.start()}
-              onFeedback={setRating}
+              onRatingChange={setRating}
             />
           </Stack>
           <For each={asked()}>

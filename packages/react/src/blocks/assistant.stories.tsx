@@ -283,10 +283,9 @@ function Answer({ text }: { text: string }) {
       <MessageActions
         aria-label="Actions for this answer"
         copyText={text}
-        liked={rating === "like"}
-        disliked={rating === "dislike"}
+        rating={rating}
         onRetry={() => {}}
-        onFeedback={setRating}
+        onRatingChange={setRating}
       />
     </>
   );

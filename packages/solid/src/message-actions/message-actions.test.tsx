@@ -10,7 +10,7 @@ import { MessageActions } from "./message-actions.tsx";
 
 describeMessageActions((props, container) => {
   const dispose = render(
-    () => <MessageActions copyText="" onRetry={() => {}} onFeedback={() => {}} {...props} />,
+    () => <MessageActions copyText="" onRetry={() => {}} onRatingChange={() => {}} {...props} />,
     container,
   );
   flush();
