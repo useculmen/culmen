@@ -207,51 +207,51 @@ export function RunTimeline(props: RunTimelineProps) {
         onExpandedChange={attributed(expand)}
       >
         <For each={rows()} keyed={(row) => row.id}>
-          {(row) => (
-            <WaterfallRow class="culmen-run-timeline__row" value={row().id}>
-              <WaterfallRowHeader class="culmen-run-timeline__name">
-                <Show when={isTimelineBranch(row())}>
-                  <WaterfallIndicator class="culmen-run-timeline__indicator" />
-                </Show>
-                <Icon
-                  class="culmen-run-timeline__icon"
-                  icon={agentStatusIcons[row().status]}
-                  size="sm"
-                  decorative
-                  data-status={row().status}
-                />
-                <span class="culmen-run-timeline__text">
-                  <span class="culmen-run-timeline__title">{row().title}</span>
-                  <Show when={row().agent}>
-                    <span class="culmen-run-timeline__agent">{row().agent}</span>
+          {(row) => {
+            const label = createMemo(() => barLabel(row()).join(". "));
+            return (
+              <WaterfallRow class="culmen-run-timeline__row" value={row().id}>
+                <WaterfallRowHeader class="culmen-run-timeline__name">
+                  <Show when={isTimelineBranch(row())}>
+                    <WaterfallIndicator class="culmen-run-timeline__indicator" />
                   </Show>
-                </span>
-                <span class="culmen-run-timeline__status">
-                  {status(`agentStatus.${row().status}`)}
-                </span>
-                <span class="culmen-run-timeline__duration">
-                  {elapsed(lengthOfRunRow(row(), end))}
-                </span>
-              </WaterfallRowHeader>
-              <WaterfallBar
-                class="culmen-run-timeline__bar"
-                aria-label={barLabel(row()).join(". ")}
-              >
-                <For each={row().spans} keyed={false}>
-                  {(span) => (
-                    <span
-                      class="culmen-run-timeline__span"
-                      data-status={span().status}
-                      style={{
-                        "--culmen-run-timeline-at": span().start - start(),
-                        "--culmen-run-timeline-length": endOfRunSpan(span(), end) - span().start,
-                      }}
-                    />
-                  )}
-                </For>
-              </WaterfallBar>
-            </WaterfallRow>
-          )}
+                  <Icon
+                    class="culmen-run-timeline__icon"
+                    icon={agentStatusIcons[row().status]}
+                    size="sm"
+                    decorative
+                    data-status={row().status}
+                  />
+                  <span class="culmen-run-timeline__text">
+                    <span class="culmen-run-timeline__title">{row().title}</span>
+                    <Show when={row().agent}>
+                      <span class="culmen-run-timeline__agent">{row().agent}</span>
+                    </Show>
+                  </span>
+                  <span class="culmen-run-timeline__status">
+                    {status(`agentStatus.${row().status}`)}
+                  </span>
+                  <span class="culmen-run-timeline__duration">
+                    {elapsed(lengthOfRunRow(row(), end))}
+                  </span>
+                </WaterfallRowHeader>
+                <WaterfallBar class="culmen-run-timeline__bar" aria-label={label()}>
+                  <For each={row().spans} keyed={false}>
+                    {(span) => (
+                      <span
+                        class="culmen-run-timeline__span"
+                        data-status={span().status}
+                        style={{
+                          "--culmen-run-timeline-at": span().start - start(),
+                          "--culmen-run-timeline-length": endOfRunSpan(span(), end) - span().start,
+                        }}
+                      />
+                    )}
+                  </For>
+                </WaterfallBar>
+              </WaterfallRow>
+            );
+          }}
         </For>
       </Waterfall>
       <Show when={time() !== undefined}>
