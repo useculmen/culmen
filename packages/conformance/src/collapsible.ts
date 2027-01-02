@@ -2,6 +2,7 @@ import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/collapsible";
 import { propCases, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
+import { goTo, requiredIn } from "./closed-section.ts";
 import { heightsAfter } from "./heights.ts";
 import { renderMarkup, structure, type Structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -87,10 +88,13 @@ export function describeCollapsible(render: Render, { scripted = true } = {}) {
   });
 
   describe.runIf(scripted)("Collapsible behavior", () => {
-    test("starts closed with no panel and marks every part closed", () => {
+    test("starts closed with its panel out of sight and marks every part closed", () => {
       const root = mount({ defaultOpen: false });
       expect(trigger(root).getAttribute("aria-expanded")).toBe("false");
-      expect(panel(root)).toBeNull();
+      expect(panel(root)).not.toBeVisible();
+      expect(root.getBoundingClientRect().height).toBe(
+        trigger(root).getBoundingClientRect().height,
+      );
       expect(root.hasAttribute("data-closed")).toBe(true);
       expect(trigger(root).hasAttribute("data-closed")).toBe(true);
     });
@@ -102,9 +106,31 @@ export function describeCollapsible(render: Render, { scripted = true } = {}) {
       expect(panel(root)!.textContent).toBe(collapsibleFixture.panel);
       expect(root.hasAttribute("data-open")).toBe(true);
       await userEvent.click(trigger(root));
-      await expect.poll(() => panel(root)).toBeNull();
+      await expect.poll(() => panel(root)!.hidden).toBe("until-found");
       expect(onOpenChange.mock.calls.map(([open]) => open)).toEqual([true, false]);
     });
+
+    test.runIf("onbeforematch" in document.body)(
+      "opens when the browser finds something in its closed panel",
+      async () => {
+        const onOpenChange = vi.fn();
+        const root = mount({ defaultOpen: false, onOpenChange });
+        await goTo(panel(root)!);
+        await expect.poll(() => trigger(root).getAttribute("aria-expanded")).toBe("true");
+        expect(panel(root)).toBeVisible();
+        expect(onOpenChange.mock.calls.map(([open]) => open)).toEqual([true]);
+      },
+    );
+
+    test.runIf("onbeforematch" in document.body)(
+      "opens for a field that holds its form back",
+      async () => {
+        const root = mount({ defaultOpen: false });
+        const field = requiredIn(root, panel(root)!);
+        await expect.poll(() => trigger(root).getAttribute("aria-expanded")).toBe("true");
+        expect(document.activeElement).toBe(field);
+      },
+    );
 
     test("opens and closes through the heights in between", async () => {
       const root = mount({ defaultOpen: false });
@@ -142,8 +168,9 @@ export function describeCollapsible(render: Render, { scripted = true } = {}) {
       expect(trigger(root).getAttribute("aria-expanded")).toBe("false");
     });
 
-    test("stays put when disabled", async () => {
+    test("stays put when disabled, with its panel out of the page", async () => {
       const root = mount({ defaultOpen: false, disabled: true });
+      expect(panel(root)).toBeNull();
       await userEvent.click(trigger(root), { force: true });
       expect(trigger(root).getAttribute("aria-expanded")).toBe("false");
     });

@@ -70,6 +70,12 @@
   .culmen-collapsible__panel {
     padding-inline: var(--culmen-space-3);
 
+    &[hidden="until-found"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
     @media (prefers-reduced-motion: no-preference) {
       block-size: var(--collapsible-panel-height, auto);
       transition:

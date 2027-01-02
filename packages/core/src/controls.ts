@@ -4,6 +4,7 @@ import { attributeChange, createChange, type ChangeDetails } from "./change.ts";
 import { forgetRefusedPicks } from "./refused-pick.ts";
 import { isWritingText } from "./typed-text.ts";
 
+export { openForInvalid, watchInvalid } from "./closed-section.ts";
 export { drawerFocus, drawerHeights, pressesDrawerGap } from "./drawer-panel.ts";
 export { watchNarrow } from "./narrow.ts";
 export { watchScrollBody } from "./scroll-body.ts";

@@ -7,6 +7,7 @@ export default defineSpec({
   since: "0.1",
   summary: "Peer views that share one space, with one tab selected and only its panel shown.",
   behavior: [
+    "Set hiddenUntilFound to let the browser's find in page search the tabs that are not selected and select the one with a match. Every panel is then drawn from the start.",
     "Tabs draws whole tabs from its label and items. Compose the parts for any other layout.",
     "Tabs that do not fit scroll sideways, and the edge fades where more are waiting. A tab that is selected scrolls into view.",
     "A closable tab shows a close mark on hover, focus and touch screens. The app removes the tab when it hears onItemClose, and the tab beside it is selected in its place. A screen reader on a touch screen cannot reach the mark, so offer another way to close, such as a menu.",

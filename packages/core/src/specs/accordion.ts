@@ -9,6 +9,8 @@ export default defineSpec({
     "A stack of sections, each a heading whose button shows and hides its panel, with one or several open at once.",
   behavior: [
     "Accordion draws its sections from items. Compose the parts for any other layout, such as another heading level.",
+    "A closed section stays in the page, so the browser's find in page and a link on the page to an id inside it open it, and a server sends its text. On a page that a server sent, this works once the script has started.",
+    "The fields in a closed section are checked and sent with their form, and a section opens when one of its fields holds the form back. Set hiddenUntilFound to false to draw a section only once it opens, such as when its content is heavy or loads data. A disabled section is never drawn until it is open.",
   ],
   parts: {
     root: { element: "div" },
@@ -36,7 +38,7 @@ export default defineSpec({
     multiple: { type: "boolean", holds: "Whether several sections can be open at once" },
   },
   markup: {
-    html: '<div class="culmen-accordion"><div class="culmen-accordion__item" data-open><h3 class="culmen-accordion__header" data-open><button class="culmen-accordion__trigger" id="shipping-trigger" type="button" aria-expanded="true" data-open>When will my order ship?</button></h3><div class="culmen-accordion__panel" role="region" id="shipping-panel" aria-labelledby="shipping-trigger" data-open>Orders ship within two business days.</div></div><div class="culmen-accordion__item" data-closed><h3 class="culmen-accordion__header" data-closed><button class="culmen-accordion__trigger" id="returns-trigger" type="button" aria-expanded="false" data-closed>Can I return an item?</button></h3></div><div class="culmen-accordion__item" data-closed data-disabled><h3 class="culmen-accordion__header" data-closed data-disabled><button class="culmen-accordion__trigger" id="gifts-trigger" type="button" aria-expanded="false" aria-disabled="true" data-closed data-disabled>Do you wrap gifts?</button></h3></div></div>',
+    html: '<div class="culmen-accordion"><div class="culmen-accordion__item" data-open><h3 class="culmen-accordion__header" data-open><button class="culmen-accordion__trigger" id="shipping-trigger" type="button" aria-expanded="true" data-open>When will my order ship?</button></h3><div class="culmen-accordion__panel" role="region" id="shipping-panel" aria-labelledby="shipping-trigger" data-open>Orders ship within two business days.</div></div><div class="culmen-accordion__item" data-closed><h3 class="culmen-accordion__header" data-closed><button class="culmen-accordion__trigger" id="returns-trigger" type="button" aria-expanded="false" data-closed>Can I return an item?</button></h3><div class="culmen-accordion__panel" id="returns-panel" hidden="until-found" data-closed>Yes, within 30 days.</div></div><div class="culmen-accordion__item" data-closed data-disabled><h3 class="culmen-accordion__header" data-closed data-disabled><button class="culmen-accordion__trigger" id="gifts-trigger" type="button" aria-expanded="false" aria-disabled="true" data-closed data-disabled>Do you wrap gifts?</button></h3></div></div>',
     slots: {},
     attributes: {},
   },
