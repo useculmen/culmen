@@ -198,6 +198,7 @@ export function RepeatField({
   const locale = givenLocale ?? pageLocale;
   const value = (given === undefined ? kept : given) || null;
   const choice = repeatChoiceOf(value);
+  const choices = repeatChoices(value, required, t);
   const rule = value === null ? undefined : readRepeat(value);
   const timeZone = repeatZone({ start, timeZone: givenZone }, ownZone);
   const setting: RepeatSetting = { start, timeZone, weekStartsOn, today };
@@ -236,7 +237,16 @@ export function RepeatField({
           {name && (
             <input type="hidden" name={name} form={form} value={value ?? ""} disabled={disabled} />
           )}
-          <div className="culmen-native-select" data-size={size}>
+          <div
+            className="culmen-native-select"
+            data-size={size}
+            data-choices={[
+              required ? t("repeatField.choose") : [],
+              choices.map((item) => item.label),
+            ]
+              .flat()
+              .join("\n")}
+          >
             <select
               {...rest}
               {...control}
@@ -257,7 +267,7 @@ export function RepeatField({
                   {t("repeatField.choose")}
                 </option>
               )}
-              {repeatChoices(value, required, t).map((item) => (
+              {choices.map((item) => (
                 <option key={item.value} value={item.value}>
                   {item.label}
                 </option>

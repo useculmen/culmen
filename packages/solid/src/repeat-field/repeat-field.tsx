@@ -125,6 +125,7 @@ export function RepeatField(props: RepeatFieldProps) {
     return (merged.value === undefined ? held : merged.value) || null;
   });
   const choice = createMemo(() => repeatChoiceOf(value()));
+  const choices = createMemo(() => repeatChoices(value(), merged.required, t));
   const rule = createMemo(() => {
     const text = value();
     return text === null ? undefined : readRepeat(text);
@@ -288,7 +289,16 @@ export function RepeatField(props: RepeatFieldProps) {
               />
             )}
           </Show>
-          <div class="culmen-native-select" data-size={merged.size}>
+          <div
+            class="culmen-native-select"
+            data-size={merged.size}
+            data-choices={[
+              merged.required ? t("repeatField.choose") : [],
+              choices().map(({ label }) => label),
+            ]
+              .flat()
+              .join("\n")}
+          >
             <select
               {...rest}
               {...control}
@@ -307,7 +317,7 @@ export function RepeatField(props: RepeatFieldProps) {
                   {t("repeatField.choose")}
                 </option>
               </Show>
-              <For each={repeatChoices(value(), merged.required, t)} keyed={(item) => item.value}>
+              <For each={choices()} keyed={(item) => item.value}>
                 {(item) => <option value={item().value}>{item().label}</option>}
               </For>
             </select>

@@ -1009,7 +1009,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           {(sizes) => (
             <label class="culmen-data-table__page-size">
               {t("dataTable.rowsPerPage")}
-              <span class="culmen-native-select" data-size="sm">
+              <span class="culmen-native-select" data-size="sm" data-choices={sizes().join("\n")}>
                 <select
                   class="culmen-native-select__input"
                   value={String(state().pageSize)}

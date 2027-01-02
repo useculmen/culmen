@@ -26,6 +26,8 @@ export function NativeSelect({
   ref,
   ...rest
 }: NativeSelectProps) {
+  const entries = choiceItems(items);
+  const choices = [placeholder ?? [], entries.map((item) => item.label)].flat().join("\n");
   const select = useRef<HTMLSelectElement>(null);
   const attach = useMemo(() => mergeRefs(select, ref), [ref]);
   const last = useRef<string>(undefined);
@@ -57,7 +59,7 @@ export function NativeSelect({
       invalid={invalid}
     >
       {(control) => (
-        <div className="culmen-native-select" data-size={size}>
+        <div className="culmen-native-select" data-size={size} data-choices={choices}>
           <select
             {...rest}
             {...control}
@@ -79,7 +81,7 @@ export function NativeSelect({
                 {placeholder}
               </option>
             )}
-            {choiceItems(items).map((entry) => (
+            {entries.map((entry) => (
               <option key={entry.value} value={entry.value} disabled={entry.disabled}>
                 {entry.label}
               </option>

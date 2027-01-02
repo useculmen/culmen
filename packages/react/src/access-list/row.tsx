@@ -86,7 +86,11 @@ export function Row({
         </span>
       )}
       {choices.length > 0 ? (
-        <div className="culmen-native-select culmen-access-list__role" data-size="sm">
+        <div
+          className="culmen-native-select culmen-access-list__role"
+          data-size="sm"
+          data-choices={choices.map(({ label }) => label).join("\n")}
+        >
           <select
             className="culmen-native-select__input"
             aria-label={t("accessList.roleOf", { name })}

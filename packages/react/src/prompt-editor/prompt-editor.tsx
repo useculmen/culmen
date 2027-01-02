@@ -302,6 +302,7 @@ export function PromptEditor({
           defaultValue={initial}
           disabled={disabled}
           attributes={attributes}
+          hasCompletions={hasCompletions}
           mentions={typeof mentions === "function" ? askedByEditor : mentions}
           commands={typeof commands === "function" ? askedByEditor : commands}
           templates={typeof templates === "function" ? askedByEditor : templates}

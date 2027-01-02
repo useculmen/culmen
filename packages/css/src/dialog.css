@@ -36,6 +36,7 @@
     }
 
     &:popover-open,
+    &[open],
     &[data-open] {
       display: flex;
       flex-direction: column;
@@ -47,7 +48,7 @@
       block-size: fit-content;
     }
 
-    &:not([popover]) {
+    &:not([popover], dialog) {
       position: relative;
     }
 
@@ -82,10 +83,43 @@
       transition-timing-function: var(--culmen-easing-exit);
     }
 
+    &:is(dialog) {
+      flex-direction: column;
+      gap: var(--culmen-space-4);
+      transition-property: opacity, scale, display, overlay;
+      transition-behavior: allow-discrete;
+
+      &::backdrop {
+        transition-property: opacity, display, overlay;
+        transition-behavior: allow-discrete;
+      }
+
+      &:not([open]),
+      &:not([open])::backdrop {
+        opacity: 0;
+        transition-duration: var(--culmen-duration-overlay-exit);
+        transition-timing-function: var(--culmen-easing-exit);
+      }
+
+      @starting-style {
+        &[open],
+        &[open]::backdrop {
+          opacity: 0;
+        }
+      }
+    }
+
     @media (prefers-reduced-motion: no-preference) {
       &[data-starting-style],
-      &[data-ending-style] {
+      &[data-ending-style],
+      &:is(dialog):not([open]) {
         scale: 0.98;
+      }
+
+      @starting-style {
+        &:is(dialog)[open] {
+          scale: 0.98;
+        }
       }
     }
   }
@@ -95,6 +129,7 @@
   }
 
   .culmen-dialog__title {
+    text-wrap: balance;
     margin: 0;
     padding-inline-end: var(--culmen-size-control-sm);
     font-family: var(--culmen-font-family-heading);
@@ -104,6 +139,7 @@
   }
 
   .culmen-dialog__description {
+    text-wrap: pretty;
     margin: 0;
     color: var(--culmen-color-fg-muted);
   }

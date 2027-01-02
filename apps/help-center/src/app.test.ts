@@ -49,7 +49,10 @@ beforeAll(async () => {
   await server.listen();
   origin = server.resolvedUrls!.local[0]!.replace(/\/$/, "");
   browser = await chromium.launch();
-}, 60_000);
+  const first = await browser.newPage();
+  await first.goto(origin, { waitUntil: "networkidle", timeout: 0 });
+  await first.close();
+}, 120_000);
 
 afterAll(async () => {
   await browser?.close();

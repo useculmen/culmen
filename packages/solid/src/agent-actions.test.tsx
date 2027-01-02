@@ -305,15 +305,16 @@ interface Registered {
   name: string;
   annotations?: Record<string, unknown>;
   naturalLanguageProperties?: { annotations: Record<string, unknown> };
+  signal?: AbortSignal;
   execute: (input: object) => Promise<unknown>;
 }
 
-const host = () => {
+const host = (signalOf = (_: Registered, options?: { signal: AbortSignal }) => options?.signal) => {
   const tools = new Map<string, Registered>();
-  const registerTool = async (tool: Registered, { signal }: { signal: AbortSignal }) => {
+  const registerTool = async (tool: Registered, options?: { signal: AbortSignal }) => {
     if (tools.has(tool.name)) throw new DOMException(tool.name, "InvalidStateError");
     tools.set(tool.name, tool);
-    signal.addEventListener("abort", () => tools.delete(tool.name));
+    signalOf(tool, options)?.addEventListener("abort", () => tools.delete(tool.name));
   };
   return { tools, api: { registerTool } };
 };
@@ -331,7 +332,7 @@ const places = {
 
 describe("WebMCP", () => {
   test.each(Object.entries(places))("offers the same list through %s", async (name, where) => {
-    const { tools, api } = host();
+    const { tools, api } = name === "window.toolManager" ? host(({ signal }) => signal) : host();
     const [holder, key] = where();
     place(holder, key, api);
     const { operator, value, withdraw } = withTitle();

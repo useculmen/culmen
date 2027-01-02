@@ -62,9 +62,94 @@
         scale: 0.96;
       }
     }
+
+    &[popover]:not([data-open], [data-closed]) {
+      inset-block: var(--culmen-space-1);
+      position-area: bottom;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
+      transition-property: opacity, scale, display, overlay;
+      transition-behavior: allow-discrete;
+
+      &[data-align="start"] {
+        position-area: bottom span-right;
+      }
+
+      &[data-align="end"] {
+        position-area: bottom span-left;
+      }
+
+      &[data-side="top"] {
+        position-area: top;
+
+        &[data-align="start"] {
+          position-area: top span-right;
+        }
+
+        &[data-align="end"] {
+          position-area: top span-left;
+        }
+      }
+
+      &:is([data-side="left"], [data-side="right"]) {
+        inset-block: 0;
+        inset-inline: var(--culmen-space-1);
+      }
+
+      &[data-side="left"] {
+        position-area: left;
+
+        &[data-align="start"] {
+          position-area: left span-bottom;
+        }
+
+        &[data-align="end"] {
+          position-area: left span-top;
+        }
+      }
+
+      &[data-side="right"] {
+        position-area: right;
+
+        &[data-align="start"] {
+          position-area: right span-bottom;
+        }
+
+        &[data-align="end"] {
+          position-area: right span-top;
+        }
+      }
+
+      &:not(:popover-open) {
+        opacity: 0;
+        transition-duration: var(--culmen-duration-popup-exit);
+        transition-timing-function: var(--culmen-easing-exit);
+      }
+
+      @starting-style {
+        &:popover-open {
+          opacity: 0;
+        }
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        &:not(:popover-open) {
+          scale: 0.96;
+        }
+
+        @starting-style {
+          &:popover-open {
+            scale: 0.96;
+          }
+        }
+      }
+    }
   }
 
   .culmen-popover__title {
+    text-wrap: balance;
     margin: 0;
     font-family: var(--culmen-font-family-heading);
     font-size: var(--culmen-font-size-400);
@@ -73,6 +158,7 @@
   }
 
   .culmen-popover__description {
+    text-wrap: pretty;
     margin: 0;
     color: var(--culmen-color-fg-muted);
   }

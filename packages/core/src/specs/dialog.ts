@@ -12,6 +12,7 @@ export default defineSpec({
     "A close button sits in the top corner and comes last in the tab order, so focus starts on the content.",
     "A press outside closes it, until someone changes a field in it. Then only Escape, a close button or the app closes it. closeOnOutsidePress overrides this, and onDismissAttempt reports a refused press.",
     "To open it from somewhere else, such as a menu or a table row, leave the trigger out and pass Root open and onOpenChange.",
+    "Without a script, its button works in browsers released since December 2025, and a press outside closes it in browsers released since December 2026.",
   ],
   parts: {
     root: { element: "div" },
@@ -34,6 +35,8 @@ export default defineSpec({
   },
   markup: {
     html: '<div class="culmen-dialog" id="dialog" role="dialog" popover="manual" aria-labelledby="dialog-title" aria-describedby="dialog-description"><h2 class="culmen-dialog__title" id="dialog-title"></h2><p class="culmen-dialog__description" id="dialog-description"></p><div class="culmen-dialog__body"></div><div class="culmen-dialog__actions"></div><button class="culmen-button culmen-icon-button culmen-dialog__dismiss" type="button" data-variant="ghost" data-size="sm" aria-label="Close"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#close"></use></svg></span></button></div>',
+    withoutScript:
+      '<button class="culmen-button" type="button" command="show-modal" commandfor="share"><span class="culmen-button__label">Share</span></button><dialog class="culmen-dialog" id="share" data-size="md" closedby="any" aria-labelledby="share-title" aria-describedby="share-description"><h2 class="culmen-dialog__title" id="share-title">Share link</h2><p class="culmen-dialog__description" id="share-description">Anyone with the link can view.</p><div class="culmen-dialog__actions"><button class="culmen-button" type="button" command="close" commandfor="share"><span class="culmen-button__label">Done</span></button></div><button class="culmen-button culmen-icon-button culmen-dialog__dismiss" type="button" data-variant="ghost" data-size="sm" aria-label="Close" command="close" commandfor="share"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#close"></use></svg></span></button></dialog>',
     slots: { title: ".culmen-dialog__title", description: ".culmen-dialog__description" },
     attributes: { size: "data-size" },
   },

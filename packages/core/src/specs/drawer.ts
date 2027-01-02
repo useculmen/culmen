@@ -17,6 +17,7 @@ export default defineSpec({
     "Give a bottom drawer snapPoints, such as 0.5 and 0.9, and it rests at those heights. Add its handle, so a press or the arrow keys resize it too. The footer and the end of the content stay in reach at each height, and Expand covers the screen from any of them. On a touch screen, a drag up on the body raises the drawer to its tallest height first and then scrolls.",
     "A drawer opened from another one covers it. Escape, its close button and a press outside close only the top one, and focus goes back to the control that opened it.",
     "It keeps its content clear of a phone's notch and home bar when the page sets viewport-fit=cover.",
+    "Without a script, its button works in browsers released since December 2025, and a press outside closes it in browsers released since December 2026.",
   ],
   parts: {
     root: { element: "div" },
@@ -51,6 +52,8 @@ export default defineSpec({
   },
   markup: {
     html: '<div class="culmen-drawer" id="drawer" role="dialog" popover="manual" aria-labelledby="drawer-title" aria-describedby="drawer-description"><div class="culmen-drawer__header"><div class="culmen-drawer__bar"><div class="culmen-drawer__heading"><h2 class="culmen-drawer__title" id="drawer-title"></h2><p class="culmen-drawer__description" id="drawer-description"></p></div><button class="culmen-button culmen-icon-button culmen-drawer__dismiss" type="button" data-variant="ghost" data-size="sm" aria-label="Close"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#close"></use></svg></span></button></div></div><div class="culmen-drawer__body"></div><div class="culmen-drawer__footer"></div></div>',
+    withoutScript:
+      '<button class="culmen-button" type="button" command="show-modal" commandfor="filters"><span class="culmen-button__label">Filters</span></button><dialog class="culmen-drawer" id="filters" data-side="right" data-size="md" closedby="any" aria-labelledby="filters-title"><div class="culmen-drawer__header"><div class="culmen-drawer__bar"><div class="culmen-drawer__heading"><h2 class="culmen-drawer__title" id="filters-title">Filters</h2></div><button class="culmen-button culmen-icon-button culmen-drawer__dismiss" type="button" data-variant="ghost" data-size="sm" aria-label="Close" command="close" commandfor="filters"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#close"></use></svg></span></button></div></div><div class="culmen-drawer__body">Choose what the list shows.</div><div class="culmen-drawer__footer"><button class="culmen-button" type="button" command="close" commandfor="filters"><span class="culmen-button__label">Done</span></button></div></dialog>',
     slots: { title: ".culmen-drawer__title", description: ".culmen-drawer__description" },
     attributes: { side: "data-side", size: "data-size" },
   },

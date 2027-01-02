@@ -1,6 +1,7 @@
 import spec from "@culmen/core/specs/native-select";
 import type { SpecProps } from "@culmen/core";
 import { describeField, type FieldContract, type Render } from "./field.ts";
+import { pressNextChoice } from "./next-choice.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 
@@ -10,6 +11,9 @@ export const nativeSelectItems = [
   { value: "owner", label: "Owner", disabled: true },
   { value: "admin", label: "Admin" },
 ] as const;
+
+const canStyle = CSS.supports("appearance", "base-select");
+const canOpen = "showPicker" in HTMLSelectElement.prototype;
 
 export interface NativeSelectContract extends FieldContract, SpecProps<typeof spec> {
   name?: string;
@@ -44,10 +48,101 @@ export function describeNativeSelect(
     test("chooses with the keyboard and skips disabled options", async () => {
       const select = mount({ placeholder: "Choose a role" });
       expect(select.value).toBe("");
-      select.focus();
       await userEvent.selectOptions(select, "editor");
-      await userEvent.keyboard("{ArrowDown}");
+      if (scripted || canOpen || !canStyle) await pressNextChoice(select);
+      else {
+        select.focus();
+        await userEvent.keyboard("{Enter}{ArrowDown}{Enter}");
+      }
       expect(select.value).toBe("admin");
+    });
+
+    test.runIf(scripted && canStyle)(
+      "chooses with the arrow keys where a script cannot open the list",
+      async () => {
+        const { prototype } = HTMLSelectElement;
+        const showPicker = Object.getOwnPropertyDescriptor(prototype, "showPicker");
+        if (showPicker) Reflect.deleteProperty(prototype, "showPicker");
+        try {
+          const onValueChange = vi.fn();
+          const select = mount({ placeholder: "Choose a role", onValueChange });
+          select.focus();
+          await userEvent.keyboard("{ArrowUp}");
+          expect(onValueChange).not.toHaveBeenCalled();
+          await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}");
+          expect(select.value).toBe("admin");
+          await userEvent.keyboard("{ArrowUp}");
+          expect(select.matches(":open")).toBe(false);
+          expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([
+            "viewer",
+            "editor",
+            "admin",
+            "editor",
+          ]);
+        } finally {
+          if (showPicker) Object.defineProperty(prototype, "showPicker", showPicker);
+        }
+      },
+    );
+
+    test.runIf(canStyle)("opens its own list below the control, at least as wide", async () => {
+      const select = mount({ placeholder: "Choose a role" });
+      await userEvent.click(select);
+      expect(select.matches(":open")).toBe(true);
+      const near = select.getBoundingClientRect();
+      const shown = [...select.options].filter((option) => option.checkVisibility());
+      expect(shown.map(({ label }) => label)).toEqual(nativeSelectItems.map(({ label }) => label));
+      for (const option of shown) {
+        const { top, height } = option.getBoundingClientRect();
+        expect(top).toBeGreaterThan(near.bottom);
+        expect(height).toBeGreaterThanOrEqual(24);
+      }
+      expect(getComputedStyle(select, "::picker(select)").inlineSize).toBe(`${near.width}px`);
+      await userEvent.click(shown[1]!);
+      expect(select.value).toBe("editor");
+    });
+
+    test.runIf(scripted && canStyle)("keeps the keys of its open list from the page", async () => {
+      const heard = vi.fn();
+      const listening = new AbortController();
+      document.addEventListener("keydown", ({ key }) => heard(key), {
+        signal: listening.signal,
+      });
+      const select = mount();
+      await userEvent.click(select);
+      await userEvent.keyboard("a");
+      await userEvent.keyboard("{Enter}");
+      expect(select.value).toBe("admin");
+      await userEvent.click(select);
+      await userEvent.keyboard("{Escape}");
+      expect(select.matches(":open")).toBe(false);
+      expect(heard).not.toHaveBeenCalled();
+      await userEvent.keyboard("{Escape}");
+      expect(heard).toHaveBeenCalledExactlyOnceWith("Escape");
+      listening.abort();
+    });
+
+    test("stays as wide as its longest choice", () => {
+      const select = mount();
+      const { parentElement: control } = select;
+      control!.style.inlineSize = "max-content";
+      const widths = [...select.options].map((_, index) => {
+        select.selectedIndex = index;
+        return select.getBoundingClientRect().width;
+      });
+      expect(new Set(widths).size).toBe(1);
+      select.style.appearance = "none";
+      select.style.contain = "none";
+      control!.removeAttribute("data-choices");
+      expect(Math.abs(select.getBoundingClientRect().width - widths[0]!)).toBeLessThan(2.1);
+    });
+
+    test("keeps a long choice on one line inside the control", () => {
+      const select = mount();
+      select.style.inlineSize = "8rem";
+      select.options[0]!.textContent = "Can view everything but not change it";
+      expect(select.scrollHeight).toBeLessThanOrEqual(select.clientHeight);
+      expect(getComputedStyle(select).overflowX).not.toBe("visible");
     });
 
     test("shows the first option without a placeholder", () => {

@@ -1,6 +1,7 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/accordion";
 import axe from "axe-core";
+import { goTo, requiredIn } from "./closed-section.ts";
 import { heightsAfter } from "./heights.ts";
 import { renderMarkup, structure, type Structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -130,6 +131,33 @@ export function describeAccordion(render: Render, { scripted = true } = {}) {
         } finally {
           await commands.emulateReducedMotion(false);
         }
+      },
+    );
+
+    test.runIf("onbeforematch" in document.body)(
+      "opens the section in which the browser finds something",
+      async () => {
+        const onValueChange = vi.fn();
+        const root = mount({ onValueChange });
+        const panels = root.querySelectorAll<HTMLElement>(".culmen-accordion__panel");
+        expect([...panels].map(({ textContent }) => textContent)).toEqual(
+          accordionFixture.filter((item) => !("disabled" in item)).map(({ panel }) => panel),
+        );
+        expect(panels[1]!.hasAttribute("role")).toBe(false);
+        await goTo(panels[1]!);
+        await expect.poll(() => expanded(root)).toEqual(["false", "true", "false"]);
+        expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([["returns"]]);
+        expect(panels[1]).toHaveAccessibleName(accordionFixture[1].trigger);
+      },
+    );
+
+    test.runIf("onbeforematch" in document.body)(
+      "opens the section of a field that holds its form back",
+      async () => {
+        const root = mount();
+        const field = requiredIn(root, root.querySelectorAll(".culmen-accordion__panel")[1]!);
+        await expect.poll(() => expanded(root)).toEqual(["false", "true", "false"]);
+        expect(document.activeElement).toBe(field);
       },
     );
 
