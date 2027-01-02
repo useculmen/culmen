@@ -390,7 +390,7 @@ const intro = (framework: Framework, skill: string) =>
     "",
     `${packages[framework]} Import \`@culmen/tokens/theme.css\` once and the stylesheet of each component you use, give \`<html>\` the \`culmen\` class, import each icon you pass to a component from \`@culmen/icons\`, and import each component from \`@culmen/${framework}/<name>\`. To match a brand, load the CSS that \`defineTheme\` from \`@culmen/tokens/define-theme\` makes from its color. To change a single value, override its \`--culmen-*\` custom property on the \`.culmen\` root. The theme loads Mona Sans, and overriding \`--culmen-font-family-text\` and \`--culmen-font-family-heading\` replaces it.${extras[framework]} Each component's spec is importable from \`@culmen/core/specs/<name>\`.`,
     "",
-    `For agents: \`npx @culmen/mcp\` runs an MCP server that searches, reads and compares components, checks a planned component tree, finds icons by meaning and lists tokens. The skill at ${skill} gives the rules for building with Culmen, including how to use space and motion.`,
+    `For agents: \`npx @culmen/mcp\` runs an MCP server that searches, reads and compares components, checks a planned component tree, finds icons by meaning and lists tokens. The skill at ${skill} gives the rules for building with Culmen, including how to use space and motion. To let an agent operate the app you build, in the page or through WebMCP, read "Agents that use the page" in the README of \`@culmen/core\`.`,
   ].join("\n");
 
 const blockList = (catalog: readonly Entry[]) =>
