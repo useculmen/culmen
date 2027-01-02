@@ -16,6 +16,12 @@ export const Save = () => <Button variant="outline">Save</Button>;
 
 Render components inside an element with the `culmen` class. Put it on `<html>`, so that the page behind the components follows the color mode too. Each component has its own entry point. Import its stylesheet from `@culmen/css` once in your app. A stylesheet imports those of the components it renders, so `date-picker.css` alone styles the calendar and field inside it. Bundlers that read the `solid` export condition compile the JSX source themselves, and others receive a hydratable build.
 
+With Vite, also add this to its config. Without it, the development server loads two copies of UI SDK, and overlays stop working together.
+
+```ts
+optimizeDeps: { exclude: ["@ui-sdk/core"] },
+```
+
 ## Icons
 
 Components draw their own icons with no setup. Every component that takes an icon accepts one imported from `@culmen/icons`, and an app ships only the icons it imports.
@@ -99,8 +105,6 @@ const withdraw = operator.offer({
 - `AgentPresence` draws a frame around the control each agent is using. Subscribe to `operator.presence` and pass it `operator.presence.current()`.
 - `ChangeReview` lists the changes for the person to keep or undo. Read them with `createStoreSignal(operator.changes.subscribe, () => operator.changes.changes())` from `@culmen/solid/store-signal`.
 - `ApprovalRequest`, `ChangeReview` and `Question` are hidden from agents, so an agent cannot answer for the person. Put `data-agent-hidden` on any approval UI of your own.
-
-With Vite, add `optimizeDeps: { exclude: ["@ui-sdk/core"] }` to the config, so the page loads one copy of it.
 
 ## Language
 

@@ -1,6 +1,7 @@
 ---
 name: culmen
-description: Build SolidJS 2 or React interfaces with Culmen components, tokens and CSS. Use when a project depends on @culmen/solid, @culmen/react, @culmen/css or @culmen/tokens, or when asked to build UI with Culmen.
+description: Build SolidJS 2 or React interfaces with Culmen components, tokens and CSS. Use for any UI work in a project that depends on a @culmen package, such as a form, table, dialog, chat, dashboard, theme or dark mode, or when asked to build UI with Culmen.
+license: MIT
 ---
 
 # Building with Culmen
@@ -13,7 +14,14 @@ description: Build SolidJS 2 or React interfaces with Culmen components, tokens 
 4. Put the `culmen` class on `<html>`. It follows the system color scheme. Set `data-mode="light"` or `data-mode="dark"` on it to fix the mode. It shows high contrast colors when the device asks for more contrast, and `data-contrast="more"` or `data-contrast="standard"` fixes that. On any other element, the page behind it stays white in dark mode and has to be colored by hand. Culmen does not style the page itself, so set `body { margin: 0; }` when the app should fill the window.
 5. Components draw their own icons with no setup. Where a component takes an icon, import it: `import { approvalIcon } from "@culmen/icons"`. Pick icons by meaning: `@culmen/icons/meanings` gives each name's meaning and search words. For an empty screen, put a scene in the media of `Empty`: `<Scene scene={noResultsScene} />`, with the scene from `@culmen/icons/scenes`. For onboarding, `@culmen/icons/3d/<name>.webp` is a 3D picture of the same icon, for 48 px and up. When a name is known only at run time, pass the name, such as `icon="approval"`: the first one that shows loads the drawings of every icon. For a file's type, use `icon={fileTypeIcon("src/app.tsx")}`, with `fileTypeIcon` from `@culmen/icons`.
 6. Import each component from its own entry: `import { Button } from "@culmen/<framework>/button"`.
-7. To show a chat from an AI kit, turn its messages into Culmen's `ChatMessage` list and draw each part: `fromAiSdkMessages(chat.messages, streaming)` from `@culmen/core/adapters/ai-sdk` for Vercel's AI SDK, `fromTanStackMessages(messages, streaming)` from `@culmen/core/adapters/tanstack-ai`, and `fromPiState(agent.state, approvals.current())` from `@culmen/core/adapters/pi`, where `createPiApprovals` holds a tool until a person answers. `applyAgUiEvent` from `@culmen/core/adapters/ag-ui` adds an AG-UI event to the list. Call them again on each change, and for Pi once more after `agent.waitForIdle()`, because its last event comes before it is idle. To feed RequestInbox or RunTimeline as well, give each snapshot to `createChatRun` from `@culmen/core/adapters/chat-runs`.
+7. To show a chat from an AI kit, turn its messages into Culmen's `ChatMessage` list and draw each part:
+   - Vercel's AI SDK: `fromAiSdkMessages(chat.messages, streaming)` from `@culmen/core/adapters/ai-sdk`.
+   - TanStack AI: `fromTanStackMessages(messages, streaming)` from `@culmen/core/adapters/tanstack-ai`.
+   - Pi: `fromPiState(agent.state, approvals.current())` from `@culmen/core/adapters/pi`, where `createPiApprovals` holds a tool until a person answers. Call it once more after `agent.waitForIdle()`, because Pi's last event comes before it is idle.
+   - AG-UI: `applyAgUiEvent` from `@culmen/core/adapters/ag-ui` adds one event to the list.
+
+   Call them again on each change. To feed RequestInbox or RunTimeline as well, give each snapshot to `createChatRun` from `@culmen/core/adapters/chat-runs`.
+
 8. If the app has a content security policy without `'unsafe-inline'` in `style-src`, add `<meta property="csp-nonce" />` to `<head>`, with the policy's nonce as `nonce` when it has one. Without the tag, the browser blocks styles that popups need.
 
 ## Find the right component
@@ -25,7 +33,7 @@ The docs that ship in `@culmen/<framework>` match the installed version:
 1. Read the index, `node_modules/@culmen/<framework>/docs/llms.txt`. It lists every component of that framework by category.
 2. Read `node_modules/@culmen/<framework>/docs/components/<name>.md` for each component you plan to use.
 
-If the package has no `docs` folder, the docs site serves the same files.
+If the package has no `docs` folder, read the index at `https://ui.veksh.com/llms.txt`, or `https://ui.veksh.com/react/llms.txt` for React. It links the same pages for the newest version.
 
 If the `culmen` MCP server is connected, use its tools instead, in this order. The first four, and `export_surface`, need `framework`: `solid` when the app's `package.json` lists `@culmen/solid`, or `react` when it lists `@culmen/react`.
 
@@ -35,6 +43,8 @@ If the `culmen` MCP server is connected, use its tools instead, in this order. T
 4. `check_plan` on the planned tree of components and props before you write code, and fix every error.
 5. `search_icons` with one query for each icon, by what it means, such as "delete a file".
 6. `get_tokens` for the custom properties to theme or style with, by name or by an everyday word such as "spacing".
+
+`export_surface` turns a screen that an agent made as an A2UI surface into code for your framework.
 
 ## Rules
 
@@ -114,5 +124,5 @@ expect(await screenProblems()).toEqual([]);
 ## Before you finish
 
 - Run the project's type check and build. The types name every part and prop, so most mistakes show up there.
-- Check that the stylesheet of every component you import is imported too. A missing one leaves the component unstyled with no error.
+- Check that the stylesheet of every component you import is imported too. A missing one leaves the component unstyled. In development the browser console names it, except for a component that a React server component draws.
 - Look at the page in light and dark mode when you can run it. A blank space where an icon belongs means that no icon has the name it was given.

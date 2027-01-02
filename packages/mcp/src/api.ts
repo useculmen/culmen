@@ -42,6 +42,8 @@ export const partsOf = ({ attributes, components }: Api, id: string): readonly P
     part.attributes ? { ...part, attributes: [...attributes, ...part.attributes] } : part,
   );
 
+export const isIconType = ({ type }: PartProp) => type.includes("IconSource");
+
 const isInComponent = /^(?:solid|react|core)\/src\/(?:specs\/)?(?<id>[a-z0-9-]+)/;
 
 export const declaringId = ({ declared }: PartProp) =>

@@ -1,3 +1,4 @@
+import { fileTypes } from "@culmen/icons";
 import { iconMeanings } from "@culmen/icons/meanings";
 
 const filler = new Set(
@@ -18,6 +19,18 @@ const icons = Object.entries(iconMeanings).map(([name, { area, means, words: syn
   synonyms: synonyms.flatMap(words),
   meant: words(means),
 }));
+
+const importName = (name: string) =>
+  `${name.replaceAll(/-([a-z0-9])/g, (_, letter: string) => letter.toUpperCase())}Icon`;
+
+const known = new Set([
+  ...icons.flatMap(({ name }) => [name, importName(name)]),
+  ...fileTypes.flatMap((type) =>
+    ["", "-line", "-filled"].map((ending) => `file-type-${type}${ending}`),
+  ),
+]);
+
+export const isIcon = (name: string) => known.has(name) || name.startsWith("fileTypeIcon(");
 
 export const searchIcons = (query: string, limit = 5) => {
   const all = words(query).filter((term) => term !== "icon");
@@ -45,7 +58,7 @@ export const searchIcons = (query: string, limit = 5) => {
     .slice(0, limit)
     .map(({ icon: { name, area, means } }) => ({
       name,
-      import: `${name.replaceAll(/-([a-z0-9])/g, (_, letter: string) => letter.toUpperCase())}Icon`,
+      import: importName(name),
       means,
       area,
     }));
