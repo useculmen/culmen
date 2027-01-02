@@ -20,6 +20,9 @@ export interface AnsiSegment {
 
 const sequence = new RegExp(`${String.fromCharCode(27)}\\[([0-9;?]*)([A-Za-z])`, "g");
 
+export const withoutAnsi = (text: string): string =>
+  text.includes("\u001B") ? text.replaceAll(sequence, "") : text;
+
 export function parseAnsi(text: string): AnsiSegment[] {
   const segments: AnsiSegment[] = [];
   let color: AnsiColor | undefined;

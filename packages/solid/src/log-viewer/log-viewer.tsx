@@ -1,15 +1,15 @@
 import {
   announce,
   countNewLines,
-  filterLog,
+  createLogReader,
   keepEqual,
   logColumns,
+  logHasDays,
   logLineParts,
   logLineText,
   logViewerMessages,
   logWords,
   readTime,
-  searchLog,
   stepLogMatch,
   type ChangeDetails,
   type LogLine,
@@ -46,6 +46,7 @@ import { Icon } from "../icon/icon.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { InputGroup } from "../input-group/input-group.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { isReactiveList } from "../reactive-list.ts";
 import { createTimeZone } from "../time-zone.ts";
 import { Toggle } from "../toggle/toggle.tsx";
 import { VirtualRows, type RowsView } from "../virtual-list/virtual-list.tsx";
@@ -74,6 +75,8 @@ export interface LogViewerProps
 }
 
 const estimatedLine = 24;
+
+const lineKey = ({ id }: LogLine) => id;
 
 const spokenLine = 200;
 
@@ -186,15 +189,26 @@ export function LogViewer(props: LogViewerProps) {
   const following = () => merged.live && (props.following ?? ownFollowing());
 
   const timeZone = createTimeZone(() => props.timeZone);
+  const readLog = createLogReader();
+  const reading = createMemo(() =>
+    (isReactiveList(merged.lines) || isReactiveList(filters()) ? createLogReader() : readLog)(
+      merged.lines,
+      filters(),
+      query(),
+    ),
+  );
+  const filtered = createMemo(() => reading().filtered);
+  const matches = createMemo(() => reading().matches);
+  const isSearching = () => query().trim() !== "";
+  const hasDays = createMemo(() =>
+    logHasDays(reading(), { locale: locale(), timeZone: timeZone() }),
+  );
   const words = createMemo(() =>
-    logWords(merged.lines, t, { locale: locale(), timeZone: timeZone() }),
+    logWords(t, { locale: locale(), timeZone: timeZone(), hasDays: hasDays() }),
   );
   const columns = createMemo<ReturnType<typeof logColumns>>((last) =>
-    keepEqual(last, logColumns(merged.lines, words(), filters(), t)),
+    keepEqual(last, logColumns(reading(), words(), filters(), t)),
   );
-  const filtered = createMemo(() => filterLog(merged.lines, filters()));
-  const isSearching = () => query().trim() !== "";
-  const matches = createMemo(() => searchLog(filtered(), query()));
   const shown = createMemo(() => (matchesOnly() && isSearching() ? matches() : filtered()));
 
   const [held, setHeld] = createSignal<readonly string[]>([]);
@@ -215,7 +229,10 @@ export function LogViewer(props: LogViewerProps) {
   });
   const arrived = createMemo(() => countNewLines(merged.lines, shown(), leftAt()));
 
-  const at = createMemo(() => matches().findIndex(({ id }) => id === currentId()) + 1);
+  const at = createMemo(() => {
+    const id = currentId();
+    return id === undefined ? 0 : matches().findIndex((line) => line.id === id) + 1;
+  });
   const foundText = () =>
     matches().length === 0
       ? t("logViewer.noMatch")
@@ -368,7 +385,7 @@ export function LogViewer(props: LogViewerProps) {
           class="culmen-log-viewer__lines"
           aria-label={merged["aria-label"]}
           items={shown()}
-          itemKey={(line) => line.id}
+          itemKey={lineKey}
           estimateSize={estimatedLine}
           onStartReached={() => props.onStartReached?.()}
           held={held()}

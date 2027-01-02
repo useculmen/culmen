@@ -37,3 +37,28 @@ test("searches the text that a store writes into a line in place", async () => {
   dispose();
   container.remove();
 });
+
+test("filters again when a store changes a filter in place", () => {
+  const container = document.body.appendChild(document.createElement("div"));
+  const [data, setData] = createStore({
+    filters: [{ key: "level", operator: "is" as const, values: ["error"] }],
+  });
+  const lines = [
+    { id: "1", text: "Started", level: "info" as const },
+    { id: "2", text: "Failed", level: "error" as const },
+  ];
+  const dispose = render(
+    () => <LogViewer aria-label="Build" lines={lines} filters={data.filters} query="started" />,
+    container,
+  );
+  flush();
+  const found = () => container.querySelector(".culmen-log-viewer__found")!.textContent;
+  expect(found()).toBe("No matches");
+  setData((next) => {
+    next.filters[0]!.values = ["info"];
+  });
+  flush();
+  expect(found()).toBe("1 match");
+  dispose();
+  container.remove();
+});

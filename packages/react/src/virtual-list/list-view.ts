@@ -60,7 +60,7 @@ export function createListView({ estimateSize, startsAtEnd, following, redraw }:
 
   const placeIn = (rows: Rows) =>
     place && shown && shown.rows !== rows
-      ? shown.rows.layout.placeAmong(place, rows.keys, size)
+      ? shown.rows.layout.placeAmong(place, rows.layout, size)
       : place;
 
   const topIn = (rows: Rows) => {
@@ -181,11 +181,9 @@ export function createListView({ estimateSize, startsAtEnd, following, redraw }:
   };
 
   return {
-    rowsFor: (keys: readonly string[]): Rows => {
-      const layout = createRowLayout({ estimate: estimateSize });
-      for (const [key, height] of sizes) layout.measure(key, height);
-      layout.setRows(keys);
-      return { keys, layout, revision };
+    rowsFor: (keys: readonly string[], before?: Rows): Rows => {
+      const layout = before?.layout ?? createRowLayout({ estimate: estimateSize });
+      return { keys, layout: layout.withRows(keys), revision };
     },
     rangeOf,
     show: (next: ShownList) => {
