@@ -117,6 +117,19 @@ Components never read or write the URL. To deep-link a component's state, bind i
 
 To let an agent read and use the app, in the page or through WebMCP, follow "Agents that use the page" in `node_modules/@culmen/core/README.md`. Offer what the app can do with `operator.offer`, and pass each change through `change`, so a person can review and undo it. Do not write WebMCP tools by hand.
 
+## What the app decides
+
+Components cannot know these, so set them in the app:
+
+- Language: wrap the app in `LocaleProvider` from `@culmen/<framework>/locale`. Its `locale` sets how dates and numbers look, and its `messages` replace built-in text. Without it, numbers and dates follow the browser and the text is English. When a server draws the page, choose the locale there, such as from the `Accept-Language` header, and give the same one to the browser, or the text changes when the page starts.
+- Text of your own: write dates, numbers and lists with `useFormat` from the same entry, never with a fixed format.
+- Page frame: use AppShell, which has the skip link and the main landmark. Give each page its own title, with `documentTitle` on PageHeader or through the router.
+- Phones with a notch: add `viewport-fit=cover` to the viewport meta tag when the app should fill the screen. Components then keep clear of the notch. Never turn off zoom.
+- Browser bar: set `<meta name="theme-color">` to the color of the page, once for each color scheme with `media`.
+- Deleting: give a way back with Toast and `undoAction`, or ask first with AlertDialog when there is none.
+- Leaving with changes: Form warns when the tab closes. Use its `onDirtyChange` to stop the router too.
+- Page translation: put `translate="no"` on product names, codes and ids that you write yourself.
+
 ## Test the app
 
 `@culmen/test` runs in Vitest browser mode and names things as a person reads them, so a test needs no selector.
