@@ -38,7 +38,7 @@ export default defineSpec({
     "The file holds the columns that are shown, in the order they are shown, without a totals row. A cell holds the value of the column, not what cell draws. Set exportValue on a column to write something else, or to false to leave it out, and type to date on a column of days, so that they have no time.",
     "In an Excel file, groups and nested rows become an outline, and nested rows are there also when they are closed. A CSV file has no groups and no levels. A row above a match, which a filter keeps to show the place, is exported too.",
     "The export of the selected rows holds as many rows as the bar for them counts, so also those that a filter hides. An id that is not in the data has no row to export.",
-    "exportName names the file and is the caption unless it is set. Above exportLimit rows, 100,000 unless it is set, no file is written and the table says how many there are.",
+    "fileName names the file and is the caption unless it is set. Above exportLimit rows, 100,000 unless it is set, no file is written and the table says how many there are.",
     "onExport gets the request, with the columns, the sort, the filters and the selected ids, before anything is written. Cancel it when the app makes the file itself, such as on a server.",
     "A manual table does not have the rows of other pages. Give it exportRows, which returns the rows of the request in order, all at once or page by page, or onExport when a server makes the file. Without either it shows no export button. Return the rows of a group next to each other. When every matching row is selected, the request asks for all rows.",
     "With getSubRows, exportRows returns the top rows, and the nested ones are read from them with getSubRows. For the selected rows, return every selected row, with or without its parent: of the nested rows only the selected ones are written. A row with an id of getRowId is written once, so return a parent before a child that you also return on its own.",
@@ -192,7 +192,7 @@ export default defineSpec({
       "Whether a row has detail to open; default every row. With getSubRows alone, true also gives a button to a row whose rows are still to load",
     exportFormats:
       "The files that a person can export the rows to, csv or xlsx; with one or more, the toolbar shows an Export button",
-    exportName: "The name of the exported file, without its ending; default the caption",
+    fileName: "The name of the exported file, without its ending; default the caption",
     exportLimit: "The most rows in one file; default 100,000. Above it no file is written",
     onExport:
       "Runs with the format, rows, columns, filters and sorting asked for, before the file is written; cancel the details to write it somewhere else, such as on the server",

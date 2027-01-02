@@ -10,8 +10,8 @@ import type { StepperProps } from "./types.ts";
 export function Stepper({
   orientation = "horizontal",
   steps,
-  current,
-  onCurrentChange,
+  step: current,
+  onStepChange,
   completedLabel,
   className,
   "aria-label": label,
@@ -31,8 +31,7 @@ export function Stepper({
           const isCurrent = index === current;
           const isComplete = index < current;
           const isMarked = invalid || isComplete;
-          const canGo =
-            onCurrentChange !== undefined && (isCurrent || (reachable ?? index < current));
+          const canGo = onStepChange !== undefined && (isCurrent || (reachable ?? index < current));
           const stateId = canGo && isMarked ? `${id}-${index}-state` : undefined;
           const descriptionId = canGo && description ? `${id}-${index}-description` : undefined;
           return (
@@ -52,7 +51,7 @@ export function Stepper({
                   aria-disabled={isCurrent ? "true" : undefined}
                   onClick={(event) => {
                     if (!isCurrent)
-                      onCurrentChange(index, changeFrom("step-press", event.nativeEvent));
+                      onStepChange(index, changeFrom("step-press", event.nativeEvent));
                   }}
                 >
                   {name}

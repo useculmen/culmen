@@ -4,7 +4,7 @@ import { FileViewer } from "./file-viewer.tsx";
 export function Example() {
   return (
     <FileViewer
-      name="release-notes.md"
+      fileName="release-notes.md"
       text={"# Release notes\n\n- Uploads stop retrying after three attempts."}
     />
   );

@@ -318,7 +318,7 @@ export function createTableEngine<T extends object>(
   ) => {
     place(props, own);
     return dataTableRequest(
-      { format, rows, name: props.exportName ?? props.caption },
+      { format, rows, name: props.fileName ?? props.caption },
       {
         columns,
         sort: currentSort(table),

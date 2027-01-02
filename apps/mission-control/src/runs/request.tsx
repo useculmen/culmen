@@ -79,7 +79,7 @@ export function OpenRequest(props: { run: RunState; request: RunRequest; onAnswe
       <Match when={question()}>
         {(open) => (
           <Question
-            prompt={open().title}
+            question={open().title}
             options={open().options}
             multiple={open().multiple ?? false}
             allowOther={open().other ?? false}

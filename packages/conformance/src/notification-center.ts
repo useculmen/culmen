@@ -79,7 +79,7 @@ const plain = (id: string, more: Partial<NotificationItem> = {}): NotificationIt
   id,
   title: `Title ${id}`,
   time: "2026-03-12T10:00:00Z",
-  isUnread: true,
+  unread: true,
   href: `#${id}`,
   ...more,
 });
@@ -163,10 +163,10 @@ export function describeNotificationCenter(
       {
         items,
         onReadChange: (id, isUnread) =>
-          setItems(items.map((item) => (item.id === id ? { ...item, isUnread } : item))),
+          setItems(items.map((item) => (item.id === id ? { ...item, unread: isUnread } : item))),
         onReadAll: (newest) => {
           const at = items.findIndex(({ id }) => id === newest);
-          setItems(items.map((item, index) => (index < at ? item : { ...item, isUnread: false })));
+          setItems(items.map((item, index) => (index < at ? item : { ...item, unread: false })));
         },
         ...more,
       },
@@ -207,7 +207,7 @@ export function describeNotificationCenter(
         "mention",
         expect.objectContaining({ reason: "link-press" }),
       );
-      expect(read()[0]!.isUnread).toBe(false);
+      expect(read()[0]!.unread).toBe(false);
       await expect.poll(triggerName).toBe("Notifications: 1 unread");
       await expect.poll(() => document.querySelector(".culmen-notification-center")).toBeNull();
     });
@@ -299,8 +299,7 @@ export function describeNotificationCenter(
         .toContain("Not now.");
       expect(unreadTitles()).toEqual(["Title b", "Title a"]);
       update({
-        onReadAll: () =>
-          setItems([plain("b", { isUnread: false }), plain("a", { isUnread: false })]),
+        onReadAll: () => setItems([plain("b", { unread: false }), plain("a", { unread: false })]),
       });
       await userEvent.click(button("Mark all as read"));
       await expect.poll(unreadTitles).toEqual([]);
@@ -401,7 +400,7 @@ export function describeNotificationCenter(
         attributes: true,
         characterData: true,
       });
-      setItems(items.map((item) => ({ ...item, isUnread: item.id !== "7" })));
+      setItems(items.map((item) => ({ ...item, unread: item.id !== "7" })));
       await expect.poll(() => unreadTitles().length).toBe(199);
       observer.disconnect();
       expect(rows().flatMap((row, index) => (changed.has(row) ? [index] : []))).toEqual([7]);
@@ -411,7 +410,7 @@ export function describeNotificationCenter(
       const operator = createOperator();
       onTestFinished(operator.destroy);
       const { read } = serve(
-        notifications.map((item) => ({ ...item, isUnread: true })),
+        notifications.map((item) => ({ ...item, unread: true })),
         { operator, onAction: ignore },
       );
       await settled();
@@ -423,7 +422,7 @@ export function describeNotificationCenter(
       expect(tool("readNotifications")).toBeDefined();
       const result = await tool("markNotificationsRead").run({ ids: ["mention", "reply"] });
       expect(result).toMatchObject({ ok: true });
-      const unread = () => read().flatMap(({ id, isUnread }) => (isUnread ? [id] : []));
+      const unread = () => read().flatMap((item) => (item.unread ? [item.id] : []));
       expect(unread()).toEqual(["invitation", "report"]);
       const made = operator.changes.changes();
       expect(made).toHaveLength(1);

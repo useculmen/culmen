@@ -263,7 +263,7 @@ export function describeChangeHistory(render: Render, { scripted = true } = {}) 
         defaultExpanded: ["one"],
         entries: one(
           { field: "doorCode", before: "hunter1", after: "hunter2" },
-          { field: "token", label: "Token", isSecret: true, before: "hunter3", after: "hunter4" },
+          { field: "token", label: "Token", secret: true, before: "hunter3", after: "hunter4" },
           { field: "packer", before: "Ada", after: "Grace" },
         ),
       });

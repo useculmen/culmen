@@ -18,7 +18,7 @@ export default defineSpec({
   },
   props: {},
   other: {
-    name: "The file name, whose extension picks the icon",
+    fileName: "The file name, whose extension picks the icon",
     src: "The image to show, as an address or a Blob; without one, or when it does not load, the file type's icon shows",
   },
   markup: {

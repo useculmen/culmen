@@ -32,7 +32,7 @@ import { PageField } from "./page-field.tsx";
 import { PdfSearch } from "./pdf-search.tsx";
 
 export interface PdfViewerProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
-  name: string;
+  fileName: string;
   src: string | Blob | undefined;
   library: PdfLoader;
   assets?: string | undefined;
@@ -52,7 +52,7 @@ export function PdfViewer(props: PdfViewerProps) {
   const { t, locale } = useMessages(pdfViewerMessages);
   const rest = omit(
     props,
-    "name",
+    "fileName",
     "src",
     "library",
     "assets",
@@ -210,7 +210,7 @@ export function PdfViewer(props: PdfViewerProps) {
                 variant="ghost"
                 size="sm"
                 href={href()}
-                download={props.name}
+                download={props.fileName}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={t("pdfViewer.download")}
@@ -237,7 +237,7 @@ export function PdfViewer(props: PdfViewerProps) {
           ref={viewport}
           class="culmen-pdf-viewer__viewport"
           role="region"
-          aria-label={props.name}
+          aria-label={props.fileName}
           tabindex="0"
         >
           <div ref={pages} class="culmen-pdf-viewer__pages" />
@@ -250,14 +250,19 @@ export function PdfViewer(props: PdfViewerProps) {
               ref={createNotice(undefined, () =>
                 untrack(status) === "loading"
                   ? ""
-                  : t(`pdfViewer.${untrack(status) as "failed"}`, { name: props.name }),
+                  : t(`pdfViewer.${untrack(status) as "failed"}`, { name: props.fileName }),
               )}
             >
-              {t(`pdfViewer.${status() as "loading"}`, { name: props.name })}
+              {t(`pdfViewer.${status() as "loading"}`, { name: props.fileName })}
             </p>
             <Show when={status() !== "loading" && address()}>
               {(href) => (
-                <Link href={href()} download={props.name} target="_blank" rel="noopener noreferrer">
+                <Link
+                  href={href()}
+                  download={props.fileName}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   {t("pdfViewer.download")}
                 </Link>
               )}

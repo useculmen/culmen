@@ -22,8 +22,8 @@ export interface AccessEntry {
   sentAt?: string | undefined;
   expiresAt?: string | undefined;
   setBy?: string | undefined;
-  isYou?: boolean | undefined;
-  isOutside?: boolean | undefined;
+  you?: boolean | undefined;
+  outside?: boolean | undefined;
   roles?: readonly string[] | undefined;
   canRemove?: boolean | undefined;
 }
@@ -35,7 +35,7 @@ export interface GeneralAccess {
 
 export type AccessTranslate = TranslateGroup<typeof accessListMessages>;
 
-const youFirst = (a: AccessEntry, b: AccessEntry) => Number(b.isYou ?? false) - Number(!!a.isYou);
+const youFirst = (a: AccessEntry, b: AccessEntry) => Number(b.you ?? false) - Number(!!a.you);
 
 const sentTime = ({ sentAt }: AccessEntry) => Date.parse(sentAt ?? "") || 0;
 
@@ -96,7 +96,7 @@ export const needsConfirm = (
   change: AccessChange,
   roles: readonly AccessRole[],
 ) => {
-  if (!entry.isYou) return false;
+  if (!entry.you) return false;
   if (change.kind === "remove") return true;
   const rank = (role: string) => roles.findIndex(({ value }) => value === role);
   return rank(change.role) > rank(entry.role);

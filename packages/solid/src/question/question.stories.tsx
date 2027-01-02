@@ -9,7 +9,7 @@ const meta = {
   component: Question,
   parameters: { spec },
   args: {
-    prompt: "Which database should I set up?",
+    question: "Which database should I set up?",
     options: [
       { value: "postgres", label: "Postgres", description: "Already runs in staging" },
       { value: "sqlite", label: "SQLite", description: "No server to manage" },
@@ -33,7 +33,7 @@ export const Playground: Story = {};
 
 export const SeveralAnswers: Story = {
   args: {
-    prompt: "Which checks should run before each commit?",
+    question: "Which checks should run before each commit?",
     multiple: true,
     options: [
       { value: "format", label: "Format" },
@@ -54,7 +54,7 @@ export const Answered: Story = {
 
 export const ManyAnswers: Story = {
   args: {
-    prompt: "Which region should the database run in?",
+    question: "Which region should the database run in?",
     options: [
       "Frankfurt",
       "Ireland",

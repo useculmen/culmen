@@ -6,7 +6,7 @@ export type Render = StaticRender<typeof spec>;
 
 export const stepperFixture = {
   steps: [{ label: "Cart" }, { label: "Delivery" }, { label: "Payment" }, { label: "Review" }],
-  current: 1,
+  step: 1,
 } as const;
 
 const steps = (root: HTMLElement) => [

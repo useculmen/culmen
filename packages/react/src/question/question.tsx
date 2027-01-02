@@ -55,7 +55,7 @@ const Option = memo(function Option({
 
 export function Question({
   disabled = false,
-  prompt,
+  question,
   options,
   multiple = false,
   allowOther = false,
@@ -113,7 +113,7 @@ export function Question({
       }}
     >
       <fieldset className="culmen-question__group" disabled={disabled}>
-        <legend className="culmen-question__prompt">{prompt}</legend>
+        <legend className="culmen-question__question">{question}</legend>
         <div className="culmen-question__options">
           {options.map(({ value, label, description }, index) => (
             <Option

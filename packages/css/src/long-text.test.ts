@@ -48,7 +48,7 @@ const freeText = {
   "error-summary": ".culmen-error-summary__link, .culmen-error-summary__item",
   "field-list":
     ".culmen-field-list__label, .culmen-field-list__description, .culmen-field-list__name, .culmen-field-list__add .culmen-button__label, .culmen-field-list__error",
-  "file-upload": ".culmen-file-upload__prompt, .culmen-file-upload__name",
+  "file-upload": ".culmen-file-upload__drop-label, .culmen-file-upload__name",
   "file-viewer": ".culmen-file-viewer__message",
   "pdf-viewer": ".culmen-pdf-viewer__message",
   form: ".culmen-field__label, .culmen-field__description, .culmen-checkbox__label, .culmen-form__status",
@@ -88,7 +88,7 @@ const freeText = {
   "request-form": ".culmen-request-form__title, .culmen-request-form__description",
   "message-parts": ".culmen-message-parts__name",
   question:
-    ".culmen-question__prompt, .culmen-question__label, .culmen-question__description, .culmen-question__note-label",
+    ".culmen-question__question, .culmen-question__label, .culmen-question__description, .culmen-question__note-label",
   prose: ".culmen-prose",
   "radio-group": ".culmen-radio-group__label, .culmen-radio-group__text",
   "range-slider": ".culmen-range-slider__label",

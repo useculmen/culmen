@@ -90,7 +90,7 @@ export function NotificationSettings({
   });
   const press = useKeptCallback(
     (change: NotificationChoiceChange, event: Event | undefined) =>
-      void changes.run(choiceKey(change.topic, change.way), change.isOn, () => {
+      void changes.run(choiceKey(change.topic, change.way), change.on, () => {
         const details = changeFrom("choice-press", event);
         const answer = latest.current?.(change, details);
         return details.canceled ? canceled : answer;

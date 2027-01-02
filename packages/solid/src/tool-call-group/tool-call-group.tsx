@@ -31,7 +31,7 @@ export interface ToolCallGroupProps<T extends GroupedToolCall = GroupedToolCall>
   "children"
 > {
   calls: readonly T[];
-  seconds?: number | undefined;
+  duration?: number | undefined;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean, details: ChangeDetails) => void;
@@ -67,7 +67,7 @@ export function ToolCallGroup<T extends GroupedToolCall>(props: ToolCallGroupPro
   const rest = omit(
     props,
     "calls",
-    "seconds",
+    "duration",
     "open",
     "defaultOpen",
     "onOpenChange",
@@ -80,7 +80,10 @@ export function ToolCallGroup<T extends GroupedToolCall>(props: ToolCallGroupPro
   const calls = createMemo<readonly T[]>((before) => keepEqualItems(before, props.calls));
   const isGroup = createMemo(() => calls().length > 1);
   const summary = createMemo<ToolCallGroupSummary>((before) =>
-    keepEqual(before, summarizeToolCalls(calls(), { seconds: props.seconds, locale: locale(), t })),
+    keepEqual(
+      before,
+      summarizeToolCalls(calls(), { duration: props.duration, locale: locale(), t }),
+    ),
   );
   const toggle = (event: MouseEvent) => {
     const next = !open();

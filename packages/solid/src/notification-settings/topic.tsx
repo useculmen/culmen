@@ -81,12 +81,12 @@ export function Topic(props: TopicProps) {
                 {(given) => (
                   <Checkbox
                     class="culmen-notification-settings__way"
-                    checked={changeOf(way().value)?.value ?? given().isOn}
+                    checked={changeOf(way().value)?.value ?? given().on}
                     aria-disabled={isLocked() ? "true" : undefined}
                     aria-describedby={describedBy(way().value)}
-                    onCheckedChange={(isOn, { event }) => {
+                    onCheckedChange={(on, { event }) => {
                       if (!isLocked())
-                        props.onPress({ topic: props.topic.id, way: way().value, isOn }, event);
+                        props.onPress({ topic: props.topic.id, way: way().value, on }, event);
                     }}
                   >
                     {way().label}

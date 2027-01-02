@@ -128,7 +128,7 @@ export const runTimelineRows = (state: RunsState): RunTimelineRow[] => {
   return rowsUnder();
 };
 
-export const toolCallSeconds = (
+export const toolCallDuration = (
   { toolCalls }: Pick<RunState, "toolCalls">,
   calls: readonly { id: string }[],
 ): number | undefined => {

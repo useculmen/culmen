@@ -4,14 +4,14 @@ import { translateGroup, type TranslateGroup } from "../../translate.ts";
 import type { CellProblem } from "./texts.ts";
 
 export interface ImportLimits {
-  maxSize?: number;
+  maxFileSize?: number;
   maxRows?: number;
   maxColumns?: number;
   maxCellLength?: number;
 }
 
 export const importLimits = {
-  maxSize: 20_000_000,
+  maxFileSize: 20_000_000,
   maxRows: 100_000,
   maxColumns: 200,
   maxCellLength: 32_767,

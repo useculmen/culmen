@@ -15,7 +15,7 @@ export interface ReasoningProps
       JSX.DetailsHtmlAttributes<HTMLDetailsElement>,
       keyof ReasoningSpecProps | keyof DisclosureProps | "children"
     > {
-  seconds?: number;
+  duration?: number;
   label?: string;
   children: JSX.Element;
 }
@@ -26,7 +26,7 @@ export function Reasoning(props: ReasoningProps) {
   const rest = omit(
     merged,
     "streaming",
-    "seconds",
+    "duration",
     "label",
     "class",
     "children",
@@ -43,7 +43,7 @@ export function Reasoning(props: ReasoningProps) {
       aria-busy={merged.streaming ? "true" : undefined}
     >
       <summary onClick={disclosure.onPress} class="culmen-reasoning__summary">
-        {merged.label ?? reasoningLabel(merged.streaming, merged.seconds, t)}
+        {merged.label ?? reasoningLabel(merged.streaming, merged.duration, t)}
       </summary>
       <div class="culmen-reasoning__content">{merged.children}</div>
     </details>

@@ -356,8 +356,8 @@ function Steps(props: FormPartProps) {
             label,
             invalid: names.some((name) => wrong().has(name)),
           }))}
-          current={state().step}
-          onCurrentChange={(step) => session.goTo(step)}
+          step={state().step}
+          onStepChange={(step) => session.goTo(step)}
         />
         <Heading
           class="culmen-form__step-title"

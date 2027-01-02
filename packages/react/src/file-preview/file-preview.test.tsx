@@ -8,13 +8,13 @@ import { mount } from "../story-support/mount.tsx";
 import { FilePreview } from "./file-preview.tsx";
 
 describeFilePreview(({ class: className, ...props }, container) =>
-  mount(<FilePreview name="lease.pdf" {...props} className={className} />, container),
+  mount(<FilePreview fileName="lease.pdf" {...props} className={className} />, container),
 );
 
 test("shows the icon for a picture that failed before React hydrated", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const host = document.body.appendChild(document.createElement("div"));
-  const view = <FilePreview name="chart.png" src="data:image/png,broken" />;
+  const view = <FilePreview fileName="chart.png" src="data:image/png,broken" />;
   host.innerHTML = renderToString(view);
   await expect.poll(() => host.querySelector("img")!.complete).toBe(true);
   const root = await act(async () => hydrateRoot(host, view));

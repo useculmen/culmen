@@ -231,7 +231,7 @@ const readTable = async (file: Blob, options: ReadFileOptions): Promise<ReadTabl
   const limits = { ...importLimits, ...options.limits };
   const [first] = new Uint8Array(await file.slice(0, 1).arrayBuffer());
   if (first === compoundStart) return refuseCompound(file);
-  const zip = await openZip(file, { maxUnpacked: limits.maxSize * unpackedTimes });
+  const zip = await openZip(file, { maxUnpacked: limits.maxFileSize * unpackedTimes });
   const parts = new Map<string, ZipPart>();
   for (const [name, part] of zip) {
     const key = keyOf(decodeName(name));
@@ -304,7 +304,7 @@ export const readXlsxTable = async (
         cause.problem === "large"
           ? {
               code: "unpacked",
-              limit: (options.limits?.maxSize ?? importLimits.maxSize) * unpackedTimes,
+              limit: (options.limits?.maxFileSize ?? importLimits.maxFileSize) * unpackedTimes,
             }
           : { code: zipProblems[cause.problem] },
         { cause },

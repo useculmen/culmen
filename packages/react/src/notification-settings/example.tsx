@@ -12,8 +12,8 @@ export function Example() {
       label: "Mentions",
       description: "Someone writes your name.",
       choices: [
-        { way: "app", isOn: true },
-        { way: "email", isOn: false },
+        { way: "app", on: true },
+        { way: "email", on: false },
       ],
     },
   ]);
@@ -25,14 +25,14 @@ export function Example() {
         { value: "email", label: "Email" },
       ]}
       topics={topics}
-      onChoiceChange={({ topic, way, isOn }) => {
+      onChoiceChange={({ topic, way, on }) => {
         setTopics((all) =>
           all.map((given) =>
             given.id === topic
               ? {
                   ...given,
                   choices: given.choices.map((choice) =>
-                    choice.way === way ? { ...choice, isOn } : choice,
+                    choice.way === way ? { ...choice, on } : choice,
                   ),
                 }
               : given,

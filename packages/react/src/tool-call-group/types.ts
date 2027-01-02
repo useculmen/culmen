@@ -6,7 +6,7 @@ export interface ToolCallGroupProps<T extends GroupedToolCall = GroupedToolCall>
   "children"
 > {
   calls: readonly T[];
-  seconds?: number | undefined;
+  duration?: number | undefined;
   open?: boolean | undefined;
   defaultOpen?: boolean | undefined;
   onOpenChange?: ((open: boolean, details: ChangeDetails) => void) | undefined;

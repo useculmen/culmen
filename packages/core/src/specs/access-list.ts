@@ -85,8 +85,8 @@ export default defineSpec({
         sentAt: { type: "string", holds: "When the invitation was sent, in ISO 8601" },
         expiresAt: { type: "string", holds: "When the invitation stops working, in ISO 8601" },
         setBy: { type: "string", holds: "Who gave access that cannot be changed here" },
-        isYou: { type: "boolean", holds: "Whether this is the person who looks at the list" },
-        isOutside: { type: "boolean", holds: "Whether they are outside the organization" },
+        you: { type: "boolean", holds: "Whether this is the person who looks at the list" },
+        outside: { type: "boolean", holds: "Whether they are outside the organization" },
         roles: {
           type: "list",
           of: "string",

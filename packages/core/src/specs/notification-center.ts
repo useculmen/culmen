@@ -107,7 +107,7 @@ export default defineSpec({
           required: true,
           holds: "When it happened, as YYYY-MM-DD or an ISO date and time",
         },
-        isUnread: { type: "boolean", holds: "Whether the person has not read it" },
+        unread: { type: "boolean", holds: "Whether the person has not read it" },
         href: { type: "url", holds: "Where it happened" },
         actions: {
           type: "list",

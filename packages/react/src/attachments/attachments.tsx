@@ -90,7 +90,7 @@ export function Attachments({
             return (
               <li key={attachment.id} className="culmen-attachments__item" data-status={status}>
                 {preview ? (
-                  <FilePreview name={name} src={preview} />
+                  <FilePreview fileName={name} src={preview} />
                 ) : (
                   <Icon icon={fileTypeIcon(name)} size="lg" decorative />
                 )}

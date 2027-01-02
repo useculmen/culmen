@@ -110,7 +110,7 @@ export const AnsweredTurn: Story = {
             {question}
           </Message>
           <Stack gap="2">
-            <Reasoning seconds={4}>{reasoning}</Reasoning>
+            <Reasoning duration={4}>{reasoning}</Reasoning>
             <Message author="Assistant" streaming={replay.streaming()}>
               <Markdown streaming={replay.streaming()}>{replay.text()}</Markdown>
             </Message>

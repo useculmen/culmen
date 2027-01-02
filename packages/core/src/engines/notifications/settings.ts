@@ -5,7 +5,7 @@ export interface NotificationWay {
 
 export interface NotificationChoice {
   way: string;
-  isOn: boolean;
+  on: boolean;
   fixed?: string | undefined;
 }
 
@@ -26,7 +26,7 @@ export interface NotificationTopicGroup {
 export interface NotificationChoiceChange {
   topic: string;
   way: string;
-  isOn: boolean;
+  on: boolean;
 }
 
 export const choiceKey = (topic: string, way: string) => JSON.stringify([topic, way]);

@@ -1650,6 +1650,7 @@ Stepper/current | takes | number
 Stepper/orientation | starts as | "horizontal"
 Stepper/orientation | takes | "horizontal"
 Stepper/orientation | takes | "vertical"
+Stepper/step | takes | number
 Stepper/steps | takes | list
 Stepper/steps/*/description | may be left out
 Stepper/steps/*/description | takes | string

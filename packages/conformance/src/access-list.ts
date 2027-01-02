@@ -25,7 +25,7 @@ const you: AccessEntry = {
   name: "Ada Okafor",
   email: "ada@acme.io",
   role: "owner",
-  isYou: true,
+  you: true,
 };
 
 const lena: AccessEntry = {
@@ -140,11 +140,7 @@ export function describeAccessList(render: Render, { scripted = true } = {}) {
           calls.push(role);
           return answers[calls.length - 1]!.promise;
         },
-        entries: [
-          you,
-          { ...lena, role: "viewer" },
-          { ...you, id: "zed", name: "Zed", isYou: false },
-        ],
+        entries: [you, { ...lena, role: "viewer" }, { ...you, id: "zed", name: "Zed", you: false }],
       });
       await userEvent.selectOptions(roleOf(root, "Lena"), "Editor");
       await userEvent.selectOptions(roleOf(root, "Lena"), "Viewer");

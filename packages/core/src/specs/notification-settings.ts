@@ -85,7 +85,7 @@ export default defineSpec({
           required: true,
           of: {
             way: { type: "string", required: true, holds: "The value of the way" },
-            isOn: {
+            on: {
               type: "boolean",
               required: true,
               holds: "Whether the topic reaches the person this way",

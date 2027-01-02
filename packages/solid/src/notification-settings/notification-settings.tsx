@@ -103,7 +103,7 @@ export function NotificationSettings(props: NotificationSettingsProps) {
     return details.canceled ? canceled : answer;
   };
   const press = (change: NotificationChoiceChange, event: Event | undefined) =>
-    void changes.run(choiceKey(change.topic, change.way), change.isOn, sendLater(change, event));
+    void changes.run(choiceKey(change.topic, change.way), change.on, sendLater(change, event));
 
   return (
     <LoadState

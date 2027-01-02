@@ -177,7 +177,7 @@ export const ChatAnswered: Story = {
       <Conversation aria-label="Conversation with the docs assistant">
         {question()}
         <div style={turn}>
-          <Reasoning seconds={6}>
+          <Reasoning duration={6}>
             The person wants the list to follow new output without pulling a reader away from older
             messages.
           </Reasoning>

@@ -66,8 +66,8 @@ export function Row({
       <Avatar className="culmen-access-list__avatar" name={name} src={entry.src} aria-hidden />
       <span className="culmen-access-list__name">
         <ExactText text={name} kind="prose" />
-        {entry.isYou && <Badge className="culmen-access-list__you">{t("accessList.you")}</Badge>}
-        {entry.isOutside && (
+        {entry.you && <Badge className="culmen-access-list__you">{t("accessList.you")}</Badge>}
+        {entry.outside && (
           <Badge className="culmen-access-list__outside" tone="warning">
             {t("accessList.outside")}
           </Badge>

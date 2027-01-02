@@ -103,7 +103,7 @@ export const AnswerInTurn: Story = {
               when={item.kind === "approval"}
               fallback={
                 <Question
-                  prompt={item.title}
+                  question={item.title}
                   options={[
                     { value: "eu", label: "Europe" },
                     { value: "us", label: "United States" },

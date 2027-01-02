@@ -107,7 +107,7 @@ function Answering() {
         ) : (
           <Question
             key={request.id}
-            prompt={request.title}
+            question={request.title}
             options={[
               { value: "eu", label: "Europe" },
               { value: "us", label: "United States" },

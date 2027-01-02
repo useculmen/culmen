@@ -5,7 +5,7 @@ import { AccessList } from "./access-list.tsx";
 
 export function Example() {
   const [entries, setEntries] = createSignal<readonly AccessEntry[]>([
-    { id: "ada", kind: "person", name: "Ada Okafor", role: "owner", isYou: true },
+    { id: "ada", kind: "person", name: "Ada Okafor", role: "owner", you: true },
     { id: "lena", kind: "person", name: "Lena Fischer", email: "lena@acme.io", role: "editor" },
   ]);
   return (

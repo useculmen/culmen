@@ -11,7 +11,7 @@ const calls = [
 
 export function Example() {
   return (
-    <ToolCallGroup calls={calls} seconds={12}>
+    <ToolCallGroup calls={calls} duration={12}>
       {(call) => (
         <ToolCall tool={call().tool} status={call().status}>
           {call().description}

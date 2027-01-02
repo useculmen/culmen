@@ -10,7 +10,7 @@ import {
   planReviewRow,
   runRows,
   runTimelineRows,
-  toolCallSeconds,
+  toolCallDuration,
   usageRow,
   type MessageChange,
   type ReportedEvent,
@@ -492,7 +492,7 @@ test("adds up the time in which tool calls ran, without the waits and without co
     timing("seen-late", ["done", 9000]),
   ];
   const seconds = (...ids: string[]) =>
-    toolCallSeconds(
+    toolCallDuration(
       { toolCalls },
       ids.map((id) => ({ id })),
     );

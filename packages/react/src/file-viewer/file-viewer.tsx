@@ -23,36 +23,36 @@ import { loadPdf, loadView, type View } from "./views.tsx";
 const isMedia = (kind: FileKind) => kind === "image" || kind === "video" || kind === "audio";
 
 const kindOf = (
-  name: string,
+  fileName: string,
   mediaType: string | undefined,
   { text, view, streaming }: Pick<FileViewerProps, "text" | "view" | "streaming">,
 ): FileKind => {
-  const natural = fileKind(name, mediaType);
+  const natural = fileKind(fileName, mediaType);
   if (natural === "other") return text === undefined ? "other" : "text";
   const hasSource =
-    natural === "image" ? isSvg(name, mediaType) : !isMedia(natural) && natural !== "pdf";
+    natural === "image" ? isSvg(fileName, mediaType) : !isMedia(natural) && natural !== "pdf";
   const asSource = view === "source" || (streaming && (natural === "html" || natural === "image"));
   return asSource && hasSource ? "text" : natural;
 };
 
 interface NoticeProps {
-  name: string;
+  fileName: string;
   state: "loading" | "failed" | "large" | "unsupported" | "ready";
   url: string | undefined;
 }
 
-function Notice({ name, state, url }: NoticeProps) {
+function Notice({ fileName, state, url }: NoticeProps) {
   const { t } = useMessages(fileViewerMessages);
-  const message = t(`fileViewer.${state as "loading"}`, { name });
+  const message = t(`fileViewer.${state as "loading"}`, { name: fileName });
   const ref = useNotice<HTMLParagraphElement>(() => (state === "loading" ? "" : message));
   return (
     <div className="culmen-file-viewer__notice">
-      <Icon icon={fileTypeIcon(name)} size="lg" decorative />
+      <Icon icon={fileTypeIcon(fileName)} size="lg" decorative />
       <p className="culmen-file-viewer__message" role="status" ref={ref}>
         {message}
       </p>
       {url && (
-        <Link href={url} download={name} target="_blank" rel="noopener noreferrer">
+        <Link href={url} download={fileName} target="_blank" rel="noopener noreferrer">
           {t("fileViewer.download")}
         </Link>
       )}
@@ -61,7 +61,7 @@ function Notice({ name, state, url }: NoticeProps) {
 }
 
 export function FileViewer({
-  name,
+  fileName,
   mediaType,
   text,
   src,
@@ -73,7 +73,7 @@ export function FileViewer({
   className,
   ...rest
 }: FileViewerProps) {
-  const kind = kindOf(name, mediaType, { text, view, streaming });
+  const kind = kindOf(fileName, mediaType, { text, view, streaming });
   const isGiven = text !== undefined && !isMedia(kind) && kind !== "pdf";
   const isLarge = isGiven && text.length > fileTextLimit;
   const bytes = text !== undefined && (isMedia(kind) || isLarge) ? text : undefined;
@@ -82,8 +82,8 @@ export function FileViewer({
   const drawsPdf = kind === "pdf" && pdf !== undefined;
   const given = (isGiven && !isLarge) || drawsPdf;
   const request = useMemo(
-    () => ({ kind, given, drawsPdf, name, mediaType, source }),
-    [kind, given, drawsPdf, name, mediaType, source],
+    () => ({ kind, given, drawsPdf, fileName, mediaType, source }),
+    [kind, given, drawsPdf, fileName, mediaType, source],
   );
   const [loaded, setLoaded] = useState<OpenedFile & { request: object; draw?: View }>();
 
@@ -93,7 +93,7 @@ export function FileViewer({
     const file = request.given
       ? undefined
       : openFile(wanted, {
-          name: request.name,
+          name: request.fileName,
           mediaType: request.mediaType,
           src: request.source,
         });
@@ -137,9 +137,9 @@ export function FileViewer({
     >
       {current?.draw ? (
         current.draw({
-          name,
+          fileName,
           mediaType,
-          alt: alt ?? name,
+          alt: alt ?? fileName,
           text: text ?? current.text ?? "",
           url: current.url ?? "",
           domains,
@@ -147,7 +147,7 @@ export function FileViewer({
           pdf,
         })
       ) : (
-        <Notice name={name} state={state} url={opened?.url} />
+        <Notice fileName={fileName} state={state} url={opened?.url} />
       )}
     </div>
   );

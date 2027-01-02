@@ -180,7 +180,7 @@ export function PromptInput(props: PromptInputProps) {
 
   const limits = () => ({
     accept: merged.accept,
-    maxSize: merged.maxFileSize,
+    maxFileSize: merged.maxFileSize,
     maxFiles: merged.maxFiles,
   });
 

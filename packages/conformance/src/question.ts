@@ -3,7 +3,7 @@ import spec from "@culmen/core/specs/question";
 import { describe, expect, test } from "vitest";
 import { describeStatic, type StaticContract } from "./static.ts";
 
-export type QuestionContract = StaticContract<typeof spec> & { prompt: string };
+export type QuestionContract = StaticContract<typeof spec> & { question: string };
 
 export type Render = (props: QuestionContract, container: HTMLElement) => () => void;
 
@@ -24,10 +24,10 @@ const radios = (root: HTMLElement) => [
 ];
 
 export function describeQuestion(render: Render) {
-  const mount = describeStatic(spec, render, { prompt: "Which database should I set up?" });
+  const mount = describeStatic(spec, render, { question: "Which database should I set up?" });
 
   describe("Question", () => {
-    test("groups the options under the prompt as one required choice", () => {
+    test("groups the options under the question as one required choice", () => {
       const root = mount();
       expect(root.querySelector("fieldset > legend")!.textContent).toBe(
         "Which database should I set up?",

@@ -11,7 +11,7 @@ export interface HistoryChange {
   label?: string;
   before?: unknown;
   after?: unknown;
-  isSecret?: boolean;
+  secret?: boolean;
 }
 
 export interface HistoryEntry {

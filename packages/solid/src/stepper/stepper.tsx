@@ -21,8 +21,8 @@ export interface StepperProps
     StepperSpecProps,
     Omit<JSX.HTMLAttributes<HTMLElement>, keyof StepperSpecProps | "children"> {
   steps: readonly StepperStep[];
-  current: number;
-  onCurrentChange?: (current: number, details: ChangeDetails) => void;
+  step: number;
+  onStepChange?: (step: number, details: ChangeDetails) => void;
   completedLabel?: string;
 }
 
@@ -33,15 +33,15 @@ export function Stepper(props: StepperProps) {
     merged,
     "orientation",
     "steps",
-    "current",
-    "onCurrentChange",
+    "step",
+    "onStepChange",
     "completedLabel",
     "class",
   );
   const id = createUniqueId();
   const about = (index: number, part: string) => `${id}-${index}-${part}`;
   const state = (index: number) =>
-    index < merged.current ? "complete" : index === merged.current ? "current" : "upcoming";
+    index < merged.step ? "complete" : index === merged.step ? "current" : "upcoming";
   const isMarked = (step: StepperStep, index: number) =>
     step.invalid || state(index) === "complete";
   const describedBy = (step: StepperStep, index: number) =>
@@ -52,8 +52,8 @@ export function Stepper(props: StepperProps) {
       .filter(Boolean)
       .join(" ") || undefined;
   const canGo = (step: StepperStep, index: number) =>
-    merged.onCurrentChange !== undefined &&
-    (index === merged.current || (step.reachable ?? index < merged.current));
+    merged.onStepChange !== undefined &&
+    (index === merged.step || (step.reachable ?? index < merged.step));
   return (
     <nav
       aria-label={t("stepper.label")}
@@ -79,10 +79,10 @@ export function Stepper(props: StepperProps) {
                   class="culmen-stepper__label"
                   type="button"
                   aria-describedby={describedBy(step(), index)}
-                  aria-disabled={index === merged.current ? "true" : undefined}
+                  aria-disabled={index === merged.step ? "true" : undefined}
                   onClick={(event) => {
-                    if (index !== merged.current)
-                      merged.onCurrentChange?.(index, changeFrom("step-press", event));
+                    if (index !== merged.step)
+                      merged.onStepChange?.(index, changeFrom("step-press", event));
                   }}
                 >
                   {step().label}

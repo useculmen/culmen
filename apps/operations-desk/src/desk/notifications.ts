@@ -3,8 +3,8 @@ import { createSignal } from "solid-js";
 import { packers, sampleOrders } from "./sample.ts";
 
 const about = [
-  { title: "has a payment that failed", description: "The card has expired.", isUnread: true },
-  { title: "was sent back", description: "The parcel was damaged.", isUnread: true },
+  { title: "has a payment that failed", description: "The card has expired.", unread: true },
+  { title: "was sent back", description: "The parcel was damaged.", unread: true },
   { title: "is late to ship" },
   { title: "was moved to you" },
 ];
@@ -29,7 +29,9 @@ export const createNotifications = () => {
   return {
     items,
     mark: (id: string, isUnread: boolean) =>
-      void setItems((all) => all.map((item) => (item.id === id ? { ...item, isUnread } : item))),
-    readAll: () => void setItems((all) => all.map((item) => ({ ...item, isUnread: false }))),
+      void setItems((all) =>
+        all.map((item) => (item.id === id ? { ...item, unread: isUnread } : item)),
+      ),
+    readAll: () => void setItems((all) => all.map((item) => ({ ...item, unread: false }))),
   };
 };

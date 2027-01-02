@@ -18,7 +18,7 @@ export interface StepperProps
     StepperSpecProps,
     Omit<ComponentPropsWithRef<"nav">, keyof StepperSpecProps | "children"> {
   steps: readonly StepperStep[];
-  current: number;
-  onCurrentChange?: ((current: number, details: ChangeDetails) => void) | undefined;
+  step: number;
+  onStepChange?: ((step: number, details: ChangeDetails) => void) | undefined;
   completedLabel?: string | undefined;
 }

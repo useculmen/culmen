@@ -8,7 +8,7 @@ import { agreement, loadPdfLibrary } from "./samples/pdf.ts";
 import { describeStatic } from "./static.ts";
 
 export interface FileViewerContract {
-  name: string;
+  fileName: string;
   class?: string;
   mediaType?: string;
   text?: string;
@@ -48,7 +48,7 @@ export function describeFileViewer(render: Render, { scripted = true } = {}) {
   const mount = describeStatic<typeof spec, FileViewerContract>(
     spec,
     render,
-    { name: "report.docx", src: "https://example.com/report.docx" },
+    { fileName: "report.docx", src: "https://example.com/report.docx" },
     renderFileViewerMarkup,
   );
 
@@ -65,11 +65,11 @@ export function describeFileViewer(render: Render, { scripted = true } = {}) {
     });
 
     test("draws each kind of text", async () => {
-      const notes = await open({ name: "notes.md", text: "# Notes" });
+      const notes = await open({ fileName: "notes.md", text: "# Notes" });
       expect(notes.querySelector("h1")!.textContent).toBe("Notes");
-      const code = await open({ name: "retry.ts", text: "const a = 1;" });
+      const code = await open({ fileName: "retry.ts", text: "const a = 1;" });
       expect(code.querySelector("code")!.textContent).toContain("const a = 1;");
-      const table = await open({ name: "uploads.csv", text: csvFixture });
+      const table = await open({ fileName: "uploads.csv", text: csvFixture });
       expect([...table.querySelectorAll("tr")].map(({ cells }) => cells.length)).toEqual([
         4, 4, 4, 4,
       ]);
@@ -80,14 +80,14 @@ export function describeFileViewer(render: Render, { scripted = true } = {}) {
 
     test("shows Markdown, HTML and tables as code in the source view", async () => {
       for (const name of ["notes.md", "page.html", "uploads.csv"]) {
-        const root = await open({ name, text: "# One", view: "source" });
+        const root = await open({ fileName: name, text: "# One", view: "source" });
         expect(root.querySelector("code")!.textContent).toContain("# One");
         expect(root.querySelector("iframe, h1, table")).toBeNull();
       }
     });
 
     test("shows a page as code until it is written", async () => {
-      const root = await open({ name: "page.html", text: htmlFixture, streaming: true });
+      const root = await open({ fileName: "page.html", text: htmlFixture, streaming: true });
       expect(root.querySelector("iframe")).toBeNull();
       expect(root.querySelector("code")).not.toBeNull();
     });
@@ -95,7 +95,7 @@ export function describeFileViewer(render: Render, { scripted = true } = {}) {
     test("runs a page without access to the app or the network", async () => {
       const news = heard("report");
       const root = await open({
-        name: "page.html",
+        fileName: "page.html",
         text: report(
           "report",
           `const tryTo = async (run) => { try { return await run() ?? "done"; } catch { return "blocked"; } };
@@ -121,7 +121,7 @@ export function describeFileViewer(render: Render, { scripted = true } = {}) {
       const news = heard("moving");
       const target = `data:text/html,${encodeURIComponent(report("moved", "return 1;"))}`;
       await open({
-        name: "page.html",
+        fileName: "page.html",
         text: report(
           "moving",
           `setTimeout(() => { location = ${JSON.stringify(target).replaceAll("<", "\\u003c")}; });`,
@@ -135,7 +135,7 @@ export function describeFileViewer(render: Render, { scripted = true } = {}) {
     test("follows a link to a heading inside the page", async () => {
       const news = heard("scrolled");
       await open({
-        name: "page.html",
+        fileName: "page.html",
         text: `<!doctype html><a href="#end">End</a><div style="height: 3000px"></div><h2 id="end">End</h2>${report(
           "scrolled",
           `if (document.readyState !== "complete") await new Promise((done) => { addEventListener("load", done); }); document.querySelector("a").click(); for (let turn = 0; turn < 100 && scrollY === 0; turn++) await new Promise((done) => { setTimeout(done, 20); }); return scrollY > 0;`,
@@ -145,7 +145,7 @@ export function describeFileViewer(render: Render, { scripted = true } = {}) {
     });
 
     test("lets a page load only from the addresses the app names", async () => {
-      const page = { name: "page.html", text: "One" };
+      const page = { fileName: "page.html", text: "One" };
       expect(await policyOf(await open(page))).toContain("connect-src 'none';");
       const named = await policyOf(await open({ ...page, domains: ["https://cdn.example.com"] }));
       expect(named).toContain("connect-src https://cdn.example.com;");
@@ -157,22 +157,22 @@ export function describeFileViewer(render: Render, { scripted = true } = {}) {
         url.endsWith("lost.md") ? new Response("", { status: 404 }) : new Response("# Fetched"),
       );
       vi.stubGlobal("fetch", fetched);
-      const notes = await open({ name: "notes.md", src: "/notes.md" });
+      const notes = await open({ fileName: "notes.md", src: "/notes.md" });
       expect(notes.querySelector("h1")!.textContent).toBe("Fetched");
-      const lost = await open({ name: "lost.md", src: "/lost.md" }, "failed");
+      const lost = await open({ fileName: "lost.md", src: "/lost.md" }, "failed");
       expect(lost.querySelector("[role=status]")!.textContent).toBe("lost.md did not load.");
       expect(lost.querySelector("a")!.getAttribute("href")).toBe("/lost.md");
     });
 
     test("never links to an address that runs a script", async () => {
-      const root = await open({ name: "a.docx", src: "javascript:alert(1)" }, "unsupported");
+      const root = await open({ fileName: "a.docx", src: "javascript:alert(1)" }, "unsupported");
       expect(root.querySelector("a")).toBeNull();
     });
 
     test("shows a PDF in PdfViewer when it gets the library, also where the browser has none", async () => {
       vi.spyOn(navigator, "pdfViewerEnabled", "get").mockReturnValue(false);
       const root = await open({
-        name: "agreement.pdf",
+        fileName: "agreement.pdf",
         src: agreement(),
         pdf: {
           library: loadPdfLibrary,
@@ -188,20 +188,20 @@ export function describeFileViewer(render: Render, { scripted = true } = {}) {
 
     test("shows a PDF in the browser's viewer, and offers it where there is none", async () => {
       const pdf = vi.spyOn(navigator, "pdfViewerEnabled", "get").mockReturnValue(true);
-      const shown = await open({ name: "report.pdf", src: pdfFixture() });
+      const shown = await open({ fileName: "report.pdf", src: pdfFixture() });
       expect(frameOf(shown).src).toMatch(/^blob:/);
       expect(frameOf(shown).title).toBe("report.pdf");
       const page = new Blob([htmlFixture], { type: "application/pdf" });
-      const fake = await open({ name: "fake.pdf", src: page }, "failed");
+      const fake = await open({ fileName: "fake.pdf", src: page }, "failed");
       expect(fake.querySelector("iframe")).toBeNull();
       pdf.mockReturnValue(false);
-      const offered = await open({ name: "report.pdf", src: pdfFixture() }, "unsupported");
+      const offered = await open({ fileName: "report.pdf", src: pdfFixture() }, "unsupported");
       expect(offered.querySelector("a")!.download).toBe("report.pdf");
     });
 
     test("gives a downloaded page an address that cannot run on this site", async () => {
       const large = new Blob([htmlFixture, " ".repeat(1_000_001)], { type: "text/html" });
-      const root = await open({ name: "page.html", src: large }, "large");
+      const root = await open({ fileName: "page.html", src: large }, "large");
       const blob = await (await fetch(root.querySelector("a")!.href)).blob();
       expect(blob.type).toBe("application/octet-stream");
     });
@@ -210,7 +210,7 @@ export function describeFileViewer(render: Render, { scripted = true } = {}) {
       const ready = heard("ready");
       const news = heard("focused");
       const root = await open({
-        name: "page.html",
+        fileName: "page.html",
         text: `<button onfocus="parent.parent.postMessage({ type: 'focused' }, '*')">One</button><script>parent.parent.postMessage({ type: "ready" }, "*")</script>`,
       });
       await ready;

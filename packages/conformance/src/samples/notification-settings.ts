@@ -17,9 +17,9 @@ export const notificationTopics: readonly NotificationTopic[] = [
     description: "Someone writes your name or replies to you.",
     group: "Work",
     choices: [
-      { way: "app", isOn: true },
-      { way: "email", isOn: true },
-      { way: "push", isOn: true },
+      { way: "app", on: true },
+      { way: "email", on: true },
+      { way: "push", on: true },
     ],
   },
   {
@@ -28,9 +28,9 @@ export const notificationTopics: readonly NotificationTopic[] = [
     description: "Someone asks you to look at a change.",
     group: "Work",
     choices: [
-      { way: "app", isOn: true },
-      { way: "email", isOn: true },
-      { way: "push", isOn: false },
+      { way: "app", on: true },
+      { way: "email", on: true },
+      { way: "push", on: false },
     ],
   },
   {
@@ -39,9 +39,9 @@ export const notificationTopics: readonly NotificationTopic[] = [
     description: "An agent finishes or waits for your answer.",
     group: "Work",
     choices: [
-      { way: "app", isOn: true },
-      { way: "email", isOn: false },
-      { way: "push", isOn: false },
+      { way: "app", on: true },
+      { way: "email", on: false },
+      { way: "push", on: false },
     ],
   },
   {
@@ -50,9 +50,9 @@ export const notificationTopics: readonly NotificationTopic[] = [
     description: "Your account is opened on a new device.",
     group: "Account",
     choices: [
-      { way: "app", isOn: true },
-      { way: "email", isOn: true, fixed: "Email about sign-ins is always on." },
-      { way: "push", isOn: false },
+      { way: "app", on: true },
+      { way: "email", on: true, fixed: "Email about sign-ins is always on." },
+      { way: "push", on: false },
     ],
   },
   {
@@ -60,7 +60,7 @@ export const notificationTopics: readonly NotificationTopic[] = [
     label: "Product news",
     description: "About one message each month.",
     group: "Account",
-    choices: [{ way: "email", isOn: false }],
+    choices: [{ way: "email", on: false }],
   },
 ];
 
@@ -77,26 +77,24 @@ export const longNotificationTopics: readonly NotificationTopic[] = [
     label: "Invoices from suppliers that are more than thirty days late",
     description:
       "Sent each morning at eight for every supplier in the countries that you look after.",
-    choices: longNotificationWays.map(({ value }) => ({ way: value, isOn: value !== "push" })),
+    choices: longNotificationWays.map(({ value }) => ({ way: value, on: value !== "push" })),
   },
   {
     id: "stock",
     label: "Low stock",
-    choices: longNotificationWays.map(({ value }) => ({ way: value, isOn: value === "app" })),
+    choices: longNotificationWays.map(({ value }) => ({ way: value, on: value === "app" })),
   },
 ];
 
 export const withChoice = (
   topics: readonly NotificationTopic[],
-  { topic, way, isOn }: NotificationChoiceChange,
+  { topic, way, on }: NotificationChoiceChange,
 ): readonly NotificationTopic[] =>
   topics.map((given) =>
     given.id === topic
       ? {
           ...given,
-          choices: given.choices.map((choice) =>
-            choice.way === way ? { ...choice, isOn } : choice,
-          ),
+          choices: given.choices.map((choice) => (choice.way === way ? { ...choice, on } : choice)),
         }
       : given,
   );

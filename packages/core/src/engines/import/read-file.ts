@@ -57,9 +57,9 @@ const readFrom = async <T>(source: () => Promise<T>, signal: AbortSignal | undef
   }
 };
 
-const checkSize = (file: Blob, { maxSize }: Required<ImportLimits>) => {
-  if (file.size > maxSize)
-    throw new ImportReadError({ code: "size", limit: maxSize, found: file.size });
+const checkSize = (file: Blob, { maxFileSize }: Required<ImportLimits>) => {
+  if (file.size > maxFileSize)
+    throw new ImportReadError({ code: "size", limit: maxFileSize, found: file.size });
 };
 
 const startOf = async (file: Blob, signal: AbortSignal | undefined) => {

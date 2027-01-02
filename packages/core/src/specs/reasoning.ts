@@ -19,7 +19,7 @@ export default defineSpec({
     open: { type: "boolean", holds: "Whether the reasoning is expanded" },
   },
   other: {
-    seconds: "How long the reasoning took, in seconds, shown rounded once streaming ends",
+    duration: "How long the reasoning took, in seconds, shown rounded once streaming ends",
     label: "Summary line in place of the default, which says Reasoning and then how long it took",
     onToggle:
       "Runs each time the native details element opens or closes, with its toggle event, before onOpenChange",

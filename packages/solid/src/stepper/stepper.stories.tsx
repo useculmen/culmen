@@ -11,7 +11,7 @@ const meta = {
   decorators: [(Story) => <div style={{ "inline-size": "24rem" }}>{Story()}</div>],
   args: {
     steps: [{ label: "Cart" }, { label: "Delivery" }, { label: "Payment" }, { label: "Review" }],
-    current: 1,
+    step: 1,
   },
 } satisfies Meta<typeof Stepper>;
 
@@ -21,7 +21,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-export const Vertical: Story = { args: { orientation: "vertical", current: 2 } };
+export const Vertical: Story = { args: { orientation: "vertical", step: 2 } };
 
 const detailed = [
   { label: "Account", description: "Name and email" },
@@ -31,18 +31,18 @@ const detailed = [
 ];
 
 const Pressable = (props: StepperProps) => {
-  const [current, setCurrent] = createSignal(() => props.current);
-  return <Stepper {...props} current={current()} onCurrentChange={setCurrent} />;
+  const [current, setCurrent] = createSignal(() => props.step);
+  return <Stepper {...props} step={current()} onStepChange={setCurrent} />;
 };
 
 export const GoBack: Story = {
-  args: { steps: detailed, current: 2 },
+  args: { steps: detailed, step: 2 },
   render: (args) => <Pressable {...args} />,
 };
 
 export const GoBackVertical: Story = {
-  args: { steps: detailed, current: 2, orientation: "vertical" },
+  args: { steps: detailed, step: 2, orientation: "vertical" },
   render: (args) => <Pressable {...args} />,
 };
 
-export const AllComplete: Story = { args: { current: 4 } };
+export const AllComplete: Story = { args: { step: 4 } };

@@ -319,8 +319,8 @@ export function Steps({ className, ...rest }: FormPartProps) {
           label,
           invalid: names.some((name) => wrong.includes(name)),
         }))}
-        current={step}
-        onCurrentChange={(next) => session.goTo(next)}
+        step={step}
+        onStepChange={(next) => session.goTo(next)}
       />
       <Heading
         className="culmen-form__step-title"

@@ -430,7 +430,7 @@ test("CodeField draws only the line that changed", async () => {
 
 test("PdfViewer draws its search for a letter, and not its page field", async () => {
   await show(null, () => (
-    <PdfViewer name="agreement.pdf" src={agreement()} library={loadPdfLibrary} />
+    <PdfViewer fileName="agreement.pdf" src={agreement()} library={loadPdfLibrary} />
   ));
   await expect.poll(() => host.querySelector(".culmen-pdf-viewer__text span")).not.toBeNull();
   host.querySelector<HTMLElement>(".culmen-pdf-viewer__find")!.click();
@@ -636,7 +636,7 @@ const newsItems = (unread: number) =>
     id: `${id}`,
     title: `Item ${id}`,
     time: "2026-03-12T10:00:00Z",
-    isUnread: id === unread,
+    unread: id === unread,
   }));
 
 test("NotificationCenter draws only the notification that changes", async () => {
@@ -660,7 +660,7 @@ const noticeTopics = (isOn: boolean) =>
   ten.map((id) => ({
     id: `${id}`,
     label: `Topic ${id}`,
-    choices: [{ way: "email", isOn: id === 3 && isOn }],
+    choices: [{ way: "email", on: id === 3 && isOn }],
   }));
 
 test("NotificationSettings draws only the topic that changes or that a person presses", async () => {

@@ -16,7 +16,7 @@ export interface Attachment {
 
 export interface AttachmentLimits {
   accept?: string | readonly string[] | undefined;
-  maxSize?: number | undefined;
+  maxFileSize?: number | undefined;
   maxFiles?: number | undefined;
 }
 
@@ -55,7 +55,7 @@ export const checkAttachments = <T extends FileLike>(
   for (const file of files) {
     const reason: AttachmentRejectionReason | undefined = !accepts(file, tokens)
       ? "type"
-      : limits.maxSize !== undefined && file.size > limits.maxSize
+      : limits.maxFileSize !== undefined && file.size > limits.maxFileSize
         ? "size"
         : limits.maxFiles !== undefined && attached + accepted.length >= limits.maxFiles
           ? "count"
@@ -103,7 +103,10 @@ export const describeRejections = (
     reason === "type"
       ? t("attachments.rejectedType", { name })
       : reason === "size"
-        ? t("attachments.rejectedSize", { name, max: formatFileSize(limits.maxSize ?? 0, locale) })
+        ? t("attachments.rejectedSize", {
+            name,
+            max: formatFileSize(limits.maxFileSize ?? 0, locale),
+          })
         : t("attachments.rejectedCount", { count: limits.maxFiles ?? 0 }),
   );
   return [...new Set(reasons)].join(" ");

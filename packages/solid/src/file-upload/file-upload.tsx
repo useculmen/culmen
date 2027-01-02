@@ -61,8 +61,8 @@ export interface FileUploadProps
   accept?: string | readonly string[];
   multiple?: boolean;
   maxFiles?: number;
-  minSize?: number;
-  maxSize?: number;
+  minFileSize?: number;
+  maxFileSize?: number;
   value?: File[];
   defaultValue?: File[];
   onValueChange?: (files: File[], details: ChangeDetails) => void;
@@ -72,7 +72,7 @@ export interface FileUploadProps
   savedFiles?: readonly SavedFile[];
   onRemoveSavedFile?: (id: string, details: ChangeDetails) => void;
   onReject?: (rejected: FileUploadRejection[]) => void;
-  prompt?: string;
+  dropLabel?: string;
   browseLabel?: string;
   filesLabel?: string;
   removeLabel?: (name: string) => string;
@@ -91,7 +91,7 @@ const Thumbnail = (props: { name: string; src: string | File | undefined }) => (
       <Icon icon={fileTypeIcon(props.name)} class="culmen-file-upload__file-icon" decorative />
     }
   >
-    {(src) => <FilePreview name={props.name} src={src()} />}
+    {(src) => <FilePreview fileName={props.name} src={src()} />}
   </Show>
 );
 
@@ -116,8 +116,8 @@ export function FileUpload(props: FileUploadProps) {
     "accept",
     "multiple",
     "maxFiles",
-    "minSize",
-    "maxSize",
+    "minFileSize",
+    "maxFileSize",
     "value",
     "defaultValue",
     "onValueChange",
@@ -127,7 +127,7 @@ export function FileUpload(props: FileUploadProps) {
     "savedFiles",
     "onRemoveSavedFile",
     "onReject",
-    "prompt",
+    "dropLabel",
     "browseLabel",
     "filesLabel",
     "removeLabel",
@@ -140,8 +140,8 @@ export function FileUpload(props: FileUploadProps) {
         multiple: merged.multiple,
         directory: merged.directory,
         maxFiles: merged.maxFiles,
-        minSize: merged.minSize,
-        maxSize: merged.maxSize,
+        minSize: merged.minFileSize,
+        maxSize: merged.maxFileSize,
         value: merged.value,
         defaultValue: merged.defaultValue,
       }).filter(([, value]) => value !== undefined),
@@ -188,7 +188,9 @@ export function FileUpload(props: FileUploadProps) {
         >
           <FileInputDropzone class="culmen-file-upload__dropzone">
             <Icon icon={uploadIcon} class="culmen-file-upload__icon" decorative />
-            <p class="culmen-file-upload__prompt">{merged.prompt ?? t("fileUpload.prompt")}</p>
+            <p class="culmen-file-upload__drop-label">
+              {merged.dropLabel ?? t("fileUpload.dropLabel")}
+            </p>
             <FileInputTrigger
               {...(rest as ComponentProps<typeof FileInputTrigger>)}
               id={control.id}

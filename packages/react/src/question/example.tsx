@@ -12,7 +12,7 @@ export function Example() {
   if (answer) return <Text>Thanks, that is set up.</Text>;
   return (
     <Question
-      prompt="Which database should I set up?"
+      question="Which database should I set up?"
       options={[
         { value: "postgres", label: "Postgres", description: "Already runs in staging" },
         { value: "sqlite", label: "SQLite", description: "No server to manage" },

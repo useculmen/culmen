@@ -7,7 +7,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 
 export interface ReasoningContract extends SpecProps<typeof spec> {
-  seconds?: number;
+  duration?: number;
   label?: string;
   open?: boolean;
   class?: string;
@@ -17,9 +17,9 @@ export interface ReasoningContract extends SpecProps<typeof spec> {
 
 export type Render = (props: ReasoningContract, container: HTMLElement) => () => void;
 
-export const renderReasoningMarkup: Render = ({ open, seconds, ...props }, container) => {
+export const renderReasoningMarkup: Render = ({ open, duration, ...props }, container) => {
   const dispose = renderMarkup(spec)(
-    { label: reasoningLabel(props.streaming ?? false, seconds), ...props },
+    { label: reasoningLabel(props.streaming ?? false, duration), ...props },
     container,
   );
   if (open) container.querySelector("details")!.open = true;
@@ -51,7 +51,7 @@ export function describeReasoning(render: Render) {
       "%s passes axe while open",
       async (_, props) => {
         document.body.dataset.mode = mode;
-        mount({ ...props, seconds: 4, open: true });
+        mount({ ...props, duration: 4, open: true });
         const { violations } = await axe.run(document.body);
         expect(violations.map((violation) => violation.id)).toEqual([]);
       },
@@ -62,11 +62,11 @@ export function describeReasoning(render: Render) {
     test.each(cases.map((props) => [JSON.stringify(props), props] as const))(
       "renders the markup in the spec with %s",
       (_, props) => {
-        const rendered = mount({ ...props, seconds: 4 });
+        const rendered = mount({ ...props, duration: 4 });
         const expected = document.createElement("div");
         disposers.push(
           renderReasoningMarkup(
-            { ...props, seconds: 4, children: "The person asked for tabs." },
+            { ...props, duration: 4, children: "The person asked for tabs." },
             expected,
           ),
         );
@@ -94,7 +94,7 @@ export function describeReasoning(render: Render) {
 
   describe("Reasoning behavior", () => {
     test("says how long the reasoning took once it ends", () => {
-      expect(mount({ seconds: 12 }).querySelector("summary")!.textContent).toBe(
+      expect(mount({ duration: 12 }).querySelector("summary")!.textContent).toBe(
         "Reasoned for 12 seconds",
       );
     });
@@ -104,7 +104,7 @@ export function describeReasoning(render: Render) {
     });
 
     test.each(["{Enter}", " "])("toggles with %s", async (key) => {
-      const root = mount({ seconds: 3 });
+      const root = mount({ duration: 3 });
       root.querySelector("summary")!.focus();
       await userEvent.keyboard(key);
       expect(root.open).toBe(true);

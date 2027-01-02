@@ -246,8 +246,8 @@ export function DataImport<const F extends readonly ImportField[]>(props: DataIm
               step() !== "result" &&
               shownSteps.indexOf(name) < shownSteps.indexOf(step()),
           }))}
-          current={shownSteps.indexOf(step())}
-          onCurrentChange={goBackTo}
+          step={shownSteps.indexOf(step())}
+          onStepChange={goBackTo}
         />
         <Show when={step()} keyed>
           {(name) => (

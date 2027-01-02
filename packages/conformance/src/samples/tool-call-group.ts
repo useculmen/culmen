@@ -11,5 +11,5 @@ export const groupedCalls = (...statuses: ToolCallStatus[]): readonly GroupedToo
 
 export const toolCallGroupFixture = {
   calls: groupedCalls("done", "done"),
-  seconds: 12,
+  duration: 12,
 };

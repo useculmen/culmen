@@ -73,7 +73,7 @@ export const describeFile = (
   t: ImportTranslate,
   locale: string | undefined,
 ): string => {
-  const { maxRows, maxSize } = { ...importLimits, ...limits };
+  const { maxRows, maxFileSize } = { ...importLimits, ...limits };
   const needed = fields.flatMap(({ required, label }) => (required ? [label] : []));
   return [
     ...(needed.length > 0
@@ -83,7 +83,7 @@ export const describeFile = (
           }),
         ]
       : []),
-    t("dataImport.limits", { rows: maxRows, size: inMegabytes(maxSize, locale, Math.floor) }),
+    t("dataImport.limits", { rows: maxRows, size: inMegabytes(maxFileSize, locale, Math.floor) }),
   ].join(" ");
 };
 

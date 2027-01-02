@@ -92,7 +92,7 @@ const options: Record<keyof DataTableOptions<object>, true> = {
   onColumnOrderChange: true,
   onColumnWidthsChange: true,
   exportFormats: true,
-  exportName: true,
+  fileName: true,
   exportLimit: true,
   onExport: true,
   exportRows: true,

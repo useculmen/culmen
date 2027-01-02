@@ -49,7 +49,7 @@ export const notificationOffers = (
               title,
               ...(description && { description }),
               time,
-              isUnread: states.get(id)!.isUnread,
+              unread: states.get(id)!.isUnread,
               ...(safeUrl(href) && { href }),
               ...(by && { by: { kind: by.kind, id: by.id, ...(by.name && { name: by.name }) } }),
               ...(actions.length > 0 && { actions: actions.map(({ label: name }) => name) }),
@@ -135,10 +135,10 @@ export const notificationSettingsOffers = (
           ...(group && { group }),
           ways: choices
             .filter(({ way }) => labels.has(way))
-            .map(({ way, isOn, fixed }) => ({
+            .map(({ way, on, fixed }) => ({
               way,
               label: labels.get(way),
-              isOn: changes.get(choiceKey(id, way))?.value ?? isOn,
+              on: changes.get(choiceKey(id, way))?.value ?? on,
               ...(fixed && { fixed }),
             })),
         })),

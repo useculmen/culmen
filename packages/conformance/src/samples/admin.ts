@@ -40,5 +40,5 @@ export const memberAccess: readonly AccessEntry[] = members
     name,
     email,
     role,
-    isYou: id === "ada",
+    you: id === "ada",
   }));

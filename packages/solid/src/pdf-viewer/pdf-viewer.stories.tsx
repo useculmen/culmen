@@ -26,7 +26,7 @@ const meta = {
     screenshot: { width: 960, height: 640 },
     phoneHeight: 640,
   },
-  args: { name: "agreement.pdf", src: agreement(), library: loadPdfLibrary },
+  args: { fileName: "agreement.pdf", src: agreement(), library: loadPdfLibrary },
   render: (args) => (
     <div style={{ width }}>
       <PdfViewer {...args} />

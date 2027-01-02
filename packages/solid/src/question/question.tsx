@@ -24,7 +24,7 @@ export interface QuestionProps
       JSX.FormHTMLAttributes<HTMLFormElement>,
       keyof QuestionSpecProps | "children" | "onSubmit"
     > {
-  prompt: string;
+  question: string;
   options: readonly QuestionOption[];
   multiple?: boolean;
   allowOther?: boolean;
@@ -68,7 +68,7 @@ export function Question(props: QuestionProps) {
   const rest = omit(
     merged,
     "disabled",
-    "prompt",
+    "question",
     "options",
     "multiple",
     "allowOther",
@@ -116,7 +116,7 @@ export function Question(props: QuestionProps) {
       }}
     >
       <fieldset class="culmen-question__group" disabled={merged.disabled}>
-        <legend class="culmen-question__prompt">{merged.prompt}</legend>
+        <legend class="culmen-question__question">{merged.question}</legend>
         <div class="culmen-question__options">
           <For each={merged.options} keyed={({ value }) => value}>
             {(option, index) => (

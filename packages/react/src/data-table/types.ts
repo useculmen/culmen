@@ -42,7 +42,7 @@ export interface DataTableOptions<T extends object> extends DataTableSpecProps {
   columnWidths?: Readonly<Record<string, number>> | undefined;
   defaultColumnWidths?: Readonly<Record<string, number>> | undefined;
   exportFormats?: readonly ExportFormat[] | undefined;
-  exportName?: string | undefined;
+  fileName?: string | undefined;
   exportLimit?: number | undefined;
   onExport?: ((request: ExportRequest, details: ChangeDetails) => void) | undefined;
   exportRows?: ExportRowsOf<T> | undefined;

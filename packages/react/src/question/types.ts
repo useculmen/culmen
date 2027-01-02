@@ -11,7 +11,7 @@ export interface QuestionProps
       ComponentPropsWithRef<"form">,
       keyof QuestionSpecProps | "children" | "onSubmit" | "name"
     > {
-  prompt: string;
+  question: string;
   options: readonly QuestionOption[];
   multiple?: boolean | undefined;
   allowOther?: boolean | undefined;

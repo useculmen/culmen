@@ -88,7 +88,7 @@ test("a live region is off before the browser first draws it", () => {
           </Message>
         </Conversation>
         <Spinner label="Loading" />
-        <FileViewer name="lease.docx" />
+        <FileViewer fileName="lease.docx" />
       </>
     );
   };
@@ -108,7 +108,7 @@ test("a tool reports only trouble, and every step at the level full", async () =
 
 const showCalls = (open: boolean, ...statuses: ToolCallStatus[]) => {
   const set = show(groupedCalls(...statuses), (calls) => (
-    <ToolCallGroup calls={calls} seconds={12} defaultOpen={open}>
+    <ToolCallGroup calls={calls} duration={12} defaultOpen={open}>
       {(call) => <ToolCall tool={call.tool} status={call.status} />}
     </ToolCallGroup>
   ));
@@ -577,7 +577,9 @@ test("the next picture is read with its place", async () => {
 });
 
 test("a file that cannot be shown is said after one that can", async () => {
-  const set = show("notes.txt", (name) => <FileViewer name={name} src="data:text/plain,Hello" />);
+  const set = show("notes.txt", (name) => (
+    <FileViewer fileName={name} src="data:text/plain,Hello" />
+  ));
   await vi.waitFor(() =>
     expect(document.querySelector(".culmen-file-viewer")!.getAttribute("data-state")).toBe("ready"),
   );
@@ -586,7 +588,7 @@ test("a file that cannot be shown is said after one that can", async () => {
   ]);
 });
 
-const agreementFile = { name: "agreement.pdf", src: agreement(), library: loadPdfLibrary };
+const agreementFile = { fileName: "agreement.pdf", src: agreement(), library: loadPdfLibrary };
 
 const passages = [
   { id: "notice", quote: "a notice period of 90 days" },

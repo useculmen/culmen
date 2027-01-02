@@ -11,7 +11,7 @@ export function Example() {
       id: "mention",
       title: "Omar mentioned you in Launch plan",
       time: "2026-03-12T11:05:00Z",
-      isUnread: true,
+      unread: true,
       href: "/plans/launch",
     },
   ]);
@@ -19,11 +19,11 @@ export function Example() {
   const saveRead = async (id: string, isUnread: boolean) => {
     const answer = await fetch(`/notifications/${id}`, {
       method: "PATCH",
-      body: JSON.stringify({ isUnread }),
+      body: JSON.stringify({ unread: isUnread }),
       keepalive: true,
     });
     if (!answer.ok) return { error: "The server did not save this." };
-    setItems((all) => all.map((item) => (item.id === id ? { ...item, isUnread } : item)));
+    setItems((all) => all.map((item) => (item.id === id ? { ...item, unread: isUnread } : item)));
   };
 
   return <NotificationCenter items={items} onReadChange={saveRead} />;

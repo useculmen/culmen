@@ -120,7 +120,7 @@ export interface DataGridContract extends SpecProps<typeof spec>, ReferenceProps
   onCellsChange?: (changes: readonly CellChange[], details: ChangeDetails) => void;
   toolbar?: string;
   exportFormats?: readonly ExportFormat[];
-  exportName?: string;
+  fileName?: string;
   exportLimit?: number;
   onExport?: (request: ExportRequest, details: ChangeDetails) => void;
 }
@@ -1974,7 +1974,7 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
     test("puts closed groups in an Excel file, each under its label", async () => {
       const { start, saved } = await exporting({
         exportFormats: ["csv", "xlsx"],
-        exportName: "Open work",
+        fileName: "Open work",
         groupBy: "status",
         defaultCollapsedGroups: ["todo"],
       });

@@ -19,13 +19,13 @@ function useServer(first: readonly NotificationItem[]) {
     items,
     add: (more: readonly NotificationItem[]) =>
       setItems((all) => [...more.filter(({ id }) => all.every((item) => item.id !== id)), ...all]),
-    onReadChange: (id: string, isUnread: boolean) => void change(id, { isUnread }),
+    onReadChange: (id: string, isUnread: boolean) => void change(id, { unread: isUnread }),
     onReadAll: (newest: string) =>
       void setItems((all) => {
         const at = all.findIndex(({ id }) => id === newest);
-        return all.map((item, index) => (index < at ? item : { ...item, isUnread: false }));
+        return all.map((item, index) => (index < at ? item : { ...item, unread: false }));
       }),
-    onAction: (id: string) => void change(id, { actions: [], isUnread: false }),
+    onAction: (id: string) => void change(id, { actions: [], unread: false }),
   };
 }
 

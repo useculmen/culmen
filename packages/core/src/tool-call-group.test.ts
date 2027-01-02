@@ -5,8 +5,8 @@ import type { ToolCallStatus } from "./tool-call.ts";
 const calls = (...statuses: ToolCallStatus[]) =>
   statuses.map((status, index) => ({ id: String(index), tool: `tool_${index}`, status }));
 
-const label = (statuses: ToolCallStatus[], seconds?: number) =>
-  summarizeToolCalls(calls(...statuses), { seconds }).label;
+const label = (statuses: ToolCallStatus[], duration?: number) =>
+  summarizeToolCalls(calls(...statuses), { duration }).label;
 
 const status = (...statuses: ToolCallStatus[]) => summarizeToolCalls(calls(...statuses)).status;
 
@@ -22,7 +22,7 @@ test("says how long the calls took only when the app says so, and once all are o
 
 test("follows the locale for numbers, times and lists", () => {
   const german = summarizeToolCalls(calls("done", "done"), {
-    seconds: 1.5,
+    duration: 1.5,
     locale: "de",
   });
   expect(german.label).toMatch(/1,5/);

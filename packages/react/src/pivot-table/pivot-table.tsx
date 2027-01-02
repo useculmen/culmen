@@ -139,7 +139,7 @@ export function PivotTable({
       <Grid
         className="culmen-pivot-table__grid"
         aria-label={label}
-        isOutline
+        outline
         density={density}
         source={pivot.rows}
         columns={table.columns}

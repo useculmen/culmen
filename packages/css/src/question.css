@@ -28,7 +28,7 @@
     border: 0;
   }
 
-  .culmen-question__prompt {
+  .culmen-question__question {
     overflow-wrap: anywhere;
     padding: 0;
     padding-block-end: var(--culmen-space-3);

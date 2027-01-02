@@ -61,10 +61,10 @@ export function Row(props: RowProps) {
       />
       <span class="culmen-access-list__name">
         {exactText(() => props.entry.name, "prose")}
-        <Show when={props.entry.isYou}>
+        <Show when={props.entry.you}>
           <Badge class="culmen-access-list__you">{t("accessList.you")}</Badge>
         </Show>
-        <Show when={props.entry.isOutside}>
+        <Show when={props.entry.outside}>
           <Badge class="culmen-access-list__outside" tone="warning">
             {t("accessList.outside")}
           </Badge>

@@ -12,7 +12,7 @@ const meta = {
   title: "Components/Data display/FilePreview",
   component: FilePreview,
   parameters: { spec },
-  args: { name: "lease-2026.pdf" },
+  args: { fileName: "lease-2026.pdf" },
 } satisfies Meta<typeof FilePreview>;
 
 export default meta;
@@ -25,17 +25,17 @@ export const FilesInAList: Story = {
   render: () => (
     <Stack gap="2" style={{ inlineSize: "20rem" }}>
       <Item
-        media={<FilePreview name="ridge.jpg" src={landscapePicture} />}
+        media={<FilePreview fileName="ridge.jpg" src={landscapePicture} />}
         title="ridge.jpg"
         description="1.2 MB"
       />
       <Item
-        media={<FilePreview name="retries.png" src={chartPicture} />}
+        media={<FilePreview fileName="retries.png" src={chartPicture} />}
         title="retries.png"
         description="84 kB"
       />
       <Item
-        media={<FilePreview name="lease-2026.pdf" />}
+        media={<FilePreview fileName="lease-2026.pdf" />}
         title="lease-2026.pdf"
         description="184 kB"
       />

@@ -121,7 +121,7 @@ export function Attachments(props: AttachmentsProps) {
                     when={attachment().preview}
                     fallback={<Icon icon={fileTypeIcon(attachment().name)} size="lg" decorative />}
                   >
-                    {(preview) => <FilePreview name={attachment().name} src={preview()} />}
+                    {(preview) => <FilePreview fileName={attachment().name} src={preview()} />}
                   </Show>
                   <span class="culmen-attachments__name" id={nameId}>
                     <Show

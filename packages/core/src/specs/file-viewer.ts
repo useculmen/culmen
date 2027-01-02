@@ -8,7 +8,7 @@ export default defineSpec({
   summary:
     "Shows what is in a file: Markdown, HTML, PDF, CSV, code, plain text, an image, a video or audio. Any other file gets a download link.",
   behavior: [
-    "`mediaType` decides how the file shows, and the ending of `name` decides when there is no media type or it says little, such as `text/plain`.",
+    "`mediaType` decides how the file shows, and the ending of `fileName` decides when there is no media type or it says little, such as `text/plain`.",
     "Give the content as `text`, or as `src`: an address, or a Blob that the browser holds. Text, HTML and PDF from an address are fetched, so another site must allow it with CORS. Check an address that an agent wrote before you pass it.",
     '`view="source"` shows Markdown, HTML, CSV and SVG as code. Give it the view of ArtifactPanel for Preview and Source tabs. A file without readable source keeps its preview.',
     "HTML runs in a frame with no access to the page, its cookies or its storage. Its scripts run, but it loads nothing from the network, opens no window, follows no link to another page and sends no form. `domains` names the addresses it may load from, such as `https://cdn.example.com`, and can then also send data to.",
@@ -32,12 +32,12 @@ export default defineSpec({
   },
   props: {},
   other: {
-    name: "The file name, whose extension helps to tell its kind; it also names the preview",
+    fileName: "The file name, whose extension helps to tell its kind; it also names the preview",
     mediaType:
-      "The MIME type, which decides the kind over the name unless it is vague, such as text/plain",
+      "The MIME type, which decides the kind over the file name unless it is vague, such as text/plain",
     text: "The content, when the app has it; more than 1,000,000 characters of a text file show a download link instead",
     src: "The file as an address or a Blob, used when text is not given",
-    alt: "The alternative text of an image or a video; default name",
+    alt: "The alternative text of an image or a video; default fileName",
     view: '"source" shows Markdown, HTML, CSV and SVG as code; any other value shows the preview',
     streaming:
       "Whether the content is still arriving, so HTML and SVG show as code until it is done",

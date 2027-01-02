@@ -110,11 +110,11 @@ export interface DataGridProps<T extends object>
   defaultCollapsedGroups?: readonly string[];
   staged?: StagedChanges;
   people?: SharedPeople<GridPlace>;
-  isOutline?: boolean;
+  outline?: boolean;
   empty?: JSX.Element;
   toolbar?: JSX.Element;
   exportFormats?: readonly ExportFormat[];
-  exportName?: string;
+  fileName?: string;
   exportLimit?: number;
   onSortChange?: (sort: DataTableSort | null, details: ChangeDetails) => void;
   onColumnOrderChange?: (order: string[], details: ChangeDetails) => void;
@@ -251,7 +251,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     "defaultCollapsedGroups",
     "staged",
     "people",
-    "isOutline",
+    "outline",
     "empty",
     "onSortChange",
     "onCollapsedGroupsChange",
@@ -266,7 +266,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     "onColumnWidthsChange",
     "toolbar",
     "exportFormats",
-    "exportName",
+    "fileName",
     "exportLimit",
     "onExport",
     "surface",
@@ -1015,7 +1015,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
               selected={selectedRows()}
               limit={props.exportLimit}
               request={(format, which) =>
-                grid.exportRequest(format, which, props.exportName ?? props["aria-label"])
+                grid.exportRequest(format, which, props.fileName ?? props["aria-label"])
               }
               table={grid.exportTable}
               onExport={(request, details) => props.onExport?.(request, details)}
@@ -1027,7 +1027,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
       <div
         ref={viewport}
         class="culmen-data-grid__viewport"
-        role={props.isOutline ? "treegrid" : "grid"}
+        role={props.outline ? "treegrid" : "grid"}
         aria-label={props["aria-label"]}
         aria-rowcount={total() === null ? -1 : lines().count + firstRow() - 1}
         aria-colcount={columns().length}
