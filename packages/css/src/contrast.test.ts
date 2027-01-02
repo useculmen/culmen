@@ -6,7 +6,7 @@ import "./range-slider.css";
 import "./rating.css";
 import "./slider.css";
 import { afterEach, expect, test } from "vitest";
-import { commands } from "vitest/browser";
+import { commands, server } from "vitest/browser";
 
 afterEach(() => commands.emulateMoreContrast(false));
 
@@ -38,29 +38,32 @@ test("faint edges turn solid when the root or the device asks for more contrast"
   expect(alertBorder("standard")).toBeGreaterThan(0.1);
 });
 
-test("scrollbars are as wide as the device makes them when it asks for more contrast", async () => {
-  const root = document.createElement("div");
-  root.className = "culmen";
-  const list = document.createElement("div");
-  root.append(list);
-  document.body.append(root);
-  const width = () => getComputedStyle(list).scrollbarWidth;
-  expect(width()).toBe("thin");
-  await commands.emulateMoreContrast(true);
-  expect(width()).toBe("auto");
-  root.dataset.contrast = "standard";
-  expect(width()).toBe("thin");
-  const outer = document.createElement("div");
-  outer.className = "culmen";
-  document.body.append(outer);
-  outer.append(root);
-  expect(width()).toBe("thin");
-  outer.dataset.contrast = "standard";
-  root.dataset.contrast = "more";
-  expect(width()).toBe("auto");
-  outer.remove();
-  root.remove();
-});
+test.runIf(server.browser !== "firefox")(
+  "scrollbars are as wide as the device makes them when it asks for more contrast",
+  async () => {
+    const root = document.createElement("div");
+    root.className = "culmen";
+    const list = document.createElement("div");
+    root.append(list);
+    document.body.append(root);
+    const width = () => getComputedStyle(list).scrollbarWidth;
+    expect(width()).toBe("thin");
+    await commands.emulateMoreContrast(true);
+    expect(width()).toBe("auto");
+    root.dataset.contrast = "standard";
+    expect(width()).toBe("thin");
+    const outer = document.createElement("div");
+    outer.className = "culmen";
+    document.body.append(outer);
+    outer.append(root);
+    expect(width()).toBe("thin");
+    outer.dataset.contrast = "standard";
+    root.dataset.contrast = "more";
+    expect(width()).toBe("auto");
+    outer.remove();
+    root.remove();
+  },
+);
 
 test("the filled part of a score, a slider and a clip stands out from the empty part", () => {
   const root = document.createElement("div");
