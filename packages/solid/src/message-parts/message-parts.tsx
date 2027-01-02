@@ -6,6 +6,7 @@ import {
   highlightCode,
   holdsMedia,
   keepEqualItems,
+  mediaSize,
   messagePartsMessages,
   readableJson,
   safeUrl,
@@ -63,9 +64,23 @@ function File(props: FileProps) {
     return holdsMedia(address, kind) ? address : allowedMediaUrl(address, kind, props.media);
   });
   const picture = () => (props.file.kind === "image" && shown() !== broken() ? shown() : undefined);
+  const size = createMemo(() => mediaSize(props.file));
+  const room = () => {
+    const known = size();
+    return (
+      known && {
+        "--media-width": `${known.width}px`,
+        "--media-ratio": `${known.width / known.height}`,
+      }
+    );
+  };
   const image = (src: () => string, alt: () => string) => (
     <img
       class="culmen-message-parts__image"
+      width={size()?.width}
+      height={size()?.height}
+      style={room()}
+      loading={size() && "lazy"}
       src={src()}
       alt={alt()}
       onError={() => setBroken(shown())}
@@ -129,6 +144,9 @@ function File(props: FileProps) {
         {(src) => (
           <video
             class="culmen-message-parts__video"
+            width={size()?.width}
+            height={size()?.height}
+            style={room()}
             aria-label={name()}
             src={src()}
             controls

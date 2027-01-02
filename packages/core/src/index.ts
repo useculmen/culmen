@@ -59,7 +59,7 @@ export * from "./attachments.ts";
 export * from "./audio-clip.ts";
 export * from "./file-viewer.ts";
 export * from "./frame-address.ts";
-export { safeUrl } from "./message-files.ts";
+export { mediaSize, safeUrl } from "./message-files.ts";
 export * from "./emoji-picker.ts";
 export * from "./media.ts";
 export * from "./media-policy.ts";

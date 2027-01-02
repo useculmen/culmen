@@ -49,6 +49,20 @@ const fileFrom = (
   };
 };
 
+const isLength = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value) && value >= 1;
+
+export const mediaSize = ({
+  width,
+  height,
+}: {
+  width?: unknown;
+  height?: unknown;
+}): { width: number; height: number } | undefined =>
+  isLength(width) && isLength(height)
+    ? { width: Math.round(width), height: Math.round(height) }
+    : undefined;
+
 const dataUrl = (mediaType: unknown, bytes: unknown) =>
   textIn(mediaType) && textIn(bytes) ? `data:${mediaType};base64,${bytes}` : undefined;
 
@@ -61,16 +75,20 @@ export const mediaFile = (part: unknown, id: string): MessageFile | undefined =>
   const { source, metadata } = part;
   if (!isRecord(source)) return undefined;
   const mediaType = source.mimeType;
-  return fileFrom(id, kinds[part.type]!, {
-    mediaType,
-    url:
-      source.type === "data"
-        ? dataUrl(mediaType, source.value)
-        : source.type === "url"
-          ? source.value
-          : undefined,
-    name: isRecord(metadata) ? (metadata.filename ?? metadata.name) : undefined,
-  });
+  const about = isRecord(metadata) ? metadata : {};
+  return {
+    ...fileFrom(id, kinds[part.type]!, {
+      mediaType,
+      url:
+        source.type === "data"
+          ? dataUrl(mediaType, source.value)
+          : source.type === "url"
+            ? source.value
+            : undefined,
+      name: about.filename ?? about.name,
+    }),
+    ...mediaSize(about),
+  };
 };
 
 export const contentBlockFile = (block: unknown, id: string): MessageFile | undefined => {

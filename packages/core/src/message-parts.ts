@@ -7,6 +7,8 @@ export interface MessageFile {
   url?: string;
   mediaType?: string;
   name?: string;
+  width?: number;
+  height?: number;
 }
 
 export type MessagePart =
