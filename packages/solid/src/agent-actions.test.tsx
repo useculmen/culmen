@@ -256,6 +256,14 @@ describe("an action of the app", () => {
     expect(() => operator.offer({ press: look })).toThrow("press");
     expect(() => operator.offer({ peek: look })).toThrow("peek");
   });
+
+  test("needs a name that models and browsers accept", () => {
+    const { operator } = withTitle();
+    const look = defineAction({ summary: "Look", inputs: {}, effect: "read" }, () => undefined);
+    for (const name of ["", "look up", "app.look", "ansehen_ü", "2look", "a".repeat(65)])
+      expect(() => operator.offer({ [name]: look })).toThrow(`named "${name}"`);
+    expect(() => operator.offer({ "look-up_2": look, ["a".repeat(64)]: look })).not.toThrow();
+  });
 });
 
 const form = (onSend: () => void) => (
