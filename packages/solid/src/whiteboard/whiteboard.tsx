@@ -191,9 +191,7 @@ export function Whiteboard(props: WhiteboardProps) {
   );
   const board = createMemo(() => deep(props.board ?? own()));
   const places = createMemo(() => readWhiteboard(board()).places);
-  const positions = createMemo(
-    () => new Map(readWhiteboard(board()).reading.map(({ id }, index) => [id, index + 1])),
-  );
+  const positions = createMemo(() => readWhiteboard(board()).positions);
 
   const people = createMemo<readonly WhiteboardPerson[]>((last) =>
     keepEqual(last, deep(props.people ?? noPeople)),

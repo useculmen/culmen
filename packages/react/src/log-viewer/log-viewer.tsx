@@ -3,14 +3,14 @@
 import {
   announce,
   countNewLines,
-  filterLog,
+  createLogReader,
   logColumns,
+  logHasDays,
   logLineParts,
   logLineText,
   logViewerMessages,
   logWords,
   readTime,
-  searchLog,
   stepLogMatch,
   type LogLevel,
   type LogLine,
@@ -210,14 +210,14 @@ export function LogViewer({
     setLeftAt(following ? undefined : lastId);
   }
 
-  const words = logWords(lines, t, {
-    locale,
-    timeZone: timeZone ?? (isHydrated ? undefined : "UTC"),
-  });
-  const { fields, sizes } = useKept(logColumns(lines, words, filters, t));
-  const filtered = filterLog(lines, filters);
+  const [readLog] = useState(createLogReader);
+  const reading = useMemo(() => readLog(lines, filters, query), [readLog, lines, filters, query]);
+  const { filtered, matches } = reading;
   const isSearching = query.trim() !== "";
-  const matches = searchLog(filtered, query);
+  const lineTimeZone = timeZone ?? (isHydrated ? undefined : "UTC");
+  const hasDays = logHasDays(reading, { locale, timeZone: lineTimeZone });
+  const words = logWords(t, { locale, timeZone: lineTimeZone, hasDays });
+  const { fields, sizes } = useKept(logColumns(reading, words, filters, t));
   const shown = matchesOnly && isSearching ? matches : filtered;
 
   const [held, setHeld] = useState<readonly string[]>([]);
@@ -235,7 +235,7 @@ export function LogViewer({
   };
 
   const foundText = (id: string | undefined) => {
-    const at = matches.findIndex((line) => line.id === id) + 1;
+    const at = id === undefined ? 0 : matches.findIndex((line) => line.id === id) + 1;
     if (matches.length === 0) return t("logViewer.noMatch");
     return at > 0
       ? t("logViewer.match", { at, count: matches.length })

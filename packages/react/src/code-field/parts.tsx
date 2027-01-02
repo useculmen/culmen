@@ -1,15 +1,18 @@
 "use client";
 
 import { codeFieldMessages } from "@culmen/core";
-import type {
-  CodeLine,
-  CodePart,
-  CodeCompletion,
-  CodeProblem,
-  CodeSession,
-  CodeSuggestions,
+import {
+  textOfLines,
+  watchRun,
+  type CodeLine,
+  type CodePart,
+  type CodeCompletion,
+  type CodeProblem,
+  type CodeRun,
+  type CodeSession,
+  type CodeSuggestions,
 } from "@culmen/core/engines/code";
-import { memo, useLayoutEffect, useRef } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMessages } from "../locale/locale.tsx";
 
 const Part = ({ text, kind, problem }: CodePart) =>
@@ -31,15 +34,36 @@ const Line = memo(function Line({ parts, problem }: Pick<CodeLine, "parts" | "pr
   );
 });
 
-export function DrawnCode({ lines }: { lines: readonly CodeLine[] }) {
+const Run = memo(function Run({ run, isAlone }: { run: CodeRun; isAlone: boolean }) {
+  const [isNear, setNear] = useState(run.startsDrawn);
+  const element = useRef<HTMLDivElement>(null);
+  const isDrawn = isAlone || isNear;
+  useEffect(() => watchRun(element.current!, setNear), []);
+  return (
+    <div
+      ref={element}
+      className="culmen-code-field__run"
+      data-plain={isDrawn ? undefined : ""}
+      style={isDrawn ? { counterReset: `culmen-code-line ${run.first}` } : undefined}
+    >
+      {isDrawn
+        ? run.lines.map(({ id, parts, problem }) => (
+            <Line key={id} parts={parts} problem={problem} />
+          ))
+        : textOfLines(run.lines)}
+    </div>
+  );
+});
+
+export function DrawnCode({ runs }: { runs: readonly CodeRun[] }) {
   return (
     <div
       className="culmen-code-block__code culmen-code-field__code"
       aria-hidden="true"
       translate="no"
     >
-      {lines.map(({ id, parts, problem }) => (
-        <Line key={id} parts={parts} problem={problem} />
+      {runs.map((run) => (
+        <Run key={run.id} run={run} isAlone={runs.length === 1} />
       ))}
     </div>
   );

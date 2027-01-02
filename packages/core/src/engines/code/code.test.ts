@@ -2,7 +2,9 @@ import { describe, expect, test } from "vitest";
 import { highlightCode } from "../../highlight.ts";
 import { matchCompletions, wordBefore } from "./completions.ts";
 import { indentOf, lineBreakAt, shiftLines } from "./edit.ts";
+import type { CodeLine } from "./contract.ts";
 import { createCodeLines, problemRange } from "./lines.ts";
+import { createCodeRuns } from "./runs.ts";
 
 const look = { language: "sql", highlight: highlightCode, problems: [] };
 
@@ -93,5 +95,84 @@ describe("indentation", () => {
     const { from, to, text, start, end } = shiftLines("a\n\nb\nc", 0, 5, false);
     expect([from, to, text, start, end]).toEqual([0, 4, "  a\n\n  b", 2, 9]);
     expect(shiftLines(" a", 2, 2, true)).toMatchObject({ text: "a", start: 1, end: 1 });
+  });
+});
+
+const withoutId = (line: CodeLine) => ({ ...line, id: 0 });
+
+test("asks a highlighter of the app again, also after it failed", () => {
+  let kind: "keyword" | "error" | null = null;
+  const highlight = (code: string) => {
+    if (kind === "error") throw new Error("Not loaded");
+    return [{ text: code, kind }];
+  };
+  const given = { language: "ts", highlight, problems: [] };
+  const lines = createCodeLines();
+  expect(lines("let", given)[0]?.parts[0]?.kind).toBeNull();
+  kind = "error";
+  expect(() => lines("lets", given)).toThrow("Not loaded");
+  expect(() => lines("lets", given)).toThrow("Not loaded");
+  kind = "keyword";
+  expect(lines("lets", given)[0]?.parts[0]).toMatchObject({ text: "lets", kind: "keyword" });
+});
+
+test("takes the mark off a line when its problems are removed from the same list", () => {
+  const problems = [{ line: 1, message: "Wrong" }];
+  const lines = createCodeLines();
+  expect(lines("a\nb", { ...look, problems })[0]?.problem).toBe("error");
+  problems.pop();
+  expect(lines("a\nb", { ...look, problems })[0]?.problem).toBeNull();
+});
+
+test("lines typed at the end join the run before them until it is full", () => {
+  const lines = createCodeLines();
+  const runs = createCodeRuns();
+  let code = "a";
+  for (let line = 0; line < 99; line += 1) {
+    runs(lines(code, look));
+    code += "\na";
+  }
+  expect(runs(lines(code, look)).map((run) => run.lines.length)).toEqual([32, 32, 32, 4]);
+});
+
+describe("coloring after an edit", () => {
+  const pieces = [
+    ..."/*`\"'\\:;{}()[]#-<>!=.$@e1a \n\n\t",
+    "*/",
+    "/*",
+    "//",
+    "--",
+    '"""',
+    "'''",
+    "<!--",
+    "-->",
+    "select",
+    "color",
+    "\n\n  ",
+    "true",
+    "0x1f",
+  ];
+  const languages = ["ts", "py", "sql", "formula", "json", "css", "html", "unknown"];
+
+  test.each(languages)("is what coloring all of it gives in %s", (language) => {
+    let seed = 7;
+    const random = (below: number) => {
+      seed = (seed * 48_271) % 2_147_483_647;
+      return seed % below;
+    };
+    const some = (most: number) =>
+      Array.from({ length: random(most) }, () => pieces[random(pieces.length)]).join("");
+    const lines = createCodeLines();
+    let code = some(60);
+    for (let edit = 0; edit < 1500; edit += 1) {
+      const problems =
+        random(4) === 0 ? [{ line: 1 + random(9), column: 1 + random(5), message: "" }] : [];
+      const given = { language, highlight: highlightCode, problems };
+      const drawn = lines(code, given).map(withoutId);
+      expect(drawn).toEqual(createCodeLines()(code, given).map(withoutId));
+      expect(new Set(lines(code, given).map(({ id }) => id)).size).toBe(drawn.length);
+      const from = random(3) === 0 ? code.length : random(code.length + 1);
+      code = code.slice(0, from) + some(4) + code.slice(from + random(code.length > 200 ? 60 : 6));
+    }
   });
 });

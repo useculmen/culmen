@@ -1,7 +1,7 @@
-import { parseAnsi, type AnsiSegment } from "./ansi.ts";
+import { parseAnsi, withoutAnsi, type AnsiSegment } from "./ansi.ts";
 import { dateFormat } from "./date-format.ts";
-import { isCompleteFilter, matchesFilter, type FilterField, type GridFilter } from "./filter.ts";
-import { findMatches, fold, markPassages } from "./matches.ts";
+import type { FilterField, GridFilter } from "./filter.ts";
+import { findMatches, markPassages } from "./matches.ts";
 import { readTime, type MessageTime } from "./message-feed.ts";
 import type { logViewerMessages } from "./messages/log-viewer.ts";
 import type { TranslateGroup } from "./translate.ts";
@@ -22,6 +22,13 @@ export interface LogPart extends AnsiSegment {
   marked: boolean;
 }
 
+export interface LogFacts {
+  levels: ReadonlySet<LogLevel>;
+  sources: ReadonlySet<string>;
+  firstTime: MessageTime | undefined;
+  lastTime: MessageTime | undefined;
+}
+
 export interface LogWords {
   time: (time: MessageTime | undefined) => string;
   level: (level: LogLevel | undefined) => string;
@@ -36,52 +43,11 @@ const widestSource = 20;
 
 const lineEnd = /\r?\n$/;
 
-const segmentsOf = ({ text }: LogLine) => parseAnsi(text.replace(lineEnd, ""));
+const withoutEnd = (text: string) => (text.endsWith("\n") ? text.replace(lineEnd, "") : text);
 
-const plainText = (line: LogLine) =>
-  line.text.includes("\u001B")
-    ? segmentsOf(line)
-        .map(({ text }) => text)
-        .join("")
-    : line.text.replace(lineEnd, "");
+const segmentsOf = ({ text }: LogLine) => parseAnsi(withoutEnd(text));
 
-const isPlainAscii = (text: string) => !/[^\0-\x7F]/.test(text);
-
-const searched = new WeakMap<LogLine, { text: string; folded: string }>();
-
-const searchText = (line: LogLine) => {
-  const known = searched.get(line);
-  if (known?.text === line.text) return known.folded;
-  const text = plainText(line);
-  const folded = isPlainAscii(text) ? text.toLowerCase() : fold(text);
-  searched.set(line, { text: line.text, folded });
-  return folded;
-};
-
-export const searchLog = (lines: readonly LogLine[], query: string): readonly LogLine[] => {
-  const wanted = fold(query.trim());
-  return wanted === "" ? [] : lines.filter((line) => searchText(line).includes(wanted));
-};
-
-const isLogField = (key: string): key is "level" | "source" => key === "level" || key === "source";
-
-export const filterLog = (
-  lines: readonly LogLine[],
-  filters: readonly GridFilter[],
-): readonly LogLine[] => {
-  const tests = filters.flatMap((filter) => {
-    const { key } = filter;
-    if (!isLogField(key) || !isCompleteFilter(filter)) return [];
-    const answers = new Map<string | undefined, boolean>();
-    return (line: LogLine) => {
-      const value = line[key];
-      const known = answers.get(value) ?? matchesFilter(value, filter);
-      answers.set(value, known);
-      return known;
-    };
-  });
-  return tests.length === 0 ? lines : lines.filter((line) => tests.every((test) => test(line)));
-};
+export const plainLogText = ({ text }: LogLine): string => withoutAnsi(withoutEnd(text));
 
 export const logLineParts = (line: LogLine, query: string): readonly LogPart[] => {
   const segments = segmentsOf(line);
@@ -108,15 +74,25 @@ export const logLineParts = (line: LogLine, query: string): readonly LogPart[] =
   return parts;
 };
 
-export const logWords = (
-  lines: readonly LogLine[],
-  t: TranslateGroup<typeof logViewerMessages>,
-  { locale, timeZone }: { locale: string | undefined; timeZone: string | undefined },
-): LogWords => {
-  const first = readTime(lines.find(({ time }) => time !== undefined)?.time);
-  const last = readTime(lines.findLast(({ time }) => time !== undefined)?.time);
+interface LogDateOptions {
+  locale: string | undefined;
+  timeZone: string | undefined;
+}
+
+export const logHasDays = (
+  { firstTime, lastTime }: LogFacts,
+  { locale, timeZone }: LogDateOptions,
+): boolean => {
+  const first = readTime(firstTime);
+  const last = readTime(lastTime);
   const day = dateFormat(locale, { dateStyle: "short", timeZone });
-  const hasDays = first && last && day.format(first) !== day.format(last);
+  return Boolean(first && last && day.format(first) !== day.format(last));
+};
+
+export const logWords = (
+  t: TranslateGroup<typeof logViewerMessages>,
+  { locale, timeZone, hasDays }: LogDateOptions & { hasDays: boolean },
+): LogWords => {
   const format = dateFormat(locale, {
     ...(hasDays && { month: "2-digit", day: "2-digit" }),
     hour: "2-digit",
@@ -136,7 +112,7 @@ export const logWords = (
 };
 
 export const logLineText = (line: LogLine, words: LogWords): string =>
-  [words.time(line.time), words.level(line.level), line.source, plainText(line)]
+  [words.time(line.time), words.level(line.level), line.source, plainLogText(line)]
     .filter(Boolean)
     .join(" ");
 
@@ -146,17 +122,11 @@ const columnSize = (texts: readonly string[], most = Infinity) => {
 };
 
 export const logColumns = (
-  lines: readonly LogLine[],
+  { levels, sources, firstTime }: LogFacts,
   words: LogWords,
   filters: readonly GridFilter[],
   t: TranslateGroup<typeof logViewerMessages>,
 ): LogColumns => {
-  const levels = new Set<LogLevel>();
-  const sources = new Set<string>();
-  for (const { level, source } of lines) {
-    if (level) levels.add(level);
-    if (source) sources.add(source);
-  }
   const shownLevels = logLevels.filter((level) => levels.has(level));
   const shownSources = [...sources].toSorted((a, b) => a.localeCompare(b));
   const field = (
@@ -189,9 +159,7 @@ export const logColumns = (
       ),
     ],
     sizes: {
-      "--culmen-log-viewer-time-size": columnSize([
-        words.time(lines.find(({ time }) => time !== undefined)?.time),
-      ]),
+      "--culmen-log-viewer-time-size": columnSize([words.time(firstTime)]),
       "--culmen-log-viewer-level-size": columnSize(shownLevels.map(words.level)),
       "--culmen-log-viewer-source-size": columnSize(shownSources, widestSource),
     },
@@ -204,10 +172,13 @@ export const countNewLines = (
   leftAt: string | null | undefined,
 ): number => {
   if (leftAt === undefined) return 0;
-  const at = lines.findLastIndex(({ id }) => id === leftAt);
-  if (at === -1) return shown.length;
-  const arrived = new Set(lines.slice(at + 1).map(({ id }) => id));
-  return shown.length - 1 - shown.findLastIndex(({ id }) => !arrived.has(id));
+  let count = 0;
+  for (let at = lines.length - 1; at >= 0; at -= 1) {
+    const { id } = lines[at]!;
+    if (id === leftAt) return count;
+    if (shown[shown.length - 1 - count]?.id === id) count += 1;
+  }
+  return shown.length;
 };
 
 export const stepLogMatch = (

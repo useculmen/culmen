@@ -1,4 +1,5 @@
 export { createCodeLines, type CodeLook } from "./lines.ts";
+export { createCodeRuns, textOfLines, watchRun, type CodeRun } from "./runs.ts";
 export {
   createCodeSession,
   type CodeSession,

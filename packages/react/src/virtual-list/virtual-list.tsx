@@ -15,6 +15,7 @@ import {
 } from "react";
 import { classes } from "../classes.ts";
 import { mergeRefs } from "../refs.ts";
+import { createRowKeys } from "@culmen/core/engines/grid";
 import { createListView, type Rows } from "./list-view.ts";
 import type { VirtualListProps } from "./types.ts";
 
@@ -110,11 +111,12 @@ export function VirtualRows<T>({
   const viewport = useRef<HTMLDivElement>(null);
   const attach = useMemo(() => mergeRefs(viewport, ref), [ref]);
 
-  const keys = useMemo(() => items.map(itemKey), [items, itemKey]);
+  const [rowKeys] = useState(createRowKeys);
+  const keys = rowKeys(items, itemKey);
   const [current, setCurrent] = useState<Rows>(() => list.rowsFor(keys));
   let rows = current;
   if (!isSame(rows.keys, keys)) {
-    rows = list.rowsFor(keys);
+    rows = list.rowsFor(keys, current);
     setCurrent(rows);
   }
   const { layout } = rows;
@@ -123,7 +125,7 @@ export function VirtualRows<T>({
   const total = layout.size();
   const visible = Array.from({ length: end - start }, (_, at) => start + at);
   const places = [...new Set(kept === undefined ? held : [kept, ...held])]
-    .map((key) => keys.indexOf(key))
+    .map((key) => layout.indexOf(key))
     .toSorted((a, b) => a - b);
   visible.unshift(...places.filter((index) => index !== -1 && index < start));
   visible.push(...places.filter((index) => index >= end));

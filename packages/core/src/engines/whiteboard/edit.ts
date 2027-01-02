@@ -113,6 +113,21 @@ export const withoutObjects = <O extends WhiteboardObject>(
   };
 };
 
+const withInside = <O extends WhiteboardObject>(
+  board: WhiteboardContent<O>,
+  ids: ReadonlySet<string>,
+): ReadonlySet<string> => {
+  const all = new Set(ids);
+  const objects = objectsById(board);
+  const inside = board.objects.filter(({ parent }) => parent !== undefined);
+  for (let size = 0; size !== all.size;) {
+    size = all.size;
+    for (const { id, parent } of inside)
+      if (all.has(parent!) && !isInLoop(objects, id)) all.add(id);
+  }
+  return all;
+};
+
 const edited = <O extends WhiteboardObject>(
   board: WhiteboardContent<O>,
   edit: WhiteboardEdit<O>,
@@ -127,8 +142,8 @@ const edited = <O extends WhiteboardObject>(
   });
   if (edit.type === "change")
     return replace((object) => withoutUndefined({ ...object, ...edit.fields }));
-  const children = whiteboardChildren(board);
   if (edit.type === "arrange") {
+    const children = whiteboardChildren(board);
     const orders = new Map(
       [...children.values()].flatMap((siblings) =>
         siblings.some(({ id }) => ids.has(id)) ? [...ordersInLayer(siblings, ids, edit.layer)] : [],
@@ -137,7 +152,7 @@ const edited = <O extends WhiteboardObject>(
     return replace((object) => ({ ...object, order: orders.get(object.id) ?? object.order }));
   }
   const chosen = board.objects.filter(({ id }) => ids.has(id));
-  const all = new Set(withDescendants(children, chosen).map(({ id }) => id));
+  const all = withInside(board, ids);
   if (edit.type === "remove") return withoutObjects(board, all);
   if (edit.type === "move")
     return {
@@ -149,6 +164,7 @@ const edited = <O extends WhiteboardObject>(
   const { parent } = edit;
   if (parent !== undefined && !objects.has(parent)) return "missing-object";
   if (parent !== undefined && all.has(parent)) return "loop";
+  const children = whiteboardChildren(board);
   const siblings = children.get(parent) ?? [];
   const inside = new Set(
     withDescendants(

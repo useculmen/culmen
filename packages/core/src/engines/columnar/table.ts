@@ -15,6 +15,7 @@ import {
   newColumn,
   readValue,
   writeValue,
+  writeValues,
   type Column,
   type ColumnType,
 } from "./columns.ts";
@@ -44,6 +45,8 @@ interface Found {
 }
 
 const rowsInPart = 2 ** 23;
+
+const noRow = 2 ** 32 - 1;
 
 const turn = () => new Promise<void>((resolve) => setTimeout(resolve));
 
@@ -161,25 +164,25 @@ export function createColumnarTable<T extends object>({
       }),
     );
 
+  const reordered = (ids: Uint32Array, rows: Uint32Array, inOrder: Uint32Array) => {
+    const idOfRow = new Uint32Array(size);
+    for (let at = 0; at < rows.length; at += 1) idOfRow[rows[at]!] = ids[at]!;
+    const next = new Uint32Array(rows.length);
+    for (let at = 0; at < rows.length; at += 1) next[at] = idOfRow[inOrder[at]!]!;
+    return next;
+  };
+
   const group = (
-    { sorts, groupBy, collapsedGroups = [] }: GridOrder,
+    { groupBy, collapsedGroups = [] }: GridOrder,
     rows: Uint32Array,
     inOrder: Uint32Array,
   ): Found => {
     if (!groupBy) return { rows: inOrder };
     const column = columns.get(groupBy);
-    const first = groupRows(column, rows, nameOfGroup);
-    const keys = first.values;
-    const placeOf = new Map(keys.map((key, at) => [key, at]));
-    const { ids, values } = sorts.length === 0 ? first : groupRows(column, inOrder, nameOfGroup);
-    const places = Uint32Array.from(values, (key) => placeOf.get(key)!);
+    const { ids, values: keys } = groupRows(column, rows, nameOfGroup);
+    const places = inOrder === rows ? ids : reordered(ids, rows, inOrder);
     const counts = new Uint32Array(keys.length);
-    const heads = new Uint32Array(keys.length);
-    for (let at = ids.length - 1; at >= 0; at -= 1) {
-      const place = places[ids[at]!]!;
-      counts[place]! += 1;
-      heads[place] = inOrder[at]!;
-    }
+    for (let at = 0; at < ids.length; at += 1) counts[ids[at]!]! += 1;
     const collapsed = new Set(collapsedGroups);
     const starts = new Float64Array(keys.length);
     let shown = 0;
@@ -187,12 +190,15 @@ export function createColumnarTable<T extends object>({
       starts[place] = collapsed.has(key) ? -1 : shown;
       if (!collapsed.has(key)) shown += counts[place]!;
     }
+    const heads = new Uint32Array(keys.length).fill(noRow);
     const grouped = new Uint32Array(shown);
-    for (let at = 0; at < ids.length; at += 1) {
-      const place = places[ids[at]!]!;
+    for (let at = 0; at < places.length; at += 1) {
+      const place = places[at]!;
+      const row = inOrder[at]!;
+      if (heads[place] === noRow) heads[place] = row;
       const to = starts[place]!;
       if (to < 0) continue;
-      grouped[to] = inOrder[at]!;
+      grouped[to] = row;
       starts[place] = to + 1;
     }
     return {
@@ -284,10 +290,7 @@ export function createColumnarTable<T extends object>({
           "addColumns needs every column, and all of them as long as each other.",
         );
       makeRoomFor(count);
-      for (const [key, column] of columns) {
-        const from = values.get(key)!;
-        for (let at = 0; at < count; at += 1) writeValue(column, size + at, from[at]);
-      }
+      for (const [key, column] of columns) writeValues(column, size, values.get(key)!);
       finishAdding(count);
     },
     rows: {

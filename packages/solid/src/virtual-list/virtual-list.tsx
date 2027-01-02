@@ -13,8 +13,9 @@ import {
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
-import { createRowLayout, type RowPlace } from "@culmen/core/engines/grid";
+import { createRowKeys, createRowLayout, type RowPlace } from "@culmen/core/engines/grid";
 import type spec from "@culmen/core/specs/virtual-list";
+import { isReactiveList } from "../reactive-list.ts";
 
 type VirtualListSpecProps = SpecProps<typeof spec>;
 
@@ -86,7 +87,8 @@ export function VirtualRows<T>(props: VirtualRowsProps<T>) {
     "view",
     "class",
   );
-  const layout = createRowLayout({ estimate: untrack(() => merged.estimateSize) });
+  const rowKeys = createRowKeys();
+  let layout = createRowLayout({ estimate: untrack(() => merged.estimateSize) });
   const [view, setView] = createSignal({ size: 0 });
   const [measures, setMeasures] = createSignal(0);
   const [focused, setFocused] = createSignal<string | null>(null);
@@ -144,10 +146,11 @@ export function VirtualRows<T>(props: VirtualRowsProps<T>) {
 
   const keys = createMemo(() => {
     const { items, itemKey } = merged;
-    const next = items.map(itemKey);
+    const next = isReactiveList(items) ? items.map(itemKey) : rowKeys(items, itemKey);
     followReader();
-    place &&= layout.placeAmong(place, next, viewport?.clientHeight ?? 0);
-    layout.setRows(next);
+    const nextLayout = layout.withRows(next);
+    place &&= layout.placeAmong(place, nextLayout, viewport?.clientHeight ?? 0);
+    layout = nextLayout;
     shown = next;
     return next;
   });
@@ -167,7 +170,7 @@ export function VirtualRows<T>(props: VirtualRowsProps<T>) {
     });
     const indexes = Array.from({ length: end - start }, (_, at) => start + at);
     const kept = [...new Set([focused(), ...(merged.held ?? [])])]
-      .map((key) => (key === null ? -1 : all.indexOf(key)))
+      .map((key) => (key === null ? -1 : layout.indexOf(key)))
       .toSorted((a, b) => a - b);
     indexes.unshift(...kept.filter((index) => index !== -1 && index < start));
     indexes.push(...kept.filter((index) => index >= end));

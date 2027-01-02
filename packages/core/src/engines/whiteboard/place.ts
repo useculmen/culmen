@@ -87,10 +87,9 @@ export const whiteboardReadingOrder = <O extends PlacedWhiteboardItem>(
   children: WhiteboardChildren<O>,
   parent?: string,
 ): O[] =>
-  byPosition(children.get(parent) ?? []).flatMap((item) => [
-    item,
-    ...whiteboardReadingOrder(children, item.id),
-  ]);
+  byPosition(children.get(parent) ?? []).flatMap((item) =>
+    children.has(item.id) ? [item, ...whiteboardReadingOrder(children, item.id)] : item,
+  );
 
 export const nextItem = <O extends PlacedWhiteboardItem>(
   items: readonly O[],

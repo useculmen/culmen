@@ -5,15 +5,15 @@ import type {
   CodeCompletion,
   CodeCompletions,
   CodeCompletionSource,
-  CodeLine,
   CodeProblem,
 } from "./contract.ts";
 import { indentOf, lineBreakAt, replaceText, shiftLines } from "./edit.ts";
 import { problemRange } from "./lines.ts";
+import type { CodeRun } from "./runs.ts";
 import { lineAt, offsetOf, placeList, showCaret } from "./place.ts";
 
 export interface CodeSessionOptions {
-  lines: readonly CodeLine[];
+  runs: readonly CodeRun[];
   completions: CodeCompletions | undefined;
   complete: CodeCompletionSource | undefined;
   singleLine: boolean;
@@ -89,7 +89,7 @@ export function createCodeSession(options: () => CodeSessionOptions) {
 
   const showCaretSoon = () =>
     requestAnimationFrame(() => {
-      if (area) showCaret(area);
+      if (area) showCaret(area, options().runs);
     });
 
   const write = (start: number, end: number, text: string) => {
@@ -106,7 +106,8 @@ export function createCodeSession(options: () => CodeSessionOptions) {
   const isInText = (cursor: number) => {
     const { line, column } = lineAt(area!.value, cursor);
     let left = column;
-    for (const { text, kind } of options().lines[line]?.parts ?? []) {
+    const run = options().runs.findLast(({ first }) => first <= line);
+    for (const { text, kind } of run?.lines[line - run.first]?.parts ?? []) {
       left -= text.length;
       if (left <= 0) return kind === "comment" || kind === "string";
     }
@@ -296,7 +297,7 @@ export function createCodeSession(options: () => CodeSessionOptions) {
         if (!area || !list) return;
         const { value, selectionStart } = area;
         const start = selectionStart - wordBefore(value, selectionStart).length;
-        if (!placeList(list, area, start)) close();
+        if (!placeList(list, area, options().runs, start)) close();
       };
       const stop = new AbortController();
       const sizes = new ResizeObserver(place);
@@ -328,7 +329,7 @@ export function createCodeSession(options: () => CodeSessionOptions) {
       area.focus({ preventScroll: true });
       area.setSelectionRange(from + start, from + end);
       area.closest(".culmen-code-field")!.scrollIntoView({ block: "nearest" });
-      showCaret(area);
+      showCaret(area, options().runs);
     },
   };
 }

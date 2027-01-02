@@ -29,20 +29,22 @@ const joinSmall = (sorts: readonly SortKey[]): readonly SortKey[] =>
       : [...kept, sort];
   }, []);
 
-const digits = [
-  { shift: 0, count: 2048 },
-  { shift: 11, count: 2048 },
-  { shift: 22, count: 1024 },
-];
+const mostBuckets = 4800;
 
-const countDigits = (keys: Uint32Array) => {
-  const [low, middle, high] = digits.map(({ count }) => new Uint32Array(count));
-  for (const key of keys) {
-    low![key & 2047]! += 1;
-    middle![(key >>> 11) & 2047]! += 1;
-    high![key >>> 22]! += 1;
+const largestKey = (keys: Uint32Array) => {
+  let largest = 0;
+  for (let at = 0; at < keys.length; at += 1) if (keys[at]! > largest) largest = keys[at]!;
+  return largest;
+};
+
+const countDigits = (keys: Uint32Array, base: number) => {
+  const counts = new Uint32Array(base);
+  const share = 1 / base;
+  for (let at = 0; at < keys.length; at += 1) {
+    const key = keys[at]!;
+    counts[key - (((key + 0.5) * share) >>> 0) * base]! += 1;
   }
-  return [low!, middle!, high!];
+  return counts;
 };
 
 const toStarts = (counts: Uint32Array) => {
@@ -54,31 +56,44 @@ const toStarts = (counts: Uint32Array) => {
   }
 };
 
+interface Pairs {
+  keys: Uint32Array;
+  rows: Uint32Array;
+}
+
+const spread = (from: Pairs, to: Pairs, base: number, starts: Uint32Array) => {
+  const { keys, rows } = from;
+  const { keys: nextKeys, rows: nextRows } = to;
+  const share = 1 / base;
+  for (let at = 0; at < keys.length; at += 1) {
+    const key = keys[at]!;
+    const rest = ((key + 0.5) * share) >>> 0;
+    const digit = key - rest * base;
+    const place = starts[digit]!;
+    starts[digit] = place + 1;
+    nextKeys[place] = rest;
+    nextRows[place] = rows[at]!;
+  }
+};
+
 export const sortRows = (given: Uint32Array, sorts: readonly SortKey[]): Uint32Array => {
   const size = given.length;
   if (size < 2 || sorts.length === 0) return given;
-  let rows = given.slice();
-  let nextRows = new Uint32Array(size);
-  let keys = new Uint32Array(size);
-  let nextKeys = new Uint32Array(size);
-  for (const { parts, fill } of joinSmall(sorts).toReversed())
+  let pairs: Pairs = { keys: new Uint32Array(size), rows: given };
+  let next: Pairs = { keys: new Uint32Array(size), rows: new Uint32Array(size) };
+  for (const { parts, size: keyCount, fill } of joinSmall(sorts).toReversed())
     for (let part = 0; part < parts; part += 1) {
-      fill(part, rows, keys);
-      for (const [at, starts] of countDigits(keys).entries()) {
-        if (starts.includes(size)) continue;
-        const { shift, count } = digits[at]!;
+      fill(part, pairs.rows, pairs.keys);
+      const span = Number.isFinite(keyCount) ? keyCount : largestKey(pairs.keys) + 1;
+      const passes = Math.ceil(Math.log(span) / Math.log(mostBuckets));
+      const base = Math.ceil(span ** (1 / passes)) | 1;
+      for (let pass = 0; pass < passes; pass += 1) {
+        const starts = countDigits(pairs.keys, base);
         toStarts(starts);
-        for (let from = 0; from < size; from += 1) {
-          const key = keys[from]!;
-          const digit = (key >>> shift) & (count - 1);
-          const to = starts[digit]!;
-          starts[digit] = to + 1;
-          nextKeys[to] = key;
-          nextRows[to] = rows[from]!;
-        }
-        [keys, nextKeys] = [nextKeys, keys];
-        [rows, nextRows] = [nextRows, rows];
+        spread(pairs, next, base, starts);
+        const spare = pairs.rows === given ? new Uint32Array(size) : pairs.rows;
+        [pairs, next] = [next, { keys: pairs.keys, rows: spare }];
       }
     }
-  return rows;
+  return pairs.rows;
 };
