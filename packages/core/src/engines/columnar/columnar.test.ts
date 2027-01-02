@@ -329,3 +329,43 @@ test("takes the date that a person writes in an empty cell, and keeps the id of 
   const wrong = { id: ["b"] } as unknown as { id: string[]; due: Date[] };
   expect(() => table.addColumns(wrong)).toThrow("needs every column");
 });
+
+test("coded columns read like the values they stand for, also when more rows follow", async () => {
+  const columns = { id: "number", city: "text", size: "number" } as const;
+  type Row = { id: number; city: string | null; size: number | null };
+  const coded = createColumnarTable<Row>({ columns, rowId: "id" });
+  const plain = createColumnarTable<Row>({ columns, rowId: "id" });
+  const chunks = [
+    { cities: ["Oslo", "Pune", null], sizes: [-0, 0.125, null] },
+    { cities: ["Lima", "Pune", "Oslo"], sizes: [7, 0, 0.125] },
+  ];
+  for (const [part, { cities, sizes }] of chunks.entries()) {
+    const id = Float64Array.from({ length: 9 }, (_, at) => part * 9 + at);
+    const codes = Uint32Array.from(id, (row) => (row * 2) % 3);
+    coded.addColumns({
+      id,
+      city: { entries: cities, codes },
+      size: { entries: sizes, codes },
+    });
+    const read = (entries: readonly unknown[]) => Array.from(codes, (code) => entries[code]);
+    plain.addColumns({ id, city: read(cities), size: read(sizes) });
+  }
+  const edit = { rowId: "4", key: "city", value: "Oslo", version: "0" };
+  for (const table of [coded, plain]) await table.rows.commit([edit]);
+  const orders: GridOrder[] = [
+    { filters: [], sorts: [{ key: "city", direction: "descending" }] },
+    { filters: [], sorts: [{ key: "size", direction: "ascending" }], groupBy: "city" },
+    { filters: [{ key: "city", operator: "is", values: ["Oslo"] }], sorts: [] },
+  ];
+  for (const order of orders) {
+    const query = { ...order, offset: 0, limit: 50 };
+    expect(await coded.rows.query(query, signal)).toEqual(await plain.rows.query(query, signal));
+  }
+  const zeros = createColumnarTable({ columns: { size: "number" } });
+  zeros.addColumns({ size: Float64Array.of(-0, -0) });
+  const measures = [{ key: "size", summary: "min" as const }];
+  const cells = await zeros.pivot.query({ rows: [], columns: [], filters: [], measures }, signal);
+  expect(cells.map(({ values }) => values)).toEqual([[0]]);
+  const wrong = { id: [1], city: { entries: ["Oslo"], codes: Uint32Array.of(1) }, size: [1] };
+  expect(() => coded.addColumns(wrong)).toThrow("There is no entry for the code 1.");
+});

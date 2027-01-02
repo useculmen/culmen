@@ -46,7 +46,7 @@ const tallyNumbers = (
   const lows = new Float64Array(tallies.length).fill(Infinity);
   const highs = new Float64Array(tallies.length).fill(-Infinity);
   for (let at = 0; at < rows.length; at += 1) {
-    const value = values[rows[at]!]!;
+    const value = values[rows[at]!]! + 0;
     if (Number.isNaN(value)) continue;
     const id = ids[at]!;
     counts[id]! += 1;

@@ -11,6 +11,7 @@ import type {
 } from "../grid/source.ts";
 import type { PivotSource } from "../pivot/source.ts";
 import {
+  isCoded,
   makeRoom,
   newColumn,
   readValue,
@@ -18,6 +19,7 @@ import {
   writeValues,
   type Column,
   type ColumnType,
+  type ColumnValues,
 } from "./columns.ts";
 import { groupRows } from "./group.ts";
 import { matchingRows } from "./matching.ts";
@@ -36,7 +38,7 @@ export interface ColumnarTable<T extends object> {
   pivot: Required<PivotSource>;
   size: () => number;
   add: (rows: readonly T[]) => void;
-  addColumns: (columns: Readonly<Record<keyof T & string, ArrayLike<unknown>>>) => void;
+  addColumns: (columns: Readonly<Record<keyof T & string, ColumnValues>>) => void;
 }
 
 interface Found {
@@ -45,6 +47,9 @@ interface Found {
 }
 
 const rowsInPart = 2 ** 23;
+
+const lengthOf = (values: ColumnValues | undefined) =>
+  values && (isCoded(values) ? values.codes.length : values.length);
 
 const noRow = 2 ** 32 - 1;
 
@@ -282,8 +287,8 @@ export function createColumnarTable<T extends object>({
       finishAdding(rows.length);
     },
     addColumns: (given) => {
-      const values = new Map<string, ArrayLike<unknown>>(Object.entries<ArrayLike<unknown>>(given));
-      const lengths = [...columns.keys()].map((key) => values.get(key)?.length);
+      const values = new Map<string, ColumnValues>(Object.entries<ColumnValues>(given));
+      const lengths = [...columns.keys()].map((key) => lengthOf(values.get(key)));
       const [count] = lengths;
       if (count === undefined || lengths.some((length) => length !== count))
         throw new TypeError(
