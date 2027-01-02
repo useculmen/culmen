@@ -149,7 +149,7 @@
     overflow-wrap: anywhere;
 
     .culmen-document-editor__bars ~ & * {
-      scroll-margin-block-start: 4rem;
+      scroll-margin-block-start: calc(var(--bars-height, 3rem) + 1rem);
     }
 
     @media (pointer: coarse) {

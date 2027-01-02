@@ -123,7 +123,7 @@ export function DocumentEditor(props: DocumentEditorProps) {
       }}
     >
       <Show when={!props.readOnly || review() || props.onComment}>
-        <div class="culmen-document-editor__bars">
+        <div ref={session.attachBars} class="culmen-document-editor__bars">
           <Show when={!props.readOnly}>
             <EditorToolbar
               state={text()}
