@@ -149,6 +149,7 @@
   }
 
   .culmen-popover__title {
+    text-wrap: balance;
     margin: 0;
     font-family: var(--culmen-font-family-heading);
     font-size: var(--culmen-font-size-400);
@@ -157,6 +158,7 @@
   }
 
   .culmen-popover__description {
+    text-wrap: pretty;
     margin: 0;
     color: var(--culmen-color-fg-muted);
   }

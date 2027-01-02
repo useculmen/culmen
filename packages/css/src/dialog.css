@@ -129,6 +129,7 @@
   }
 
   .culmen-dialog__title {
+    text-wrap: balance;
     margin: 0;
     padding-inline-end: var(--culmen-size-control-sm);
     font-family: var(--culmen-font-family-heading);
@@ -138,6 +139,7 @@
   }
 
   .culmen-dialog__description {
+    text-wrap: pretty;
     margin: 0;
     color: var(--culmen-color-fg-muted);
   }

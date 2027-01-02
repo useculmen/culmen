@@ -414,6 +414,7 @@
   }
 
   .culmen-drawer__title {
+    text-wrap: balance;
     margin: 0;
     font-family: var(--culmen-font-family-heading);
     font-size: var(--culmen-font-size-500);
@@ -422,6 +423,7 @@
   }
 
   .culmen-drawer__description {
+    text-wrap: pretty;
     margin: 0;
     color: var(--culmen-color-fg-muted);
   }
