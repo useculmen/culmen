@@ -134,6 +134,7 @@ export function Handoff(props: HandoffProps) {
             label={t("handoff.note", { name: props.from })}
             rows={2}
             grow
+            submitShortcut={null}
             value={draft()}
             onValueChange={setDraft}
           />

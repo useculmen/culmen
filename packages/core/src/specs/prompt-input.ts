@@ -146,6 +146,7 @@ export default defineSpec({
   keyboard: {
     Enter:
       "send the prompt, or, while a response streams, add it to the queue when onQueue is given and do nothing when it is not",
+    "Ctrl+Enter / Cmd+Enter": "send the prompt, as Enter does",
     "Shift+Enter": "add a line",
     "/ or @": "open command or mention options when they are given",
     "ArrowDown / ArrowUp": "move through open options",

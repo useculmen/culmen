@@ -47,6 +47,7 @@ export interface CommentHandlers {
 }
 
 export interface CommentLook {
+  submitShortcut?: "enter" | "mod+enter" | undefined;
   mentions?: PromptOptionSource | undefined;
   mention?: ((mention: MarkdownMention) => JSX.Element) | undefined;
   children?:
@@ -183,6 +184,7 @@ export function Thread(props: ThreadProps) {
                 submitLabel={t("comments.save")}
                 value={edit().value}
                 mentions={props.look.mentions}
+                submitShortcut={props.look.submitShortcut}
                 onWrite={(value) => setEditing({ id: comment().id, value })}
                 onSend={(body, event) => saveEdit(comment().id, body, event)}
                 onEscape={(event) => {
@@ -286,6 +288,7 @@ export function Thread(props: ThreadProps) {
           submitLabel={t("comments.reply")}
           value={props.draft.value}
           mentions={props.look.mentions}
+          submitShortcut={props.look.submitShortcut}
           isSaving={isReplyWaiting(props.draft)}
           hasFailed={props.draft.hasFailed}
           onWrite={props.onWrite}

@@ -163,6 +163,7 @@ export default defineSpec({
     "Enter / Tab": "write the highlighted suggestion while they are open",
     Escape: "close the suggestions, or let the next Tab leave the field when Tab indents",
     Enter: "start a line at the same indentation, or submit the form with singleLine",
+    "Ctrl+Enter / Cmd+Enter": "submit the form the field is in",
     "Ctrl+] / Cmd+]": "indent the selected lines",
     "Ctrl+[ / Cmd+[": "take the selected lines back one level",
   },

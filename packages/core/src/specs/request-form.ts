@@ -96,6 +96,7 @@ export default defineSpec({
     "ArrowDown / ArrowUp": "move between the options of one choice",
     Space: "turn the focused checkbox on or off",
     Enter: "submit the form from a text field or the button",
+    "Ctrl+Enter / Cmd+Enter": "submit the form from a long text field",
   },
   a11y: {
     role: "form",

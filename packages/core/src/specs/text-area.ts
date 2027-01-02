@@ -11,6 +11,7 @@ export default defineSpec({
   behavior: [
     "With grow, the field is as tall as its text, up to --culmen-text-area-max-height. Browsers without field-sizing keep the fixed height, and the person can drag it taller.",
     "Scripted bindings take characterLimit and show how many characters are left. The person can type past the limit, sees how many are too many, and cannot submit the form until the text fits. Characters count as the maxlength attribute counts them. An agent can write past the limit too, and the person sees it.",
+    "Ctrl or Command and Enter press the submit button of the form the field is in. Set submitShortcut to null where a form should not go out by reflex, such as a payment.",
     "The count belongs to the field's description. It is announced after a pause in typing, once a fifth of the limit or less is left.",
   ],
   parts: {
@@ -40,7 +41,8 @@ export default defineSpec({
   },
   actions: textAction,
   other: {
-    submitShortcut: '"mod+enter" submits the form with Ctrl or Command and Enter',
+    submitShortcut:
+      'The keys that submit the form the field is in, "mod+enter" by default, which is Command and Enter on Apple devices and Ctrl and Enter elsewhere; null for none',
   },
   spoken: {
     "Few characters are left, or there are too many": {
@@ -78,7 +80,8 @@ export default defineSpec({
   ],
   keyboard: {
     Enter: "insert a line break",
-    "Ctrl+Enter / Cmd+Enter": "submit the form, when submitShortcut is mod+enter",
+    "Ctrl+Enter / Cmd+Enter":
+      "submit the form as its submit button does, unless submitShortcut is null; nothing outside a form",
   },
   a11y: {
     role: "textbox",

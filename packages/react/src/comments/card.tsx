@@ -14,9 +14,10 @@ interface NewThreadProps {
   id: string;
   about: string | undefined;
   mentions: PromptOptionSource | undefined;
+  submitShortcut: "enter" | "mod+enter" | undefined;
 }
 
-function NewThread({ panel, id, about, mentions }: NewThreadProps) {
+function NewThread({ panel, id, about, mentions, submitShortcut }: NewThreadProps) {
   const { t } = useMessages(commentsMessages);
   return (
     <div className="culmen-comments__thread">
@@ -28,6 +29,7 @@ function NewThread({ panel, id, about, mentions }: NewThreadProps) {
         placeholder={t(mentions ? "comments.writeHint" : "comments.write")}
         submitLabel={t("comments.add")}
         mentions={mentions}
+        submitShortcut={submitShortcut}
         onSend={(body, event) => panel.send(id, body, event)}
         onEscape={(event) => panel.discardEmpty(id, event.nativeEvent)}
       >
@@ -49,7 +51,16 @@ export interface CardProps extends NewThreadProps {
   offers: Offers;
 }
 
-export function Card({ panel, id, about, thread, isShown, offers, mentions }: CardProps) {
+export function Card({
+  panel,
+  id,
+  about,
+  thread,
+  isShown,
+  offers,
+  mentions,
+  submitShortcut,
+}: CardProps) {
   const element = useRef<HTMLLIElement>(null);
   useLayoutEffect(() => panel.attach(id, element.current!), [panel, id]);
   return (
@@ -72,9 +83,16 @@ export function Card({ panel, id, about, thread, isShown, offers, mentions }: Ca
           isOpen={isShown}
           offers={offers}
           mentions={mentions}
+          submitShortcut={submitShortcut}
         />
       ) : (
-        <NewThread panel={panel} id={id} about={about} mentions={mentions} />
+        <NewThread
+          panel={panel}
+          id={id}
+          about={about}
+          mentions={mentions}
+          submitShortcut={submitShortcut}
+        />
       )}
     </li>
   );

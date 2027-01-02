@@ -47,6 +47,7 @@ import {
   Improvement,
   Rejection,
   SendOptions,
+  SubmitButton,
   ToolButton,
   WhileStreaming,
 } from "./parts.tsx";
@@ -73,6 +74,7 @@ const SteadyModelPicker = memo(ModelPicker<false>, sameProps);
 const SteadyQueuedPrompts = memo(QueuedPrompts, sameProps);
 const SteadyRejection = memo(Rejection, sameProps);
 const SteadySendOptions = memo(SendOptions, sameProps);
+const SteadySubmitButton = memo(SubmitButton, sameProps);
 const SteadySuggestions = memo(Suggestions, sameProps);
 const SteadyToolButton = memo(ToolButton, sameProps);
 const SteadyVoiceInput = memo(VoiceInput, sameProps);
@@ -103,6 +105,7 @@ export function PromptEditor({
   onQueueOrderChange,
   onSteer,
   whileStreaming = "queue",
+  submitShortcut = "enter",
   transcribe,
   dictate,
   improve,
@@ -154,6 +157,7 @@ export function PromptEditor({
     attachments,
     queue,
     whileStreaming,
+    submitShortcut,
     formatting,
     emoji,
     history,
@@ -301,6 +305,7 @@ export function PromptEditor({
           value={value}
           defaultValue={initial}
           disabled={disabled}
+          submitShortcut={submitShortcut}
           attributes={attributes}
           hasCompletions={hasCompletions}
           mentions={typeof mentions === "function" ? askedByEditor : mentions}
@@ -416,7 +421,7 @@ export function PromptEditor({
                 onClick={editor.queueNow}
               />
             )}
-            <SteadyIconButton
+            <SteadySubmitButton
               className="culmen-prompt-input__submit"
               type="submit"
               variant="solid"
@@ -427,6 +432,7 @@ export function PromptEditor({
                   : (submitLabel ?? t("promptInput.submit"))
               }
               aria-disabled={streaming || canSend ? undefined : "true"}
+              hasCommandKey={submitShortcut === "mod+enter" && !streaming}
               disabled={disabled}
             />
           </div>

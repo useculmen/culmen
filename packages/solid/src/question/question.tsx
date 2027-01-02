@@ -9,6 +9,7 @@ import {
   type QuestionOption,
   type SpecProps,
 } from "@culmen/core";
+import { submitOnModEnter } from "@culmen/core/controls";
 import type spec from "@culmen/core/specs/question";
 import { Button } from "../button/button.tsx";
 import { callHandler } from "../change.ts";
@@ -174,6 +175,7 @@ export function Question(props: QuestionProps) {
               class="culmen-text-area culmen-question__note-input"
               name={`${merged.name}-note`}
               rows="2"
+              onKeyDown={(event) => submitOnModEnter(event, event.currentTarget)}
             />
           </label>
         </Show>

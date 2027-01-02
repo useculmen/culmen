@@ -187,6 +187,7 @@ export function PlanAnswerForm({
         label={t("planReview.note")}
         size="sm"
         rows={2}
+        submitShortcut={null}
         value={note}
         invalid={needsNote}
         error={needsNote ? t("planReview.needsNote") : undefined}

@@ -439,7 +439,6 @@ function ReplyForm({ inbox, conversation }: InboxPart & { conversation: Conversa
           name="reply"
           rows={3}
           aria-keyshortcuts="R"
-          submitShortcut="mod+enter"
           value={draft}
           onValueChange={(text) => inbox.draft(id, text)}
         />

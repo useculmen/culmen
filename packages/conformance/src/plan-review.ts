@@ -2,6 +2,7 @@ import spec from "@culmen/core/specs/plan-review";
 import type { ChangeDetails, PlanAnswer, PlanComment, PlanVersion } from "@culmen/core";
 import { describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { submitsAround } from "./command-enter.ts";
 import { renderMarkup } from "./markup.ts";
 import { describeStatic, type StaticContract } from "./static.ts";
 
@@ -147,6 +148,13 @@ export function describePlanReview(render: Render, { scripted = true } = {}) {
         reason: "revise-press",
         source: "keyboard",
       });
+    });
+
+    test("neither answers nor submits a form around it from the note", async () => {
+      const onAnswer = vi.fn();
+      const root = mount({ onAnswer });
+      expect(await submitsAround(root, root.querySelector("textarea")!)).toBe(0);
+      expect(onAnswer).not.toHaveBeenCalled();
     });
 
     test("takes no answer while one is on its way", async () => {

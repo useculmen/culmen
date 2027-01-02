@@ -1,5 +1,5 @@
 import { isComposingKey } from "../../composing.ts";
-import { submitForm } from "../../form-inputs.ts";
+import { submitForm, submitOnModEnter } from "../../form-inputs.ts";
 import { hasCommandKey } from "../../prompt-keys.ts";
 import { insertOf, listCompletions, matchCompletions, wordBefore } from "./completions.ts";
 import type {
@@ -289,7 +289,9 @@ export function createCodeSession(options: () => CodeSessionOptions) {
     press(event: KeyboardEvent) {
       if (event.defaultPrevented || isComposingKey(event)) return;
       if (!area || area.disabled) return;
-      if (pick(event) || (!area.readOnly && run(event))) event.preventDefault();
+      submitOnModEnter(event, area);
+      if (event.defaultPrevented) close();
+      else if (pick(event) || (!area.readOnly && run(event))) event.preventDefault();
       else if (leavesWord.has(event.key)) close();
     },
     mountList(element: HTMLElement) {

@@ -173,7 +173,6 @@ function ComposerForm<About extends object>({
         label={t("annotations.write")}
         size="sm"
         rows={2}
-        submitShortcut="mod+enter"
         value={draft.body}
         onValueChange={(body) => drafts.write(draftKey, body)}
       />

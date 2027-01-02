@@ -160,7 +160,9 @@ export default defineSpec({
       "Adds Move up and Move down to the waiting messages and runs with their ids in the new order",
     onSteer: "Runs when the person sends a message into the response that is streaming",
     whileStreaming:
-      "What Enter does while a response streams when both onQueue and onSteer are given, queue by default",
+      "What the keys that send do while a response streams when both onQueue and onSteer are given, queue by default",
+    submitShortcut:
+      'The keys that send: "enter", with Shift and Enter for a new line, or "mod+enter", with Enter for a new line and Ctrl or Command and Enter to send; "enter" by default',
     transcribe:
       "Adds a microphone button: gets the recording and its length in seconds and returns the text, which goes in at the caret",
     dictate:
@@ -256,9 +258,9 @@ export default defineSpec({
   ],
   keyboard: {
     Enter:
-      "send the prompt; with options open, insert the highlighted one instead; while a response streams, queue it given onQueue, or send it into the response given onSteer, as whileStreaming says; nothing while an input method composes",
+      "send the prompt; with options open, insert the highlighted one instead; while a response streams, queue it given onQueue, or send it into the response given onSteer, as whileStreaming says; add a line when submitShortcut is mod+enter; nothing while an input method composes",
     "Mod+Enter":
-      "while a response streams, queue the prompt when Enter sends it into the response, and the reverse, when both are given",
+      "send as Enter does; while a response streams and both onQueue and onSteer are given, queue the prompt when Enter sends it into the response, and the reverse; when submitShortcut is mod+enter, always send as whileStreaming says",
     "Shift+Enter": "add a line",
     "@": "open mention options when they are given",
     ":": "open emoji options after two letters when emoji is on",

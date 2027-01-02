@@ -83,6 +83,7 @@ export function Comments(props: CommentsProps) {
     "onViewChange",
     "mentions",
     "mention",
+    "submitShortcut",
     "onAdd",
     "onDiscard",
     "onEdit",
@@ -222,6 +223,7 @@ export function Comments(props: CommentsProps) {
       submitLabel={t("comments.add")}
       value={draftOf(card.id).value}
       mentions={props.mentions}
+      submitShortcut={props.submitShortcut}
       isSaving={isReplyWaiting(draftOf(card.id))}
       hasFailed={draftOf(card.id).hasFailed}
       onWrite={(value) => drafts.write(card.id, value)}

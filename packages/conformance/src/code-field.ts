@@ -3,6 +3,7 @@ import spec from "@culmen/core/specs/code-field";
 import axe from "axe-core";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
+import { commandEnter } from "./command-enter.ts";
 import type { Render } from "./field.ts";
 import type { Structure } from "./markup.ts";
 import { describeTextField, type TextFieldContract } from "./text-field.ts";
@@ -247,6 +248,16 @@ export function describeCodeField(render: Render<CodeFieldContract>, { scripted 
       expect(area.value).toBe("SUM( a, b )");
       await userEvent.keyboard("{Enter}");
       expect(submitted).toHaveBeenCalledOnce();
+    });
+
+    test("the command key and Enter submit the form", async () => {
+      const { form, area } = mount({ defaultValue: "select 1" });
+      const submitted = vi.fn((event: Event) => event.preventDefault());
+      form.addEventListener("submit", submitted);
+      area.focus();
+      await userEvent.keyboard(commandEnter);
+      expect(submitted).toHaveBeenCalledOnce();
+      expect(area.value).toBe("select 1");
     });
 
     test("with singleLine, dropped lines are joined", async () => {

@@ -9,6 +9,7 @@ import {
   type ChangeDetails,
 } from "@culmen/core";
 import axe from "axe-core";
+import { commandEnter } from "./command-enter.ts";
 import { drawnIcon, renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
@@ -222,6 +223,8 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
       await userEvent.type(field, "Hello{Enter}");
       expect(onSubmit).toHaveBeenCalledExactlyOnceWith("Hello", []);
       expect(field.value).toBe("");
+      await userEvent.type(field, `Again${commandEnter}`);
+      expect(onSubmit).toHaveBeenLastCalledWith("Again", []);
     });
 
     test("adds a line on Shift+Enter", async () => {

@@ -10,6 +10,7 @@ import spec from "@culmen/core/specs/form";
 import axe from "axe-core";
 import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { commandEnter } from "./command-enter.ts";
 import { expectNoAxeViolations } from "./overlay.ts";
 import { openForm } from "./samples/shared-form.ts";
 import { describeStatic } from "./static.ts";
@@ -649,6 +650,19 @@ export function describeForm(render: Render, { scripted = true } = {}) {
       await userEvent.keyboard("{End} H{Enter}");
       await expect.poll(() => onSave.mock.calls.at(-1)![0]).toMatchObject({ name: "Grace H" });
       expect(document.activeElement).toBe(named("name"));
+    });
+
+    test("the command key and Enter in a long text submit, or save when saving on change", async () => {
+      const onSave = vi.fn<Save>();
+      const fields = formKinds.filter(({ name }) => name === "notes");
+      const { named } = open({ fields, onSave });
+      await userEvent.type(named("notes"), `One{Enter}two${commandEnter}`);
+      await expect.poll(() => onSave.mock.calls.at(-1)?.[0]).toMatchObject({ notes: "One\ntwo" });
+      const saving = open({ fields, saveOn: "change", onSave });
+      await userEvent.type(saving.named("notes"), `Three${commandEnter}`);
+      await expect.poll(() => onSave.mock.calls.at(-1)?.[0]).toMatchObject({ notes: "Three" });
+      expect(onSave).toHaveBeenCalledTimes(2);
+      expect(document.activeElement).toBe(saving.named("notes"));
     });
 
     test("saving on change waits for the person to leave a text in a shadow root", async () => {

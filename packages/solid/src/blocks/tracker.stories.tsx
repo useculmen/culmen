@@ -758,7 +758,6 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
                             label="Comment"
                             name="comment"
                             rows={3}
-                            submitShortcut="mod+enter"
                             value={drafts()[issue().id] ?? ""}
                             onValueChange={(text) =>
                               setDrafts((all) => ({ ...all, [issue().id]: text }))

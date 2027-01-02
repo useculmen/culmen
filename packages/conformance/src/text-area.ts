@@ -1,12 +1,13 @@
 import spec from "@culmen/core/specs/text-area";
-import { describe, expect, test, afterEach } from "vitest";
+import { describe, expect, test, afterEach, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { commandEnter, enterPress, otherEnter } from "./command-enter.ts";
 import type { Render } from "./field.ts";
 import { describeTextField, type TextFieldContract } from "./text-field.ts";
 
 export interface TextAreaContract extends TextFieldContract {
   rows?: number;
-  submitShortcut?: "mod+enter";
+  submitShortcut?: "mod+enter" | null;
   grow?: boolean;
   characterLimit?: number;
   defaultValue?: string;
@@ -89,14 +90,14 @@ export function describeTextArea(render: Render<TextAreaContract>, { scripted = 
           submitted = true;
         });
         document.body.append(form);
-        disposers.push(render({ label: "Notes", submitShortcut: "mod+enter" }, form));
+        disposers.push(render({ label: "Notes" }, form));
         form.append(submit);
-        await userEvent.type(form.querySelector("textarea")!, "one{Control>}{Enter}{/Control}");
+        await userEvent.type(form.querySelector("textarea")!, `one${commandEnter}`);
         expect(submitted).toBe(false);
       },
     );
 
-    test.runIf(scripted)("submits its form with the submit shortcut", async () => {
+    test.runIf(scripted)("submits its form with the command key and Enter only", async () => {
       const form = document.createElement("form");
       const sent: string[] = [];
       form.addEventListener("submit", (event) => {
@@ -104,11 +105,36 @@ export function describeTextArea(render: Render<TextAreaContract>, { scripted = 
         sent.push(form.querySelector("textarea")!.value);
       });
       document.body.append(form);
-      disposers.push(render({ label: "Notes", submitShortcut: "mod+enter" }, form));
+      disposers.push(render({ label: "Notes" }, form));
       const area = form.querySelector("textarea")!;
-      await userEvent.type(area, "one{Enter}two{Control>}{Enter}{/Control}");
-      await userEvent.keyboard("{Meta>}{Enter}{/Meta}");
-      expect(sent).toEqual(["one\ntwo", "one\ntwo"]);
+      await userEvent.type(area, `one{Enter}two${commandEnter}`);
+      expect(sent).toEqual(["one\ntwo"]);
+      await userEvent.keyboard(otherEnter);
+      area.dispatchEvent(enterPress({ isComposing: true }));
+      area.dispatchEvent(enterPress({ shiftKey: true }));
+      expect(sent).toHaveLength(1);
+      const held = enterPress({ repeat: true });
+      area.dispatchEvent(held);
+      expect(held.defaultPrevented).toBe(true);
+      expect(sent).toHaveLength(1);
+    });
+
+    test.runIf(scripted)("leaves the keys alone without a form or a submit shortcut", () => {
+      const form = document.createElement("form");
+      const submitted = vi.fn((event: Event) => event.preventDefault());
+      form.addEventListener("submit", submitted);
+      const alone = document.createElement("div");
+      document.body.append(form, alone);
+      disposers.push(
+        render({ label: "Notes", submitShortcut: null }, form),
+        render({ label: "Notes" }, alone),
+      );
+      for (const area of document.querySelectorAll("textarea")) {
+        const event = enterPress({});
+        area.dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+      }
+      expect(submitted).not.toHaveBeenCalled();
     });
   });
 }

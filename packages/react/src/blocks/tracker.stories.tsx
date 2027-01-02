@@ -961,7 +961,6 @@ const CommentForm = memo(function CommentForm({ tracker, id }: TrackerPart & { i
           label="Comment"
           name="comment"
           rows={3}
-          submitShortcut="mod+enter"
           value={draft}
           onValueChange={(text) => tracker.draft(id, text)}
         />

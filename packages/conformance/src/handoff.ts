@@ -2,6 +2,7 @@ import type { ChangeDetails, HandoffStatus } from "@culmen/core";
 import spec from "@culmen/core/specs/handoff";
 import { describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { submitsAround } from "./command-enter.ts";
 import { describeStatic } from "./static.ts";
 
 export interface HandoffContract {
@@ -82,6 +83,15 @@ export function describeHandoff(render: Render, { scripted = true } = {}) {
       await userEvent.click(part(root, "primary"));
       expect(root.querySelector("textarea")!.value).toBe("half a dra");
       expect(root.dataset.status).toBe("running");
+    });
+
+    test("neither gives back nor submits a form around it from the note", async () => {
+      const onStatusChange = vi.fn();
+      const root = mount({ onStatusChange });
+      await userEvent.click(part(root, "primary"));
+      await expect.poll(() => root.querySelector("textarea")).not.toBeNull();
+      expect(await submitsAround(root, root.querySelector("textarea")!)).toBe(0);
+      expect(onStatusChange).toHaveBeenCalledOnce();
     });
 
     test("can be declined", async () => {
