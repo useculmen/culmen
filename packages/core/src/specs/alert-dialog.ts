@@ -10,6 +10,7 @@ export default defineSpec({
   behavior: [
     "Trigger and Close are buttons and take variant, danger and size as Button does. Every Close closes the dialog, so give each answer its own Close and do the work in its onClick.",
     "Put anything longer than the description, such as a list of what is affected, in a body before the actions. The body scrolls when it is too tall, and the question and its answers stay in place. On a screen under 30rem tall the whole dialog scrolls instead.",
+    "Without a script, its button works in browsers released since December 2025.",
   ],
   parts: {
     root: { element: "div" },
@@ -26,6 +27,8 @@ export default defineSpec({
   },
   markup: {
     html: '<div class="culmen-alert-dialog" id="alert-dialog" role="alertdialog" popover="manual" aria-labelledby="alert-dialog-title" aria-describedby="alert-dialog-description"><h2 class="culmen-alert-dialog__title" id="alert-dialog-title"></h2><p class="culmen-alert-dialog__description" id="alert-dialog-description"></p><div class="culmen-alert-dialog__actions"></div></div>',
+    withoutScript:
+      '<button class="culmen-button" type="button" command="show-modal" commandfor="delete"><span class="culmen-button__label">Delete project</span></button><dialog class="culmen-alert-dialog" id="delete" role="alertdialog" aria-labelledby="delete-title" aria-describedby="delete-description"><h2 class="culmen-alert-dialog__title" id="delete-title">Delete this project?</h2><p class="culmen-alert-dialog__description" id="delete-description">Its files are deleted too.</p><div class="culmen-alert-dialog__actions"><button class="culmen-button" type="button" data-variant="outline" command="close" commandfor="delete"><span class="culmen-button__label">Cancel</span></button><button class="culmen-button" type="submit" form="delete-project" data-danger><span class="culmen-button__label">Delete</span></button></div></dialog><form id="delete-project" method="post"></form>',
     slots: {
       title: ".culmen-alert-dialog__title",
       description: ".culmen-alert-dialog__description",

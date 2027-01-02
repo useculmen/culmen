@@ -53,6 +53,7 @@ export type MarkupAttribute = string | { readonly on: string; readonly name: str
 
 export interface Markup {
   html: string;
+  withoutScript?: string;
   slots: Record<string, string>;
   attributes: Record<string, MarkupAttribute | readonly MarkupAttribute[]>;
   forward?: string;

@@ -19,8 +19,19 @@ const indent = (element: Element, depth = 0): string => {
 export const specStylesheet = ({ name }: ComponentSpec) =>
   `${name.replaceAll(/(?<=[a-z0-9])(?=[A-Z])/g, "-").toLowerCase()}.css`;
 
+const withSprite = (body: HTMLElement) => {
+  for (const use of body.querySelectorAll("use"))
+    use.setAttribute("href", `/sprite.svg${use.getAttribute("href")}`);
+  return [...body.children].map((root) => indent(root).replaceAll('=""', "")).join("\n");
+};
+
+const parse = (html: string) => new DOMParser().parseFromString(html, "text/html").body;
+
+export const specHtmlWithoutScript = ({ markup }: ComponentSpec) =>
+  markup.withoutScript && withSprite(parse(markup.withoutScript));
+
 export const specHtml = ({ markup, props }: ComponentSpec, args: Record<string, unknown>) => {
-  const { body } = new DOMParser().parseFromString(markup.html, "text/html");
+  const body = parse(markup.html);
   const root = body.firstElementChild!;
   for (const [name, prop] of Object.entries(props)) {
     const value = args[name] ?? prop.default;
@@ -39,7 +50,5 @@ export const specHtml = ({ markup, props }: ComponentSpec, args: Record<string, 
     const value = args[name];
     body.querySelector(selector)!.textContent = typeof value === "string" ? value : "…";
   }
-  for (const use of body.querySelectorAll("use"))
-    use.setAttribute("href", `/sprite.svg${use.getAttribute("href")}`);
-  return indent(root).replaceAll('=""', "");
+  return withSprite(body);
 };

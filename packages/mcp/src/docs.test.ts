@@ -106,6 +106,13 @@ describe("generated docs", () => {
     );
   });
 
+  test("show the markup that works without a script, and only where there is one", () => {
+    const { markup } = find(catalog, "Dialog")!.spec;
+    const usage = (name: string) => page(catalog, find(catalog, name)!, ["usage"], "solid");
+    expect(usage("Dialog")).toContain(markup.withoutScript);
+    expect(usage("Menu")).not.toContain("without a script");
+  });
+
   test("say where the props are when none changes the look", () => {
     expect(page(catalog, find(catalog, "Pagination")!, ["props"])).toContain(
       "What it takes is under Data and State.",

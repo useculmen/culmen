@@ -45,12 +45,14 @@
     }
 
     &:popover-open,
+    &[open],
     &[data-open] {
       display: flex;
       flex-direction: column;
     }
 
-    &:popover-open {
+    &:popover-open,
+    &:is(dialog) {
       position: fixed;
       max-inline-size: none;
       max-block-size: none;
@@ -156,26 +158,74 @@
       transition-timing-function: var(--culmen-easing-exit);
     }
 
+    &:is(dialog) {
+      flex-direction: column;
+      transition-property: opacity, translate, display, overlay;
+      transition-behavior: allow-discrete;
+
+      &::backdrop {
+        transition-property: opacity, display, overlay;
+        transition-behavior: allow-discrete;
+      }
+
+      &:not([open]),
+      &:not([open])::backdrop {
+        opacity: 0;
+        transition-duration: var(--culmen-duration-overlay-exit);
+        transition-timing-function: var(--culmen-easing-exit);
+      }
+
+      @starting-style {
+        &[open],
+        &[open]::backdrop {
+          opacity: 0;
+        }
+      }
+    }
+
     @media (prefers-reduced-motion: no-preference) {
       &[data-starting-style],
-      &[data-ending-style] {
+      &[data-ending-style],
+      &:is(dialog):not([open]) {
         opacity: 1;
       }
 
-      &[data-side="right"]:is([data-starting-style], [data-ending-style]) {
+      &[data-side="right"]:is([data-starting-style], [data-ending-style], dialog:not([open])) {
         translate: calc(100% + var(--culmen-drawer-gap)) 0;
       }
 
-      &[data-side="left"]:is([data-starting-style], [data-ending-style]) {
+      &[data-side="left"]:is([data-starting-style], [data-ending-style], dialog:not([open])) {
         translate: calc(-100% - var(--culmen-drawer-gap)) 0;
       }
 
-      &[data-side="bottom"]:is([data-starting-style], [data-ending-style]) {
+      &[data-side="bottom"]:is([data-starting-style], [data-ending-style], dialog:not([open])) {
         translate: 0 100%;
       }
 
-      &[data-side="top"]:is([data-starting-style], [data-ending-style]) {
+      &[data-side="top"]:is([data-starting-style], [data-ending-style], dialog:not([open])) {
         translate: 0 -100%;
+      }
+
+      @starting-style {
+        &:is(dialog)[open] {
+          opacity: 1;
+        }
+
+        &:is(dialog)[open][data-side="right"] {
+          translate: calc(100% + var(--culmen-drawer-gap)) 0;
+        }
+
+        &:is(dialog)[open][data-side="left"] {
+          translate: calc(-100% - var(--culmen-drawer-gap)) 0;
+        }
+
+        &:is(dialog)[open][data-side="bottom"] {
+          translate: 0 100%;
+        }
+
+        &:is(dialog)[open][data-side="top"] {
+          translate: 0 -100%;
+        }
       }
     }
   }

@@ -204,6 +204,16 @@ const body = (
       "```html",
       spec.markup.html,
       "```",
+      ...(spec.markup.withoutScript
+        ? [
+            "",
+            "This markup also opens and closes without a script:",
+            "",
+            "```html",
+            spec.markup.withoutScript,
+            "```",
+          ]
+        : []),
     ].join("\n"),
     props:
       Object.keys(spec.props).length === 0

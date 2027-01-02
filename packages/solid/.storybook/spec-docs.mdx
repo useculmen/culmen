@@ -11,7 +11,7 @@ import {
   Title,
   useOf,
 } from "@storybook/addon-docs/blocks";
-import { specHtml, specStylesheet } from "./spec-html.ts";
+import { specHtml, specHtmlWithoutScript, specStylesheet } from "./spec-html.ts";
 
 export const Table = ({ title, columns, rows }) =>
   rows.length ? (
@@ -52,6 +52,7 @@ export const List = ({ title, items }) =>
 
 export const Html = ({ spec, args }) => {
   const html = specHtml(spec, args);
+  const withoutScript = specHtmlWithoutScript(spec);
   const interactive = spec.state || Object.keys(spec.keyboard).length > 0;
   return (
     <>
@@ -73,6 +74,12 @@ export const Html = ({ spec, args }) => {
         </p>
       )}
       <Source code={html} language="html" />
+      {withoutScript && (
+        <>
+          <p>This markup opens and closes without a script.</p>
+          <Source code={withoutScript} language="html" />
+        </>
+      )}
     </>
   );
 };
