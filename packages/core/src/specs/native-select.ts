@@ -12,6 +12,7 @@ export default defineSpec({
   behavior: [
     "With a mouse, a browser that can style the list of a select shows it in Culmen's look. Phones, tablets and other browsers show their own list.",
     "In plain HTML, put the text of every choice in data-choices, one on each line, and keep it up to date. It keeps the control as wide as its longest choice. Without it, the browser shows its own list.",
+    "The arrow keys open the styled list. A browser whose list a script cannot open, such as Safari, chooses the next or previous option instead. In plain HTML the arrow keys do nothing there, and Enter and Space open the list.",
   ],
   parts: {
     root: { element: "div" },
@@ -60,10 +61,13 @@ export default defineSpec({
     "--culmen-field-error-fg",
   ],
   keyboard: {
-    ArrowDown: "open the styled list, or choose the next option where the browser shows its own",
-    ArrowUp: "open the styled list, or choose the previous option where the browser shows its own",
+    ArrowDown:
+      "open the styled list, or choose the next option where the browser shows its own list or a script cannot open the styled one",
+    ArrowUp:
+      "open the styled list, or choose the previous option where the browser shows its own list or a script cannot open the styled one",
+    Enter: "open the styled list",
     Space: "open the picker",
-    "Alt+ArrowDown": "open the picker",
+    "Alt+ArrowDown": "open the picker, except where a script cannot open the styled list",
   },
   a11y: {
     role: "combobox",

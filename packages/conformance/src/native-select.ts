@@ -12,6 +12,9 @@ export const nativeSelectItems = [
   { value: "admin", label: "Admin" },
 ] as const;
 
+const canStyle = CSS.supports("appearance", "base-select");
+const canOpen = "showPicker" in HTMLSelectElement.prototype;
+
 export interface NativeSelectContract extends FieldContract, SpecProps<typeof spec> {
   name?: string;
   placeholder?: string;
@@ -46,59 +49,83 @@ export function describeNativeSelect(
       const select = mount({ placeholder: "Choose a role" });
       expect(select.value).toBe("");
       await userEvent.selectOptions(select, "editor");
-      await pressNextChoice(select);
+      if (scripted || canOpen || !canStyle) await pressNextChoice(select);
+      else {
+        select.focus();
+        await userEvent.keyboard("{Enter}{ArrowDown}{Enter}");
+      }
       expect(select.value).toBe("admin");
     });
 
-    test.runIf(CSS.supports("appearance", "base-select"))(
-      "opens its own list below the control, at least as wide",
+    test.runIf(scripted && canStyle)(
+      "chooses with the arrow keys where a script cannot open the list",
       async () => {
-        const select = mount({ placeholder: "Choose a role" });
-        await userEvent.click(select);
-        expect(select.matches(":open")).toBe(true);
-        const near = select.getBoundingClientRect();
-        const shown = [...select.options].filter((option) => option.checkVisibility());
-        expect(shown.map(({ label }) => label)).toEqual(
-          nativeSelectItems.map(({ label }) => label),
-        );
-        for (const option of shown) {
-          const { top, height } = option.getBoundingClientRect();
-          expect(top).toBeGreaterThan(near.bottom);
-          expect(height).toBeGreaterThanOrEqual(24);
+        const { prototype } = HTMLSelectElement;
+        const showPicker = Object.getOwnPropertyDescriptor(prototype, "showPicker");
+        if (showPicker) Reflect.deleteProperty(prototype, "showPicker");
+        try {
+          const onValueChange = vi.fn();
+          const select = mount({ placeholder: "Choose a role", onValueChange });
+          select.focus();
+          await userEvent.keyboard("{ArrowUp}");
+          expect(onValueChange).not.toHaveBeenCalled();
+          await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}");
+          expect(select.value).toBe("admin");
+          await userEvent.keyboard("{ArrowUp}");
+          expect(select.matches(":open")).toBe(false);
+          expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([
+            "viewer",
+            "editor",
+            "admin",
+            "editor",
+          ]);
+        } finally {
+          if (showPicker) Object.defineProperty(prototype, "showPicker", showPicker);
         }
-        expect(getComputedStyle(select, "::picker(select)").inlineSize).toBe(`${near.width}px`);
-        await userEvent.click(shown[1]!);
-        expect(select.value).toBe("editor");
       },
     );
 
-    test.runIf(scripted && CSS.supports("appearance", "base-select"))(
-      "keeps the keys of its open list from the page",
-      async () => {
-        const heard = vi.fn();
-        const listening = new AbortController();
-        document.addEventListener("keydown", ({ key }) => heard(key), {
-          signal: listening.signal,
-        });
-        const select = mount();
-        await userEvent.click(select);
-        await userEvent.keyboard("a");
-        await userEvent.keyboard("{Enter}");
-        expect(select.value).toBe("admin");
-        await userEvent.click(select);
-        await userEvent.keyboard("{Escape}");
-        expect(select.matches(":open")).toBe(false);
-        expect(heard).not.toHaveBeenCalled();
-        await userEvent.keyboard("{Escape}");
-        expect(heard).toHaveBeenCalledExactlyOnceWith("Escape");
-        listening.abort();
-      },
-    );
+    test.runIf(canStyle)("opens its own list below the control, at least as wide", async () => {
+      const select = mount({ placeholder: "Choose a role" });
+      await userEvent.click(select);
+      expect(select.matches(":open")).toBe(true);
+      const near = select.getBoundingClientRect();
+      const shown = [...select.options].filter((option) => option.checkVisibility());
+      expect(shown.map(({ label }) => label)).toEqual(nativeSelectItems.map(({ label }) => label));
+      for (const option of shown) {
+        const { top, height } = option.getBoundingClientRect();
+        expect(top).toBeGreaterThan(near.bottom);
+        expect(height).toBeGreaterThanOrEqual(24);
+      }
+      expect(getComputedStyle(select, "::picker(select)").inlineSize).toBe(`${near.width}px`);
+      await userEvent.click(shown[1]!);
+      expect(select.value).toBe("editor");
+    });
+
+    test.runIf(scripted && canStyle)("keeps the keys of its open list from the page", async () => {
+      const heard = vi.fn();
+      const listening = new AbortController();
+      document.addEventListener("keydown", ({ key }) => heard(key), {
+        signal: listening.signal,
+      });
+      const select = mount();
+      await userEvent.click(select);
+      await userEvent.keyboard("a");
+      await userEvent.keyboard("{Enter}");
+      expect(select.value).toBe("admin");
+      await userEvent.click(select);
+      await userEvent.keyboard("{Escape}");
+      expect(select.matches(":open")).toBe(false);
+      expect(heard).not.toHaveBeenCalled();
+      await userEvent.keyboard("{Escape}");
+      expect(heard).toHaveBeenCalledExactlyOnceWith("Escape");
+      listening.abort();
+    });
 
     test("stays as wide as its longest choice", () => {
       const select = mount();
       const { parentElement: control } = select;
-      control!.style.display = "inline-grid";
+      control!.style.inlineSize = "max-content";
       const widths = [...select.options].map((_, index) => {
         select.selectedIndex = index;
         return select.getBoundingClientRect().width;
