@@ -51,11 +51,20 @@ If the `culmen` MCP server is connected, use its tools instead, in this order. T
 - Pick components by their spec. Every component's `useWhen` and `doNotUseWhen` say when it fits. Read them before choosing between similar components, such as Dialog, Drawer and Popover.
 - Pass only the values a spec lists for a prop. The page of a component lists the props of each part under All props, and says which parts also take the attributes of their element.
 - For a form that a person fills in and saves, describe its fields to Form instead of wiring each input, its error and its save by hand. Pass a component of your own for one field in `controls`.
-- To focus a field from code, pass it a `ref` and call `focus()`. The `ref` of TextField, TextArea, NumberField, Checkbox, Combobox and DatePicker is the input, and that of Select is its button. Do not search the page for the input.
+- To focus a field from code, pass it a `ref` and call `focus()`. The `ref` of TextField, TextArea, NumberField, Checkbox, Combobox, DatePicker, PromptInput and PromptEditor is the field itself, and that of Select is its button. Do not search the page for the input.
 - Style with tokens. Use `--culmen-*` custom properties instead of raw colors, sizes or durations, and override them on the `.culmen` root, not on `:root`.
 - Keep the anatomy. Put each part inside its root, as the spec's parts and markup show.
 - Read the second argument of an `on…Change` callback when it matters who made the change. `details.reason` and `details.source` say why and how, `changedBy(details)` from `@culmen/core` gives `"person"`, `"agent"` or `"app"`, and `details.cancel()` refuses the change.
 - Every label, name and status must be text. Never use color alone to carry meaning.
+
+## Shared state
+
+A component with a `default…` prop keeps its own state. To use that state beside the component, such as a filter count in the page header, hold it in the app. Where the page of the component lists the same prop without `default`, pass it and its `on…Change` callback together, and read your own value. Do not read it back from the page.
+
+- For a Send button outside a prompt, use PromptEditor with your own `value` and `attachments`. `canSubmitPrompt` and `promptToText` from `@culmen/core` say whether there is something to send and what. PromptInput keeps its text and files to itself.
+- For a form in a dialog, put `Form.Root` inside `Dialog.Content`, around `Dialog.Body` with `Form.Fields` and `Dialog.Actions` with `Form.Submit`.
+- Most controls show when you pass their data or callback, such as `models` or `onRetry`. A few have a switch of their own, such as `attachable` on PromptInput.
+- When one component serves several places, such as a channel, a thread and an edited message, write one small app component for each place, not one with `isThread` and `isEditing`.
 
 ## Surfaces
 
@@ -98,6 +107,7 @@ Follow these rules for motion you add:
 - Use transitions for states, so a person can reverse one halfway. Keep keyframes for loops such as a spinner.
 - A status never overshoots or bounces. A checkmark, badge or progress bar goes straight to its place.
 - Under `prefers-reduced-motion: reduce`, drop movement. A fade can stay.
+- Keep view transitions for a change of page or of a whole view, and do not open an overlay such as Dialog in one. While a transition runs, a press inside the overlay counts as a press outside and closes it.
 
 ## Deep links
 

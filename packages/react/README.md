@@ -43,6 +43,28 @@ const RouterButtonLink = createLink(ButtonLink);
 <RouterButtonLink to="/projects/new">New project</RouterButtonLink>;
 ```
 
+## Color mode
+
+`ThemeProvider` keeps the color mode on `<html>`, stores the person's choice and follows the system setting. When a server renders the page, run `themeScript()` from `@culmen/core` inline in `<head>` so the stored mode applies before first paint. The script changes `<html>` before React starts, so that element needs `suppressHydrationWarning`.
+
+```tsx
+import { themeScript } from "@culmen/core";
+import { ThemeProvider, useTheme } from "@culmen/react/theme";
+
+<html className="culmen" suppressHydrationWarning>
+  <head>
+    <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript() }} />
+  </head>
+  <body>
+    <ThemeProvider defaultMode="system">
+      <App />
+    </ThemeProvider>
+  </body>
+</html>;
+
+const { mode, resolvedMode, setMode } = useTheme();
+```
+
 ## Content security policy
 
 The behavior layer adds a few style rules to the page. A policy without `'unsafe-inline'` in `style-src` blocks them, so tell it how to add them with one tag in `<head>`:

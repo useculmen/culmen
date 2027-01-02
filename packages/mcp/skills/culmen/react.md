@@ -7,14 +7,14 @@
 - Drawn by a server component, these send no Culmen JavaScript to the browser: `Badge`, `ButtonGroup`, `Card`, `Container`, `DescriptionList`, `Empty`, `Field`, `Grid`, `Heading`, `Highlight`, `Item`, `Kbd`, `Link`, `LinkList`, `Prose`, `QrCode`, `Scene`, `Separator`, `Shimmer`, `Skeleton`, `Sparkline`, `SplitView`, `Stack`, `Table`, `Text` and `VisuallyHidden`. `ButtonLink` and `Stat` send only `Icon`. `Markdown` keeps its parser and code colors on the server. Only its task marks, math and diagrams run in the browser, and Next.js sends their code, about 5 kB gzip, also when the text has none. React and the router still load.
 - `Markdown` in a server component also takes `highlight`, `code`, `mention` and `citation`. `math` and `diagram` draw in the browser, so put a Markdown that uses them in a client component.
 - To let a router draw the links, wrap `Link` or `ButtonLink`, for example with `createLink` of TanStack Router. Both pass every other prop to their `<a>`.
-- To let people switch between light and dark, wrap the app in `ThemeProvider` from `@culmen/react/theme` and call `setMode` from `useTheme()`. It sets `data-mode` and remembers the choice.
+- To let people switch between light and dark, wrap the app in `ThemeProvider` from `@culmen/react/theme` and call `setMode` from `useTheme()`. It sets `data-mode` and remembers the choice. When a server renders the page, also run `themeScript()` from `@culmen/core` as an inline script in `<head>` and put `suppressHydrationWarning` on `<html>`. Otherwise the page flashes in the wrong mode.
 - To use TanStack Form, install `@tanstack/react-form` and use its own hooks. `fieldProps(field)` from `@culmen/core/adapters/tanstack-form` gives a component its value, name and error, `checkedProps(field)` gives a Checkbox or Switch its name and state, and `useStore(form.store, formErrors)` gives the errors of an ErrorSummary.
 
 ## Rules
 
 - Write React, not Solid: `className`, camelCase style keys, and plain values where a Solid example calls a signal.
 - Props are the ones a spec lists. Event handlers get React's events.
-- A component with a `default…` prop keeps its own state. To hold the state yourself, pass the prop and its `on…Change` callback together.
+- What a server component passes to a client component, such as the rows of DataTable, is sent to the browser in full. Pass only the fields that the page shows.
 - Show a loader with `useLoading(pending)` from `@culmen/react/loading`. Spinner and Skeleton appear after 300 ms, and it keeps one that has appeared on screen for at least 300 ms.
 - `changes()` of staged changes returns a new list each time, so do not give it to `useSyncExternalStore`. Keep the list in state: `useEffect(() => staged.subscribe(() => setChanges(staged.changes())), [staged])`.
 
