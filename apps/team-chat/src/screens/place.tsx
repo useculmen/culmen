@@ -108,7 +108,7 @@ function Channel({ place }: { place: string }) {
   return (
     <section className="screen" aria-label={name}>
       <PlaceBar place={place} isQuiet={isQuiet} onQuiet={setQuiet} />
-      {entries.length === 0 && status !== "loading" ? (
+      {entries.length === 0 && status !== "running" ? (
         <div className="center">
           {status === "failed" ? (
             <Empty
@@ -138,8 +138,7 @@ function Channel({ place }: { place: string }) {
             unreadFrom={unreadFrom}
             jumpTo={jumpTo}
             onJump={() => setJumpTo(undefined)}
-            loading={status === "loading"}
-            loadFailed={status === "failed"}
+            status={status}
             onStartReached={hasOlder || !isLoaded ? () => chat.load(place) : undefined}
             connection={connection}
           >

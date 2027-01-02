@@ -66,7 +66,7 @@ export function Thread({ place, thread }: { place: string; thread: string }) {
           announce={!isQuiet}
           jumpTo={jumpTo}
           onJump={() => setJumpTo(undefined)}
-          loading={first === undefined}
+          status={first === undefined ? "running" : "done"}
         >
           {row}
         </MessageFeed>

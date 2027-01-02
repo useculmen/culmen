@@ -1,5 +1,5 @@
 import "@culmen/tokens/theme.css";
-import { sharedAnnouncer, type ChangeDetails } from "@culmen/core";
+import { sharedAnnouncer, type ChangeDetails, type LoadStatus } from "@culmen/core";
 import { createMemoryRows, type GridPage, type RowSource } from "@culmen/core/engines/grid";
 import {
   recordView,
@@ -42,8 +42,7 @@ export interface RecordListContract {
   searchKeys?: readonly string[];
   groupings?: readonly string[];
   empty?: string;
-  loading?: boolean;
-  loadFailed?: boolean;
+  status?: LoadStatus;
   outdated?: boolean;
   onRetry?: () => void;
   selection?: readonly string[];
@@ -319,12 +318,12 @@ export function describeRecordList(render: Render, { scripted = true } = {}) {
     test("asks for the last page when a page no longer exists, once the rows are there", async () => {
       const list = mountWithView({
         rows: [],
-        loading: true,
+        status: "running",
         view: { ...recordView(orderViews), page: 5 },
       });
       await settle();
       expect(list.onViewChange).not.toHaveBeenCalled();
-      list.set({ rows: orders, loading: false });
+      list.set({ rows: orders, status: "done" });
       expect(list.onViewChange).not.toHaveBeenCalled();
       expect(list.find('[aria-current="page"]')!.textContent).toBe("5");
       list.set({ rows: orders.slice(0, 22) });
@@ -471,14 +470,14 @@ export function describeRecordList(render: Render, { scripted = true } = {}) {
   describe.runIf(scripted)("RecordList with rows of the app", () => {
     test("shows the first load, a failure and rows that are old", async () => {
       const onRetry = vi.fn();
-      const list = mount({ rows: [], loading: true, onRetry });
+      const list = mount({ rows: [], status: "running", onRetry });
       expect(list.find(".culmen-data-table__skeleton-row")).not.toBeNull();
       expect(list.count()).toBeUndefined();
-      list.set({ loading: false, loadFailed: true });
+      list.set({ status: "failed" });
       expect(list.region().textContent).toContain("Orders did not load");
       await userEvent.click(list.button("Try again")!);
       expect(onRetry).toHaveBeenCalledOnce();
-      list.set({ rows: orders, loadFailed: false });
+      list.set({ rows: orders, status: "done" });
       expect(list.ids()).toHaveLength(10);
       list.set({ outdated: true });
       expect(list.region().textContent).toContain("Orders may be out of date");

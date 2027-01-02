@@ -14,7 +14,7 @@ export default defineSpec({
     "A search, a filter, a sort, a group or a page size goes to page 1. Opening a saved view clears the search, because a saved view holds no query. Give each saved view a pageSize when 10 rows are too few. Without views, defaultView is what Reset view goes back to.",
     "While the arrangement differs from its saved view, View changed shows with Reset view, and with onViewsChange also Save view, which gets the views with the arrangement in the open one. A query or a page does not count as a change, and neither does a column that is moved and moved back.",
     "The search field shows with searchKeys and finds rows where any of those columns contains the text. It waits 300 ms before it asks a source, and not at all for rows in memory.",
-    "rows are in memory, and DataTable filters, sorts and pages them. loading, loadFailed, outdated and onRetry say how their load went. They are flat: RecordList counts and searches only the rows it is given, so do not add getSubRows to the DataTable. source answers for one page at a time, is asked again when it says that it changed, and needs none of these props.",
+    "rows are in memory, and DataTable filters, sorts and pages them. status, outdated and onRetry say how their load went. They are flat: RecordList counts and searches only the rows it is given, so do not add getSubRows to the DataTable. source answers for one page at a time, is asked again when it says that it changed, and needs none of these props.",
     "The first load shows the placeholder rows of the table. A later one keeps the rows. When it fails, a warning says that they may be out of date, with Try again.",
     "No rows without a query and without a filter shows empty, or the table's own text without it. Otherwise it says that nothing matches, and offers Clear search when there is a query and Reset view when the view is changed. A saved view without rows, such as Late, offers neither.",
     "actions act on the selected rows from the bar of DataTable. With batch, the ids go to run in parts of that size, one after the other, so the bar can say how far it is. Without it, run gets all ids at once. Cancel aborts the signal and starts no other part, and so does leaving the list. The selection cannot change during a run.",
@@ -54,8 +54,8 @@ export default defineSpec({
     rows: "Every row, for a list in memory; pass source instead when a server searches and pages",
     source: "Answers with one page of rows for the search, filters, sorts and group of the view",
     grid: "Whether children draws a DataGrid, which has no actions; default a DataTable",
-    loading: "Whether rows are still loading; with rows only, as a source tells it by itself",
-    loadFailed: "Whether rows could not load; with rows only",
+    status:
+      "Whether the rows are running, which means loading, failed or done; default done. With rows only, as a source tells it by itself",
     outdated:
       "Whether the rows shown may no longer be right, such as during a new load; with rows only",
     onRetry: "Runs when a person asks to load again after rows could not load; with rows only",

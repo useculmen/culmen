@@ -60,7 +60,7 @@ type Story = StoryObj<typeof meta>;
 export const ThousandTurns: Story = {};
 
 export const EarlierMessagesDidNotLoad: Story = {
-  args: { items: history.slice(0, 3), loadFailed: true, onStartReached: () => {} },
+  args: { items: history.slice(0, 3), status: "failed", onStartReached: () => {} },
 };
 
 export const StreamingAtTheEnd: Story = {

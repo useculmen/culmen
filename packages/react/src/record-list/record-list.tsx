@@ -81,8 +81,7 @@ const options: Record<keyof RecordListTableOptions<object>, true> = {
   searchKeys: true,
   groupings: true,
   empty: true,
-  loading: true,
-  loadFailed: true,
+  status: true,
   outdated: true,
   onRetry: true,
   selection: true,
@@ -149,8 +148,8 @@ export function RecordList<T extends object>({ ref, ...given }: RecordListProps<
   const { loading, failed, outdated } = source
     ? loaded
     : {
-        loading: table?.loading ?? false,
-        failed: table?.loadFailed ?? false,
+        loading: table?.status === "running",
+        failed: table?.status === "failed",
         outdated: table?.outdated ?? false,
       };
   const total = source

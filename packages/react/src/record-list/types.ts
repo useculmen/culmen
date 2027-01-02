@@ -1,4 +1,4 @@
-import type { ChangeDetails } from "@culmen/core";
+import type { ChangeDetails, LoadStatus } from "@culmen/core";
 import type { RowSource } from "@culmen/core/engines/grid";
 import type { RecordAction, RecordView, SavedRecordView } from "@culmen/core/engines/records";
 import type { FilterField } from "@culmen/core/filter";
@@ -87,8 +87,7 @@ export interface RecordListTableOptions<T extends object> extends RecordListShar
   getRowId: (row: T) => string;
   rows?: readonly T[] | undefined;
   source?: RowSource<T> | undefined;
-  loading?: boolean | undefined;
-  loadFailed?: boolean | undefined;
+  status?: LoadStatus | undefined;
   outdated?: boolean | undefined;
   onRetry?: (() => void) | undefined;
   selection?: readonly string[] | undefined;

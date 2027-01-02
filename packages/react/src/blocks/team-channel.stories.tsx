@@ -366,7 +366,7 @@ function ChannelFeed({ channel }: ChannelPart) {
       unreadFrom="support"
       jumpTo={jumpTo}
       onJump={channel.jumped}
-      loading={loading}
+      status={loading ? "running" : "done"}
       onStartReached={onStartReached}
     >
       {drawEntry}

@@ -291,7 +291,7 @@ function Channel(props: { workspace: Workspace; thread?: string | undefined }) {
             unreadFrom="support"
             jumpTo={jumpTo()}
             onJump={() => setJumpTo(undefined)}
-            loading={loading()}
+            status={loading() ? "running" : "done"}
             onStartReached={props.workspace.hasOlder && pages() < 5 ? loadOlder : undefined}
           >
             {(entry, before) => (
