@@ -24,7 +24,7 @@ Render components inside an element with the `culmen` class, best on `<html>`. E
 ### SolidJS
 
 ```sh
-npm install @culmen/solid @culmen/css @culmen/tokens @culmen/icons solid-js @solidjs/web
+npm install @culmen/solid @culmen/css @culmen/tokens @culmen/icons @culmen/core solid-js @solidjs/web
 ```
 
 ```tsx
@@ -33,6 +33,12 @@ import "@culmen/css/button.css";
 import { Button } from "@culmen/solid/button";
 
 export const Save = () => <Button variant="outline">Save</Button>;
+```
+
+With Vite, also add this to its config. Without it, the development server loads two copies of UI SDK, and overlays stop working together.
+
+```ts
+optimizeDeps: { exclude: ["@ui-sdk/core"] },
 ```
 
 ### React
@@ -51,7 +57,7 @@ export const Save = () => <Button variant="outline">Save</Button>;
 
 ### Coding agents
 
-Coding agents can read [ui.veksh.com/llms.txt](https://ui.veksh.com/llms.txt), or [the same for React](https://ui.veksh.com/react/llms.txt), or run the MCP server with `npx -y @culmen/mcp`.
+Coding agents can read [ui.veksh.com/llms.txt](https://ui.veksh.com/llms.txt), or [the same for React](https://ui.veksh.com/react/llms.txt), or run the MCP server with `npx -y @culmen/mcp`. `npx skills add https://ui.veksh.com` installs the `culmen` skill, which holds the setup steps and rules. The framework packages also carry it, so a project that installs one of them can link it with `npx skills sync`.
 
 ## Example apps
 
