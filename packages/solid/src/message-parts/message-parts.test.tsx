@@ -352,3 +352,45 @@ test("lets a person copy the code in a text", () => {
   expect(block.querySelector("pre")!.textContent).toBe("pnpm check");
   expect(block.querySelector("button")!.getAttribute("aria-label")).toBe("Copy");
 });
+
+const drawing = (width: number, height: number) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"/>`)}`;
+
+const boxOf = (element: Element) => {
+  const box = element.getBoundingClientRect();
+  return [Math.round(box.width), Math.round(box.height)];
+};
+
+test.each([
+  [800, 400, 320, 160],
+  [400, 800, 160, 320],
+  [60, 30, 60, 30],
+])("keeps the place of a picture of %i by %i while it loads", async (width, height, wide, high) => {
+  const container = mount({
+    onOpenFile: () => {},
+    parts: [file({ kind: "image", url: drawing(width, height), width, height })],
+  });
+  const image = container.querySelector("img")!;
+  expect(image.loading).toBe("lazy");
+  expect(image.complete).toBe(false);
+  expect(boxOf(image)).toEqual([wide, high]);
+  expect(boxOf(image.closest("button")!)[0]).toBe(wide);
+  await expect.poll(() => image.naturalWidth).toBe(width);
+  expect(boxOf(image)).toEqual([wide, high]);
+  container.style.inlineSize = "102px";
+  const narrow = Math.min(100, wide);
+  expect(boxOf(image)).toEqual([narrow, Math.round((narrow * height) / width)]);
+});
+
+test("shows a picture whose size is wrong, whole and large enough to press", async () => {
+  const container = mount({
+    onOpenFile: () => {},
+    parts: [file({ kind: "image", url: drawing(400, 800), width: 1, height: 1 })],
+  });
+  const image = container.querySelector("img")!;
+  await expect.poll(() => image.naturalWidth).toBe(400);
+  const [wide, high] = boxOf(image.closest("button")!);
+  expect(wide).toBeGreaterThanOrEqual(24);
+  expect(high).toBeGreaterThanOrEqual(24);
+  expect(getComputedStyle(image).objectFit).toBe("scale-down");
+});

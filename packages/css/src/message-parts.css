@@ -35,11 +35,23 @@
     max-inline-size: min(100%, var(--culmen-message-parts-media-size));
     max-block-size: var(--culmen-message-parts-media-size);
     border-radius: var(--culmen-radius-control);
+
+    &[width] {
+      inline-size: min(
+        var(--media-width),
+        var(--culmen-message-parts-media-size) * min(1, var(--media-ratio))
+      );
+      min-inline-size: 1.5rem;
+      max-inline-size: 100%;
+      block-size: auto;
+      min-block-size: 1.5rem;
+      object-fit: scale-down;
+    }
   }
 
   .culmen-message-parts__open {
     justify-self: start;
-    max-inline-size: 100%;
+    max-inline-size: min(100%, var(--culmen-message-parts-media-size));
     padding: 0;
     border: 0;
     border-radius: var(--culmen-radius-control);

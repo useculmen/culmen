@@ -53,7 +53,15 @@ const answered: readonly MessagePart[] = [
     error: "The test server did not start.",
   },
   { type: "text", id: "answer", text: answer, streaming: false },
-  { type: "file", id: "chart", kind: "image", name: "Uploads per day", url: chart },
+  {
+    type: "file",
+    id: "chart",
+    kind: "image",
+    name: "Uploads per day",
+    url: chart,
+    width: 320,
+    height: 140,
+  },
   ...sources("message-parts").map((source, index): MessagePart => {
     const { id: _, ...rest } = source;
     return { type: "source", id: `source-${index}`, ...rest };

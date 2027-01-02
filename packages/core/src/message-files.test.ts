@@ -38,3 +38,11 @@ test("keeps a resource that holds text", () => {
     url: "data:text/markdown;charset=utf-8,%23%20Caf%C3%A9",
   });
 });
+
+test("takes the size of a picture from its metadata, and only a real one", () => {
+  const source = { type: "url", value: "https://a.test/cat.png" };
+  const read = (metadata: object) => mediaFile({ type: "image", source, metadata }, "a");
+  expect(read({ width: 640, height: 480 })).toMatchObject({ width: 640, height: 480 });
+  for (const metadata of [{ width: 640 }, { width: "640", height: 480 }, { width: 0, height: 9 }])
+    expect(read(metadata)).not.toHaveProperty("width");
+});
