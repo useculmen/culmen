@@ -8,10 +8,23 @@
     --culmen-alert-dialog-border: var(--culmen-color-border-default);
     --culmen-alert-dialog-backdrop: var(--culmen-color-backdrop);
     --culmen-alert-dialog-shadow: var(--culmen-shadow-overlay);
+    --culmen-alert-dialog-edge-block: max(
+      var(--culmen-space-4),
+      env(safe-area-inset-top, 0px),
+      env(safe-area-inset-bottom, 0px)
+    );
+    --culmen-alert-dialog-edge-inline: max(
+      var(--culmen-space-4),
+      env(safe-area-inset-left, 0px),
+      env(safe-area-inset-right, 0px)
+    );
 
     box-sizing: border-box;
-    inline-size: min(var(--culmen-alert-dialog-width), 100% - 2 * var(--culmen-space-4));
-    max-block-size: calc(100% - 2 * var(--culmen-space-4));
+    inline-size: min(
+      var(--culmen-alert-dialog-width),
+      100% - 2 * var(--culmen-alert-dialog-edge-inline)
+    );
+    max-block-size: calc(100% - 2 * var(--culmen-alert-dialog-edge-block));
     margin: auto;
     padding: var(--culmen-space-6);
     overflow-y: auto;

@@ -8,6 +8,7 @@ export default defineSpec({
   summary:
     "Interrupts the user with a consequential question, such as confirming a destructive step, and waits for an answer. It does not close when the page behind it is pressed.",
   behavior: [
+    "When the page sets viewport-fit=cover, it keeps clear of a phone's notch and home bar.",
     "Trigger and Close are buttons and take variant, danger and size as Button does. Every Close closes the dialog, so give each answer its own Close and do the work in its onClick.",
     "Put anything longer than the description, such as a list of what is affected, in a body before the actions. The body scrolls when it is too tall, and the question and its answers stay in place. On a screen under 30rem tall the whole dialog scrolls instead.",
     "Without a script, its button works in browsers released since December 2025.",
