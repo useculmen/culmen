@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "@culmen/core/controls";
 import { pdfViewerMessages } from "@culmen/core";
 import { pdfSearchResult, type PdfViewState } from "@culmen/core/engines/pdf";
 import { chevronDownIcon, chevronUpIcon, closeIcon } from "@culmen/icons";
@@ -29,7 +30,7 @@ export function PdfSearch({ id, query, search, onQuery, onStep, onClose }: PdfSe
       className="culmen-pdf-viewer__search"
       role="search"
       onKeyDown={(event) => {
-        if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+        if (event.key !== "Escape" || isComposingKey(event.nativeEvent)) return;
         event.preventDefault();
         event.stopPropagation();
         onClose();
@@ -45,7 +46,7 @@ export function PdfSearch({ id, query, search, onQuery, onStep, onClose }: PdfSe
         value={query}
         onChange={(event) => onQuery(event.currentTarget.value)}
         onKeyDown={(event) => {
-          if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+          if (event.key !== "Enter" || isComposingKey(event.nativeEvent)) return;
           event.preventDefault();
           onStep(event.shiftKey ? -1 : 1);
         }}

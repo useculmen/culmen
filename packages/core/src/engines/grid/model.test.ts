@@ -379,6 +379,7 @@ test("keeps a value it cannot read in the open editor, whichever way the person 
   press("Enter");
   expect(grid.state().editor!.problem).toBe("Enter a full date.");
   expect(press("Enter", { isComposing: true })).toBeUndefined();
+  expect(press("Enter", { keyCode: 229 })).toBeUndefined();
 });
 
 test("changes nothing when an editor closes as it opened, or an empty cell is cleared", () => {

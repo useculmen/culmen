@@ -1,4 +1,4 @@
-import { dateFormat } from "../../date-format.ts";
+import { pickedDateFormat } from "../../date-format.ts";
 import type { Weekday } from "./days.ts";
 import { modulo } from "./month-days.ts";
 
@@ -9,13 +9,15 @@ export const nameWeekday = (
   locale?: string,
   style: "long" | "short" = "long",
 ): string =>
-  dateFormat(locale, { weekday: style, timeZone: "UTC" }).format(((weekday + 3) % 7) * dayLength);
+  pickedDateFormat(locale, { weekday: style, timeZone: "UTC" }).format(
+    ((weekday + 3) % 7) * dayLength,
+  );
 
 export const nameMonth = (month: number, locale?: string): string =>
-  dateFormat(locale, { month: "long", timeZone: "UTC" }).format(Date.UTC(2000, month - 1));
+  pickedDateFormat(locale, { month: "long", timeZone: "UTC" }).format(Date.UTC(2000, month - 1));
 
 export const nameDate = (month: number, day: number, locale?: string) =>
-  dateFormat(locale, { month: "long", day: "numeric", timeZone: "UTC" }).format(
+  pickedDateFormat(locale, { month: "long", day: "numeric", timeZone: "UTC" }).format(
     Date.UTC(2000, month - 1, day),
   );
 

@@ -1,4 +1,4 @@
-import { dateFormat } from "../../date-format.ts";
+import { pickedDateFormat } from "../../date-format.ts";
 import { wordEdits } from "../../diff-words.ts";
 import { sameValue } from "../../same-value.ts";
 import { translateGroup } from "../../translate.ts";
@@ -77,7 +77,7 @@ export const valueText = (
   if (value instanceof Date) {
     if (Number.isNaN(value.getTime())) return "";
     if (field?.type !== "date-time")
-      return dateFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(value);
+      return pickedDateFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(value);
   }
   return fieldText(
     field ?? plainField(change, value),

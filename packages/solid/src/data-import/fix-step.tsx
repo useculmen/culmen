@@ -1,3 +1,4 @@
+import { isComposingKey } from "@culmen/core/controls";
 import { createMemo, createSignal, For, onSettled, Show, type Component } from "solid-js";
 import { replacementsOf, type ImportProblem } from "@culmen/core/engines/import";
 import type { ImportReplacement } from "@culmen/core/engines/import";
@@ -32,7 +33,7 @@ function Replace(props: { replacement: ImportReplacement }) {
             disabled={isDisabled()}
             onValueChange={setNext}
             onKeyDown={(event) => {
-              if (event.key !== "Enter" || event.isComposing || next() === "") return;
+              if (event.key !== "Enter" || isComposingKey(event) || next() === "") return;
               event.preventDefault();
               replace();
             }}

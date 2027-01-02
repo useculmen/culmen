@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "@culmen/core/controls";
 import { pdfViewerMessages } from "@culmen/core";
 import { useLayoutEffect, useRef } from "react";
 import { useMessages } from "../locale/locale.tsx";
@@ -35,7 +36,7 @@ export function PageField({ page, count, disabled, onGo }: PageFieldProps) {
         onFocus={(event) => event.currentTarget.select()}
         onBlur={(event) => go(event.nativeEvent)}
         onKeyDown={(event) => {
-          if (event.key !== "Enter") return;
+          if (event.key !== "Enter" || isComposingKey(event.nativeEvent)) return;
           event.preventDefault();
           go(event.nativeEvent);
         }}

@@ -25,6 +25,7 @@ export default defineSpec({
     "The server decides everything. `retryAfter` and `resendAfter`, in seconds, only show a wait, so limit the tries on the server as well.",
     "Passwords and codes go to the handler and nowhere else. They are not in the state, in a callback about the state or in the browser's storage, and an agent can neither read nor use the component.",
     "`passkey.options` returns the request that the server made, as JSON, with a new challenge each time. `passkey.verify` gets the signed answer as JSON, and the server checks its challenge, origin and signature. The browser's autofill also offers passkeys, so `passkey.options` runs once when the screen opens.",
+    "When the server does not know the passkey, because the account removed it, `passkey.verify` can call `PublicKeyCredential.signalUnknownCredential?.({ rpId, credentialId: answer.id })`. The password manager then stops offering it, in browsers that have this method.",
     "`sentTo` says where a code went, and only then can the person ask for a new one. Leave it out when the code comes from an authenticator app.",
     "The passkey button shows only in a browser that has passkeys. A passkey that the person cancels leaves a quiet line and no error.",
     "Before the script has loaded, the form posts to `action` with the names `email`, `password`, `code` and `remember`. Without `action` its buttons are off until then, so a password never ends up in the address. `defaultStep`, `defaultEmail` and `defaultAnswer` show the server's answer on the next page.",

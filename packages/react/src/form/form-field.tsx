@@ -156,7 +156,7 @@ function ChoiceControl({ own }: OwnFieldProps) {
   const shared = useShared(own);
   const change = useChange(own.key);
   const field = own.field as FieldOfType<"choice">;
-  const { control, required, placeholder } = field;
+  const { autocomplete, control, required, placeholder } = field;
   const options = itemsOf(field);
   const items = required ? options : [...options, { value: "", label: t("requestForm.none") }];
   const isSelect = control
@@ -168,6 +168,7 @@ function ChoiceControl({ own }: OwnFieldProps) {
       {...shared}
       name={own.inputName}
       items={items}
+      autoComplete={autocomplete}
       placeholder={placeholder ?? t("requestForm.choose")}
       value={value ?? ""}
       onValueChange={change}

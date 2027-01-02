@@ -65,6 +65,12 @@
     }
   }
 
+  @media (pointer: fine) {
+    .culmen-document-editor__toolbar.culmen-toolbar {
+      flex-wrap: wrap;
+    }
+  }
+
   .culmen-document-editor__tool.culmen-button {
     inline-size: var(--culmen-size-control-sm);
     padding-inline: 0;
@@ -143,7 +149,7 @@
     overflow-wrap: anywhere;
 
     .culmen-document-editor__bars ~ & * {
-      scroll-margin-block-start: 4rem;
+      scroll-margin-block-start: calc(var(--bars-height, 3rem) + 1rem);
     }
 
     @media (pointer: coarse) {

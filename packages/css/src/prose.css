@@ -93,6 +93,7 @@
       font-size: var(--culmen-prose-size);
       font-weight: var(--culmen-font-weight-semibold);
       line-height: var(--culmen-font-line-height-tight);
+      text-wrap: balance;
     }
 
     .culmen-prose :where(h1, h2)& {

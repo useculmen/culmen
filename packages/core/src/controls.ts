@@ -11,6 +11,7 @@ export { watchNarrow } from "./narrow.ts";
 export { watchScrollBody } from "./scroll-body.ts";
 export { canFormatTyped, createComposition, isWritingText, writeTyped } from "./typed-text.ts";
 export { ignoreEarlierEnter } from "./earlier-enter.ts";
+export { isComposingKey } from "./composing.ts";
 export { createDateReset, watchDateProblem } from "./date-problem.ts";
 export {
   createExportControl,

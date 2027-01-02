@@ -281,7 +281,7 @@ function EditablePrompt(props: {
             save();
           }}
           onKeyDown={(event) => {
-            if (event.key === "Escape" && !event.isComposing) close();
+            if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) close();
           }}
         >
           <TextArea label="Edit your prompt" grow value={draft() ?? ""} onValueChange={setDraft} />

@@ -49,7 +49,7 @@ export default defineSpec({
     },
   },
   markup: {
-    html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-combobox culmen-tags-input" data-multiple><input class="culmen-combobox__input" type="text" id="input" autocomplete="off" aria-labelledby="label" aria-describedby="description error"><span class="culmen-tags-input__status" role="status"></span></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
+    html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-combobox culmen-tags-input" data-multiple><input class="culmen-combobox__input" type="text" id="input" autocomplete="off" enterkeyhint="enter" aria-labelledby="label" aria-describedby="description error"><span class="culmen-tags-input__status" role="status"></span></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
     slots: {
       label: ".culmen-field__label",
       description: ".culmen-field__description",

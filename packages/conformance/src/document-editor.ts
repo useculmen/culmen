@@ -50,7 +50,13 @@ export const renderDocumentEditorMarkup: Render = (props, container) =>
     container,
   );
 
-const ignored = new Set(["data-slot", "data-orientation", "aria-orientation", "translate"]);
+const ignored = new Set([
+  "style",
+  "data-slot",
+  "data-orientation",
+  "aria-orientation",
+  "translate",
+]);
 
 const contract = (node: Structure): Structure => ({
   ...node,
@@ -248,13 +254,16 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
   });
 
   describe("DocumentEditor", () => {
-    test.runIf(renderLive && server.browser === "chromium")(
-      "keeps the caret below the toolbar while it moves up",
-      async () => {
+    test.runIf(renderLive && server.browser === "chromium").each([
+      ["rows that wrap", []],
+      ["changes to review", documentChanges],
+    ] as const)(
+      "keeps the caret below a toolbar with %s while it moves up",
+      async (_name, changes) => {
         const lines = Array.from({ length: 60 }, (_, at) => `Line ${at}.`);
-        const { root, field } = await mount({ defaultValue: lines.join("\n\n") });
+        const { root, field } = await mount({ defaultValue: lines.join("\n\n"), changes });
         const scroller = root.parentElement!;
-        scroller.style.cssText += "; block-size: 20rem; overflow: auto";
+        scroller.style.cssText += "; inline-size: 20rem; block-size: 24rem; overflow: auto";
         await putCaretAfter(field, "Line 40.");
         for (let at = 0; at < 20; at++) await userEvent.keyboard("{ArrowUp}");
         expect(caret()).toBe("Line 20.");
@@ -507,6 +516,15 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
       await userEvent.keyboard("{Enter}");
       paste(field, { "text/plain": "1. one\n2. two" });
       expect(text()).toBe("## Goals\n\nBe **quick**\n\n1. one\n2. two");
+    });
+
+    test("shows every tool to a mouse on a narrow page", async () => {
+      const { root } = await live();
+      root.parentElement!.style.inlineSize = "18rem";
+      const bar = root.querySelector("[role=toolbar]")!;
+      const { right } = bar.getBoundingClientRect();
+      for (const tool of bar.querySelectorAll("button"))
+        expect(tool.getBoundingClientRect().right).toBeLessThanOrEqual(right);
     });
 
     test("lets the keyboard leave a list and reach the toolbar", async () => {

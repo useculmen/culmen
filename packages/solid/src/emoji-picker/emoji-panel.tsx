@@ -1,3 +1,4 @@
+import { isComposingKey } from "@culmen/core/controls";
 import {
   createEffect,
   createMemo,
@@ -154,7 +155,7 @@ function PanelContent(props: EmojiPanelProps) {
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.isComposing) return;
+    if (isComposingKey(event)) return;
     if (event.key === "Enter") {
       event.preventDefault();
       const emoji = activeEmoji();

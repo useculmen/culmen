@@ -15,6 +15,24 @@
     scrollbar-width: thin;
   }
 
+  @media (prefers-contrast: more) {
+    .culmen:not([data-contrast="standard"]) * {
+      scrollbar-width: auto;
+    }
+  }
+
+  .culmen[data-contrast="more"] * {
+    scrollbar-width: auto;
+  }
+
+  .culmen[data-contrast="standard"] * {
+    scrollbar-width: thin;
+  }
+
+  .culmen[data-contrast="standard"] .culmen[data-contrast="more"] * {
+    scrollbar-width: auto;
+  }
+
   .culmen[data-mode="light"] {
     color-scheme: light;
   }

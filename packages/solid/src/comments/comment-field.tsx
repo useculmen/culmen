@@ -1,3 +1,4 @@
+import { isComposingKey } from "@culmen/core/controls";
 import { createUniqueId, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { commentsMessages, type PromptValue } from "@culmen/core";
@@ -33,7 +34,8 @@ export function CommentField(props: CommentFieldProps) {
           element.addEventListener(type, remember, true);
       }}
       onKeyDown={(event) => {
-        if (event.key === "Escape" && !event.defaultPrevented) props.onEscape?.(event);
+        if (event.key === "Escape" && !event.defaultPrevented && !isComposingKey(event))
+          props.onEscape?.(event);
       }}
     >
       <PromptEditor

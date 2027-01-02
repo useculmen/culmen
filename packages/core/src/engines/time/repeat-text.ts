@@ -1,4 +1,4 @@
-import { dateFormat } from "../../date-format.ts";
+import { pickedDateFormat } from "../../date-format.ts";
 import type { repeatMessages } from "../../messages/repeat.ts";
 import type { TranslateGroup } from "../../translate.ts";
 import { isLocal, readTime } from "./calendar.ts";
@@ -122,6 +122,8 @@ export const describeRepeat = (
     ? days
     : t("repeat.until", {
         rule: days,
-        date: dateFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(readTime(until)),
+        date: pickedDateFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(
+          readTime(until),
+        ),
       });
 };

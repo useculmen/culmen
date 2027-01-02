@@ -12,6 +12,7 @@
 
   .culmen-navigation-menu__list {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--culmen-space-1);
     margin: 0;
@@ -19,7 +20,7 @@
     list-style: none;
 
     .culmen-navigation-menu[data-orientation="vertical"] > & {
-      flex-direction: column;
+      flex-flow: column nowrap;
       align-items: stretch;
     }
   }

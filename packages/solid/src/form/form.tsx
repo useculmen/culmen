@@ -22,6 +22,7 @@ import {
   keepPress,
   refusalsIn,
   sendsOnEnter,
+  isComposingKey,
 } from "@culmen/core/controls";
 import type { Operator } from "@culmen/core/engines/bridge";
 import {
@@ -311,7 +312,12 @@ function Frame<const F extends readonly Field[]>(props: FormProps<F> & { childre
       }}
       onKeyDown={(event) => {
         callHandler(merged.onKeyDown, event);
-        if (event.key !== "Enter" || event.defaultPrevented || event.isComposing || event.repeat)
+        if (
+          event.key !== "Enter" ||
+          event.defaultPrevented ||
+          isComposingKey(event) ||
+          event.repeat
+        )
           return;
         if (merged.saveOn !== "change" || !sendsOnEnter(event.target, form)) return;
         event.preventDefault();

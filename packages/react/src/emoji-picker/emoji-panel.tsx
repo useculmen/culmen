@@ -14,7 +14,7 @@ import {
   type EmojiMove,
   type EmojiTone,
 } from "@culmen/core";
-import { changeFrom } from "@culmen/core/controls";
+import { changeFrom, isComposingKey } from "@culmen/core/controls";
 import { createPopoverController } from "@ui-sdk/react/popover";
 import {
   useEffect,
@@ -134,7 +134,7 @@ function PanelContent({
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.nativeEvent.isComposing) return;
+    if (isComposingKey(event.nativeEvent)) return;
     if (event.key === "Enter") {
       event.preventDefault();
       if (activeEmoji) choose(activeEmoji, event.nativeEvent);

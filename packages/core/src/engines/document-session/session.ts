@@ -104,6 +104,7 @@ export function createDocumentSession({ options, t }: DocumentSessionHost) {
   let told: DocumentPlace | null = null;
   let stops: (() => void)[] = [];
   let hasRunFromMenu = false;
+  let barSizes: ResizeObserver | undefined;
 
   const value = () =>
     content.shared?.read() ?? content.value ?? typed ?? content.defaultValue ?? "";
@@ -318,6 +319,14 @@ export function createDocumentSession({ options, t }: DocumentSessionHost) {
     read: () => state,
     attach: (element: HTMLElement | null) => {
       root = element;
+    },
+    attachBars: (bars: HTMLElement | null) => {
+      barSizes?.disconnect();
+      if (!bars) return;
+      barSizes = new ResizeObserver(() =>
+        root?.style.setProperty("--bars-height", `${bars.offsetHeight}px`),
+      );
+      barSizes.observe(bars);
     },
     attachLink: (button: HTMLElement | null) => {
       linkButton = button;

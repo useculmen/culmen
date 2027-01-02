@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "@culmen/core/controls";
 import { memoryPanelMessages, type ChangeDetails } from "@culmen/core";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "../button/button.tsx";
@@ -74,7 +75,7 @@ export function Editor({ text: given, onSave, onClose }: EditorProps) {
       aria-busy={isSaving ? "true" : undefined}
       onSubmit={submit}
       onKeyDown={(event) => {
-        if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+        if (event.key !== "Escape" || isComposingKey(event.nativeEvent)) return;
         event.preventDefault();
         event.stopPropagation();
         close();

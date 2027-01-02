@@ -78,7 +78,7 @@ export function Prompt(props: {
             send();
           }}
           onKeyDown={(event) => {
-            if (event.key === "Escape" && !event.isComposing) close();
+            if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) close();
           }}
         >
           <TextArea

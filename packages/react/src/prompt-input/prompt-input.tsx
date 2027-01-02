@@ -16,7 +16,7 @@ import {
   type PromptOption,
   type PromptTrigger,
 } from "@culmen/core";
-import { changeFrom, createTextRestore } from "@culmen/core/controls";
+import { changeFrom, createTextRestore, isComposingKey } from "@culmen/core/controls";
 import { arrowUpIcon, attachIcon, stopIcon } from "@culmen/icons";
 import {
   useId,
@@ -299,6 +299,7 @@ export function PromptInput({
         </ul>
       )}
       <textarea
+        enterKeyHint="send"
         {...rest}
         ref={attachField}
         className="culmen-prompt-input__field"
@@ -332,7 +333,7 @@ export function PromptInput({
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
-          if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+          if (event.defaultPrevented || isComposingKey(event.nativeEvent)) return;
           if (open && navigate(event)) return;
           if (event.key !== "Enter" || event.shiftKey) return;
           event.preventDefault();

@@ -1,3 +1,4 @@
+import { isComposingKey } from "@culmen/core/controls";
 import { createEffect, createSignal, createUniqueId, merge, omit, onCleanup, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { inlineEditMessages, type ChangeDetails, type SpecProps } from "@culmen/core";
@@ -105,7 +106,7 @@ export function InlineEdit(props: InlineEditProps) {
   };
 
   const onKeyDown = (event: KeyboardEvent & { currentTarget: HTMLInputElement }) => {
-    if (event.isComposing || event.keyCode === 229) return;
+    if (isComposingKey(event)) return;
     if (event.key !== "Enter" && event.key !== "Escape") return;
     event.preventDefault();
     event.stopPropagation();

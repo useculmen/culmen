@@ -6,7 +6,7 @@ import {
   type ChangeDetails,
   type SpecProps,
 } from "@culmen/core";
-import { toHexColor } from "@culmen/core/controls";
+import { toHexColor, isComposingKey } from "@culmen/core/controls";
 import type spec from "@culmen/core/specs/color-picker";
 import { changeFrom, createResetEffect } from "../change.ts";
 import { Field } from "../field/field.tsx";
@@ -150,7 +150,7 @@ export function ColorPicker(props: ColorPickerProps) {
             type="text"
             defaultValue={merged.value ?? merged.defaultValue ?? ""}
             onKeyDown={(event) => {
-              if (event.isComposing || event.keyCode === 229) return;
+              if (isComposingKey(event)) return;
               if (event.key === "Enter") read("input-commit", event);
               if (event.key === "Escape" && input.value !== value()) {
                 event.preventDefault();

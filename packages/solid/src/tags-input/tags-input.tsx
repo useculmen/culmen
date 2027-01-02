@@ -1,3 +1,4 @@
+import { isComposingKey } from "@culmen/core/controls";
 import { createSignal, flush, For, merge, omit, onCleanup, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { addTags, tagsInputMessages, type ChangeDetails, type SpecProps } from "@culmen/core";
@@ -113,7 +114,7 @@ export function TagsInput(props: TagsInputProps) {
   const backKey = () => (getComputedStyle(group).direction === "rtl" ? "ArrowRight" : "ArrowLeft");
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.isComposing || event.keyCode === 229) return;
+    if (isComposingKey(event)) return;
     if (event.key === "Enter") {
       if (input.value.trim() === "") return;
       event.preventDefault();
@@ -187,6 +188,7 @@ export function TagsInput(props: TagsInputProps) {
           </For>
           <input
             autocomplete="off"
+            enterkeyhint="enter"
             {...rest}
             {...control}
             ref={input}

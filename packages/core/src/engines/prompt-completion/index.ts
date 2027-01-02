@@ -1,3 +1,4 @@
+import { isComposingKey } from "../../composing.ts";
 import type { TokenInputController } from "@ui-sdk/core/token-input";
 import type { TriggerMenuController } from "@ui-sdk/core/trigger-menu";
 import { createInlineCompletion, type InlineCompletionProvider } from "../../completion.ts";
@@ -117,8 +118,7 @@ export function attachInlineCompletion(host: InlineCompletionHost) {
   const sync = () => inline.update(host.value(), allowed());
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (!inline.current() || event.defaultPrevented || event.isComposing || event.keyCode === 229)
-      return;
+    if (!inline.current() || event.defaultPrevented || isComposingKey(event)) return;
     const plain = !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey;
     if (event.key === "Tab" && plain) host.onAccept(inline.accept());
     else if (wordKey(event)) host.onAccept(inline.acceptWord());

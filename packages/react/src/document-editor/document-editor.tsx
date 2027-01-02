@@ -67,7 +67,7 @@ function Bars({ session, readOnly, canComment, canKeep, canUndo }: BarsProps) {
   useLayoutEffect(() => session.arrive(current), [session, current]);
   if (readOnly && !canComment && !review) return null;
   return (
-    <div className="culmen-document-editor__bars">
+    <div ref={(bars) => session.attachBars(bars)} className="culmen-document-editor__bars">
       {!readOnly && <EditorToolbar session={session} canComment={canComment} />}
       {readOnly && canComment && <ReadingBar session={session} />}
       {review && (

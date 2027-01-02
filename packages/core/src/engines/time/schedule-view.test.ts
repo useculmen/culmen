@@ -123,3 +123,10 @@ test("times read as a person writes them, in the time zone of the calendar", () 
   expect(day(late)).toBe("Wed, Mar 24");
   expect(formatPeriod("month", "2027-03-24", week[0]!, "en-US")).toBe("March 2027");
 });
+
+test.each([
+  ["fa-IR", "ژانویهٔ ۲۰۲۷"],
+  ["th-TH", "มกราคม 2570"],
+])("names a Gregorian month in %s", (locale, name) => {
+  expect(formatPeriod("month", "2027-01-02", [], locale)).toBe(name);
+});

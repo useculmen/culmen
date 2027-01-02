@@ -32,6 +32,7 @@ import {
   shownDateTime,
   type DateTimeDraft,
   type DateTimeParts,
+  isComposingKey,
 } from "@culmen/core/controls";
 import type spec from "@culmen/core/specs/date-time-field";
 import { closeIcon } from "@culmen/icons";
@@ -290,7 +291,7 @@ export function DateTimeField(props: DateTimeFieldProps) {
           }}
           onKeyDown={(event) => {
             callHandler(merged.onKeyDown, event);
-            if (event.key === "Enter") readDateText(event);
+            if (event.key === "Enter" && !isComposingKey(event)) readDateText(event);
           }}
         >
           <div class="culmen-date-time-field__controls">

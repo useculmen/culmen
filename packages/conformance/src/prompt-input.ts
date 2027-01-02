@@ -236,9 +236,10 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
       const onSubmit = vi.fn();
       const { field } = mount({ onSubmit });
       field.value = "かな";
-      field.dispatchEvent(
-        new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true }),
-      );
+      for (const composing of [{ isComposing: true }, { keyCode: 229 }])
+        field.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Enter", bubbles: true, ...composing }),
+        );
       expect(onSubmit).not.toHaveBeenCalled();
     });
 

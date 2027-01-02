@@ -1,3 +1,4 @@
+import { pickedDateFormat } from "./date-format.ts";
 import type { filterMessages } from "./messages/filter.ts";
 import type { TranslateGroup } from "./translate.ts";
 
@@ -280,7 +281,7 @@ export const filterText = (
     const instant = type === "date" ? instantOf(value) : Number.NaN;
     return Number.isNaN(instant)
       ? value
-      : new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(instant);
+      : pickedDateFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(instant);
   };
   const values = filter.values.map(text);
   const said =

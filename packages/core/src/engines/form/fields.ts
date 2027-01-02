@@ -72,6 +72,7 @@ export interface ChoiceField extends FieldBase {
   readonly type: "choice";
   readonly control?: "select" | "radio";
   readonly options: readonly FieldOption[];
+  readonly autocomplete?: string;
   readonly placeholder?: string;
   readonly value?: string;
 }

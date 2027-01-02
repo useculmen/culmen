@@ -1,3 +1,4 @@
+import { pickedDateFormat } from "../../date-format.ts";
 import type { SortDirection } from "../../data-table.ts";
 import { filterFieldOptions, type FilterFieldType, type FilterOption } from "../../filter.ts";
 import type { dataGridMessages } from "../../messages/data-grid.ts";
@@ -155,7 +156,7 @@ const isUnreadable = (value: unknown) =>
 
 export const createCellText = (locale?: string) => {
   const numbers = new Intl.NumberFormat(locale);
-  const days = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
+  const days = pickedDateFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
   const knownDays = new Map<string, string>();
   const dayText = (day: string) => {
     const known = knownDays.get(day);

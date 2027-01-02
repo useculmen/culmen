@@ -1,3 +1,4 @@
+import { isComposingKey } from "../../composing.ts";
 import {
   behindDialog,
   type ScreenBox,
@@ -242,7 +243,7 @@ export function createScreenFocus() {
     },
     press: (event: KeyboardEvent) => {
       const id = idOf(event.target);
-      if (!view?.held || id === undefined || event.isComposing) return;
+      if (!view?.held || id === undefined || isComposingKey(event)) return;
       const { key } = event;
       const isField = (event.target as Element).matches("input:not([type=checkbox], [type=radio])");
       if (key === "Escape" || (key === "Enter" && isField)) {

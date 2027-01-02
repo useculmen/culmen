@@ -181,6 +181,7 @@ function ChoiceControl(props: OwnFieldProps) {
         {...shared()}
         name={props.own.inputName}
         items={items()}
+        autocomplete={field().autocomplete}
         placeholder={field().placeholder ?? t("requestForm.choose")}
         value={value() ?? ""}
         onValueChange={change}

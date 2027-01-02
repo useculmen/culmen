@@ -18,7 +18,7 @@ import {
   type PeriodWords,
   type SpecProps,
 } from "@culmen/core";
-import { setRefusal } from "@culmen/core/controls";
+import { setRefusal, isComposingKey } from "@culmen/core/controls";
 import type spec from "@culmen/core/specs/period-picker";
 import { changeFrom, createResetEffect } from "../change.ts";
 import type { DatePreset } from "../date-picker/date-popup.tsx";
@@ -233,7 +233,7 @@ export function PeriodPicker(props: PeriodPickerProps) {
             type="text"
             defaultValue={text()}
             onKeyDown={(event) => {
-              if (event.isComposing || event.keyCode === 229) return;
+              if (isComposingKey(event)) return;
               if (event.key === "Enter") read(event);
               if (event.key !== "ArrowDown" || !event.altKey || isFixed() || isOpen()) return;
               event.preventDefault();

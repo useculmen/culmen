@@ -1,7 +1,7 @@
 "use client";
 
 import { attributeChange, colorPickerMessages, type ChangeDetails } from "@culmen/core";
-import { changeFrom, toHexColor } from "@culmen/core/controls";
+import { changeFrom, toHexColor, isComposingKey } from "@culmen/core/controls";
 import {
   useEffect,
   useEffectEvent,
@@ -99,7 +99,7 @@ function ColorControl({
     const field = input.current!;
     const follow = (event: Event) => read(field, event);
     const followEnter = (event: KeyboardEvent) => {
-      if (event.key === "Enter" && !event.isComposing) follow(event);
+      if (event.key === "Enter" && !isComposingKey(event)) follow(event);
     };
     field.addEventListener("change", follow);
     field.addEventListener("blur", follow);
@@ -145,7 +145,7 @@ function ColorControl({
         readOnly={readOnly}
         defaultValue={initial}
         onKeyDown={(event) => {
-          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+          if (isComposingKey(event.nativeEvent)) return;
           const field = event.currentTarget;
           if (event.key !== "Escape" || field.value === current) return;
           event.preventDefault();

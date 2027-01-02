@@ -1,7 +1,7 @@
 import { createEffect, createSignal, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { textAreaMessages, type ChangeDetails, type SpecProps } from "@culmen/core";
-import { setRefusal, submitForm } from "@culmen/core/controls";
+import { setRefusal, submitForm, isComposingKey } from "@culmen/core/controls";
 import type spec from "@culmen/core/specs/text-area";
 import { Field } from "../field/field.tsx";
 import { callHandler, createResetEffect, createTextChange, textChangeKeys } from "../change.ts";
@@ -127,7 +127,11 @@ export function TextArea(props: TextAreaProps) {
             onKeyDown={(event) => {
               callHandler(merged.onKeyDown, event);
               if (merged.submitShortcut === undefined || event.defaultPrevented) return;
-              if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey) || event.isComposing)
+              if (
+                event.key !== "Enter" ||
+                !(event.metaKey || event.ctrlKey) ||
+                isComposingKey(event)
+              )
                 return;
               event.preventDefault();
               if (!event.repeat) submitForm(event.currentTarget.form);

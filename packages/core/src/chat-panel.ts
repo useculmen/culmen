@@ -1,3 +1,4 @@
+import { isComposingKey } from "./composing.ts";
 import { tabbable } from "./tabbable.ts";
 
 const wholeScreen = "(max-width: 40rem)";
@@ -96,7 +97,7 @@ export function watchChatPanel(panel: HTMLElement, onEscape: (event: KeyboardEve
     "keydown",
     (event) => {
       const { target } = event;
-      if (!(target instanceof Element) || event.defaultPrevented || event.isComposing) return;
+      if (!(target instanceof Element) || event.defaultPrevented || isComposingKey(event)) return;
       if (panel.contains(target)) {
         if (event.key === "Escape" && !isDocked()) onEscape(event);
         if (event.key === "Tab" && covers.matches) keepFocus(event);

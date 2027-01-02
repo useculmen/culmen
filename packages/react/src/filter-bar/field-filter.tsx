@@ -1,7 +1,7 @@
 "use client";
 
 import type { ChangeDetails } from "@culmen/core";
-import { changeFrom } from "@culmen/core/controls";
+import { changeFrom, isComposingKey } from "@culmen/core/controls";
 import {
   filterFieldOperators,
   filterFieldOptions,
@@ -49,7 +49,7 @@ function ValueField({ label, type, value, onValueChange, onEnter }: ValueFieldPr
       defaultValue={opened}
       onValueChange={onValueChange}
       onKeyDown={(event) => {
-        if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+        if (event.key !== "Enter" || isComposingKey(event.nativeEvent)) return;
         event.preventDefault();
         onEnter();
       }}

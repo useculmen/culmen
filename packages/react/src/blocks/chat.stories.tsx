@@ -149,7 +149,8 @@ function PromptForm({ text, onClose, onSave }: PromptFormProps) {
         onClose();
       }}
       onKeyDown={(event) => {
-        if (event.key === "Escape" && !event.nativeEvent.isComposing) onClose();
+        if (event.key === "Escape" && !event.nativeEvent.isComposing && event.keyCode !== 229)
+          onClose();
       }}
     >
       <TextArea label="Edit your prompt" grow value={draft} onValueChange={setDraft} />

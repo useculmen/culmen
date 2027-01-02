@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "@culmen/core/controls";
 import {
   replacementsOf,
   type ImportProblem,
@@ -53,7 +54,7 @@ function Replace({ replacement: { field, text, options } }: { replacement: Impor
           disabled={isDisabled}
           onValueChange={setNext}
           onKeyDown={(event) => {
-            if (event.key !== "Enter" || event.nativeEvent.isComposing || next === "") return;
+            if (event.key !== "Enter" || isComposingKey(event.nativeEvent) || next === "") return;
             event.preventDefault();
             replace();
           }}

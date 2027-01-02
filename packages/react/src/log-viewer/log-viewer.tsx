@@ -17,7 +17,13 @@ import {
   type LogPart,
   type LogWords,
 } from "@culmen/core";
-import { changeFrom, isFindKey, watchLogSelection, type LogSelection } from "@culmen/core/controls";
+import {
+  changeFrom,
+  isFindKey,
+  watchLogSelection,
+  type LogSelection,
+  isComposingKey,
+} from "@culmen/core/controls";
 import type { GridFilter } from "@culmen/core/filter";
 import {
   arrowDownIcon,
@@ -316,6 +322,7 @@ export function LogViewer({
             label={<span className="culmen-visually-hidden">{t("logViewer.search")}</span>}
             placeholder={t("logViewer.search")}
             type="search"
+            enterKeyHint="search"
             size="sm"
             start={<Icon icon={searchIcon} size="sm" decorative />}
             end={
@@ -333,7 +340,7 @@ export function LogViewer({
               setCurrentId(undefined);
             }}
             onKeyDown={(event) => {
-              if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+              if (event.key !== "Enter" || isComposingKey(event.nativeEvent)) return;
               event.preventDefault();
               goToMatch(event.shiftKey ? -1 : 1);
             }}

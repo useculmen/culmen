@@ -1,3 +1,4 @@
+import { isComposingKey } from "@culmen/core/controls";
 import { createSignal, onCleanup, onSettled, Show, untrack } from "solid-js";
 import { memoryPanelMessages, type ChangeDetails } from "@culmen/core";
 import { Button } from "../button/button.tsx";
@@ -63,7 +64,7 @@ export function Editor(props: EditorProps) {
       aria-busy={isSaving() ? "true" : undefined}
       onSubmit={save}
       onKeyDown={(event) => {
-        if (event.key !== "Escape" || event.isComposing) return;
+        if (event.key !== "Escape" || isComposingKey(event)) return;
         event.preventDefault();
         event.stopPropagation();
         close();

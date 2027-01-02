@@ -127,6 +127,22 @@ export function describeButton(render: Render, { scripted = true } = {}) {
       },
     );
 
+    test.runIf(server.browser === "chromium")(
+      "shows that it is loading in forced colors and with less motion",
+      async () => {
+        await commands.emulateForcedColors(true);
+        await commands.emulateReducedMotion(true);
+        try {
+          const ring = getComputedStyle(mount({ loading: true, children: "Save" }), "::after");
+          expect(ring.borderInlineEndColor).not.toBe(ring.borderInlineStartColor);
+          expect(ring.animationName).toBe("culmen-button-spin");
+        } finally {
+          await commands.emulateForcedColors(false);
+          await commands.emulateReducedMotion(false);
+        }
+      },
+    );
+
     test("keeps its label inside its padding in a row that is too narrow", () => {
       const row = document.createElement("div");
       row.style.display = "flex";

@@ -1,7 +1,7 @@
 "use client";
 
 import { addTags, tagsInputMessages } from "@culmen/core";
-import { changeFrom } from "@culmen/core/controls";
+import { changeFrom, isComposingKey } from "@culmen/core/controls";
 import {
   memo,
   useEffect,
@@ -128,7 +128,7 @@ export function TagsInput({
     getComputedStyle(group.current!).direction === "rtl" ? "ArrowRight" : "ArrowLeft";
 
   const onTextKeyDown = (event: KeyboardEvent, field: HTMLInputElement) => {
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (isComposingKey(event.nativeEvent)) return;
     if (event.key === "Enter") {
       if (field.value.trim() === "") return;
       event.preventDefault();
@@ -199,6 +199,7 @@ export function TagsInput({
             />
           ))}
           <input
+            enterKeyHint="enter"
             {...rest}
             {...control}
             ref={attach}

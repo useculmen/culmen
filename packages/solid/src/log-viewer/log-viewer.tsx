@@ -17,7 +17,12 @@ import {
   type LogWords,
   type SpecProps,
 } from "@culmen/core";
-import { isFindKey, watchLogSelection, type LogSelection } from "@culmen/core/controls";
+import {
+  isFindKey,
+  watchLogSelection,
+  type LogSelection,
+  isComposingKey,
+} from "@culmen/core/controls";
 import type { GridFilter } from "@culmen/core/filter";
 import type spec from "@culmen/core/specs/log-viewer";
 import {
@@ -305,6 +310,7 @@ export function LogViewer(props: LogViewerProps) {
             label={<span class="culmen-visually-hidden">{t("logViewer.search")}</span>}
             placeholder={t("logViewer.search")}
             type="search"
+            enterkeyhint="search"
             size="sm"
             start={<Icon icon={searchIcon} size="sm" decorative />}
             end={
@@ -322,7 +328,7 @@ export function LogViewer(props: LogViewerProps) {
               setCurrentId(undefined);
             }}
             onKeyDown={(event) => {
-              if (event.key !== "Enter" || event.isComposing) return;
+              if (event.key !== "Enter" || isComposingKey(event)) return;
               event.preventDefault();
               goToMatch(event.shiftKey ? -1 : 1);
             }}

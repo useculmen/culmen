@@ -90,3 +90,10 @@ test("keys stop at the edges of the chart", () => {
   });
   expect(nextCell({ row: 4, column: 2 }, "Tab", size)).toBeUndefined();
 });
+
+test("labels a Gregorian month with its own name in Persian", () => {
+  const start = Date.UTC(2027, 0, 1) / 86_400_000;
+  const { major, minor } = ganttTicks({ start, end: start + 2 }, "day", { locale: "fa-IR" });
+  expect(major.map(({ label }) => label)).toEqual(["ژانویهٔ ۲۰۲۷"]);
+  expect(minor.map(({ label }) => label)).toEqual(["۱", "۲"]);
+});

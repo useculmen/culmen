@@ -82,7 +82,6 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     line-height: var(--culmen-emoji-picker-cell);
-    scrollbar-width: thin;
   }
 
   .culmen-emoji-picker__space {

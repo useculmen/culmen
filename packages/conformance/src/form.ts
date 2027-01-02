@@ -40,7 +40,14 @@ export const formKinds = defineFields([
   { name: "news", label: "News", type: "boolean", detail: "Once a month." },
   { name: "alerts", label: "Alerts", type: "boolean", control: "switch", detail: "At once." },
   { name: "size", label: "Size", type: "choice", options: ["Small", "Large"], required: true },
-  { name: "team", label: "Team", type: "choice", options: ["Design", "Sales"], control: "select" },
+  {
+    name: "team",
+    label: "Team",
+    type: "choice",
+    options: ["Design", "Sales"],
+    control: "select",
+    autocomplete: "organization",
+  },
   { name: "days", label: "Days", type: "choices", options: ["Monday", "Tuesday"] },
   {
     name: "stops",
@@ -212,6 +219,7 @@ export function describeForm(render: Render, { scripted = true } = {}) {
       expect(named("seats")).toMatchObject({ min: "1", max: "20", step: "1" });
       expect(named("price").step).toBe("any");
       expect(named("email").getAttribute("autocomplete")).toBe("email");
+      expect(named("team").getAttribute("autocomplete")).toBe("organization");
       expect(named("notes").placeholder).toBe("Optional");
       expect(named("notes").dataset).toHaveProperty("grow");
     });
