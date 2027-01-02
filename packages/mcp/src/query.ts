@@ -474,10 +474,15 @@ const checkGiven = (
   return problems.flatMap(({ name, message, listed }): Omit<Finding, "path">[] => {
     const [prop = ""] = name.split("[", 1);
     const value = valueAt(given, name);
-    if (ofAnotherKind.has(itemOf(name))) return [];
-    if (name === prop && value !== undefined && typesOf(name).some((type) => accepts(type, value)))
-      return [];
     const spec = specs[prop];
+    if (ofAnotherKind.has(itemOf(name)) && !name.endsWith("].type")) return [];
+    if (
+      name === prop &&
+      spec?.type !== "url" &&
+      value !== undefined &&
+      typesOf(name).some((type) => accepts(type, value))
+    )
+      return [];
     if (
       name !== prop &&
       spec?.type === "list" &&

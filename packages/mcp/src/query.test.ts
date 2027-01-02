@@ -190,13 +190,37 @@ describe("checkPlan", () => {
     const preview = { href: "/", title: "Home", image: "data:image/png;base64,AA==" };
     expect(messages({ component: "LinkPreview", props: preview })).toEqual([]);
     const items = [{ type: "group", label: "Go to", items: [] }, { type: "separator" }];
-    expect(messages({ component: "CommandPalette", props: { items } })).toEqual([]);
+    expect(checkPlan(catalog, { component: "CommandPalette", props: { items } })).toEqual(
+      [0, 1].map((index) => ({
+        path: "CommandPalette",
+        severity: "note",
+        message: `The docs do not list items[${index}].type. Keep it only when the type of items has it.`,
+      })),
+    );
     const code = { label: "Code", groups: [4, 6, 5] };
     expect(messages({ component: "TextField", props: code })).toEqual([]);
     expect(messages({ component: "TextField", props: { ...code, groups: "4" } })).toHaveLength(1);
     expect(messages({ component: "IconButton", props: { icon: "add", tooltip: false } })).toEqual([
       expect.stringMatching(/^aria-label is required/),
     ]);
+  });
+
+  test.each([
+    ["Link", "href", { children: "Home" }],
+    ["ButtonLink", "href", { children: "Home" }],
+    ["LinkPreview", "href", { title: "Home" }],
+    ["Stat", "href", { label: "Orders", value: "12" }],
+    ["NotificationCenter", "settingsHref", {}],
+    ["SignIn", "forgotHref", {}],
+    ["SignIn", "action", {}],
+  ])("refuses an unsafe address in %s %s", (component, prop, props) => {
+    const unsafe = { ...props, [prop]: "javascript:alert(1)" };
+    expect(messages({ component, props: unsafe })).toContainEqual(
+      expect.stringContaining(`${prop} takes a web, mail or phone address`),
+    );
+    expect(messages({ component, props: { ...props, [prop]: "/home" } })).not.toContainEqual(
+      expect.stringContaining(`${prop} takes`),
+    );
   });
 
   test("checks the values of a row where the component takes only plain ones", () => {
