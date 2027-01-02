@@ -8,6 +8,7 @@ export default defineSpec({
   summary:
     "Bar, line, area, pie, donut, radar, radial bar, scatter and waterfall charts drawn as SVG from geometry in @culmen/core, with a legend, a keyboard tooltip and a data table.",
   behavior: [
+    "The sentence that sums up the chart, and numbers without a `format`, follow the language of LocaleProvider. Translate the sentence with the `chart.` messages.",
     "Where a row has no value, a line or an area has a gap, a bar is left out, and the tooltip and the data table stay empty. Only 0 reads as 0.",
     "A series can set its own `kind`, so lines run over bars, in a bar, line or area chart. Lines are drawn on top.",
     'A series with `axis: "end"` reads on a second axis at the right, and the legend says so. Both axes put 0 at the same height. `format` on a series writes its values and its axis.',

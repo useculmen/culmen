@@ -10,6 +10,8 @@ import {
   type ChartKind,
   type ChartOptions,
 } from "./chart.ts";
+import { chartMessages } from "./messages/chart.ts";
+import { translateGroup } from "./translate.ts";
 
 const layoutOf = (kind: ChartKind) =>
   chartLayout({
@@ -154,7 +156,9 @@ test("draws a line at its own value when a stacked bar has the same key", () => 
 
 test("draws nothing, without failing, before its series arrive", () => {
   expect(combined({ series: [] }).series).toEqual([]);
-  expect(chartSummary("bar", [], ["May", "June"])).toMatch(/^Bar chart/);
+  expect(chartSummary("bar", [], ["May", "June"], [], translateGroup(chartMessages))).toMatch(
+    /^Bar chart/,
+  );
 });
 
 const scatter = async (options: Partial<ChartOptions> = {}) => {

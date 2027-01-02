@@ -6,12 +6,25 @@ import { flushSync } from "react-dom";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { mount } from "../story-support/mount.tsx";
+import { LocaleProvider } from "../locale/index.ts";
 import { FileUpload } from "./file-upload.tsx";
 import type { FileUploadStatus } from "./types.ts";
 
 describeFileUpload(({ class: className, ...props }, container) =>
   mount(<FileUpload {...props} className={className} />, container),
 );
+
+test("writes file sizes in the language of the provider", () => {
+  onTestFinished(
+    mount(
+      <LocaleProvider locale="de-DE">
+        <FileUpload label="Documents" savedFiles={[{ id: "a", name: "a.pdf", size: 1_500_000 }]} />
+      </LocaleProvider>,
+      document.body.appendChild(document.createElement("div")),
+    ),
+  );
+  expect(document.querySelector(".culmen-file-upload__size")!.textContent).toBe("1,5 MB");
+});
 
 test("shows how each upload goes, retries one, and removes a saved file", async () => {
   const file = new File(["lease"], "lease.pdf");

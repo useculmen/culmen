@@ -5,6 +5,7 @@ import { loadChartLayout, type ChartRow } from "@culmen/core/chart";
 import { render } from "@solidjs/web";
 import { createSignal, flush, omit } from "solid-js";
 import { expect, onTestFinished, test, vi } from "vitest";
+import { LocaleProvider } from "../locale/locale.tsx";
 import { Chart } from "./chart.tsx";
 
 vi.mock("@culmen/core/chart", { spy: true });
@@ -40,17 +41,19 @@ test("a plain bar chart loads neither the zoom nor the menu that saves it", asyn
 });
 
 describeChart((props, container) => {
-  const rest = omit(props, "series", "data", "x", "xLabel");
+  const rest = omit(props, "series", "data", "x", "xLabel", "locale", "messages");
   const dispose = render(
     () => (
-      <Chart
-        {...rest}
-        aria-label={chartFixture.label}
-        data={props.data ?? chartFixture.data}
-        x={props.x ?? chartFixture.x}
-        xLabel={props.xLabel ?? chartFixture.xLabel}
-        series={props.series ?? chartFixture.series}
-      />
+      <LocaleProvider locale={props.locale ?? "en-US"} messages={props.messages ?? {}}>
+        <Chart
+          {...rest}
+          aria-label={chartFixture.label}
+          data={props.data ?? chartFixture.data}
+          x={props.x ?? chartFixture.x}
+          xLabel={props.xLabel ?? chartFixture.xLabel}
+          series={props.series ?? chartFixture.series}
+        />
+      </LocaleProvider>
     ),
     container,
   );

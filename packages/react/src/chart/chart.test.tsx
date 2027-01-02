@@ -6,6 +6,7 @@ import { StrictMode, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { componentsDrawn } from "../story-support/drawn.ts";
+import { LocaleProvider } from "../locale/locale.tsx";
 import { mount, mountWith } from "../story-support/mount.tsx";
 import { Chart } from "./chart.tsx";
 
@@ -47,20 +48,24 @@ describeChart(
       x = chartFixture.x,
       xLabel = chartFixture.xLabel,
       series = chartFixture.series,
+      locale = "en-US",
+      messages = {},
       ...props
     },
     container,
   ) =>
     mount(
-      <Chart
-        {...props}
-        className={className}
-        aria-label={chartFixture.label}
-        data={data}
-        x={x}
-        xLabel={xLabel}
-        series={series}
-      />,
+      <LocaleProvider locale={locale} messages={messages}>
+        <Chart
+          {...props}
+          className={className}
+          aria-label={chartFixture.label}
+          data={data}
+          x={x}
+          xLabel={xLabel}
+          series={series}
+        />
+      </LocaleProvider>,
       container,
     ),
 );

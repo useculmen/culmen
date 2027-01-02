@@ -13,8 +13,12 @@ export const margin = { top: 8, right: 8, bottom: 28, left: 48 };
 export const radius = 4;
 export const gap = 2;
 
-export const defaultChartFormat = (value: number) =>
-  new Intl.NumberFormat(undefined, { notation: "compact" }).format(value);
+export const chartFormatIn = (locale?: string) => {
+  const numbers = new Intl.NumberFormat(locale, { notation: "compact" });
+  return (value: number) => numbers.format(value);
+};
+
+export const defaultChartFormat = (value: number) => chartFormatIn()(value);
 
 export const numeric = (row: ChartRow, key: string) => {
   const value = Number(row[key]);
@@ -105,7 +109,8 @@ export const chartRows = ({
   data,
   x,
   series,
-  format = defaultChartFormat,
+  locale,
+  format = chartFormatIn(locale),
 }: ChartOptions): ChartTableRow[] => {
   const rows = data.map((row, index) => ({
     row: index,

@@ -99,7 +99,7 @@ const isSending = (status: FileUploadStatus | undefined) =>
   status?.progress !== undefined && status.progress < 1 && status.error === undefined;
 
 export function FileUpload(props: FileUploadProps) {
-  const { t } = useMessages(fileUploadMessages);
+  const { t, locale } = useMessages(fileUploadMessages);
   const merged = merge({ required: false, disabled: false, invalid: false } as const, props);
   const rest = omit(
     merged,
@@ -219,7 +219,9 @@ export function FileUpload(props: FileUploadProps) {
                       )}
                     </Show>
                     <Show when={saved().size !== undefined}>
-                      <span class="culmen-file-upload__size">{formatFileSize(saved().size!)}</span>
+                      <span class="culmen-file-upload__size">
+                        {formatFileSize(saved().size!, locale())}
+                      </span>
                     </Show>
                     <Show when={merged.onRemoveSavedFile}>
                       <button
@@ -249,7 +251,9 @@ export function FileUpload(props: FileUploadProps) {
                     src={file.type.startsWith("image/") ? file : undefined}
                   />
                   <span class="culmen-file-upload__name">{relativePath(file)}</span>
-                  <span class="culmen-file-upload__size">{formatFileSize(file.size)}</span>
+                  <span class="culmen-file-upload__size">
+                    {formatFileSize(file.size, locale())}
+                  </span>
                   <FileInputItemRemove
                     class="culmen-file-upload__remove"
                     aria-label={removeLabel(relativePath(file))}

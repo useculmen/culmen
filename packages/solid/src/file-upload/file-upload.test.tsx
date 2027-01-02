@@ -6,12 +6,31 @@ import axe from "axe-core";
 import { createSignal, flush } from "solid-js";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { LocaleProvider } from "../locale/index.ts";
 import { FileUpload, type FileUploadStatus } from "./file-upload.tsx";
 
 describeFileUpload((props, container) => {
   const dispose = render(() => <FileUpload {...props} />, container);
   flush();
   return dispose;
+});
+
+test("writes file sizes in the language of the provider", () => {
+  onTestFinished(
+    render(
+      () => (
+        <LocaleProvider locale="de-DE">
+          <FileUpload
+            label="Documents"
+            savedFiles={[{ id: "a", name: "a.pdf", size: 1_500_000 }]}
+          />
+        </LocaleProvider>
+      ),
+      document.body,
+    ),
+  );
+  flush();
+  expect(document.querySelector(".culmen-file-upload__size")!.textContent).toBe("1,5 MB");
 });
 
 test("shows how each upload goes, retries one, and removes a saved file", async () => {

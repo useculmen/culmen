@@ -286,7 +286,7 @@ export function Chart({
   className,
   ...rest
 }: ChartProps) {
-  const { t } = useMessages(chartMessages);
+  const { t, locale } = useMessages(chartMessages);
   const latest = useRef({ data, onPointPress });
   const plot = usePlot();
   const options = useKept<ChartOptions>({
@@ -302,6 +302,7 @@ export function Chart({
     targets: targets ?? [],
     stacked,
     ...plot.size,
+    locale,
     ...(format ? { format } : {}),
   });
   const layoutFor = useLayoutFor(options);
@@ -327,8 +328,8 @@ export function Chart({
   const lines = useMemo(() => lineSlots(kind, layout), [kind, layout]);
   const summary = useMemo(() => {
     const labels = layout.categories.map((category) => category.label);
-    return chartSummary(options.kind, options.series, labels, layout.targets);
-  }, [options, layout]);
+    return chartSummary(options.kind, options.series, labels, layout.targets, t, locale);
+  }, [options, layout, t, locale]);
 
   useLayoutEffect(() => {
     latest.current = { data, onPointPress };

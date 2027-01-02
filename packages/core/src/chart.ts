@@ -2,6 +2,7 @@ import { arc, area, curveMonotoneX, line, pie, stack, stackOffsetDiverging } fro
 import {
   barPath,
   chartRows,
+  chartFormatIn,
   defaultChartFormat,
   gap,
   isMissing,
@@ -11,6 +12,8 @@ import {
   radius,
   targetLines,
 } from "./chart-base.ts";
+import type { chartMessages } from "./messages/chart.ts";
+import type { TranslateGroup } from "./translate.ts";
 import { bandScale, linearScale, niceSpan, ticksIn, type Span } from "./chart-scale.ts";
 
 export { defaultChartFormat };
@@ -76,6 +79,7 @@ export interface ChartOptions {
   width: number;
   height: number;
   format?: (value: number) => string;
+  locale?: string | undefined;
 }
 
 export interface ChartBar {
@@ -360,7 +364,7 @@ export function chartLayout(options: ChartOptions): ChartLayout {
     throw new RangeError(
       `A chart shows at most ${chartSlots} series. Fold the rest into an Other series or use small multiples.`,
     );
-  const { format = defaultChartFormat } = options;
+  const { format = chartFormatIn(options.locale) } = options;
   if (loadedLayouts[options.kind]) return waitingLayout(options);
   if (isRoundChart(options.kind)) return roundLayout(options);
   if (options.kind === "radar") return radarLayout(options);
@@ -583,14 +587,20 @@ export const chartSummary = (
   kind: ChartKind,
   series: readonly ChartSeries[],
   labels: string[],
-  targets: readonly ChartTick[] = [],
+  targets: readonly ChartTick[],
+  t: TranslateGroup<typeof chartMessages>,
+  locale?: string,
 ) => {
-  const list = new Intl.ListFormat(undefined, { type: "conjunction" });
+  const list = new Intl.ListFormat(locale, { type: "conjunction" });
   const names = list.format(series.map((entry) => entry.label));
   const isMixed = (chartMarks as readonly string[]).includes(kind);
-  const kinds =
-    list.format(new Set(series.map((entry) => (isMixed && entry.kind) || kind))) || kind;
-  const range = labels.length > 1 ? `, ${labels[0]} to ${labels.at(-1)}` : "";
-  const goals = targets.map(({ label }) => ` ${label}.`).join("");
-  return `${kinds[0]!.toUpperCase()}${kinds.slice(1)} chart of ${names}${range}.${goals}`;
+  const shown = new Set(series.map((entry) => (isMixed && entry.kind) || kind));
+  const kinds = list.format([...(shown.size ? shown : [kind])].map((name) => t(`chart.${name}`)));
+  const [from, to] = [labels[0], labels.at(-1)];
+  const text =
+    labels.length > 1
+      ? t("chart.summaryRange", { kinds, names, from: from!, to: to! })
+      : t("chart.summary", { kinds, names });
+  const sentence = text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
+  return [sentence, ...targets.map(({ label }) => `${label}.`)].join(" ");
 };
