@@ -1,3 +1,4 @@
+import { pickedDateFormat } from "../../date-format.ts";
 import { readTime, writeTime, type TimeCalendar } from "./calendar.ts";
 import { dateOfDay, dayOf, weekdayOf, type Weekday } from "./days.ts";
 import { plainSpaces } from "./plain-spaces.ts";
@@ -161,7 +162,7 @@ export const shiftEvent = (
 };
 
 const textOf = (locale: string | undefined, options: Intl.DateTimeFormatOptions) => {
-  const shown = new Intl.DateTimeFormat(locale, options);
+  const shown = pickedDateFormat(locale, options);
   return {
     format: (time: number) => plainSpaces(shown.format(time)),
     formatRange: (start: number, end: number) => plainSpaces(shown.formatRange(start, end)),

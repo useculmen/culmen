@@ -1,3 +1,4 @@
+import { pickedDateFormat } from "../../date-format.ts";
 import type { ganttMessages } from "../../messages/gantt.ts";
 import type { TranslateGroup } from "../../translate.ts";
 import type { DaySpan } from "./days.ts";
@@ -9,7 +10,7 @@ import type { GanttTask, TaskMoveRequest } from "./tasks.ts";
 const labelOf = (plan: TaskPlan<GanttTask>, id: string) => plan.row(id)?.task.label ?? id;
 
 export const createGanttText = (t: TranslateGroup<typeof ganttMessages>, locale?: string) => {
-  const dates = new Intl.DateTimeFormat(locale, {
+  const dates = pickedDateFormat(locale, {
     day: "numeric",
     month: "short",
     timeZone: "UTC",

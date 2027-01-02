@@ -1,3 +1,4 @@
+import { pickedDateFormat } from "../../date-format.ts";
 import type { schedulerMessages } from "../../messages/scheduler.ts";
 import type { TranslateGroup } from "../../translate.ts";
 import type { TimeCalendar } from "./calendar.ts";
@@ -86,7 +87,7 @@ export const describeAgendaTime = (
 
 export const formatAgendaDay = (date: string, locale?: string): string =>
   plainSpaces(
-    new Intl.DateTimeFormat(locale, {
+    pickedDateFormat(locale, {
       weekday: "long",
       day: "numeric",
       month: "long",

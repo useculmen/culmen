@@ -1,3 +1,4 @@
+import { pickedDateFormat } from "../../date-format.ts";
 import { dateOfDay, dayOf, weekdayOf, type DaySpan, type Weekday } from "./days.ts";
 import type { PlannedTask } from "./task-plan.ts";
 
@@ -64,7 +65,7 @@ export const ganttTicks = (
   { locale, weekStartsOn = 1 }: { locale?: string | undefined; weekStartsOn?: Weekday } = {},
 ): { major: GanttTick[]; minor: GanttTick[] } => {
   const format = (options: Intl.DateTimeFormatOptions) => {
-    const formatter = new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
+    const formatter = pickedDateFormat(locale, { ...options, timeZone: "UTC" });
     return (at: number) => formatter.format(at * 86_400_000);
   };
   const months = (options: Intl.DateTimeFormatOptions) =>

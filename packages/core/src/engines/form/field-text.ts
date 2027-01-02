@@ -1,4 +1,4 @@
-import { dateFormat } from "../../date-format.ts";
+import { pickedDateFormat } from "../../date-format.ts";
 import { translateGroup } from "../../translate.ts";
 import { plainSpaces } from "../time/plain-spaces.ts";
 import type { Field } from "./fields.ts";
@@ -56,14 +56,16 @@ export const fieldText = (
       const time = dayTime(given);
       return time === undefined
         ? `${given}`
-        : dateFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(time);
+        : pickedDateFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(time);
     }
     case "date-time": {
       const time = Date.parse(`${given}`);
       return Number.isNaN(time)
         ? `${given}`
         : plainSpaces(
-            dateFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone }).format(time),
+            pickedDateFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone }).format(
+              time,
+            ),
           );
     }
     case "date-range": {
@@ -73,7 +75,10 @@ export const fieldText = (
       return from === undefined || to === undefined || to < from
         ? [start, end].filter(Boolean).join(" – ")
         : plainSpaces(
-            dateFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).formatRange(from, to),
+            pickedDateFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).formatRange(
+              from,
+              to,
+            ),
           );
     }
     case "custom":
