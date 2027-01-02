@@ -106,6 +106,16 @@
       background-color var(--culmen-duration-fast) var(--culmen-easing-standard),
       border-color var(--culmen-duration-fast) var(--culmen-easing-standard);
 
+    @media (hover: hover) {
+      &:hover:not(:has(:checked, :disabled)) {
+        background: var(--culmen-color-bg-pressed);
+      }
+    }
+
+    &:active:not(:has(:checked, :disabled)) {
+      background: var(--culmen-color-bg-pressed);
+    }
+
     &:has(:checked) {
       border-color: var(--culmen-segmented-control-checked-border);
       background: var(--culmen-segmented-control-checked-bg);
@@ -167,6 +177,18 @@
     .culmen-segmented-control__item {
       forced-color-adjust: none;
       color: CanvasText;
+
+      @media (hover: hover) {
+        &:hover:not(:has(:checked, :disabled)) {
+          border-color: Highlight;
+          background: Canvas;
+        }
+      }
+
+      &:active:not(:has(:checked, :disabled)) {
+        border-color: Highlight;
+        background: Canvas;
+      }
 
       &:has(:checked) {
         border-color: Highlight;
