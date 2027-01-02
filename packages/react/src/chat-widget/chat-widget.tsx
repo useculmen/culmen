@@ -88,7 +88,7 @@ export function ChatWidget({
   dockable = false,
   unread = 0,
   greeting: givenGreeting,
-  onGreetingDismiss,
+  onDismissGreeting,
   launcherLabel,
   launcherIcon = messageIcon,
   className,
@@ -255,7 +255,7 @@ export function ChatWidget({
             aria-label={t("chatWidget.dismiss")}
             onClick={() => {
               setDismissed(greeting);
-              onGreetingDismiss?.();
+              onDismissGreeting?.();
               launcher.current?.focus();
             }}
           />

@@ -28,10 +28,10 @@ export interface McpAppFrameContract {
   canceled?: string;
   open?: boolean;
   onOpenChange?: (open: boolean, details: ChangeDetails) => void;
-  onToolCall?: Request<McpAppToolCall, McpAppFields>;
-  onResourceRead?: Request<string, McpAppFields>;
-  onLinkOpen?: Request<string>;
-  onMessageSend?: Request<readonly McpAppFields[]>;
+  onCallTool?: Request<McpAppToolCall, McpAppFields>;
+  onReadResource?: Request<string, McpAppFields>;
+  onOpenLink?: Request<string>;
+  onSendMessage?: Request<readonly McpAppFields[]>;
   onModelContextChange?: Request<McpAppModelContext>;
 }
 

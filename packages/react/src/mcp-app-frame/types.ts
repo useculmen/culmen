@@ -23,9 +23,9 @@ export interface McpAppFrameProps extends Omit<ComponentPropsWithRef<"div">, "ch
   canceled?: string | undefined;
   open?: boolean | undefined;
   onOpenChange?: ((open: boolean, details: ChangeDetails) => void) | undefined;
-  onToolCall?: AppRequest<McpAppToolCall, McpAppFields> | undefined;
-  onResourceRead?: AppRequest<string, McpAppFields> | undefined;
-  onLinkOpen?: AppRequest<string> | undefined;
-  onMessageSend?: AppRequest<readonly McpAppFields[]> | undefined;
+  onCallTool?: AppRequest<McpAppToolCall, McpAppFields> | undefined;
+  onReadResource?: AppRequest<string, McpAppFields> | undefined;
+  onOpenLink?: AppRequest<string> | undefined;
+  onSendMessage?: AppRequest<readonly McpAppFields[]> | undefined;
   onModelContextChange?: AppRequest<McpAppModelContext> | undefined;
 }

@@ -117,7 +117,7 @@ function GenerativeAnswers(props: { question?: string; length?: number }) {
                   <Show when={turn().app && turn().length >= turn().answer.length}>
                     <McpAppFrame
                       {...mcpAppFixture}
-                      onToolCall={() => ({
+                      onCallTool={() => ({
                         content: [],
                         structuredContent: { summary: "Lisbon tomorrow: light rain, 19 °C." },
                       })}

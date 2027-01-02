@@ -125,7 +125,7 @@ const showTomorrow = () => ({
 
 function Forecast({ answers, id }: TurnProps) {
   const isDone = useScreen(answers, () => !isWriting(answers.turn(id)));
-  return isDone && <McpAppFrame {...mcpAppFixture} onToolCall={showTomorrow} />;
+  return isDone && <McpAppFrame {...mcpAppFixture} onCallTool={showTomorrow} />;
 }
 
 const TurnRow = memo(function TurnRow({ answers, id }: TurnProps) {

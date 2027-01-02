@@ -74,7 +74,7 @@ export default defineSpec({
       "Number of unread messages, counted by the app and shown on the launcher, as 9+ above nine; a rise is announced while closed",
     greeting:
       "A short message beside the launcher until the person dismisses it or opens the panel; a new text shows again",
-    onGreetingDismiss:
+    onDismissGreeting:
       "Runs when the person presses Dismiss on the greeting, not when they open the panel",
     launcherLabel:
       "Text shown on the launcher, which also names it; without it the launcher is only an icon",

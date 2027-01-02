@@ -74,7 +74,7 @@ export interface ChatWidgetProps
   dockable?: boolean;
   unread?: number;
   greeting?: string | undefined;
-  onGreetingDismiss?: () => void;
+  onDismissGreeting?: () => void;
   launcherLabel?: string;
   launcherIcon?: IconSource;
 }
@@ -120,7 +120,7 @@ export function ChatWidget(props: ChatWidgetProps) {
     "dockable",
     "unread",
     "greeting",
-    "onGreetingDismiss",
+    "onDismissGreeting",
     "launcherLabel",
     "launcherIcon",
     "class",
@@ -304,7 +304,7 @@ export function ChatWidget(props: ChatWidgetProps) {
               aria-label={t("chatWidget.dismiss")}
               onClick={() => {
                 setDismissed(text());
-                merged.onGreetingDismiss?.();
+                merged.onDismissGreeting?.();
                 launcher.focus();
               }}
             />

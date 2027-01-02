@@ -90,10 +90,10 @@ export function createAppLoader({ onStatus, onHeight, onClose }: LoaderEvents) {
           props.onOpenChange?.(false, details);
           if (!details.canceled) onClose();
         },
-        callTool: ask(() => props.onToolCall),
-        readResource: ask(() => props.onResourceRead),
-        openLink: ask(() => props.onLinkOpen),
-        sendMessage: ask(() => props.onMessageSend),
+        callTool: ask(() => props.onCallTool),
+        readResource: ask(() => props.onReadResource),
+        openLink: ask(() => props.onOpenLink),
+        sendMessage: ask(() => props.onSendMessage),
         updateModelContext: ask(() => props.onModelContextChange),
       });
       const receive = ({ data, source, origin }: MessageEvent) => {

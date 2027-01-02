@@ -37,10 +37,10 @@ export interface McpAppFrameProps extends Omit<JSX.HTMLAttributes<HTMLDivElement
   canceled?: string;
   open?: boolean;
   onOpenChange?: (open: boolean, details: ChangeDetails) => void;
-  onToolCall?: AppRequest<McpAppToolCall, McpAppFields>;
-  onResourceRead?: AppRequest<string, McpAppFields>;
-  onLinkOpen?: AppRequest<string>;
-  onMessageSend?: AppRequest<readonly McpAppFields[]>;
+  onCallTool?: AppRequest<McpAppToolCall, McpAppFields>;
+  onReadResource?: AppRequest<string, McpAppFields>;
+  onOpenLink?: AppRequest<string>;
+  onSendMessage?: AppRequest<readonly McpAppFields[]>;
   onModelContextChange?: AppRequest<McpAppModelContext>;
 }
 
@@ -78,10 +78,10 @@ export function McpAppFrame(props: McpAppFrameProps) {
     "canceled",
     "open",
     "onOpenChange",
-    "onToolCall",
-    "onResourceRead",
-    "onLinkOpen",
-    "onMessageSend",
+    "onCallTool",
+    "onReadResource",
+    "onOpenLink",
+    "onSendMessage",
     "onModelContextChange",
     "class",
   );
@@ -142,10 +142,10 @@ export function McpAppFrame(props: McpAppFrameProps) {
         props.onOpenChange?.(false, details);
         if (!details.canceled) setShown(false);
       },
-      callTool: ask(() => props.onToolCall),
-      readResource: ask(() => props.onResourceRead),
-      openLink: ask(() => props.onLinkOpen),
-      sendMessage: ask(() => props.onMessageSend),
+      callTool: ask(() => props.onCallTool),
+      readResource: ask(() => props.onReadResource),
+      openLink: ask(() => props.onOpenLink),
+      sendMessage: ask(() => props.onSendMessage),
       updateModelContext: ask(() => props.onModelContextChange),
     });
     const receive = ({ data, source, origin }: MessageEvent) => {

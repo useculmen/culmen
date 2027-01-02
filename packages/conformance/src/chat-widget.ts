@@ -27,7 +27,7 @@ export interface ChatWidgetContract extends StaticContract<typeof spec> {
   onBack?: () => void;
   onOpenChange?: (open: boolean, details: ChangeDetails<ChatWidgetOpenReason>) => void;
   onViewChange?: (view: ChatWidgetView, details: ChangeDetails<"trigger-press">) => void;
-  onGreetingDismiss?: () => void;
+  onDismissGreeting?: () => void;
 }
 
 export type Render = (props: ChatWidgetContract, container: HTMLElement) => () => void;
@@ -218,16 +218,16 @@ export function describeChatWidget(render: Render, { scripted = true } = {}) {
     });
 
     test("greets until the greeting is dismissed", async () => {
-      const onGreetingDismiss = vi.fn();
+      const onDismissGreeting = vi.fn();
       const root = mount({
         defaultOpen: false,
         greeting: "Need help choosing a plan?",
-        onGreetingDismiss,
+        onDismissGreeting,
       });
       await expectNoAxeViolations();
       await userEvent.click(button("Dismiss"));
       await expect.poll(() => part(root, "greeting")).toBeNull();
-      expect(onGreetingDismiss).toHaveBeenCalledOnce();
+      expect(onDismissGreeting).toHaveBeenCalledOnce();
       expect(document.activeElement).toBe(part(root, "launcher"));
       expect(root.hasAttribute("data-open")).toBe(false);
     });

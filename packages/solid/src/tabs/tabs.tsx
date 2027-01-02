@@ -119,11 +119,11 @@ export interface TabsItem {
 export interface TabsProps extends Omit<TabsRootProps, "children"> {
   label: string;
   items: readonly TabsItem[];
-  onItemClose?: (value: string, details: ChangeDetails) => void;
+  onCloseItem?: (value: string, details: ChangeDetails) => void;
 }
 
 function WholeTabs(props: TabsProps) {
-  const rest = omit(props, "label", "items", "onItemClose");
+  const rest = omit(props, "label", "items", "onCloseItem");
   return (
     <Root {...rest}>
       <List aria-label={props.label}>
@@ -134,7 +134,7 @@ function WholeTabs(props: TabsProps) {
               disabled={item().disabled ?? false}
               {...(item().closable
                 ? {
-                    onClose: (details: ChangeDetails) => props.onItemClose?.(item().value, details),
+                    onClose: (details: ChangeDetails) => props.onCloseItem?.(item().value, details),
                   }
                 : {})}
             >

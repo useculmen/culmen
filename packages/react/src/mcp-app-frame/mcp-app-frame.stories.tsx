@@ -10,7 +10,7 @@ const meta = {
   parameters: { spec },
   args: {
     ...mcpAppFixture,
-    onToolCall: () => ({
+    onCallTool: () => ({
       content: [],
       structuredContent: { summary: "Lisbon tomorrow: light rain, 19 °C." },
     }),

@@ -12,7 +12,7 @@ export default defineSpec({
     "The app reaches only the domains that `policy` names. With no `policy` it loads nothing from the network.",
     "Treat whatever the host gives an app as shared with the app's author. A content security policy does not stop every channel a script has, such as WebRTC. This covers the tool's input and result, `context`, and every answer to a request.",
     "The app can ask for a tool call, a resource, a link, a message or a change to the model's context only when the matching callback is set. The callback decides, so ask the person first when the request has consequences. A callback that cancels its details refuses the request.",
-    "A link reaches `onLinkOpen` only when it is a web address.",
+    "A link reaches `onOpenLink` only when it is a web address.",
     "The app sets its own height up to `--culmen-mcp-app-frame-max-height`, and scrolls inside the frame past that. It receives the theme, the main design tokens and the locale, and hears when they change.",
     "Set `open` to false before you remove the component, so the app has a second to save its work. A change of `html`, `policy` or `sandbox` closes the app the same way and loads the new one.",
     "The sandbox page is built in and may only run scripts, whatever the app or its server asks for. This differs from the MCP Apps text, which asks for a page on another origin with `allow-same-origin`. The built-in page has no origin at all, so it needs no server and has fewer rights.",
@@ -43,13 +43,13 @@ export default defineSpec({
     streaming: "Whether input is still being written, so the MCP app gets it as partial",
     result: "The result of the tool call, sent to the MCP app when it arrives or changes",
     canceled: "Why the tool call was canceled, which tells the MCP app that it was",
-    onToolCall:
+    onCallTool:
       "Lets the MCP app call a tool: gets its name and arguments and returns the result; details.cancel() refuses",
-    onResourceRead:
+    onReadResource:
       "Lets the MCP app read a resource: gets its URI and returns the contents; details.cancel() refuses",
-    onLinkOpen:
+    onOpenLink:
       "Lets the MCP app ask to open a web link: gets the address, and your code opens it; details.cancel() refuses",
-    onMessageSend:
+    onSendMessage:
       "Lets the MCP app add a message from the person: gets its content blocks; details.cancel() refuses",
     onModelContextChange:
       "Lets the MCP app give the model context: gets content blocks or structured content; details.cancel() refuses",

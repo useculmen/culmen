@@ -69,7 +69,7 @@ export const ClosableFiles: Story = {
             content: `The text of ${file}.`,
             closable: true,
           }))}
-          onItemClose={(value) => setOpen((all) => all.filter((file) => file !== value))}
+          onCloseItem={(value) => setOpen((all) => all.filter((file) => file !== value))}
         />
       </div>
     );

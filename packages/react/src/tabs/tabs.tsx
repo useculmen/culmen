@@ -93,7 +93,7 @@ export function Panel({ className, ...rest }: TabsPanelProps) {
   return <TabsPanelPart {...rest} className={classes("culmen-tabs__panel", className)} />;
 }
 
-export function WholeTabs({ label, items, onItemClose, ...rest }: TabsProps) {
+export function WholeTabs({ label, items, onCloseItem, ...rest }: TabsProps) {
   return (
     <Root {...rest}>
       <List aria-label={label}>
@@ -102,7 +102,7 @@ export function WholeTabs({ label, items, onItemClose, ...rest }: TabsProps) {
             key={item.value}
             value={item.value}
             disabled={item.disabled ?? false}
-            onClose={item.closable ? (details) => onItemClose?.(item.value, details) : undefined}
+            onClose={item.closable ? (details) => onCloseItem?.(item.value, details) : undefined}
           >
             {item.label}
           </Tab>

@@ -32,5 +32,5 @@ export interface TabsItem {
 export interface TabsProps extends Omit<TabsRootProps, "children"> {
   label: string;
   items: readonly TabsItem[];
-  onItemClose?: (value: string, details: ChangeDetails) => void;
+  onCloseItem?: (value: string, details: ChangeDetails) => void;
 }
