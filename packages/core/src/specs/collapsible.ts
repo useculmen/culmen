@@ -8,7 +8,7 @@ export default defineSpec({
   summary: "One section whose trigger shows and hides its panel, closed until opened.",
   behavior: [
     "A closed panel stays in the page, so the browser's find in page and a link on the page to an id inside it open it, and a server sends its text. On a page that a server sent, this works once the script has started.",
-    "The fields in a closed panel are checked and sent with their form, and the panel opens when one of its fields holds the form back. Set hiddenUntilFound on the panel to false to draw it only once it opens, such as when its content is heavy or loads data. A disabled panel is never drawn until it is open.",
+    "The fields in a closed panel are checked and sent with their form, and the panel opens when one of its fields holds the form back. A call to checkValidity on the form opens it too, so read each field's validity instead to check without opening. Set hiddenUntilFound on the panel to false to draw it only once it opens, such as when its content is heavy or loads data. A disabled panel is never drawn until it is open.",
   ],
   parts: {
     root: { element: "div" },
