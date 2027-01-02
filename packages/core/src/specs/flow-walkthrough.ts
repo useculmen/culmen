@@ -25,7 +25,7 @@ export default defineSpec({
     view: { element: "div" },
     world: { element: "div" },
     stage: { element: "div" },
-    "stage-name": { element: "span" },
+    stageName: { element: "span" },
     links: { element: "svg" },
     line: { element: "path" },
     steps: { element: "ol" },
