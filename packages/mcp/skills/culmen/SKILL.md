@@ -103,6 +103,10 @@ Follow these rules for motion you add:
 
 Components never read or write the URL. To deep-link a component's state, bind its state props, the prop, its `default…` prop and its `on…Change` callback, to your router's search params.
 
+## Let an agent operate the app
+
+To let an agent read and use the app, in the page or through WebMCP, follow "Agents that use the page" in `node_modules/@culmen/core/README.md`. Offer what the app can do with `operator.offer`, and pass each change through `change`, so a person can review and undo it. Do not write WebMCP tools by hand.
+
 ## Test the app
 
 `@culmen/test` runs in Vitest browser mode and names things as a person reads them, so a test needs no selector.

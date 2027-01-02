@@ -4,20 +4,23 @@ import * as z from "zod/v4";
 import { find, frameworks, inFramework, type Entry, type Framework } from "./catalog.ts";
 import { llmsTxt, outline, page, sectionNames } from "./docs.ts";
 import { searchIcons } from "./icons.ts";
-import { checkPlan, compare, notInReact, search, type PlanNode } from "./query.ts";
+import { checkPlan, compare, notInReact, search, unknownWords, type PlanNode } from "./query.ts";
 import { exportSurface } from "./surface.ts";
 import { tokenText, type Token } from "./tokens.ts";
 
-const instructions = [
-  "Culmen is a component library for SolidJS 2 and React. First find the app's framework in its package.json: @culmen/solid means solid and @culmen/react means react. Every tool that takes framework needs it, and has no default. Then work in this order:",
-  "1. search_components with one query for each part of the screen.",
-  "2. compare_components when two or more results could fit.",
-  "3. get_component without sections for the outline, then with only the sections you need.",
-  "4. check_plan on the planned tree before writing code, and fix every error.",
-  "5. search_icons with one query for each icon, by what it means.",
-  "6. get_tokens for the custom properties to style and theme with.",
-  "Read the culmen skill resource once for the rules, and the file it names for your framework for the setup steps.",
-].join("\n");
+const instructions = (version: string) =>
+  [
+    "Culmen is a component library for SolidJS 2 and React.",
+    `These answers are for Culmen ${version}. All @culmen packages share one version, so when node_modules/@culmen/core/package.json names another, run this server as npx -y @culmen/mcp@<that version> or read the docs in node_modules/@culmen/<framework>/docs instead.`,
+    "First find the app's framework in its package.json: @culmen/solid means solid and @culmen/react means react. Every tool that takes framework needs it, and has no default. Then work in this order:",
+    "1. search_components with one query for each part of the screen.",
+    "2. compare_components when two or more results could fit.",
+    "3. get_component without sections for the outline, then with only the sections you need.",
+    "4. check_plan on the planned tree before writing code, and fix every error.",
+    "5. search_icons with one query for each icon, by what it means.",
+    "6. get_tokens for the custom properties to style and theme with.",
+    "Read the culmen skill resource once for the rules, and the file it names for your framework for the setup steps.",
+  ].join("\n");
 
 const appFramework = z
   .enum(frameworks, {
@@ -53,14 +56,17 @@ export const createServer = (
   tokens: readonly Token[],
   version: string,
 ) => {
-  const server = new McpServer({ name: "culmen", version }, { instructions });
+  const server = new McpServer(
+    { name: "culmen", version },
+    { instructions: instructions(version) },
+  );
 
   server.registerTool(
     "search_components",
     {
       title: "Search components",
       description:
-        "Find components for each part of a screen. Send up to 8 queries at once, such as ['date input', 'confirm delete'].",
+        "Find components for each part of a screen. Send up to 8 queries at once, such as ['date input', 'confirm delete']. unknownWords lists the words of a query that no component mentions. Search once more in other words. If the results still do not fit, Culmen has no such component: compose it from others, or build it with tokens.",
       inputSchema: z.object({
         queries: z.array(z.string().min(1)).min(1).max(8),
         framework: appFramework,
@@ -72,10 +78,15 @@ export const createServer = (
         JSON.stringify(
           {
             framework,
-            searches: queries.map((query) => ({
-              query,
-              results: search(inFramework(catalog, framework), query, 5, framework),
-            })),
+            searches: queries.map((query) => {
+              const components = inFramework(catalog, framework);
+              const unknown = unknownWords(components, query);
+              return {
+                query,
+                ...(unknown.length > 0 && { unknownWords: unknown }),
+                results: search(components, query, 5, framework),
+              };
+            }),
           },
           null,
           2,

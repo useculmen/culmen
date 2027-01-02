@@ -4,13 +4,15 @@ import { find, inFramework, type Entry, type Framework } from "./catalog.ts";
 import { sinceIn } from "./docs.ts";
 import { isIcon, searchIcons } from "./icons.ts";
 
-const words = (text: string) =>
-  (
-    text
-      .replaceAll(/([a-z])([A-Z])/g, "$1 $2")
-      .toLowerCase()
-      .match(/[a-z0-9]+/g) ?? []
-  ).map((word) => (word.length > 3 ? word.replace(/(?<!s)s$/, "") : word));
+const split = (text: string) =>
+  text
+    .replaceAll(/([a-z])([A-Z])/g, "$1 $2")
+    .toLowerCase()
+    .match(/[a-z0-9]+/g) ?? [];
+
+const stem = (word: string) => (word.length > 3 ? word.replace(/(?<!s)s$/, "") : word);
+
+const words = (text: string) => split(text).map(stem);
 
 const fillers = new Set(
   words("a an and by for from i in is it my need of or some that the their this to want with"),
@@ -48,6 +50,19 @@ const readIndex = (entry: Entry) => {
   return index;
 };
 
+const mentions = ({ runs, known, text }: Index, term: string) =>
+  runs.has(term) || known.has(term) || text.has(term);
+
+export const unknownWords = (catalog: readonly Entry[], query: string) => {
+  const all = catalog.map(readIndex);
+  return [...new Set(split(query))].filter((word) => {
+    const term = stem(word);
+    return (
+      !fillers.has(term) && !all.some((index) => mentions(index, term) || index.phrases.has(term))
+    );
+  });
+};
+
 const weights = { phrase: 60, run: 40, wholeName: 4, name: 10, known: 8, text: 3 };
 
 const scoresOf = (all: readonly Index[], query: string) => {
@@ -57,9 +72,7 @@ const scoresOf = (all: readonly Index[], query: string) => {
   const joined = terms.join("");
   const spaced = ` ${terms.join(" ")} `;
   const rarities = Array.from(new Set(terms), (term) => {
-    const users = all.filter(
-      ({ runs, known, text }) => runs.has(term) || known.has(term) || text.has(term),
-    ).length;
+    const users = all.filter((index) => mentions(index, term)).length;
     return [term, 1 - Math.log(users + 1) / Math.log(all.length + 1)] as const;
   });
   return all.map(({ whole, name, runs, phrases, known, text }) => {

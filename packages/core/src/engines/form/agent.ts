@@ -1,5 +1,6 @@
 import type { ActionSpec, DataSpec } from "../../contract.ts";
 import type { AppState, OfferedAction } from "../bridge/offers.ts";
+import { toolNoun } from "../bridge/tool-noun.ts";
 import type { Field } from "./fields.ts";
 import type { FormAgentAccess } from "./session.ts";
 import { isLeftToPerson, optionsOf, problemsWith, settledValue } from "./values.ts";
@@ -54,12 +55,6 @@ const words = (noun: string) =>
     .replaceAll(/([a-z0-9])([A-Z])/g, "$1 $2")
     .toLowerCase()
     .trim();
-
-const toolNoun = (noun: string) =>
-  noun
-    .split(/[^A-Za-z0-9]+/)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join("");
 
 export const formActions = (
   access: FormAgentAccess,

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { loadCatalog } from "./catalog.ts";
-import { search } from "./query.ts";
+import { search, unknownWords } from "./query.ts";
 
 const catalog = await loadCatalog();
 
@@ -184,4 +184,9 @@ test("words match whole words, and filler words match nothing", () => {
   expect(search(catalog, "approve or deny", 209).map(({ name }) => name)).not.toContain(
     "Accordion",
   );
+});
+
+test("words that no component mentions are named", () => {
+  expect(unknownWords(catalog, "kubernetes helm chart")).toEqual(["kubernetes", "helm"]);
+  expect(unknownWords(catalog, "the date picker or multiselect")).toEqual([]);
 });

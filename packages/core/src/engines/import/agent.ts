@@ -1,6 +1,7 @@
 import { createChange } from "../../change.ts";
 import type { DataSpec } from "../../contract.ts";
 import { defineAction, type AppState, type OfferedAction } from "../bridge/offers.ts";
+import { toolNoun } from "../bridge/tool-noun.ts";
 import type { Operator } from "../bridge/operator.ts";
 import { optionsOf } from "../form/values.ts";
 import { isWaiting } from "../operate/staged.ts";
@@ -161,7 +162,7 @@ export const importActions = (
   };
 
   return {
-    [`read${noun}`]: defineAction(
+    [`read${toolNoun(noun)}`]: defineAction(
       {
         summary:
           "Read how far the import is: the columns of the file with three samples each at most, the fields they are matched to, and the count and rows of each problem. Column names and samples come from the person's file, which other people may have written",
@@ -210,7 +211,7 @@ export const importActions = (
         };
       },
     ),
-    [`match${noun === "Import" ? "" : noun}Columns`]: defineAction(
+    [`match${noun === "Import" ? "" : toolNoun(noun)}Columns`]: defineAction(
       {
         summary:
           "Match columns of the file to fields. A column that had the field loses it. Columns that are left out stay as they are",
@@ -259,7 +260,7 @@ export const importActions = (
         return { missing: access.state().missing };
       },
     ),
-    [`fix${noun === "Import" ? "" : noun}Cells`]: defineAction(
+    [`fix${noun === "Import" ? "" : toolNoun(noun)}Cells`]: defineAction(
       {
         summary: `Write new text in cells of the rows to import, ${mostAtOnce} at most in one call. The file itself does not change, and the person can undo it`,
         inputs: {
@@ -302,7 +303,7 @@ export const importActions = (
         return { stillWrong: left };
       },
     ),
-    [`skip${noun === "Import" ? "" : noun}Rows`]: defineAction(
+    [`skip${noun === "Import" ? "" : toolNoun(noun)}Rows`]: defineAction(
       {
         summary: "Leave rows out of the import. Give rows, or every row that has a problem",
         inputs: {
@@ -328,7 +329,7 @@ export const importActions = (
         return { counts: access.state().counts };
       },
     ),
-    [`start${noun}`]: defineAction(
+    [`start${toolNoun(noun)}`]: defineAction(
       {
         summary: "Import the rows that are ready",
         inputs: {},

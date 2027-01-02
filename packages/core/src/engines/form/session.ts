@@ -1153,7 +1153,7 @@ export function createFormSession<const F extends readonly Field[]>(
             try {
               withdraw = operator.offer(formActions(agent, about));
             } catch (cause) {
-              throw new Error("Give each form its own actionNoun.", { cause });
+              throw new Error("Give each form its own short actionNoun.", { cause });
             }
           };
           renew();

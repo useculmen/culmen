@@ -26,6 +26,10 @@ This package ships docs that match the installed version, and a skill. `docs/llm
 Culmen may be newer than your training data. Before you write code that uses `@culmen/*`, read `node_modules/@culmen/react/docs/llms.txt`, then the page in `node_modules/@culmen/react/docs/components/` for each component you use.
 ```
 
+## Agents that use the page
+
+An agent can read and operate the controls of your app, and the person can review and undo what it did. [The README of `@culmen/core`](https://github.com/useculmen/culmen/blob/main/packages/core/README.md#agents-that-use-the-page) shows how.
+
 ## Router links
 
 `Link` and `ButtonLink` render an `<a>` and pass every other prop to it, so a router can wrap them. With TanStack Router:
