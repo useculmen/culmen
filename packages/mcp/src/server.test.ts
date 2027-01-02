@@ -39,7 +39,7 @@ const connect = async () => {
     const { content } = answer.result as { content: { text: string }[] };
     return content.map(({ text }) => text).join("\n\n");
   };
-  return { read, call, hello };
+  return { ask, read, call, hello };
 };
 
 test.each([
@@ -77,12 +77,12 @@ const calls: [string, Record<string, unknown>, Record<Framework, string>][] = [
   [
     "search_components",
     { queries: ["modal"] },
-    { solid: '"framework": "solid"', react: '"framework": "react"' },
+    { solid: '"framework":"solid"', react: '"framework":"react"' },
   ],
   [
     "get_component",
     { name: "Button" },
-    { solid: '"framework": "solid"', react: '"framework": "react"' },
+    { solid: '"framework":"solid"', react: '"framework":"react"' },
   ],
   [
     "get_component",
@@ -105,7 +105,7 @@ const calls: [string, Record<string, unknown>, Record<Framework, string>][] = [
   [
     "check_plan",
     { plan: [{ ...button, children: [button] }] },
-    { solid: '"framework": "solid"', react: '"framework": "react"' },
+    { solid: '"framework":"solid"', react: '"framework":"react"' },
   ],
   [
     "export_surface",
@@ -136,4 +136,44 @@ test("a search names the words that no component mentions", async () => {
     searches: [{ unknownWords: ["kubernetes"] }, { query: "modal" }],
   });
   expect(answer.match(/unknownWords/g)).toHaveLength(1);
+});
+
+interface ToolResult {
+  content: { text: string }[];
+  structuredContent?: unknown;
+  isError?: boolean;
+}
+
+test.each([
+  ["search_components", { queries: ["kubernetes chart", "modal"], framework: "react" }, true],
+  ["get_component", { name: "Button", framework: "solid" }, false],
+  ["check_plan", { plan: [button], framework: "solid" }, true],
+  ["check_plan", { plan: [{ ...button, children: [button] }], framework: "react" }, true],
+  ["search_icons", { queries: ["delete a file", "qqq"] }, true],
+] as const)("%s answers with data, and says the same in text", async (name, input, described) => {
+  const { ask } = await connect();
+  const listed = (await ask("tools/list", {})) as unknown as {
+    result: { tools: { name: string; outputSchema?: object }[] };
+  };
+  const tool = listed.result.tools.find((candidate) => candidate.name === name);
+  expect(tool?.outputSchema !== undefined).toBe(described);
+  const { result } = (await ask("tools/call", { name, arguments: input })) as unknown as {
+    result: ToolResult;
+  };
+  expect(result.isError).toBeFalsy();
+  expect(result.structuredContent).toEqual(JSON.parse(result.content[0]!.text));
+});
+
+test.each([
+  ["get_component", { name: "Datepicker2000" }],
+  ["compare_components", { names: ["Dialog", "Datepicker2000"] }],
+])("%s fails on a name that Culmen does not have", async (name, input) => {
+  const { ask } = await connect();
+  const answer = await ask("tools/call", { name, arguments: { ...input, framework: "solid" } });
+  expect(answer).toMatchObject({
+    result: {
+      isError: true,
+      content: [{ text: expect.stringContaining("no component named Datepicker2000") }],
+    },
+  });
 });
