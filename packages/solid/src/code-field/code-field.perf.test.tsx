@@ -36,7 +36,7 @@ test.for([
     host,
   );
   const area = () => host.querySelector("textarea")!;
-  await expect.poll(() => host.querySelectorAll(".culmen-code-field__line").length).toBe(lines);
+  await expect.poll(() => host.querySelector(".culmen-code-field__line")).not.toBeNull();
   area().focus();
   area().setSelectionRange(40, 40);
   await commands.throttleCPU(4);

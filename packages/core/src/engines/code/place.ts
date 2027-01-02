@@ -1,3 +1,5 @@
+import type { CodeRun } from "./runs.ts";
+
 const layerOf = (area: HTMLTextAreaElement) => area.nextElementSibling;
 
 export const lineAt = (text: string, offset: number) => {
@@ -12,30 +14,58 @@ export const offsetOf = (text: string, line: number, column: number): number => 
   return lines.slice(0, at).reduce((sum, { length }) => sum + length + 1, 0) + column;
 };
 
-const rectAt = (area: HTMLTextAreaElement, offset: number): DOMRect => {
-  const { line, column } = lineAt(area.value, offset);
-  const row = layerOf(area)?.children[line];
-  if (!row) return area.getBoundingClientRect();
+const placeInLayer = (area: HTMLTextAreaElement, runs: readonly CodeRun[], line: number) => {
+  const index = runs.findLastIndex(({ first }) => first <= line);
+  const run = runs[index];
+  const drawn = layerOf(area)?.children[index];
+  if (!run || !drawn) return undefined;
+  const at = line - run.first;
+  if (drawn.firstElementChild) {
+    const row = drawn.children[at];
+    return row && { row, before: 0, emptyLines: 0 };
+  }
+  const above = run.lines.slice(0, at);
+  const before = above.reduce((sum, { text }) => sum + text.length + 1, 0);
+  return {
+    row: drawn,
+    before,
+    emptyLines: at - 1 - above.findLastIndex(({ text }) => text !== ""),
+  };
+};
+
+const caretIn = (row: Element, offset: number): DOMRect | undefined => {
   const texts = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
-  let left = column;
-  range.selectNodeContents(row);
-  range.collapse(true);
-  while (texts.nextNode()) {
+  let left = offset;
+  while (left >= 0 && texts.nextNode()) {
     const text = texts.currentNode as Text;
     if (left <= text.length) {
       range.setStart(text, left);
       range.collapse(true);
-      break;
+      return range.getClientRects()[0];
     }
     left -= text.length;
   }
-  const rect = range.getClientRects()[0];
+  return undefined;
+};
+
+const rectAt = (area: HTMLTextAreaElement, runs: readonly CodeRun[], offset: number): DOMRect => {
+  const { line, column } = lineAt(area.value, offset);
+  const place = placeInLayer(area, runs, line);
+  if (!place) return area.getBoundingClientRect();
+  const { row, before, emptyLines } = place;
+  const rect = caretIn(row, before + column);
   if (rect) return rect;
   const { left: x, top, height } = row.getBoundingClientRect();
-  const { paddingInlineStart, lineHeight } = getComputedStyle(row);
+  const { paddingInlineStart, paddingBlockStart, lineHeight } = getComputedStyle(row);
   const oneLine = Number.parseFloat(lineHeight) || height;
-  return new DOMRect(x + Number.parseFloat(paddingInlineStart), top, 0, oneLine);
+  const above = caretIn(row, before - emptyLines - 1)?.bottom;
+  return new DOMRect(
+    x + Number.parseFloat(paddingInlineStart),
+    (above ?? top + Number.parseFloat(paddingBlockStart)) + emptyLines * oneLine,
+    0,
+    oneLine,
+  );
 };
 
 const gap = 4;
@@ -43,9 +73,9 @@ const edge = 8;
 
 const boxOf = (area: HTMLTextAreaElement) => area.parentElement!.parentElement!;
 
-export const showCaret = (area: HTMLTextAreaElement) => {
+export const showCaret = (area: HTMLTextAreaElement, runs: readonly CodeRun[]) => {
   const box = boxOf(area);
-  const caret = rectAt(area, area.selectionEnd);
+  const caret = rectAt(area, runs, area.selectionEnd);
   const { top, bottom, left, right } = box.getBoundingClientRect();
   if (caret.bottom > bottom - edge) box.scrollTop += caret.bottom - bottom + edge;
   else if (caret.top < top + edge) box.scrollTop -= top - caret.top + edge;
@@ -56,9 +86,10 @@ export const showCaret = (area: HTMLTextAreaElement) => {
 export const placeList = (
   list: HTMLElement,
   area: HTMLTextAreaElement,
+  runs: readonly CodeRun[],
   offset: number,
 ): boolean => {
-  const caret = rectAt(area, offset);
+  const caret = rectAt(area, runs, offset);
   const box = boxOf(area).getBoundingClientRect();
   if (caret.bottom < box.top || caret.top > box.bottom) return false;
   const view = window.visualViewport;

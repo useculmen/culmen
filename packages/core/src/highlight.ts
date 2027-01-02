@@ -18,6 +18,7 @@ interface Grammar {
   rules: readonly (readonly [CodeTokenKind | "word", string])[];
   keywords: ReadonlySet<string>;
   caseless?: boolean;
+  settled?: RegExp;
 }
 
 const words = (list: string) => new Set(list.split(" "));
@@ -83,6 +84,7 @@ const json: Grammar = {
     ["word", identifier],
   ],
   keywords: words("true false null"),
+  settled: /\S/,
 };
 
 const css: Grammar = {
@@ -95,6 +97,7 @@ const css: Grammar = {
     ["function", String.raw`[\w-]+(?=\()`],
   ],
   keywords: new Set(),
+  settled: /[:{};][^:{};]*[:{};]/,
 };
 
 const markup: Grammar = {
@@ -146,38 +149,59 @@ const pattern = (grammar: Grammar) => {
   return regex;
 };
 
-export const highlightCode: CodeHighlighter = (code, language) => {
+export type TakeToken = (from: number, to: number, kind: CodeTokenKind | null) => boolean;
+
+export interface CodeScanner {
+  scan: (code: string, from: number, take: TakeToken) => void;
+  isSettled: (between: string) => boolean;
+}
+
+export const codeScanner = (language: string): CodeScanner | null => {
   const grammar = grammars.get(language.toLowerCase());
   if (!grammar) return null;
   const regex = pattern(grammar);
-  const tokens: CodeToken[] = [];
-  const push = (text: string, kind: CodeTokenKind | null) => {
-    const last = tokens.at(-1);
-    if (last && last.kind === null && kind === null) last.text += text;
-    else tokens.push({ text, kind });
+  const { rules, keywords, caseless, settled } = grammar;
+  const kindOfWord = (code: string, word: string, end: number): CodeTokenKind | null => {
+    if (keywords.has(caseless ? word.toLowerCase() : word)) return "keyword";
+    call.lastIndex = end;
+    return call.test(code) ? "function" : null;
   };
-  let index = 0;
-  while (index < code.length) {
-    regex.lastIndex = index;
-    const match = regex.exec(code);
-    if (!match || match[0] === "") {
-      push(code[index]!, null);
-      index += 1;
-      continue;
-    }
-    const rule = grammar.rules[match.slice(1).findIndex((group) => group !== undefined)]!;
-    const text = match[0];
-    let kind: CodeTokenKind | null = rule[0] === "word" ? null : rule[0];
-    if (rule[0] === "word") {
-      if (grammar.keywords.has(grammar.caseless ? text.toLowerCase() : text)) kind = "keyword";
-      else {
-        call.lastIndex = index + text.length;
-        if (call.test(code)) kind = "function";
+  return {
+    isSettled: (between) => settled?.test(between) ?? true,
+    scan: (code, from, take) => {
+      let index = from;
+      while (index < code.length) {
+        regex.lastIndex = index;
+        const match = regex.exec(code);
+        if (!match || match[0] === "") {
+          index += 1;
+          if (!take(index - 1, index, null)) return;
+          continue;
+        }
+        let rule = 0;
+        while (match[rule + 1] === undefined) rule += 1;
+        const kind = rules[rule]![0];
+        const start = index;
+        index += match[0].length;
+        if (!take(start, index, kind === "word" ? kindOfWord(code, match[0], index) : kind)) return;
       }
-    }
-    push(text, kind);
-    index += text.length;
-  }
+    },
+  };
+};
+
+export const highlightCode: CodeHighlighter = (code, language) => {
+  const scanner = codeScanner(language);
+  if (!scanner) return null;
+  const tokens: CodeToken[] = [];
+  let plainFrom = 0;
+  scanner.scan(code, 0, (from, to, kind) => {
+    if (kind === null) return true;
+    if (from > plainFrom) tokens.push({ text: code.slice(plainFrom, from), kind: null });
+    tokens.push({ text: code.slice(from, to), kind });
+    plainFrom = to;
+    return true;
+  });
+  if (plainFrom < code.length) tokens.push({ text: code.slice(plainFrom), kind: null });
   return tokens;
 };
 

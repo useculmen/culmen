@@ -8,6 +8,7 @@ import {
   omit,
   onSettled,
   Show,
+  untrack,
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
@@ -20,12 +21,16 @@ import {
 } from "@culmen/core";
 import {
   createCodeLines,
+  createCodeRuns,
   createCodeSession,
+  textOfLines,
+  watchRun,
   type CodeCompletion,
   type CodeCompletions,
   type CodeCompletionSource,
   type CodeLine,
   type CodeProblem,
+  type CodeRun,
   type CodeSession,
 } from "@culmen/core/engines/code";
 import type spec from "@culmen/core/specs/code-field";
@@ -76,6 +81,28 @@ function Line(props: { line: CodeLine }) {
           </Show>
         )}
       </For>
+    </div>
+  );
+}
+
+function Run(props: { run: CodeRun; isAlone: boolean }) {
+  const [isNear, setNear] = createSignal(untrack(() => props.run.startsDrawn));
+  const lines = createMemo(() => props.run.lines);
+  const isDrawn = () => props.isAlone || isNear();
+  let element!: HTMLDivElement;
+  onSettled(() => watchRun(element, setNear));
+  return (
+    <div
+      ref={element}
+      class="culmen-code-field__run"
+      data-plain={isDrawn() ? undefined : ""}
+      style={isDrawn() ? { "counter-reset": `culmen-code-line ${props.run.first}` } : undefined}
+    >
+      <Show when={isDrawn()} fallback={textOfLines(lines())}>
+        <For each={lines()} keyed={(line) => line.id}>
+          {(line) => <Line line={line()} />}
+        </For>
+      </Show>
     </div>
   );
 }
@@ -179,8 +206,10 @@ export function CodeField(props: CodeFieldProps) {
       problems: problems(),
     }),
   );
+  const runsOf = createCodeRuns();
+  const runs = createMemo(() => runsOf(lines()));
   const session = createCodeSession(() => ({
-    lines: lines(),
+    runs: runs(),
     completions: merged.completions,
     complete: merged.complete,
     singleLine: merged.singleLine,
@@ -304,8 +333,8 @@ export function CodeField(props: CodeFieldProps) {
                   aria-hidden="true"
                   translate="no"
                 >
-                  <For each={lines()} keyed={(line) => line.id}>
-                    {(line) => <Line line={line()} />}
+                  <For each={runs()} keyed={(run) => run.id}>
+                    {(run) => <Run run={run()} isAlone={runs().length === 1} />}
                   </For>
                 </div>
               </Show>

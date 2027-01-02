@@ -61,7 +61,7 @@ export function describeCodeField(render: Render<CodeFieldContract>, { scripted 
     return {
       form,
       area,
-      lines: () => [...form.querySelectorAll<HTMLElement>(`.${layer} > *`)],
+      lines: () => [...form.querySelectorAll<HTMLElement>(".culmen-code-field__line")],
       drawn: () => form.querySelector<HTMLElement>(`.${layer}`)!,
       options: () =>
         [...form.querySelectorAll('[role="option"]')].map(
@@ -426,7 +426,7 @@ export function describeCodeField(render: Render<CodeFieldContract>, { scripted 
     });
 
     test.for([1, 1.5])("show beside the word at zoom %s, and pass axe", async (zoom) => {
-      const { form, area, drawn, options } = mount({
+      const { form, area, lines, options } = mount({
         completions: columns,
         defaultValue: "select\n  ",
       });
@@ -436,7 +436,7 @@ export function describeCodeField(render: Render<CodeFieldContract>, { scripted 
       await userEvent.keyboard("c");
       await expect.poll(options).toHaveLength(3);
       const list = form.querySelector('[role="listbox"]')!.getBoundingClientRect();
-      const line = drawn().children[1]!.getBoundingClientRect();
+      const line = lines()[1]!.getBoundingClientRect();
       expect(list.top).toBeGreaterThanOrEqual(line.bottom - 1);
       expect(list.top).toBeLessThan(line.bottom + 10);
       expect(list.left).toBeLessThan(line.left + 80);
@@ -492,6 +492,20 @@ export function describeCodeField(render: Render<CodeFieldContract>, { scripted 
         problems: [{ line: 1, column: 9, message: "Close the bracket" }],
       });
       await expect.poll(() => drawn().querySelector("span[data-problem]")?.textContent).toBe("(");
+    });
+
+    test("a press on a problem far down brings its line into view, also an empty one", async () => {
+      const code = Array.from({ length: 200 }, (_, at) => (at > 140 && at < 150 ? "" : "select 1"));
+      const { form, area, lines } = mount({
+        defaultValue: code.join("\n"),
+        problems: [{ line: 148, message: "Write a query" }],
+      });
+      const box = area.parentElement!.parentElement!;
+      box.style.maxHeight = "200px";
+      const { height } = lines()[0]!.getBoundingClientRect();
+      await userEvent.click(form.querySelector(".culmen-code-field__problem")!);
+      await expect.poll(() => box.scrollTop).toBeGreaterThan(148 * height - box.clientHeight);
+      expect(box.scrollTop).toBeLessThan(147 * height);
     });
   });
 }

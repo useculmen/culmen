@@ -3,6 +3,7 @@
 import { codeFieldMessages, highlightCode, lineNumberDigits } from "@culmen/core";
 import {
   createCodeLines,
+  createCodeRuns,
   createCodeSession,
   type CodeProblem,
   type CodeSessionOptions,
@@ -89,7 +90,9 @@ export function CodeField({
     () => linesOf(text, { language, highlight, problems }),
     [linesOf, text, language, highlight, problems],
   );
-  const options = { lines, completions, complete, singleLine, tabIndents };
+  const [runsOf] = useState(createCodeRuns);
+  const runs = useMemo(() => runsOf(lines), [runsOf, lines]);
+  const options = { runs, completions, complete, singleLine, tabIndents };
   const [{ session, follow }] = useState(() => createSession(options));
   const suggestions = useSyncExternalStore(session.subscribe, session.read, noSuggestions);
   const count = problems.length;
@@ -197,7 +200,7 @@ export function CodeField({
                   session.close();
                 }}
               />
-              {isDrawn && <DrawnCode lines={lines} />}
+              {isDrawn && <DrawnCode runs={runs} />}
             </div>
           </div>
           {suggestions && <Suggestions id={id} session={session} suggestions={suggestions} />}

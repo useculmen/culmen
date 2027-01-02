@@ -149,7 +149,6 @@
 
   .culmen-code-field__code {
     position: relative;
-    counter-reset: culmen-code-line;
     pointer-events: none;
 
     .culmen-code-field__input:placeholder-shown + & {
@@ -172,10 +171,14 @@
     }
   }
 
-  .culmen-code-field__line {
-    min-block-size: 1lh;
+  .culmen-code-field__line,
+  .culmen-code-field__run[data-plain] {
     padding-inline: calc(var(--culmen-code-field-inline-space) + var(--culmen-code-field-gutter))
       var(--culmen-code-field-inline-space);
+  }
+
+  .culmen-code-field__line {
+    min-block-size: 1lh;
     counter-increment: culmen-code-line;
 
     [data-line-numbers] &::before {
