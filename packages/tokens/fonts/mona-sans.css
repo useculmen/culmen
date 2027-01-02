@@ -64,6 +64,17 @@
   unicode-range: U+0-24F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF;
 }
 
+@font-face {
+  font-family: "Mona Sans Fallback";
+  font-weight: 600 900;
+  src: local("Arial Bold"), local("Liberation Sans Bold");
+  size-adjust: 97.5%;
+  ascent-override: 111.8%;
+  descent-override: 32.8%;
+  line-gap-override: 0%;
+  unicode-range: U+0-24F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF;
+}
+
 @font-feature-values "Mona Sans" {
   @styleset {
     distinct: 2 3;
