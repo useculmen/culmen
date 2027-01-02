@@ -15,8 +15,11 @@ const fill = (valueAt: (row: number) => number) => {
   return values;
 };
 
-const pick = (values: readonly string[], factor: number) =>
-  Array.from({ length: orderCount }, (_, row) => values[(row * factor) % values.length]);
+const pick = (entries: readonly string[], factor: number) => {
+  const codes = new Uint32Array(orderCount);
+  for (let row = 0; row < orderCount; row += 1) codes[row] = (row * factor) % entries.length;
+  return { entries, codes };
+};
 
 const table = createColumnarTable<Order>({
   columns: { id: "number", customer: "text", region: "text", total: "number", placed: "date" },

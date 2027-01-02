@@ -76,6 +76,15 @@ const spread = (from: Pairs, to: Pairs, base: number, starts: Uint32Array) => {
   }
 };
 
+const spreadRows = ({ keys, rows }: Pairs, nextRows: Uint32Array, starts: Uint32Array) => {
+  for (let at = 0; at < keys.length; at += 1) {
+    const digit = keys[at]!;
+    const place = starts[digit]!;
+    starts[digit] = place + 1;
+    nextRows[place] = rows[at]!;
+  }
+};
+
 export const sortRows = (given: Uint32Array, sorts: readonly SortKey[]): Uint32Array => {
   const size = given.length;
   if (size < 2 || sorts.length === 0) return given;
@@ -90,7 +99,8 @@ export const sortRows = (given: Uint32Array, sorts: readonly SortKey[]): Uint32A
       for (let pass = 0; pass < passes; pass += 1) {
         const starts = countDigits(pairs.keys, base);
         toStarts(starts);
-        spread(pairs, next, base, starts);
+        if (pass < passes - 1) spread(pairs, next, base, starts);
+        else spreadRows(pairs, next.rows, starts);
         const spare = pairs.rows === given ? new Uint32Array(size) : pairs.rows;
         [pairs, next] = [next, { keys: pairs.keys, rows: spare }];
       }

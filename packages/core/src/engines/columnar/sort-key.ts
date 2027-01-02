@@ -92,7 +92,7 @@ const numberKey = (
     fill: (part, rows, keys) => {
       for (let at = 0; at < rows.length; at += 1) {
         const row = rows[at]!;
-        const high = bits[2 * row + 1]!;
+        const high = values[row] === 0 ? 0 : bits[2 * row + 1]!;
         const isNegative = high >>> 31 === 1;
         const word = part === 0 ? bits[2 * row]! : isNegative ? high : high ^ 0x80000000;
         const isTurned = isNegative !== isDescending;

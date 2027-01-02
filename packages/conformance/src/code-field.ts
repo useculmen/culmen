@@ -507,5 +507,22 @@ export function describeCodeField(render: Render<CodeFieldContract>, { scripted 
       await expect.poll(() => box.scrollTop).toBeGreaterThan(148 * height - box.clientHeight);
       expect(box.scrollTop).toBeLessThan(147 * height);
     });
+
+    test("a part keeps its height when it is drawn, also with long words and line numbers", async () => {
+      const { form, area, drawn } = mount({
+        defaultValue: Array.from({ length: 200 }, () => "a".repeat(90)).join("\n"),
+        lineNumbers: true,
+        wrap: true,
+      });
+      form.style.width = "400px";
+      const box = area.parentElement!.parentElement!;
+      box.style.maxHeight = "200px";
+      const last = () => drawn().lastElementChild!;
+      const before = last().getBoundingClientRect().height;
+      expect(last().firstElementChild).toBeNull();
+      box.scrollTop = box.scrollHeight;
+      await expect.poll(() => last().firstElementChild).not.toBeNull();
+      expect(last().getBoundingClientRect().height).toBeCloseTo(before, 1);
+    });
   });
 }

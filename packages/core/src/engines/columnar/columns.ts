@@ -11,8 +11,15 @@ export interface TextColumn {
   type: "text";
   codes: Uint32Array;
   entries: unknown[];
-  codeOf: Map<unknown, number> | undefined;
+  codeOf: Map<unknown, number> | "unread" | undefined;
 }
+
+export interface CodedValues {
+  entries: readonly unknown[];
+  codes: Uint32Array | Uint16Array | Uint8Array | Int32Array;
+}
+
+export type ColumnValues = ArrayLike<unknown> | CodedValues;
 
 export type Column = NumberColumn | TextColumn;
 
@@ -37,6 +44,8 @@ const toNumber = (type: NumberColumn["type"], value: unknown): number => {
 };
 
 const toCode = (column: TextColumn, row: number, value: unknown): number => {
+  if (column.codeOf === "unread")
+    column.codeOf = new Map(column.entries.map((entry, code) => [entry, code]));
   const { entries, codeOf } = column;
   const known = codeOf?.get(value);
   if (known !== undefined) return known;
@@ -50,7 +59,7 @@ const toCode = (column: TextColumn, row: number, value: unknown): number => {
 export const readValue = (column: Column | undefined, row: number): unknown => {
   if (!column) return undefined;
   if (column.type === "text") return column.entries[column.codes[row]!];
-  const value = column.values[row]!;
+  const value = column.values[row]! + 0;
   if (Number.isNaN(value)) return null;
   return column.type === "date" ? new Date(value) : value;
 };
@@ -60,15 +69,40 @@ export const writeValue = (column: Column, row: number, value: unknown) => {
   else column.values[row] = toNumber(column.type, value);
 };
 
-const isFloats = (values: ArrayLike<unknown>): values is Float64Array =>
-  values instanceof Float64Array;
+export const isCoded = (values: ColumnValues): values is CodedValues => "codes" in values;
 
-export const writeValues = (column: Column, from: number, values: ArrayLike<unknown>) => {
-  const { length } = values;
-  if (column.type !== "text" && isFloats(values)) {
-    const { values: into } = column;
-    for (let at = 0; at < length; at += 1) into[from + at] = values[at]! + 0;
-  } else for (let at = 0; at < length; at += 1) writeValue(column, from + at, values[at]);
+const unknownCode = 2 ** 32 - 1;
+
+const writeCoded = (column: Column, from: number, { entries, codes }: CodedValues) => {
+  const { length } = codes;
+  let largest = 0;
+  for (let at = 0; at < length; at += 1) largest = Math.max(largest, codes[at]! >>> 0);
+  if (length > 0 && largest >= entries.length)
+    throw new TypeError(`There is no entry for the code ${largest}.`);
+  if (column.type !== "text") {
+    const numbers = entries.map((entry) => toNumber(column.type, entry));
+    for (let at = 0; at < length; at += 1) column.values[from + at] = numbers[codes[at]!]!;
+  } else if (column.entries.length === 0) {
+    column.codes.set(codes, from);
+    column.entries = [...entries];
+    column.codeOf = entries.length >= mostKnown ? undefined : "unread";
+  } else {
+    const codeOf = new Uint32Array(entries.length).fill(unknownCode);
+    for (let at = 0; at < length; at += 1) {
+      const code = codes[at]!;
+      if (codeOf[code] === unknownCode) codeOf[code] = toCode(column, from + at, entries[code]);
+      column.codes[from + at] = codeOf[code]!;
+    }
+  }
+};
+
+export const writeValues = (column: Column, from: number, values: ColumnValues) => {
+  if (isCoded(values)) {
+    writeCoded(column, from, values);
+    return;
+  }
+  if (column.type !== "text" && values instanceof Float64Array) column.values.set(values, from);
+  else for (let at = 0; at < values.length; at += 1) writeValue(column, from + at, values[at]);
 };
 
 const grown = (size: number, needed: number) =>

@@ -178,17 +178,17 @@
   }
 
   .culmen-code-field__line {
+    position: relative;
     min-block-size: 1lh;
     counter-increment: culmen-code-line;
 
     [data-line-numbers] &::before {
       content: counter(culmen-code-line) / "";
       box-sizing: border-box;
-      display: inline-block;
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
       inline-size: calc(var(--culmen-code-field-inline-space) + var(--culmen-code-field-gutter));
-      margin-inline-start: calc(
-        -1 * (var(--culmen-code-field-inline-space) + var(--culmen-code-field-gutter))
-      );
       padding-inline-end: calc(var(--culmen-code-field-inline-space) + var(--culmen-space-1));
       background: var(--culmen-code-field-bg);
       color: var(--culmen-color-fg-muted);
