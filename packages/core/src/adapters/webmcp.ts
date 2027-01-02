@@ -6,7 +6,7 @@ type Execute = (
 ) => Promise<unknown>;
 
 interface ToolHost {
-  registerTool: (tool: object, options: { signal: AbortSignal }) => Promise<unknown> | undefined;
+  registerTool: (tool: object, options?: { signal: AbortSignal }) => Promise<unknown> | undefined;
 }
 
 export interface WebMcpOptions {
@@ -39,27 +39,33 @@ const describe = ({ description, inputSchema, effect }: AgentTool) => ({
   },
 });
 
-const draftTool = (tool: AgentTool, execute: Execute) => ({
-  name: tool.name,
-  naturalLanguageProperties: describe(tool),
-  execute,
-});
+type Register = (
+  host: ToolHost,
+  tool: AgentTool,
+  execute: Execute,
+  signal: AbortSignal,
+) => Promise<unknown> | undefined;
 
-const flatTool = (tool: AgentTool, execute: Execute) => ({
-  name: tool.name,
-  ...describe(tool),
-  execute,
-});
+const registerDraft: Register = (host, tool, execute, signal) =>
+  host.registerTool({
+    name: tool.name,
+    naturalLanguageProperties: describe(tool),
+    execute,
+    signal,
+  });
+
+const registerFlat: Register = (host, tool, execute, signal) =>
+  host.registerTool({ name: tool.name, ...describe(tool), execute }, { signal });
 
 const isHost = (host: unknown): host is ToolHost =>
   typeof (host as Partial<ToolHost> | undefined)?.registerTool === "function";
 
 const findHost = () => {
   const { toolManager } = globalThis as { toolManager?: unknown };
-  if (isHost(toolManager)) return { host: toolManager, shape: draftTool };
+  if (isHost(toolManager)) return { host: toolManager, offer: registerDraft };
   const holders = [globalThis.document, globalThis.navigator] as { modelContext?: unknown }[];
   const host = holders.map((holder) => holder?.modelContext).find(isHost);
-  return host && { host, shape: flatTool };
+  return host && { host, offer: registerFlat };
 };
 
 export const connectWebMcp = (
@@ -68,7 +74,7 @@ export const connectWebMcp = (
 ): (() => void) => {
   const found = findHost();
   if (!found || operator.ended.aborted) return () => {};
-  const { host, shape } = found;
+  const { host, offer } = found;
   const browserAgent = operator.agent(agent);
   const connection = new AbortController();
   const registered = new Map<string, { key: string; controller: AbortController }>();
@@ -91,7 +97,7 @@ export const connectWebMcp = (
       onError?.(error, name);
     };
     try {
-      host.registerTool(shape(tool, execute), { signal: controller.signal })?.catch(fail);
+      offer(host, tool, execute, controller.signal)?.catch(fail);
     } catch (error) {
       fail(error);
     }
