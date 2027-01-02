@@ -41,7 +41,7 @@ export interface McpAppToolState {
   readonly input?: McpAppFields | undefined;
   readonly streaming?: boolean | undefined;
   readonly result?: McpAppFields | undefined;
-  readonly cancelled?: string | undefined;
+  readonly canceled?: string | undefined;
 }
 
 type Answer<T> = T | Promise<T>;
@@ -137,7 +137,7 @@ export const createMcpAppHost = (options: McpAppHostOptions): McpAppHost => {
     const now = JSON.stringify(context);
     if (now !== known) notify("host-context-changed", context);
     known = now;
-    const { input, streaming, result, cancelled } = tool;
+    const { input, streaming, result, canceled } = tool;
     const settled = sent.input !== undefined && !sent.streaming;
     if (input && !settled && (!streaming || !same(input, sent.input))) {
       notify(streaming ? "tool-input-partial" : "tool-input", { arguments: input });
@@ -147,9 +147,9 @@ export const createMcpAppHost = (options: McpAppHostOptions): McpAppHost => {
       notify("tool-result", result);
       sent = { ...sent, result };
     }
-    if (cancelled !== undefined && cancelled !== sent.cancelled) {
-      notify("tool-cancelled", { reason: cancelled });
-      sent = { ...sent, cancelled };
+    if (canceled !== undefined && canceled !== sent.canceled) {
+      notify("tool-cancelled", { reason: canceled });
+      sent = { ...sent, canceled };
     }
   };
 

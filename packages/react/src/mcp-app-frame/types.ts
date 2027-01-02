@@ -20,7 +20,7 @@ export interface McpAppFrameProps extends Omit<ComponentPropsWithRef<"div">, "ch
   input?: McpAppFields | undefined;
   streaming?: boolean | undefined;
   result?: McpAppFields | undefined;
-  cancelled?: string | undefined;
+  canceled?: string | undefined;
   open?: boolean | undefined;
   onOpenChange?: ((open: boolean, details: ChangeDetails) => void) | undefined;
   onToolCall?: AppRequest<McpAppToolCall, McpAppFields> | undefined;

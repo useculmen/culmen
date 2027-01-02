@@ -44,7 +44,7 @@ export const flowCanvasMessages = {
   "flowCanvas.target": "To {to}.",
   "flowCanvas.connected": "Connected {from} to {to}.",
   "flowCanvas.disconnected": "Disconnected {from} from {to}.",
-  "flowCanvas.cancelled": "Not connected.",
+  "flowCanvas.canceled": "Not connected.",
   "flowCanvas.undone": "Undone.",
   "flowCanvas.redone": "Redone.",
   "flowCanvas.zoom": "Zoom {zoom}%.",

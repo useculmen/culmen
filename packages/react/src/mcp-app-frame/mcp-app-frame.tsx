@@ -54,7 +54,7 @@ export function McpAppFrame(props: McpAppFrameProps) {
     input: _input,
     streaming: _streaming,
     result: _result,
-    cancelled: _cancelled,
+    canceled: _canceled,
     open,
     onOpenChange: _onOpenChange,
     onToolCall: _onToolCall,

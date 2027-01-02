@@ -25,7 +25,7 @@ export interface McpAppFrameContract {
   input?: McpAppFields;
   streaming?: boolean;
   result?: McpAppFields;
-  cancelled?: string;
+  canceled?: string;
   open?: boolean;
   onOpenChange?: (open: boolean, details: ChangeDetails) => void;
   onToolCall?: Request<McpAppToolCall, McpAppFields>;

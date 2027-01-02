@@ -34,7 +34,7 @@ export interface McpAppFrameProps extends Omit<JSX.HTMLAttributes<HTMLDivElement
   input?: McpAppFields;
   streaming?: boolean;
   result?: McpAppFields;
-  cancelled?: string;
+  canceled?: string;
   open?: boolean;
   onOpenChange?: (open: boolean, details: ChangeDetails) => void;
   onToolCall?: AppRequest<McpAppToolCall, McpAppFields>;
@@ -75,7 +75,7 @@ export function McpAppFrame(props: McpAppFrameProps) {
     "input",
     "streaming",
     "result",
-    "cancelled",
+    "canceled",
     "open",
     "onOpenChange",
     "onToolCall",
@@ -113,7 +113,7 @@ export function McpAppFrame(props: McpAppFrameProps) {
     input: props.input,
     streaming: props.streaming,
     result: props.result,
-    cancelled: props.cancelled,
+    canceled: props.canceled,
   });
 
   const load = (frame: HTMLIFrameElement) => {

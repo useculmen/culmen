@@ -42,7 +42,7 @@ export default defineSpec({
       "The arguments of the tool call; once sent with streaming off, later changes are not sent",
     streaming: "Whether input is still being written, so the MCP app gets it as partial",
     result: "The result of the tool call, sent to the MCP app when it arrives or changes",
-    cancelled: "Why the tool call was canceled, which tells the MCP app that it was",
+    canceled: "Why the tool call was canceled, which tells the MCP app that it was",
     onToolCall:
       "Lets the MCP app call a tool: gets its name and arguments and returns the result; details.cancel() refuses",
     onResourceRead:

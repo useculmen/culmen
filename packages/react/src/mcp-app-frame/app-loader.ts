@@ -51,7 +51,7 @@ export function createAppLoader({ onStatus, onHeight, onClose }: LoaderEvents) {
     input: props.input,
     streaming: props.streaming,
     result: props.result,
-    cancelled: props.cancelled,
+    canceled: props.canceled,
   });
   return {
     follow: (next: McpAppFrameProps, element: HTMLElement, spoken: string | undefined) => {

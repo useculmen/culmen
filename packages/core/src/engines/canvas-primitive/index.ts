@@ -59,7 +59,7 @@ export type FlowView = Viewport;
 export type FlowAnnouncement =
   | { type: "moved" | "removed" | "selected"; count: number; label: string }
   | { type: "added"; label: string }
-  | { type: "connecting" | "cancelled"; from: string }
+  | { type: "connecting" | "canceled"; from: string }
   | { type: "target" | "connected"; from: string; to: string }
   | { type: "disconnected"; from: string; to: string }
   | { type: "undone" | "redone" }
@@ -402,7 +402,7 @@ export const canvasPrimitive = definePrimitive({
               start: "connecting",
               target: "target",
               connect: "connected",
-              cancel: "cancelled",
+              cancel: "canceled",
             } as const
           )[type],
           from: label(ends.from),
