@@ -63,6 +63,7 @@ const memory = (count: number) =>
 
 const key = (name: string, held: Partial<GridKey> = {}): GridKey => ({
   key: name,
+  code: "",
   ctrlKey: false,
   metaKey: false,
   altKey: false,

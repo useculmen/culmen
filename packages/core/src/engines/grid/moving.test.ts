@@ -123,6 +123,7 @@ const open = async (source: RowSource<Task>, settings: Partial<GridSettings<Task
     grid.press(
       {
         key: name,
+        code: "",
         ctrlKey: false,
         metaKey: false,
         altKey: false,

@@ -75,6 +75,7 @@ const open = (
       grid.press(
         {
           key: name,
+          code: "",
           ctrlKey: false,
           metaKey: false,
           altKey: false,
@@ -278,6 +279,14 @@ test("undo puts a paste back in one step and redo repeats it", async () => {
   press("z", { ...ctrl, ...shift });
   await settled();
   expect([shown(0, "title"), shown(1, "points")]).toEqual(["A", 2]);
+});
+
+test("undo works on a keyboard with other letters", async () => {
+  const { press, paste, shown } = open();
+  paste("A");
+  await settled();
+  press("\u044f", { ...ctrl, code: "KeyZ" });
+  expect(shown(0, "title")).toBe("Task 0");
 });
 
 test("undo leaves a cell alone that someone else changed since", async () => {

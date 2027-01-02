@@ -51,6 +51,7 @@ import {
   type FlowRules,
   type NodeLayout,
 } from "../canvas/index.ts";
+import { letterOf } from "../../letter-key.ts";
 import { createPendingEdits } from "../../pending-edits.ts";
 
 export type FlowView = Viewport;
@@ -717,7 +718,7 @@ export const canvasPrimitive = definePrimitive({
       on: {
         keydown: (event, { api }) => {
           if (isTyping(event.target)) return;
-          const key = event.key.toLowerCase();
+          const key = letterOf(event);
           if ((event.ctrlKey || event.metaKey) && !event.altKey && (key === "z" || key === "y")) {
             event.preventDefault();
             if (key === "y" || event.shiftKey) api.redo(event);
@@ -850,10 +851,10 @@ export const canvasPrimitive = definePrimitive({
           if (event.key === "Delete" || event.key === "Backspace") {
             event.preventDefault();
             if (!event.repeat) api.removeNodes(api.group(key), event);
-          } else if (event.key.toLowerCase() === "c" && isPlain && !event.shiftKey) {
+          } else if (letterOf(event) === "c" && isPlain && !event.shiftKey) {
             event.preventDefault();
             api.startFrom(key);
-          } else if (event.key.toLowerCase() === "a" && (event.ctrlKey || event.metaKey)) {
+          } else if (letterOf(event) === "a" && (event.ctrlKey || event.metaKey)) {
             event.preventDefault();
             api.selection.toggleAll({ reason: "select-all" as never, event });
           } else if (!api.move.items.keydown(event, key)) api.roving.keydown(event, el!);

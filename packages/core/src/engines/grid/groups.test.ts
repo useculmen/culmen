@@ -43,6 +43,7 @@ const open = (count: number, settings: Partial<GridSettings<Task>> = {}) => {
     grid.press(
       {
         key: name,
+        code: "",
         ctrlKey: false,
         metaKey: false,
         altKey: false,

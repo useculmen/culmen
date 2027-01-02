@@ -1,3 +1,4 @@
+import { letterOf } from "./letter-key.ts";
 import { hasCommandKey } from "./prompt-keys.ts";
 
 export interface LogSelectionOptions {
@@ -102,7 +103,7 @@ export const watchLogSelection = (
   const rowAt = (index: number) => list.querySelector(`[aria-posinset="${index + 1}"]`);
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key.toLowerCase() !== "a" || !hasCommandKey(event)) return;
+    if (letterOf(event) !== "a" || !hasCommandKey(event)) return;
     const end = lines().length - 1;
     if (event.shiftKey || event.altKey || event.target !== list || end < 0) return;
     event.preventDefault();
@@ -170,4 +171,4 @@ export const watchLogSelection = (
 };
 
 export const isFindKey = (event: KeyboardEvent): boolean =>
-  event.key.toLowerCase() === "f" && hasCommandKey(event) && !event.shiftKey && !event.altKey;
+  letterOf(event) === "f" && hasCommandKey(event) && !event.shiftKey && !event.altKey;
