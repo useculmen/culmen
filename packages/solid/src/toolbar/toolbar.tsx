@@ -7,9 +7,8 @@ import {
   ToolbarLink as UiToolbarLink,
   ToolbarSeparator as UiToolbarSeparator,
 } from "@ui-sdk/solid/toolbar";
+import type { Classed } from "../classed.ts";
 import { withButtonLook, type ButtonLookProps } from "../button/button-look.tsx";
-
-type Classed<P> = Omit<P, "class" | "render"> & { class?: string };
 
 export type ToolbarRootProps = Classed<ComponentProps<typeof UiToolbar>>;
 export type ToolbarButtonProps = ButtonLookProps<ComponentProps<typeof UiToolbarButton>>;

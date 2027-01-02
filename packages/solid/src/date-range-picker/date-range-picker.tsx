@@ -27,7 +27,7 @@ export interface DateRangePickerProps
     DateRangePickerSpecProps,
     Omit<
       ComponentProps<typeof DatePickerInput>,
-      keyof DateRangePickerSpecProps | "class" | "end" | "placeholder" | "aria-label"
+      keyof DateRangePickerSpecProps | "class" | "render" | "end" | "placeholder" | "aria-label"
     > {
   class?: string;
   label: JSX.Element;

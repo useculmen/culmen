@@ -9,9 +9,8 @@ import {
   AccordionTrigger as UiAccordionTrigger,
 } from "@ui-sdk/solid/accordion";
 import { watchInvalid } from "@culmen/core/controls";
+import type { Classed } from "../classed.ts";
 import { attributeChanges } from "../change.ts";
-
-type Classed<P> = Omit<P, "class"> & { class?: string };
 
 export type AccordionRootProps = Classed<ComponentProps<typeof UiAccordion>>;
 export type AccordionItemProps = Classed<ComponentProps<typeof UiAccordionItem>>;

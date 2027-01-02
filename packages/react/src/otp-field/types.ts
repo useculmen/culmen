@@ -16,6 +16,7 @@ export interface OtpFieldProps
       ComponentProps<typeof OTPInput>,
       | keyof OtpFieldSpecProps
       | "className"
+      | "render"
       | "children"
       | "maxLength"
       | "value"

@@ -21,6 +21,7 @@ export interface DateRangePickerProps
       | keyof DateRangePickerSpecProps
       | keyof DatePickerCalendarProps
       | "className"
+      | "render"
       | "end"
       | "placeholder"
       | "aria-label"

@@ -14,7 +14,14 @@ export interface NumberFieldProps
     FieldText,
     Omit<
       ComponentProps<typeof NumberInputControl>,
-      keyof NumberFieldSpecProps | "className" | "name" | "onChange" | "min" | "max" | "step"
+      | keyof NumberFieldSpecProps
+      | "className"
+      | "render"
+      | "name"
+      | "onChange"
+      | "min"
+      | "max"
+      | "step"
     > {
   className?: string | undefined;
   name?: string;

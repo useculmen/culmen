@@ -7,11 +7,10 @@ import {
 } from "@ui-sdk/solid/avatar";
 import { avatarMessages, type DataValues, initials, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/avatar";
+import type { Classed } from "../classed.ts";
 import { useMessages } from "../locale/locale.tsx";
 
 type AvatarSpecProps = SpecProps<typeof spec>;
-
-type Classed<P> = Omit<P, "class"> & { class?: string };
 
 export type AvatarSize = NonNullable<AvatarSpecProps["size"]>;
 

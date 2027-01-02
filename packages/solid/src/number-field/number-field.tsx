@@ -26,7 +26,7 @@ export interface NumberFieldProps
     NumberFieldSpecProps,
     Omit<
       ComponentProps<typeof NumberInputControl>,
-      keyof NumberFieldSpecProps | "class" | "name" | "onChange"
+      keyof NumberFieldSpecProps | "class" | "render" | "name" | "onChange"
     > {
   class?: string;
   label: JSX.Element;

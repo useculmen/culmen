@@ -11,7 +11,7 @@ export type ToggleGroupOrientation = NonNullable<ToggleGroupSpecProps["orientati
 
 export type ToggleGroupProps = Omit<
   ComponentProps<typeof UiToggleGroup>,
-  "class" | keyof ToggleGroupSpecProps
+  "class" | "render" | keyof ToggleGroupSpecProps
 > &
   ToggleGroupSpecProps & { class?: string };
 

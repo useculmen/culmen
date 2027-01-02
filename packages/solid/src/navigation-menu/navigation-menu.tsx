@@ -9,9 +9,8 @@ import {
   NavigationMenuTrigger as UiTrigger,
   NavigationMenuViewport as UiViewport,
 } from "@ui-sdk/solid/navigation-menu";
+import type { Classed } from "../classed.ts";
 import { attributeChanges } from "../change.ts";
-
-type Classed<P> = Omit<P, "class"> & { class?: string };
 
 export type NavigationMenuRootProps = Classed<ComponentProps<typeof UiNavigationMenu>>;
 export type NavigationMenuListProps = Classed<ComponentProps<typeof UiList>>;

@@ -49,7 +49,7 @@ export interface ComboboxProps<Multiple extends boolean = false>
     ComboboxSpecProps,
     Omit<
       ComponentProps<typeof ComboboxInput>,
-      keyof ComboboxSpecProps | "name" | "class" | "value" | "multiple"
+      keyof ComboboxSpecProps | "name" | "class" | "render" | "value" | "multiple"
     > {
   class?: string;
   label: JSX.Element;

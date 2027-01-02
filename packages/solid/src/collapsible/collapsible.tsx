@@ -6,9 +6,8 @@ import {
   CollapsibleTrigger as UiCollapsibleTrigger,
 } from "@ui-sdk/solid/collapsible";
 import { watchInvalid } from "@culmen/core/controls";
+import type { Classed } from "../classed.ts";
 import { attributeChanges } from "../change.ts";
-
-type Classed<P> = Omit<P, "class"> & { class?: string };
 
 export type CollapsibleRootProps = Classed<ComponentProps<typeof UiCollapsible>>;
 export type CollapsibleTriggerProps = Classed<ComponentProps<typeof UiCollapsibleTrigger>>;
