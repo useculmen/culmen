@@ -76,7 +76,8 @@ One idea has one name in the props, data, parts and classes of every component. 
 
 - Source files carry no comments. Say it with names, types and the component spec.
 - Format with `pnpm format`. Oxfmt runs with its defaults and has no configuration file.
-- Oxlint fails on any warning. It runs Solid's `configs/v2` rules from `eslint-plugin-solid` on `packages/solid` and its own React rules on `packages/react`. Its configuration is `oxlint.config.ts`.
+- Oxlint fails on any warning. It runs Solid's `configs/v2` rules from `eslint-plugin-solid` on `packages/solid` and its own React rules on `packages/react`. It also fails when files import each other in a loop, so move what both need into a file of its own. Its configuration is `oxlint.config.ts`.
+- Import from another package by its name, such as `@culmen/core/filter`, and inside a package by a relative path with its extension, such as `../button/button.tsx`. TypeScript turns only a relative path into the `.js` path that ships. Only a test or a setup file may reach into another package by a relative path.
 - TypeScript runs in strict mode with `exactOptionalPropertyTypes`, from the root `tsconfig.json`. `packages/react/tsconfig.json` extends it only to set React's JSX, so the type check runs once for each.
 - `pnpm check` must pass before you push. The pre-push hook runs it.
 - Turborepo runs package builds and caches them by their inputs, so an unchanged package is not rebuilt. `pnpm check` runs only the tests affected by changes since `origin/main`. Finish all fixes first, so that one check covers them. When a file changed since the last check, run it again without asking. When none did, the last result stands.
