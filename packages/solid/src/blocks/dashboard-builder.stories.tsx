@@ -58,7 +58,7 @@ function TileContent(props: { tile: Tile; days: number }) {
   return (
     <Switch>
       <Match when={props.tile.view === "figure"}>
-        <Stat.Root tone="positive">
+        <Stat.Root tone="success">
           <Stat.Value>{show(total())}</Stat.Value>
           <Stat.Change trend="up">{metric().change}</Stat.Change>
         </Stat.Root>

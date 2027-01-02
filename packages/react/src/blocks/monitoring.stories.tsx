@@ -28,7 +28,7 @@ import {
   failedRows,
   failedText,
   findService,
-  healthVariants,
+  healthTones,
   healthWords,
   incident,
   limits,
@@ -92,7 +92,7 @@ function Tile({ label, value, usual, path, isWorse = false }: TileProps) {
   return (
     <Card.Root>
       <Card.Content>
-        <Stat.Root tone={isWorse ? "negative" : "neutral"}>
+        <Stat.Root tone={isWorse ? "danger" : "neutral"}>
           <Stat.Label>{label}</Stat.Label>
           <Stat.Value>{value}</Stat.Value>
           <Stat.Change trend={isWorse ? "up" : undefined}>{usual}</Stat.Change>
@@ -182,7 +182,7 @@ interface AlertCardProps {
 }
 
 function AlertCard({
-  alert: { id, level, since, title, detail },
+  alert: { id, level, since, title, description },
   service,
   href,
   isAcknowledged,
@@ -195,7 +195,7 @@ function AlertCard({
       <Card.Content>
         <Stack gap="2">
           <Stack direction="row" align="center" gap="2" wrap>
-            <Badge variant={isCritical ? "danger" : "warning"}>
+            <Badge tone={isCritical ? "danger" : "warning"}>
               {isCritical ? "Critical" : "Warning"}
             </Badge>
             <Text size="sm" tone="muted">{`Since ${since}`}</Text>
@@ -204,7 +204,7 @@ function AlertCard({
             {title}
           </Heading>
           <Text as="p" size="sm" tone="muted">
-            {detail}
+            {description}
           </Text>
           <Stack direction="row" align="center" justify="between" gap="3" wrap>
             <Link href={href} onClick={onShow}>
@@ -268,7 +268,7 @@ const linkCell = ({ shown, range, onShow }: LinkCellOptions) =>
   };
 
 const healthCell = ({ health }: Service) => (
-  <Badge variant={healthVariants[health]}>{healthWords[health]}</Badge>
+  <Badge tone={healthTones[health]}>{healthWords[health]}</Badge>
 );
 
 interface ServicesProps extends LinkCellOptions {
@@ -401,7 +401,7 @@ function Monitoring({
           ) : (
             <Stack gap="6">
               {load === "stopped" && (
-                <Alert.Root variant="warning">
+                <Alert.Root tone="warning">
                   <Alert.Title>{`No new readings since ${checkedAt}`}</Alert.Title>
                   <Alert.Description>
                     <Stack gap="2" align="start">
@@ -472,7 +472,7 @@ function Monitoring({
                       >
                         {service.name}
                       </Heading>
-                      <Badge variant={healthVariants[service.health]}>
+                      <Badge tone={healthTones[service.health]}>
                         {healthWords[service.health]}
                       </Badge>
                       {service.id !== everyService && (

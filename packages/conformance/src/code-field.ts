@@ -38,9 +38,9 @@ const withoutLayer = (node: Structure): Structure => ({
 });
 
 const columns = [
-  { label: "customer_id", detail: "integer" },
-  { label: "created_at", detail: "timestamp" },
-  { label: "COUNT", insert: "COUNT()", detail: "function" },
+  { label: "customer_id", description: "integer" },
+  { label: "created_at", description: "timestamp" },
+  { label: "COUNT", insert: "COUNT()", description: "function" },
 ];
 
 export function describeCodeField(render: Render<CodeFieldContract>, { scripted = true } = {}) {

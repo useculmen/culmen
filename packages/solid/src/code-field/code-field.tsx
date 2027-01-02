@@ -138,8 +138,10 @@ function Suggestions(props: {
             onClick={() => props.session.choose(item())}
           >
             <span class="culmen-code-field__option-label">{item().label}</span>
-            <Show when={item().detail}>
-              {(detail) => <span class="culmen-code-field__option-detail">{detail()}</span>}
+            <Show when={item().description}>
+              {(description) => (
+                <span class="culmen-code-field__option-description">{description()}</span>
+              )}
             </Show>
           </li>
         )}

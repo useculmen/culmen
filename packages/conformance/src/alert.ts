@@ -46,7 +46,7 @@ export const renderAlertMarkup: Render = ({ icon, actions, onClose, ...props }, 
     if (icon) root.setAttribute("data-own-icon", "");
     drawn
       .querySelector("use")!
-      .setAttribute("href", `#${icon ?? alertIcons[props.variant ?? "neutral"].name}`);
+      .setAttribute("href", `#${icon ?? alertIcons[props.tone ?? "neutral"].name}`);
   }
   return dispose;
 };
@@ -99,9 +99,9 @@ export function describeAlert(render: Render) {
   });
 
   describe("Alert icon", () => {
-    test.each(spec.props.variant.type)("leads the %s variant with its status icon", (variant) => {
-      const root = mount({ variant });
-      expect(drawn(root)).toBe(alertIcons[variant].name);
+    test.each(spec.props.tone.type)("leads the %s tone with its status icon", (tone) => {
+      const root = mount({ tone });
+      expect(drawn(root)).toBe(alertIcons[tone].name);
       expect(root.querySelector(".culmen-alert__icon")).toHaveAttribute("aria-hidden", "true");
     });
 
@@ -155,14 +155,14 @@ export function describeAlert(render: Render) {
   });
 
   describe("Alert layout", () => {
-    test("gives every variant its own background and edge", () => {
-      const styles = spec.props.variant.type.map((variant) => getComputedStyle(mount({ variant })));
+    test("gives every tone its own background and edge", () => {
+      const styles = spec.props.tone.type.map((tone) => getComputedStyle(mount({ tone })));
       expect(new Set(styles.map((style) => style.backgroundColor)).size).toBe(styles.length);
       expect(new Set(styles.map((style) => style.borderLeftColor)).size).toBe(styles.length);
     });
 
     test("draws the same edge on every side", () => {
-      const style = getComputedStyle(mount({ variant: "danger" }));
+      const style = getComputedStyle(mount({ tone: "danger" }));
       expect(style.borderLeftWidth).toBe(style.borderTopWidth);
     });
 
@@ -179,7 +179,7 @@ export function describeAlert(render: Render) {
       async () => {
         await commands.emulateForcedColors(true);
         try {
-          const root = mount({ variant: "warning" });
+          const root = mount({ tone: "warning" });
           expect(getComputedStyle(root).borderTopStyle).toBe("solid");
           const icon = getComputedStyle(root.querySelector(".culmen-alert__icon")!);
           expect(icon.getPropertyValue("--culmen-icon-peak")).toBe("Canvas");

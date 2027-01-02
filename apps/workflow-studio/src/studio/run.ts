@@ -8,7 +8,7 @@ export interface Ticket {
 }
 
 export interface StepResult {
-  detail: string;
+  description: string;
   output?: string;
 }
 
@@ -18,7 +18,7 @@ export interface StepRun {
   id: string;
   label: string;
   status: "running" | "done" | "failed" | "canceled";
-  detail?: string;
+  description?: string;
   at: number;
 }
 
@@ -105,9 +105,9 @@ export const finishRun = async (
     const { id, label } = step;
     change({ steps: [...run.steps, { id, label, status: "running", at: now() }] });
     try {
-      const { detail, output } = await runStep(step, run, signal);
+      const { description, output } = await runStep(step, run, signal);
       signal.throwIfAborted();
-      change({ steps: setStep(id, { status: "done", detail }) });
+      change({ steps: setStep(id, { status: "done", description }) });
       for (const next of nextSteps(workflow, step, output)) {
         if (seen.has(next.id)) continue;
         seen.add(next.id);
@@ -115,8 +115,9 @@ export const finishRun = async (
       }
     } catch (error) {
       const status = signal.aborted ? "canceled" : "failed";
-      const detail = error instanceof Error && !signal.aborted ? error.message : "Stopped by you";
-      change({ steps: setStep(id, { status, detail }), status, endedAt: now() });
+      const description =
+        error instanceof Error && !signal.aborted ? error.message : "Stopped by you";
+      change({ steps: setStep(id, { status, description }), status, endedAt: now() });
       return;
     }
   }

@@ -40,7 +40,7 @@ export interface MessagePartsProps
   parts: readonly MessagePart[];
   plain?: boolean | undefined;
   toolCall?: ((call: () => ToolCallPart) => JSX.Element) | undefined;
-  toolCallSeconds?: ((calls: readonly ToolCallPart[]) => number | undefined) | undefined;
+  toolCallDuration?: ((calls: readonly ToolCallPart[]) => number | undefined) | undefined;
   media?: MediaPolicy | undefined;
   onOpenFile?: ((id: string) => void) | undefined;
 }
@@ -73,7 +73,7 @@ function File(props: FileProps) {
   );
   const row = () => (
     <>
-      <FilePreview name={props.file.name ?? ""} />
+      <FilePreview fileName={props.file.name ?? ""} />
       <span class="culmen-message-parts__name">{name()}</span>
     </>
   );
@@ -209,7 +209,7 @@ export function MessageParts(props: MessagePartsProps) {
     "math",
     "diagram",
     "toolCall",
-    "toolCallSeconds",
+    "toolCallDuration",
     "media",
     "onOpenFile",
     "class",
@@ -257,7 +257,7 @@ export function MessageParts(props: MessagePartsProps) {
                 {(run) => (
                   <ToolCallGroup
                     calls={run().calls}
-                    seconds={merged.toolCallSeconds?.(run().calls)}
+                    duration={merged.toolCallDuration?.(run().calls)}
                   >
                     {(call) => (
                       <Show

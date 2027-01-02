@@ -35,13 +35,13 @@ export function Invite(props: InviteProps) {
   const { t } = useMessages(accessListMessages);
   const problemsId = createUniqueId();
   const noteId = createUniqueId();
-  const detailId = createUniqueId();
+  const descriptionId = createUniqueId();
   let form!: HTMLFormElement;
 
   const check = createMemo(() => checkInvitation(props.state, props.given));
   const role = () => chosenRole(props.state, props.given);
   const roles = () => inviteRoles(props.given.roles, props.given.ownerRole);
-  const detail = () => roles().find(({ value }) => value === role())?.detail;
+  const description = () => roles().find(({ value }) => value === role())?.description;
   const general = createMemo(() => {
     const { isMissing, refusal } = props.state;
     const { over } = check();
@@ -126,7 +126,7 @@ export function Invite(props: InviteProps) {
         label={t("accessList.role")}
         items={roles()}
         value={role()}
-        aria-describedby={detail() ? detailId : undefined}
+        aria-describedby={description() ? descriptionId : undefined}
         onValueChange={(value) => props.session.setRole(value)}
       />
       <Button
@@ -140,9 +140,9 @@ export function Invite(props: InviteProps) {
       >
         {t("accessList.send")}
       </Button>
-      <Show when={detail()}>
-        <p class="culmen-access-list__note" id={detailId}>
-          {detail()}
+      <Show when={description()}>
+        <p class="culmen-access-list__note" id={descriptionId}>
+          {description()}
         </p>
       </Show>
       <Show when={hasProblems()}>

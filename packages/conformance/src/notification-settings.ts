@@ -44,24 +44,24 @@ const topics: readonly NotificationTopic[] = [
   {
     id: "mentions",
     label: "Mentions",
-    detail: "Someone writes your name.",
+    description: "Someone writes your name.",
     choices: [
-      { way: "app", isOn: true },
-      { way: "email", isOn: false },
+      { way: "app", on: true },
+      { way: "email", on: false },
     ],
   },
   {
     id: "sign-ins",
     label: "New sign-ins",
-    detail: "Your account opens on a new device.",
+    description: "Your account opens on a new device.",
     group: "Account",
-    choices: [{ way: "email", isOn: false, fixed: "Email is off for your organization." }],
+    choices: [{ way: "email", on: false, fixed: "Email is off for your organization." }],
   },
 ];
 
 const topicsOff = topics.map((topic) => ({
   ...topic,
-  choices: topic.choices.map((choice) => ({ ...choice, isOn: false })),
+  choices: topic.choices.map((choice) => ({ ...choice, on: false })),
 }));
 
 const base: NotificationSettingsContract = {
@@ -193,7 +193,7 @@ export function describeNotificationSettings(render: Render, { scripted = true }
       const { set } = mount({ onChoiceChange });
       box("Mentions", "Email").focus();
       await userEvent.keyboard(" ");
-      const change = { topic: "mentions", way: "email", isOn: true };
+      const change = { topic: "mentions", way: "email", on: true };
       expect(onChoiceChange.mock.calls.map(([given]) => given)).toEqual([change]);
       expect(box("Mentions", "Email").checked).toBe(true);
       expect(isBusy("Mentions")).toBe(true);
@@ -248,8 +248,8 @@ export function describeNotificationSettings(render: Render, { scripted = true }
       const answers: (() => void)[] = [];
       const sent: boolean[] = [];
       mount({
-        onChoiceChange: ({ isOn }) => {
-          sent.push(isOn);
+        onChoiceChange: ({ on }) => {
+          sent.push(on);
           return new Promise<void>((resolve) => answers.push(resolve));
         },
       });
@@ -302,7 +302,7 @@ export function describeNotificationSettings(render: Render, { scripted = true }
           {
             id: "a",
             label: "Billing",
-            choices: ways.map(({ value }) => ({ way: value, isOn: true, fixed: "Always on." })),
+            choices: ways.map(({ value }) => ({ way: value, on: true, fixed: "Always on." })),
           },
         ],
       });
@@ -318,7 +318,7 @@ export function describeNotificationSettings(render: Render, { scripted = true }
         topics: [
           ...topics,
           { id: "none", label: "Backups", choices: [] },
-          { id: "old", label: "Digest", choices: [{ way: "fax", isOn: true }] },
+          { id: "old", label: "Digest", choices: [{ way: "fax", on: true }] },
         ],
       });
       const signIns = rowOf("New sign-ins");
@@ -382,8 +382,8 @@ export function describeNotificationSettings(render: Render, { scripted = true }
             {
               id: "mentions",
               ways: [
-                { way: "app", isOn: true },
-                { way: "email", label: "Email", isOn: true },
+                { way: "app", on: true },
+                { way: "email", label: "Email", on: true },
               ],
             },
             { id: "sign-ins", group: "Account", ways: [{ fixed: expect.any(String) }] },

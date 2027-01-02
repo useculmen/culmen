@@ -60,7 +60,7 @@ export default defineSpec({
     },
   },
   other: {
-    name: "The file name, which names the viewer and the download",
+    fileName: "The file name, which names the viewer and the download",
     src: "The PDF as an address or a Blob",
     library:
       "Loads the legacy build of pdfjs-dist when the first PDF opens, with the address of its worker set",

@@ -15,9 +15,9 @@ export interface EmojiGroup {
   emoji: readonly Emoji[];
 }
 
-export type EmojiTone = 0 | 1 | 2 | 3 | 4 | 5;
+export type SkinTone = 0 | 1 | 2 | 3 | 4 | 5;
 
-export const emojiTones: readonly EmojiTone[] = [0, 1, 2, 3, 4, 5];
+export const skinTones: readonly SkinTone[] = [0, 1, 2, 3, 4, 5];
 
 export type EmojiRow =
   | { id: string; group: EmojiGroup; label: string }
@@ -27,11 +27,11 @@ export type EmojiMove = "ArrowDown" | "ArrowUp" | "ArrowLeft" | "ArrowRight";
 
 const firstTone = 0x1f3fb;
 
-export const toneEmoji = ({ character, tones }: Emoji, tone: EmojiTone) =>
-  tones && tone > 0
+export const toneEmoji = ({ character, tones }: Emoji, skinTone: SkinTone) =>
+  tones && skinTone > 0
     ? character.replaceAll(
         /(?!🤝\u200d)(\p{Emoji_Modifier_Base})\ufe0f?/gu,
-        `$1${String.fromCodePoint(firstTone + tone - 1)}`,
+        `$1${String.fromCodePoint(firstTone + skinTone - 1)}`,
       )
     : character;
 

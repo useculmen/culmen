@@ -112,7 +112,7 @@ export interface DataTableProps<T extends object>
   columnWidths?: Readonly<Record<string, number>>;
   defaultColumnWidths?: Readonly<Record<string, number>>;
   exportFormats?: readonly ExportFormat[];
-  exportName?: string;
+  fileName?: string;
   exportLimit?: number;
   onExport?: (request: ExportRequest, details: ChangeDetails) => void;
   exportRows?: ExportRowsOf<T>;
@@ -231,7 +231,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     "onColumnOrderChange",
     "onColumnWidthsChange",
     "exportFormats",
-    "exportName",
+    "fileName",
     "exportLimit",
     "onExport",
     "exportRows",
@@ -440,7 +440,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     props.manual && !props.exportRows && !props.onExport ? [] : (props.exportFormats ?? []);
   const requestExport = (format: ExportFormat, wanted: ExportRequest["rows"]) =>
     dataTableRequest(
-      { format, rows: wanted, name: props.exportName ?? props.caption },
+      { format, rows: wanted, name: props.fileName ?? props.caption },
       {
         columns: shownColumns(),
         sort: state().sort,

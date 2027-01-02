@@ -1,4 +1,4 @@
-import type { ChangeDetails, Emoji, EmojiTone } from "@culmen/core";
+import type { ChangeDetails, Emoji, SkinTone } from "@culmen/core";
 import spec from "@culmen/core/specs/emoji-picker";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -9,8 +9,8 @@ import { describeStatic, type StaticContract } from "./static.ts";
 export interface EmojiPickerContract extends StaticContract<typeof spec> {
   custom?: readonly Emoji[];
   recent?: readonly string[];
-  defaultTone?: EmojiTone;
-  onToneChange?: (tone: EmojiTone, details: ChangeDetails) => void;
+  defaultSkinTone?: SkinTone;
+  onSkinToneChange?: (skinTone: SkinTone, details: ChangeDetails) => void;
   onSelect?: (emoji: Emoji, details: ChangeDetails) => void;
 }
 
@@ -130,7 +130,7 @@ export function describeEmojiPicker(render: Render, { scripted = true } = {}) {
     });
 
     test("shows a recent emoji that was picked in a skin tone", async () => {
-      await openWith({ recent: ["👋🏽", "🎉"], defaultTone: 3 });
+      await openWith({ recent: ["👋🏽", "🎉"], defaultSkinTone: 3 });
       expect(names().slice(0, 2)).toEqual(["waving hand", "party popper"]);
       expect(cells()[0]!.textContent).toBe("👋🏽");
       await userEvent.keyboard("{Escape}");
@@ -149,11 +149,11 @@ export function describeEmojiPicker(render: Render, { scripted = true } = {}) {
 
     test("gives the emoji in the chosen skin tone", async () => {
       const onSelect = vi.fn();
-      const onToneChange = vi.fn();
-      await openWith({ onSelect, onToneChange, defaultTone: 1 });
+      const onSkinToneChange = vi.fn();
+      await openWith({ onSelect, onSkinToneChange, defaultSkinTone: 1 });
       expect(button("Light skin tone").getAttribute("aria-pressed")).toBe("true");
       await userEvent.click(button("Dark skin tone"));
-      expect(onToneChange.mock.calls.map(([tone]) => tone)).toEqual([5]);
+      expect(onSkinToneChange.mock.calls.map(([skinTone]) => skinTone)).toEqual([5]);
       await userEvent.click(button("Dark skin tone"));
       expect(button("Dark skin tone").getAttribute("aria-pressed")).toBe("true");
       await userEvent.click(search());

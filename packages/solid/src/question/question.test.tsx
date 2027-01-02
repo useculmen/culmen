@@ -32,7 +32,12 @@ const mount = (props: Partial<QuestionProps>) => {
   const onAnswer = vi.fn();
   dispose = render(
     () => (
-      <Question prompt="Which database?" options={questionFixture} onAnswer={onAnswer} {...props} />
+      <Question
+        question="Which database?"
+        options={questionFixture}
+        onAnswer={onAnswer}
+        {...props}
+      />
     ),
     document.body,
   );

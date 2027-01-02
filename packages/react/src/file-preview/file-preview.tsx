@@ -6,7 +6,7 @@ import { classes } from "../classes.ts";
 import { Icon } from "../icon/icon.tsx";
 import type { FilePreviewProps } from "./types.ts";
 
-export function FilePreview({ name, src, className, ...rest }: FilePreviewProps) {
+export function FilePreview({ fileName, src, className, ...rest }: FilePreviewProps) {
   const [failed, setFailed] = useState<string | Blob>();
   const load = useCallback(
     (image: HTMLImageElement | null) => {
@@ -33,7 +33,7 @@ export function FilePreview({ name, src, className, ...rest }: FilePreviewProps)
           onError={() => setFailed(src)}
         />
       ) : (
-        <Icon icon={fileTypeIcon(name)} size="lg" decorative />
+        <Icon icon={fileTypeIcon(fileName)} size="lg" decorative />
       )}
     </span>
   );

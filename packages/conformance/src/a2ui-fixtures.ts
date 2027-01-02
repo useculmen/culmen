@@ -697,7 +697,7 @@ export const culmenSamples: Readonly<Record<string, Record<string, unknown>>> = 
   Item: { title: "Row 12", actions: ["seat"] },
   Meter: { label: "Seat", value: 3, max: 9 },
   Progress: { label: "Seat" },
-  Stepper: { steps: [{ label: "Seat" }], current: 0 },
+  Stepper: { steps: [{ label: "Seat" }], step: 0 },
   Stat: { label: "Seat", value: "12A" },
   QrCode: { label: "Seat", value: "https://example.com/seat" },
   Sparkline: { label: "Seat", values: [1, 3, 2] },

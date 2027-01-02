@@ -46,13 +46,13 @@ function StepBadge(props: { step: Step; stages: readonly string[][] | undefined;
       when={props.stages}
       fallback={
         <Show when={missingIn(props.step).length > 0}>
-          <Badge variant="warning">Not set up</Badge>
+          <Badge tone="warning">Not set up</Badge>
         </Show>
       }
     >
       <Show when={stage() >= 0} fallback={<Badge>Skipped</Badge>}>
         <Show when={stage() <= props.at} fallback={<Badge>Not started</Badge>}>
-          <Badge variant={stage() < props.at ? "success" : "accent"}>
+          <Badge tone={stage() < props.at ? "success" : "accent"}>
             {stage() < props.at ? "Done" : "Running"}
           </Badge>
         </Show>
@@ -213,7 +213,7 @@ function WorkflowBuilder(props: { chosen?: string; ran?: boolean }) {
                 <Heading level={1} size="xl">
                   Answer new tickets
                 </Heading>
-                <Badge variant={isLive() ? "success" : "neutral"}>
+                <Badge tone={isLive() ? "success" : "neutral"}>
                   {isLive() ? "Live" : published() ? "Changes not live" : "Draft"}
                 </Badge>
               </Stack>

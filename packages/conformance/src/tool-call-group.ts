@@ -14,7 +14,7 @@ import { describeStatic } from "./static.ts";
 
 export interface ToolCallGroupContract {
   calls: readonly GroupedToolCall[];
-  seconds?: number;
+  duration?: number;
   open?: boolean;
   defaultOpen?: boolean;
   class?: string;
@@ -91,7 +91,7 @@ export function describeToolCallGroup(render: Render, { scripted = true } = {}) 
     });
 
     test("names the tool that runs, and gives no time until every call is over", () => {
-      const running = mount({ calls: groupedCalls("done", "running"), seconds: 3 });
+      const running = mount({ calls: groupedCalls("done", "running"), duration: 3 });
       expect(words(running)).toEqual(["2 steps", "Running search_docs"]);
       expect(running.dataset["status"]).toBe("running");
       const several = mount({ calls: groupedCalls("running", "running", "running") });

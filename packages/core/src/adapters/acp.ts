@@ -689,7 +689,7 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
       title: known.title ?? toolCall.name ?? toolCallId,
       effect: effects[known.kind ?? ""] ?? "consequential",
       toolCallId,
-      ...(paths.length > 0 ? { detail: paths.join("\n") } : {}),
+      ...(paths.length > 0 ? { description: paths.join("\n") } : {}),
       ...(known.kind === "switch_mode" && plan
         ? { about: { type: "plan", version: plan.version } }
         : {}),

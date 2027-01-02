@@ -107,7 +107,7 @@ export function describeAttachments(render: Render, renderLive?: RenderLive) {
           item.querySelector(".culmen-attachments__meta")!.textContent,
         ]),
       ).toEqual([
-        ["ready", "184 kB"],
+        ["done", "184 kB"],
         ["uploading", "Uploading, 40%"],
         ["failed", "Upload interrupted"],
       ]);
@@ -254,20 +254,20 @@ export function describeAttachments(render: Render, renderLive?: RenderLive) {
       update([uploading("a", "a.txt"), uploading("b", "b.txt"), uploading("c", "c.txt")]);
       update([uploading("a", "a.txt"), uploading("b", "b.txt")]);
       expect(text()).toEqual([]);
-      update([{ ...uploading("a", "a.txt"), status: "ready" }, uploading("b", "b.txt")]);
+      update([{ ...uploading("a", "a.txt"), status: "done" }, uploading("b", "b.txt")]);
       expect(text()).toEqual(["a.txt uploaded"]);
       update([
-        { ...uploading("a", "a.txt"), status: "ready" },
+        { ...uploading("a", "a.txt"), status: "done" },
         { ...uploading("b", "b.txt"), status: "failed", error: "Too many requests" },
       ]);
       expect(text()).toEqual(["b.txt failed: Too many requests"]);
       const nodes = [...region.childNodes];
-      update([{ ...uploading("a", "a.txt"), status: "ready" }]);
+      update([{ ...uploading("a", "a.txt"), status: "done" }]);
       expect([...region.childNodes]).toEqual(nodes);
       update([uploading("c", "c.txt"), uploading("d", "d.txt")]);
       update([
         { ...uploading("c", "c.txt"), status: "failed" },
-        { ...uploading("d", "d.txt"), status: "ready" },
+        { ...uploading("d", "d.txt"), status: "done" },
       ]);
       expect(text()).toEqual(["c.txt failed", "d.txt uploaded"]);
     });
@@ -284,9 +284,9 @@ export function describeAttachments(render: Render, renderLive?: RenderLive) {
       const { root, update } = live({}, [{ ...uploading("a", "a.png"), preview: picture }]);
       const image = root.querySelector("img");
       expect(image!.getAttribute("src")).toBe(picture);
-      update([{ ...uploading("a", "a.png"), status: "ready", preview: picture }]);
+      update([{ ...uploading("a", "a.png"), status: "done", preview: picture }]);
       expect(root.querySelector("img")).toBe(image);
-      update([{ ...uploading("a", "a.png"), status: "ready" }]);
+      update([{ ...uploading("a", "a.png"), status: "done" }]);
       expect(root.querySelector("img")).toBeNull();
       expect(root.querySelector(".culmen-attachments__item > .culmen-icon")).not.toBeNull();
     });

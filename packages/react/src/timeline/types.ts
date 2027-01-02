@@ -5,9 +5,9 @@ import type { ComponentPropsWithRef, ReactNode } from "react";
 
 type TimelineSpecProps = SpecProps<typeof spec>;
 
-export interface TimelineEvent extends Omit<TimelineEventData, "title" | "detail"> {
+export interface TimelineEvent extends Omit<TimelineEventData, "title" | "description"> {
   title: ReactNode;
-  detail?: ReactNode;
+  description?: ReactNode;
 }
 
 export interface TimelineProps

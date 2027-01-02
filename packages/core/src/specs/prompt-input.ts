@@ -25,7 +25,7 @@ export default defineSpec({
     options: { element: "ul" },
     option: { element: "li" },
     optionLabel: { element: "span" },
-    optionDetail: { element: "span" },
+    optionDescription: { element: "span" },
     queue: { element: "ul" },
     queued: { element: "li" },
     queuedText: { element: "span" },

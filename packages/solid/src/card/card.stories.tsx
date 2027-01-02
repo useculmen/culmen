@@ -55,7 +55,7 @@ export const ComparePlans: Story = {
               <div style={{ display: "flex", "align-items": "center", gap: "0.5rem" }}>
                 <Card.Title>{plan.name}</Card.Title>
                 <Show when={plan.popular}>
-                  <Badge variant="accent">Popular</Badge>
+                  <Badge tone="accent">Popular</Badge>
                 </Show>
               </div>
               <Card.Description>{plan.seats}</Card.Description>

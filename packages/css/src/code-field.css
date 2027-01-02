@@ -225,7 +225,7 @@
     font-size: var(--culmen-font-size-200);
   }
 
-  .culmen-code-field__option-detail {
+  .culmen-code-field__option-description {
     flex: 1;
     min-inline-size: 0;
     overflow: hidden;

@@ -32,7 +32,7 @@ export function ListView(props: { onOpen: (id: string) => void }) {
                   </Button>
                 </Table.Header>
                 <Table.Cell class="line">
-                  <Badge variant={badges[task().status]}>{task().status}</Badge>
+                  <Badge tone={badges[task().status]}>{task().status}</Badge>
                 </Table.Cell>
                 <Table.Cell class="line">{nameOf(task().owner)}</Table.Cell>
                 <Table.Cell class="line">{showDates(task())}</Table.Cell>

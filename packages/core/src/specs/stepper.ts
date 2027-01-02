@@ -11,7 +11,7 @@ export default defineSpec({
   summary:
     "Shows the steps of a task split over several pages, such as a checkout or a sign-up, and which step the user is on. Steps before the current one are marked complete.",
   behavior: [
-    "With onCurrentChange, the steps before the current one become buttons that go back, and focus stays on the step that was pressed. Set reachable on a step to open or shut it instead.",
+    "With onStepChange, the steps before the current one become buttons that go back, and focus stays on the step that was pressed. Set reachable on a step to open or shut it instead.",
     "An invalid step shows a mark and says that it needs attention, wherever the person is.",
   ],
   parts: {
@@ -37,14 +37,14 @@ export default defineSpec({
       },
       holds: "The steps in order",
     },
-    current: {
+    step: {
       type: "number",
       required: true,
       holds: "The place of the step the person is on, 0 for the first",
     },
   },
   other: {
-    onCurrentChange:
+    onStepChange:
       "Runs with the index of the step that a person goes back to; makes the earlier steps buttons",
     completedLabel: 'The words that mark a completed step; default "Completed"',
   },

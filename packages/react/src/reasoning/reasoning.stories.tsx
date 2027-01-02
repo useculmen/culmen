@@ -14,7 +14,7 @@ const meta = {
   title: "Components/Conversation/Reasoning",
   component: Reasoning,
   parameters: { spec },
-  args: { seconds: 4, children: reasoning },
+  args: { duration: 4, children: reasoning },
   render: (args) => (
     <Stack style={{ inlineSize: chatWidth }}>
       <Reasoning {...args} />
@@ -30,7 +30,7 @@ export const Collapsed: Story = {};
 
 export const Expanded: Story = { args: { defaultOpen: true } };
 
-export const UnderOneSecond: Story = { args: { seconds: 0.4 } };
+export const UnderOneSecond: Story = { args: { duration: 0.4 } };
 
 export const CustomLabel: Story = { args: { label: "Read upload.ts and its tests" } };
 

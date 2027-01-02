@@ -10,7 +10,13 @@ export const requestFormTitle = "Where should I deploy the preview?";
 export const requestFormDetail = "I need these before I can start the deploy.";
 
 export const requestFormFixture: readonly FormField[] = [
-  { name: "name", label: "Name", type: "text", required: true, detail: "Shows in the address." },
+  {
+    name: "name",
+    label: "Name",
+    type: "text",
+    required: true,
+    description: "Shows in the address.",
+  },
   {
     name: "region",
     label: "Region",

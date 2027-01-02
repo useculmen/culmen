@@ -36,7 +36,7 @@ const first = entry(
 
 const second = entry(
   "address",
-  `${avatar("P", "Planner")}<p class="culmen-change-history__header" id="address-header"><span class="culmen-change-history__by">Planner</span> <span class="culmen-badge culmen-change-history__kind" data-variant="neutral">Agent</span> ${time("2026-03-11T14:20:00.000Z", "Wednesday, March 11, 2026 at 2:20 PM", "2:20 PM")}</p>${button("restore", "address", "Restore", ' aria-haspopup="dialog" aria-expanded="false"')}<p class="culmen-change-history__summary">Read the reply of the customer</p>${changes(
+  `${avatar("P", "Planner")}<p class="culmen-change-history__header" id="address-header"><span class="culmen-change-history__by">Planner</span> <span class="culmen-badge culmen-change-history__kind" data-tone="neutral">Agent</span> ${time("2026-03-11T14:20:00.000Z", "Wednesday, March 11, 2026 at 2:20 PM", "2:20 PM")}</p>${button("restore", "address", "Restore", ' aria-haspopup="dialog" aria-expanded="false"')}<p class="culmen-change-history__summary">Read the reply of the customer</p>${changes(
     change(
       "words",
       "Note changed from …the parcel at the front desk, and take a picture of… to …the parcel at the side door, and take a picture of…",
@@ -73,7 +73,7 @@ export default defineSpec({
   behavior: [
     "The app passes values and never writes a sentence. Give it the same `fields` as the form of the record, and it shows the label of an option, a date and a number the way the form does. A field that is no longer in `fields` shows the `label` of the change, or its name.",
     "An empty value reads Empty. A list shows what was removed and added. A change of nothing is left out. When the values are not known, or have no text of their own, it says Changed.",
-    "A change with `isSecret`, or of a password field in `fields`, says Changed and never shows its value, on the page, in speech or to an agent. Set `isSecret` when the password field leaves `fields`, because nothing else tells it apart.",
+    "A change with `secret`, or of a password field in `fields`, says Changed and never shows its value, on the page, in speech or to an agent. Set `secret` when the password field leaves `fields`, because nothing else tells it apart.",
     "A text of more than 80 characters shows only its changed words, and a button shows it whole. Above 2,000 characters no words are marked. An entry shows five changes, and a button shows the others.",
     "Entries keep the order they are given in. Dates, and the times of values, follow timeZone, which is UTC unless it is set, so a server and a browser show the same day. An entry with a date and no time shows no clock time.",
     "With `onRestore`, each entry that can still be taken back has a Restore button, which shows on hover, on focus and on a touch screen. It asks first, and says which fields go back and which stay because they were changed again later. A secret stays. An entry with `canRestore` false has no button.",

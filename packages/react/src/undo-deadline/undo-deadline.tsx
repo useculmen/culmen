@@ -23,7 +23,7 @@ export function UndoDeadline({
   items,
   status = "idle",
   until,
-  detail,
+  description,
   label,
   now = Date.now,
   onUndo,
@@ -62,7 +62,7 @@ export function UndoDeadline({
         className="culmen-undo-deadline__undo"
         variant="outline"
         size="sm"
-        aria-describedby={`${id}-description${detail ? ` ${id}-detail` : ""}`}
+        aria-describedby={`${id}-deadline${description ? ` ${id}-description` : ""}`}
         aria-disabled={isOpen ? undefined : true}
         onClick={(event) => {
           const sum = pressed();
@@ -89,16 +89,16 @@ export function UndoDeadline({
       )}
       <p className="culmen-undo-deadline__line" role="status" ref={line}>
         <span className="culmen-undo-deadline__time">{undoText(moment, t, locale)}</span>
-        {detail && (
+        {description && (
           <>
             {" · "}
-            <span className="culmen-undo-deadline__detail" id={`${id}-detail`}>
-              {detail}
+            <span className="culmen-undo-deadline__description" id={`${id}-description`}>
+              {description}
             </span>
           </>
         )}
       </p>
-      <span className="culmen-undo-deadline__description" id={`${id}-description`} hidden>
+      <span className="culmen-undo-deadline__deadline" id={`${id}-deadline`} hidden>
         {undoText(moment, t, locale, true)}
       </span>
     </div>

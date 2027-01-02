@@ -125,13 +125,13 @@ export function SignIn({
       {problem && !problem.field && (
         <Alert
           className="culmen-sign-in__alert"
-          variant="danger"
+          tone="danger"
           title={problem.title}
-          description={problem.detail}
+          description={problem.description}
         />
       )}
       {view.isDone && (
-        <Alert className="culmen-sign-in__alert" variant="success" title={t("signIn.done")} />
+        <Alert className="culmen-sign-in__alert" tone="success" title={t("signIn.done")} />
       )}
       {!view.isDone && view.hasForm && (
         <form

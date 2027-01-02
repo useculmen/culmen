@@ -19,7 +19,7 @@ export interface ServiceAlert {
   service: string;
   level: "critical" | "warning";
   title: string;
-  detail: string;
+  description: string;
   since: string;
 }
 
@@ -41,7 +41,7 @@ export const healthWords: Record<Health, string> = {
   failing: "Failing",
 };
 
-export const healthVariants = {
+export const healthTones = {
   healthy: "success",
   slow: "warning",
   failing: "danger",
@@ -168,7 +168,7 @@ export const incident: Reading = {
       service: "cards",
       level: "critical",
       title: "Card payments are failing",
-      detail: "6.1% of requests failed in the last 5 minutes. The limit is 1%.",
+      description: "6.1% of requests failed in the last 5 minutes. The limit is 1%.",
       since: "14:21",
     },
     {
@@ -176,7 +176,7 @@ export const incident: Reading = {
       service: "cards",
       level: "critical",
       title: "The card provider answers slowly",
-      detail: "Half of the requests waited more than a second.",
+      description: "Half of the requests waited more than a second.",
       since: "14:23",
     },
     {
@@ -184,7 +184,7 @@ export const incident: Reading = {
       service: "email",
       level: "warning",
       title: "Emails go out late",
-      detail: "Email takes 520 ms to answer. The limit is 400 ms.",
+      description: "Email takes 520 ms to answer. The limit is 400 ms.",
       since: "13:58",
     },
   ],

@@ -261,7 +261,7 @@ export function describeDataImport(render: Render, isLive = false) {
     });
 
     test("a spreadsheet file and a file over the limit each say what to do", async () => {
-      show({ limits: { maxSize: 1_000_000 } });
+      show({ limits: { maxFileSize: 1_000_000 } });
       await walkImport(root(), new File([new Uint8Array(1_500_001)], "big.csv"));
       await expect
         .poll(() => part("missing")?.textContent)

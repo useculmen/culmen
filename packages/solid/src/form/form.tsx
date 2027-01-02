@@ -356,8 +356,8 @@ function Steps(props: FormPartProps) {
             label,
             invalid: names.some((name) => wrong().has(name)),
           }))}
-          current={state().step}
-          onCurrentChange={(step) => session.goTo(step)}
+          step={state().step}
+          onStepChange={(step) => session.goTo(step)}
         />
         <Heading
           class="culmen-form__step-title"
@@ -403,7 +403,7 @@ function Problems(props: FormPartProps) {
         <Show when={conflict()}>
           {(held) => (
             <Alert
-              variant="warning"
+              tone="warning"
               role="alert"
               ref={createNotice(urgent)}
               title={held().by ? t("form.conflictBy", { by: held().by! }) : t("form.conflict")}
@@ -412,7 +412,7 @@ function Problems(props: FormPartProps) {
         </Show>
         <For each={alerts()}>
           {(message) => (
-            <Alert variant="danger" role="alert" ref={createNotice(urgent)} title={message} />
+            <Alert tone="danger" role="alert" ref={createNotice(urgent)} title={message} />
           )}
         </For>
         <Show when={showsSummary()}>

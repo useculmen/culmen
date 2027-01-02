@@ -53,15 +53,15 @@ export function Topic(props: TopicProps) {
         class="culmen-notification-settings__row"
         role="group"
         aria-labelledby={`${id}-label`}
-        aria-describedby={props.topic.detail ? `${id}-detail` : undefined}
+        aria-describedby={props.topic.description ? `${id}-description` : undefined}
       >
         <div class="culmen-notification-settings__text">
           <span class="culmen-notification-settings__label" id={`${id}-label`}>
             {props.topic.label}
           </span>
-          <Show when={props.topic.detail}>
-            <span class="culmen-notification-settings__detail" id={`${id}-detail`}>
-              {props.topic.detail}
+          <Show when={props.topic.description}>
+            <span class="culmen-notification-settings__description" id={`${id}-description`}>
+              {props.topic.description}
             </span>
           </Show>
         </div>
@@ -81,12 +81,12 @@ export function Topic(props: TopicProps) {
                 {(given) => (
                   <Checkbox
                     class="culmen-notification-settings__way"
-                    checked={changeOf(way().value)?.value ?? given().isOn}
+                    checked={changeOf(way().value)?.value ?? given().on}
                     aria-disabled={isLocked() ? "true" : undefined}
                     aria-describedby={describedBy(way().value)}
-                    onCheckedChange={(isOn, { event }) => {
+                    onCheckedChange={(on, { event }) => {
                       if (!isLocked())
-                        props.onPress({ topic: props.topic.id, way: way().value, isOn }, event);
+                        props.onPress({ topic: props.topic.id, way: way().value, on }, event);
                     }}
                   >
                     {way().label}

@@ -738,7 +738,7 @@ export function createImportSession<const F extends readonly ImportField[]>(
       if (mine.status !== "failed" && refused.length > 0) {
         const t = translate();
         report({
-          detail: `${t("dataImport.sent", { sent, total })}. ${t("dataImport.refused", { count: refusedRows(mine) })}`,
+          description: `${t("dataImport.sent", { sent, total })}. ${t("dataImport.refused", { count: refusedRows(mine) })}`,
         });
       }
       show();

@@ -29,7 +29,7 @@ export function Example() {
   return (
     <ArtifactPanel items={artifacts}>
       {({ version, view }) => (
-        <FileViewer name="release-notes.md" text={notes[version ?? 2]} view={view} />
+        <FileViewer fileName="release-notes.md" text={notes[version ?? 2]} view={view} />
       )}
     </ArtifactPanel>
   );

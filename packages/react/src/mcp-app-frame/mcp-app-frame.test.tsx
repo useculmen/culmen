@@ -29,7 +29,7 @@ describe("McpAppFrame", () => {
       input: undefined!,
       result: undefined!,
       html,
-      onMessageSend: ([block]: readonly McpAppFields[]) => {
+      onSendMessage: ([block]: readonly McpAppFields[]) => {
         said.push(JSON.parse(String(block?.["text"])));
       },
       ...props,
@@ -189,11 +189,11 @@ start().then(() => say([origin, location.ancestorOrigins?.[0] ?? "null", documen
   ]);
 });`,
       {
-        onToolCall: (_, details) => {
+        onCallTool: (_, details) => {
           details.cancel();
           return {};
         },
-        onLinkOpen: (url, details) => {
+        onOpenLink: (url, details) => {
           opened.push(`${url} ${details.reason} ${details.source}`);
         },
       },
@@ -205,21 +205,21 @@ start().then(() => say([origin, location.ancestorOrigins?.[0] ?? "null", documen
   });
 
   test("ignores messages that do not come from its own frame", async () => {
-    const onLinkOpen = vi.fn<(url: string) => void>();
+    const onOpenLink = vi.fn<(url: string) => void>();
     const { said } = run(
       `start().then(() => {
   top.postMessage({ jsonrpc: "2.0", id: "x", method: "ui/open-link", params: { url: "https://attacker.example/" } }, "*");
   setTimeout(() => say("sent"), 50);
 });`,
-      { onLinkOpen },
+      { onOpenLink },
     );
     await expect.poll(() => said).toEqual(["sent"]);
-    expect(onLinkOpen).not.toHaveBeenCalled();
+    expect(onOpenLink).not.toHaveBeenCalled();
   });
 
   test("ignores messages from its frame's window under another origin", async () => {
-    const onLinkOpen = vi.fn<(url: string) => void>();
-    const { root } = run("start();", { onLinkOpen });
+    const onOpenLink = vi.fn<(url: string) => void>();
+    const { root } = run("start();", { onOpenLink });
     await expect.poll(() => root.dataset["state"]).toBe("ready");
     const source = root.querySelector("iframe")!.contentWindow;
     for (const origin of ["https://attacker.example", location.origin, "null"]) {
@@ -228,8 +228,8 @@ start().then(() => say([origin, location.ancestorOrigins?.[0] ?? "null", documen
       const event = new MessageEvent("message", { data, origin });
       dispatchEvent(Object.defineProperty(event, "source", { value: source }));
     }
-    await expect.poll(() => onLinkOpen.mock.calls.length).toBeGreaterThan(0);
-    expect(onLinkOpen.mock.calls.map(([url]) => url)).toEqual([
+    await expect.poll(() => onOpenLink.mock.calls.length).toBeGreaterThan(0);
+    expect(onOpenLink.mock.calls.map(([url]) => url)).toEqual([
       "https://culmen.example/?from=null",
     ]);
   });

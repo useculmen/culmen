@@ -94,7 +94,7 @@ import {
   meridianIssues,
   people,
   priorities,
-  priorityVariant,
+  priorityTone,
   projects,
   rowId,
   stages,
@@ -538,7 +538,7 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
                 </Stack>
               </Show>
               <Show when={load() === "failed"}>
-                <Alert.Root variant="danger" style={{ "margin-block-start": "0.5rem" }}>
+                <Alert.Root tone="danger" style={{ "margin-block-start": "0.5rem" }}>
                   <Alert.Title>The issues did not load</Alert.Title>
                   <Alert.Description>
                     <Stack gap="2" align="start">
@@ -601,9 +601,7 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
                       <Text tone="muted" size="sm">
                         {card.id}
                       </Text>
-                      <Badge variant={priorityVariant[card.issue.priority]}>
-                        {card.issue.priority}
-                      </Badge>
+                      <Badge tone={priorityTone[card.issue.priority]}>{card.issue.priority}</Badge>
                       <Avatar.Root
                         size="sm"
                         aria-label={card.issue.assignee}
@@ -664,7 +662,7 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
                                 <Text truncate>{issue().title}</Text>
                               </a>
                               <QuickButton issue={issue()} field="priority">
-                                <Badge variant={priorityVariant[issue().priority]}>
+                                <Badge tone={priorityTone[issue().priority]}>
                                   {issue().priority}
                                 </Badge>
                               </QuickButton>

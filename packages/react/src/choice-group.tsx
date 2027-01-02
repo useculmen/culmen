@@ -8,7 +8,7 @@ import { present } from "./present.ts";
 export interface ChoiceItem {
   value: string;
   label: string;
-  description?: string;
+  description?: string | undefined;
   disabled?: boolean;
 }
 

@@ -5,10 +5,10 @@ const row = (
   kind: RequestKind,
   word: string,
   title: string,
-  { detail, agent, note, blocks }: Record<"detail" | "agent" | "note" | "blocks", string>,
+  { description, agent, note, blocks }: Record<"description" | "agent" | "note" | "blocks", string>,
   open: boolean,
 ) =>
-  `<li class="culmen-request-inbox__item"><button class="culmen-request-inbox__row" type="button" tabindex="${open ? "0" : "-1"}"${open ? ' aria-current="true"' : ""}><svg class="culmen-icon culmen-request-inbox__icon" data-size="sm" aria-hidden="true"><use href="#${requestKindIcons[kind].name}"></use></svg><span class="culmen-request-inbox__content"><span class="culmen-request-inbox__title">${title}</span>${detail && `<span class="culmen-request-inbox__detail">${detail}</span>`}<span class="culmen-request-inbox__meta"><span class="culmen-request-inbox__kind">${word}</span><span class="culmen-request-inbox__agent">${agent}</span>${note && `<span class="culmen-request-inbox__note">${note}</span>`}</span>${blocks && `<span class="culmen-request-inbox__blocks">${blocks}</span>`}</span></button></li>`;
+  `<li class="culmen-request-inbox__item"><button class="culmen-request-inbox__row" type="button" tabindex="${open ? "0" : "-1"}"${open ? ' aria-current="true"' : ""}><svg class="culmen-icon culmen-request-inbox__icon" data-size="sm" aria-hidden="true"><use href="#${requestKindIcons[kind].name}"></use></svg><span class="culmen-request-inbox__content"><span class="culmen-request-inbox__title">${title}</span>${description && `<span class="culmen-request-inbox__description">${description}</span>`}<span class="culmen-request-inbox__meta"><span class="culmen-request-inbox__kind">${word}</span><span class="culmen-request-inbox__agent">${agent}</span>${note && `<span class="culmen-request-inbox__note">${note}</span>`}</span>${blocks && `<span class="culmen-request-inbox__blocks">${blocks}</span>`}</span></button></li>`;
 
 export default defineSpec({
   name: "RequestInbox",
@@ -33,7 +33,7 @@ export default defineSpec({
     icon: { element: "svg" },
     content: { element: "span" },
     title: { element: "span" },
-    detail: { element: "span" },
+    description: { element: "span" },
     meta: { element: "span" },
     kind: { element: "span" },
     agent: { element: "span" },
@@ -60,7 +60,10 @@ export default defineSpec({
           holds: "Whether the agent asks for an approval, one answer or several",
         },
         agent: { type: "string", holds: "The name of the agent that asks" },
-        detail: { type: "string", holds: "What the request is about, such as a command or a file" },
+        description: {
+          type: "string",
+          holds: "What the request is about, such as a command or a file",
+        },
         note: { type: "string", holds: "A short text such as when the request expires" },
         blocks: { type: "number", holds: "How many runs wait for the answer" },
       },
@@ -93,7 +96,7 @@ export default defineSpec({
     },
   },
   markup: {
-    html: `<div class="culmen-request-inbox" role="group" aria-label="Requests for you"><ul class="culmen-request-inbox__list">${row("approval", "Approval", "Run the database migration", { detail: "Adds a column to 2 million rows", agent: "Release agent", note: "Expires in 4 min", blocks: "2 runs wait for this" }, true)}${row("question", "Question", "Which region should the test use?", { detail: "", agent: "Test agent", note: "", blocks: "" }, false)}</ul><div class="culmen-live-region" aria-atomic="true" aria-live="assertive"></div></div>`,
+    html: `<div class="culmen-request-inbox" role="group" aria-label="Requests for you"><ul class="culmen-request-inbox__list">${row("approval", "Approval", "Run the database migration", { description: "Adds a column to 2 million rows", agent: "Release agent", note: "Expires in 4 min", blocks: "2 runs wait for this" }, true)}${row("question", "Question", "Which region should the test use?", { description: "", agent: "Test agent", note: "", blocks: "" }, false)}</ul><div class="culmen-live-region" aria-atomic="true" aria-live="assertive"></div></div>`,
     slots: {},
     attributes: {},
   },

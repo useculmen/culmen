@@ -1,10 +1,10 @@
 "use client";
 
-export function Pdf({ name, url }: { name: string; url: string }) {
+export function Pdf({ fileName, url }: { fileName: string; url: string }) {
   return (
     <iframe
       className="culmen-file-viewer__frame"
-      title={name}
+      title={fileName}
       src={`${url}#navpanes=0&view=FitH`}
     />
   );

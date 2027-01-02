@@ -64,5 +64,5 @@ export const failures = (runs: readonly Run[]) =>
     .map(({ id, ticket, steps }) => ({
       id,
       ticket: ticket.subject,
-      problem: `${steps.at(-1)?.label}: ${steps.at(-1)?.detail}`,
+      problem: `${steps.at(-1)?.label}: ${steps.at(-1)?.description}`,
     }));

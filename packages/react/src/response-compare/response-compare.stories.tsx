@@ -11,19 +11,19 @@ const responses: readonly (ComparedResponse & { text: string })[] = [
   {
     id: "swift",
     label: "Swift 2",
-    detail: "1.2 s",
+    description: "1.2 s",
     text: "Pin the list to its end while the reader is there, and stop once they scroll up.",
   },
   {
     id: "deep",
     label: "Deep 2",
-    detail: "8 s",
+    description: "8 s",
     text: "Follow the newest response only while the reader is at the end.\n\n- Keep their place when older messages load.\n- Offer a way back to the newest one.",
   },
   {
     id: "small",
     label: "Small",
-    detail: "4 s",
+    description: "4 s",
     text: "Set `overflow-anchor: auto` on the list and scroll to the end after each message.",
   },
 ];

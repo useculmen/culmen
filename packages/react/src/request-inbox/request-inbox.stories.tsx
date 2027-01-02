@@ -15,7 +15,7 @@ const requests: RequestRow[] = [
     title: "Run the database migration",
     kind: "approval",
     agent: "Release agent",
-    detail: "Adds a column to 2 million rows",
+    description: "Adds a column to 2 million rows",
     note: "Expires in 4 min",
     blocks: 2,
   },
@@ -31,7 +31,7 @@ const requests: RequestRow[] = [
     title: "Publish the release notes",
     kind: "approval",
     agent: "Docs agent",
-    detail: "docs/releases/2-4.md",
+    description: "docs/releases/2-4.md",
   },
 ];
 
@@ -70,7 +70,7 @@ export const LongText: Story = {
           "Replace the retry loop in packages/upload/src/resumable-multipart-upload-controller.ts and delete the old one",
         kind: "approval",
         agent: "Refactoring agent for the upload service",
-        detail:
+        description:
           "Touches 14 files in 3 packages. The old loop stays available behind a flag until the next release, so a rollback needs no deploy.",
         note: "Expires tomorrow at 09:00",
         blocks: 12,
@@ -107,7 +107,7 @@ function Answering() {
         ) : (
           <Question
             key={request.id}
-            prompt={request.title}
+            question={request.title}
             options={[
               { value: "eu", label: "Europe" },
               { value: "us", label: "United States" },

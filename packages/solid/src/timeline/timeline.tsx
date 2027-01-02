@@ -10,9 +10,9 @@ import { useMessages } from "../locale/locale.tsx";
 
 type TimelineSpecProps = SpecProps<typeof spec>;
 
-export interface TimelineEvent extends Omit<TimelineEventData, "title" | "detail"> {
+export interface TimelineEvent extends Omit<TimelineEventData, "title" | "description"> {
   title: JSX.Element;
-  detail?: JSX.Element;
+  description?: JSX.Element;
 }
 
 export interface TimelineProps
@@ -62,8 +62,8 @@ export function Timeline(props: TimelineProps) {
                           {row().label}
                         </time>
                       </Show>
-                      <Show when={row().event.detail}>
-                        <span class="culmen-timeline__detail">{row().event.detail}</span>
+                      <Show when={row().event.description}>
+                        <span class="culmen-timeline__description">{row().event.description}</span>
                       </Show>
                     </li>
                   )}

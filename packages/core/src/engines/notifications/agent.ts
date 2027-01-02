@@ -44,12 +44,12 @@ export const notificationOffers = (
           unread: session.unread(items, unread),
           notifications: found
             .slice(0, mostRead)
-            .map(({ id, title, detail, time, href, by, actions = [] }) => ({
+            .map(({ id, title, description, time, href, by, actions = [] }) => ({
               id,
               title,
-              ...(detail && { detail }),
+              ...(description && { description }),
               time,
-              isUnread: states.get(id)!.isUnread,
+              unread: states.get(id)!.isUnread,
               ...(safeUrl(href) && { href }),
               ...(by && { by: { kind: by.kind, id: by.id, ...(by.name && { name: by.name }) } }),
               ...(actions.length > 0 && { actions: actions.map(({ label: name }) => name) }),
@@ -128,17 +128,17 @@ export const notificationSettingsOffers = (
       const labels = new Map(ways.map(({ value, label: name }) => [value, name]));
       return {
         ...(status !== "done" && { status }),
-        topics: topics.map(({ id, label: name, detail, group, choices }) => ({
+        topics: topics.map(({ id, label: name, description, group, choices }) => ({
           id,
           label: name,
-          ...(detail && { detail }),
+          ...(description && { description }),
           ...(group && { group }),
           ways: choices
             .filter(({ way }) => labels.has(way))
-            .map(({ way, isOn, fixed }) => ({
+            .map(({ way, on, fixed }) => ({
               way,
               label: labels.get(way),
-              isOn: changes.get(choiceKey(id, way))?.value ?? isOn,
+              on: changes.get(choiceKey(id, way))?.value ?? on,
               ...(fixed && { fixed }),
             })),
         })),

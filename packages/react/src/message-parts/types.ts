@@ -14,7 +14,7 @@ export interface MessagePartsProps
   parts: readonly MessagePart[];
   plain?: boolean | undefined;
   toolCall?: ((call: ToolCallPart) => ReactNode) | undefined;
-  toolCallSeconds?: ((calls: readonly ToolCallPart[]) => number | undefined) | undefined;
+  toolCallDuration?: ((calls: readonly ToolCallPart[]) => number | undefined) | undefined;
   media?: MediaPolicy | undefined;
   onOpenFile?: ((id: string) => void) | undefined;
 }

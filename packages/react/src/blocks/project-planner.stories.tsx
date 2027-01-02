@@ -262,7 +262,7 @@ const TaskRow = memo(function TaskRow({ planner, task }: PlannerProps & { task: 
         </Button>
       </Table.Header>
       <Table.Cell>
-        <Badge variant={badges[status]}>{status}</Badge>
+        <Badge tone={badges[status]}>{status}</Badge>
       </Table.Cell>
       <Table.Cell style={onOneLine}>{owner}</Table.Cell>
       <Table.Cell style={onOneLine}>{datesOf(task)}</Table.Cell>

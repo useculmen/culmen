@@ -22,7 +22,7 @@ export default defineSpec({
     close: { element: "button" },
   },
   props: {
-    variant: {
+    tone: {
       type: ["neutral", "accent", "success", "warning", "danger"],
       default: "neutral",
     },
@@ -36,15 +36,15 @@ export default defineSpec({
     onClose:
       "Runs when the close button is pressed; adds the button, and the app removes the alert",
     closeLabel: 'The name of the close button; default "Dismiss"',
-    icon: "Replaces the icon of the variant, or false for no icon",
+    icon: "Replaces the icon of the tone, or false for no icon",
     label: 'The name of the close button; default "Dismiss"',
   },
   markup: {
     html: `<div class="culmen-alert"><svg class="culmen-icon culmen-alert__icon" data-size="md" aria-hidden="true"><use href="#${alertIcons.neutral.name}"></use></svg><div class="culmen-alert__title">Payment failed</div><div class="culmen-alert__description">Update your card to keep your plan.</div></div>`,
     slots: {},
-    attributes: { variant: "data-variant" },
+    attributes: { tone: "data-tone" },
   },
-  dataAttributes: ["data-variant", "data-own-icon"],
+  dataAttributes: ["data-tone", "data-own-icon"],
   cssVars: ["--culmen-alert-bg", "--culmen-alert-border", "--culmen-alert-icon"],
   keyboard: { Tab: "move through the actions, then to the close button" },
   a11y: { role: "none", wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.11", "2.1.1", "4.1.2", "4.1.3"] },

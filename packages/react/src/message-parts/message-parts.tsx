@@ -80,7 +80,7 @@ function Call({
 
 interface SectionProps
   extends MarkdownOptions, Omit<FileProps, "file">, Pick<MessagePartsProps, "toolCall"> {
-  seconds: number | undefined;
+  duration: number | undefined;
   section: MessageSection;
   plain: boolean;
   highlight: CodeHighlighter | null;
@@ -96,7 +96,7 @@ const Section = memo(function Section({
   highlight,
   code,
   toolCall,
-  seconds,
+  duration,
   media,
   onOpen,
   ...options
@@ -104,7 +104,7 @@ const Section = memo(function Section({
   if (section.type === "file") return <File file={section} media={media} onOpen={onOpen} />;
   if (section.type === "tool-calls")
     return (
-      <ToolCallGroup calls={section.calls} seconds={seconds}>
+      <ToolCallGroup calls={section.calls} duration={duration}>
         {toolCall ??
           ((call) => <Call call={call} highlight={highlight} media={media} onOpen={onOpen} />)}
       </ToolCallGroup>
@@ -138,7 +138,7 @@ export function MessageParts({
   math,
   diagram,
   toolCall,
-  toolCallSeconds,
+  toolCallDuration,
   media,
   onOpenFile,
   className,
@@ -164,7 +164,7 @@ export function MessageParts({
           math={math && loadMath}
           diagram={diagram && loadDiagram}
           toolCall={section.type === "tool-calls" ? toolCall : undefined}
-          seconds={section.type === "tool-calls" ? toolCallSeconds?.(section.calls) : undefined}
+          duration={section.type === "tool-calls" ? toolCallDuration?.(section.calls) : undefined}
           media={media}
           onOpen={onOpenFile && openFile}
         />

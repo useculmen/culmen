@@ -5,10 +5,10 @@ import { defineSpec } from "../spec.ts";
 const task = (
   { status, optional, disabled }: Omit<ChecklistTaskState, "id">,
   label: string,
-  { isNext = false, detail = "" } = {},
+  { isNext = false, description = "" } = {},
 ) => {
   const { icon, text } = checklistTaskLook({ status, disabled });
-  return `<li class="culmen-checklist__task" data-status="${status}"${isNext ? ' data-next=""' : ""}${disabled ? ' data-disabled=""' : ""}><svg class="culmen-icon culmen-checklist__marker" data-size="md" aria-hidden="true"><use href="#${icon.name}"></use></svg><div class="culmen-checklist__content"><div class="culmen-checklist__text"><span class="culmen-checklist__label">${label}</span><span class="culmen-checklist__status">${checklistMessages[text]}</span>${optional ? `<span class="culmen-checklist__optional">${checklistMessages["checklist.optional"]}</span>` : ""}${detail && `<div class="culmen-checklist__detail">${detail}</div>`}</div></div></li>`;
+  return `<li class="culmen-checklist__task" data-status="${status}"${isNext ? ' data-next=""' : ""}${disabled ? ' data-disabled=""' : ""}><svg class="culmen-icon culmen-checklist__marker" data-size="md" aria-hidden="true"><use href="#${icon.name}"></use></svg><div class="culmen-checklist__content"><div class="culmen-checklist__text"><span class="culmen-checklist__label">${label}</span><span class="culmen-checklist__status">${checklistMessages[text]}</span>${optional ? `<span class="culmen-checklist__optional">${checklistMessages["checklist.optional"]}</span>` : ""}${description && `<div class="culmen-checklist__task-description">${description}</div>`}</div></div></li>`;
 };
 
 export default defineSpec({
@@ -42,7 +42,7 @@ export default defineSpec({
     label: { element: "span" },
     status: { element: "span" },
     optional: { element: "span" },
-    detail: { element: "div" },
+    taskDescription: { element: "div" },
     actions: { element: "div" },
     close: { element: "button" },
   },
@@ -83,7 +83,7 @@ export default defineSpec({
     },
   },
   markup: {
-    html: `<section class="culmen-checklist" aria-labelledby="checklist-title"><div class="culmen-checklist__header"><h3 class="culmen-checklist__title" id="checklist-title">Get started</h3><div class="culmen-checklist__description">Set up your workspace.</div></div><div class="culmen-checklist__count" aria-live="polite">1 of 3 done</div><div class="culmen-progress culmen-checklist__bar" aria-hidden="true"><div class="culmen-progress__track"><div class="culmen-progress__indicator" style="inline-size: 33%;"></div></div></div><ol class="culmen-checklist__tasks">${task({ status: "done" }, "Create a project")}${task({ status: "pending" }, "Invite your team", { isNext: true, detail: "Work on issues together." })}${task({ status: "pending", disabled: true }, "Connect billing", { detail: "Ask an owner to do this." })}${task({ status: "pending", optional: true }, "Pick a theme")}</ol></section>`,
+    html: `<section class="culmen-checklist" aria-labelledby="checklist-title"><div class="culmen-checklist__header"><h3 class="culmen-checklist__title" id="checklist-title">Get started</h3><div class="culmen-checklist__description">Set up your workspace.</div></div><div class="culmen-checklist__count" aria-live="polite">1 of 3 done</div><div class="culmen-progress culmen-checklist__bar" aria-hidden="true"><div class="culmen-progress__track"><div class="culmen-progress__indicator" style="inline-size: 33%;"></div></div></div><ol class="culmen-checklist__tasks">${task({ status: "done" }, "Create a project")}${task({ status: "pending" }, "Invite your team", { isNext: true, description: "Work on issues together." })}${task({ status: "pending", disabled: true }, "Connect billing", { description: "Ask an owner to do this." })}${task({ status: "pending", optional: true }, "Pick a theme")}</ol></section>`,
     slots: {},
     attributes: {},
   },

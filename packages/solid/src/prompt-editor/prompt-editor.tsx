@@ -831,7 +831,7 @@ function Option(props: { option: PromptOption; emoji: boolean }) {
       </Show>
       <span class="culmen-prompt-editor__option-label">{props.option.label}</span>
       <Show when={props.option.description}>
-        <span class="culmen-prompt-editor__option-detail">{props.option.description}</span>
+        <span class="culmen-prompt-editor__option-description">{props.option.description}</span>
       </Show>
     </TriggerMenuItem>
   );

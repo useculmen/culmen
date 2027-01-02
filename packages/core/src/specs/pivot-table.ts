@@ -26,7 +26,7 @@ export default defineSpec({
     root: { element: "div" },
     fields: { element: "div" },
     zone: { element: "div" },
-    "zone-label": { element: "span" },
+    zoneLabel: { element: "span" },
     list: { element: "ul" },
     item: { element: "li" },
     field: { element: "button" },

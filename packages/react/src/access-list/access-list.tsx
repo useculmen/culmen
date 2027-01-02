@@ -192,7 +192,7 @@ export function AccessList({
   const sharedValue = shared.value ?? general?.value ?? "";
   const sharedNote = shared.refusal
     ? refusalText(shared.refusal, t)
-    : general?.options.find(({ value }) => value === sharedValue)?.detail;
+    : general?.options.find(({ value }) => value === sharedValue)?.description;
 
   const Title = `h${headingLevel}` as const;
 

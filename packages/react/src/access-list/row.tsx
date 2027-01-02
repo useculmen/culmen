@@ -54,9 +54,9 @@ export function Row({
   const role = state.value ?? entry.role;
   const choices = canChange ? roleChoices(entry, roles, { ownerRole, isOnlyOwner }) : [];
   const notes = accessNotes(entry, isOnlyOwner, t);
-  const detailId = notes.length > 0 ? `${id}-detail` : undefined;
+  const descriptionId = notes.length > 0 ? `${id}-description` : undefined;
   const problemId = state.refusal ? `${id}-problem` : undefined;
-  const describedBy = [detailId, problemId].filter(Boolean).join(" ") || undefined;
+  const describedBy = [descriptionId, problemId].filter(Boolean).join(" ") || undefined;
   return (
     <li
       className="culmen-access-list__item"
@@ -66,15 +66,15 @@ export function Row({
       <Avatar className="culmen-access-list__avatar" name={name} src={entry.src} aria-hidden />
       <span className="culmen-access-list__name">
         <ExactText text={name} kind="prose" />
-        {entry.isYou && <Badge className="culmen-access-list__you">{t("accessList.you")}</Badge>}
-        {entry.isOutside && (
-          <Badge className="culmen-access-list__outside" variant="warning">
+        {entry.you && <Badge className="culmen-access-list__you">{t("accessList.you")}</Badge>}
+        {entry.outside && (
+          <Badge className="culmen-access-list__outside" tone="warning">
             {t("accessList.outside")}
           </Badge>
         )}
       </span>
       {notes.length > 0 && (
-        <span className="culmen-access-list__detail" id={detailId}>
+        <span className="culmen-access-list__description" id={descriptionId}>
           {notes.map(({ before, time, after }, index) => (
             <Fragment key={index}>
               {index > 0 && " · "}

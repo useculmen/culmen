@@ -36,7 +36,7 @@ export interface RowProps {
 
 export function Row(props: RowProps) {
   const { t } = useMessages(accessListMessages);
-  const detailId = createUniqueId();
+  const descriptionId = createUniqueId();
   const problemId = createUniqueId();
   const role = createMemo(() => props.state.value ?? props.entry.role);
   const choices = createMemo(() =>
@@ -44,8 +44,9 @@ export function Row(props: RowProps) {
   );
   const notes = createMemo(() => accessNotes(props.entry, props.isOnlyOwner, t));
   const describedBy = () =>
-    [notes().length > 0 && detailId, props.state.refusal && problemId].filter(Boolean).join(" ") ||
-    undefined;
+    [notes().length > 0 && descriptionId, props.state.refusal && problemId]
+      .filter(Boolean)
+      .join(" ") || undefined;
   return (
     <li
       class="culmen-access-list__item"
@@ -60,17 +61,17 @@ export function Row(props: RowProps) {
       />
       <span class="culmen-access-list__name">
         {exactText(() => props.entry.name, "prose")}
-        <Show when={props.entry.isYou}>
+        <Show when={props.entry.you}>
           <Badge class="culmen-access-list__you">{t("accessList.you")}</Badge>
         </Show>
-        <Show when={props.entry.isOutside}>
-          <Badge class="culmen-access-list__outside" variant="warning">
+        <Show when={props.entry.outside}>
+          <Badge class="culmen-access-list__outside" tone="warning">
             {t("accessList.outside")}
           </Badge>
         </Show>
       </span>
       <Show when={notes().length > 0}>
-        <span class="culmen-access-list__detail" id={detailId}>
+        <span class="culmen-access-list__description" id={descriptionId}>
           <For each={notes()} keyed={false}>
             {(note, index) => (
               <>

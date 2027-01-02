@@ -14,11 +14,11 @@ export const jobActions = (
       effect: "read",
     },
     run: () => ({
-      jobs: read().map(({ id, title, detail, status, done, total, unit, error }) => ({
+      jobs: read().map(({ id, title, description, status, done, total, unit, error }) => ({
         id,
         title,
         status,
-        ...(detail !== undefined && { detail }),
+        ...(description !== undefined && { description }),
         ...(done !== undefined && { done }),
         ...(total !== undefined && { total }),
         ...(unit !== undefined && { unit }),

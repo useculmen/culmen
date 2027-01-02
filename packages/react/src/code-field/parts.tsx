@@ -105,7 +105,9 @@ export function Suggestions({
           onClick={() => session.choose(item)}
         >
           <span className="culmen-code-field__option-label">{item.label}</span>
-          {item.detail && <span className="culmen-code-field__option-detail">{item.detail}</span>}
+          {item.description && (
+            <span className="culmen-code-field__option-description">{item.description}</span>
+          )}
         </li>
       ))}
     </ul>

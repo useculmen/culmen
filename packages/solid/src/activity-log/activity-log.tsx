@@ -38,8 +38,8 @@ export function ActivityLog(props: ActivityLogProps) {
   createEffect(entries, (now) => {
     const added = now.slice(now.findLastIndex((entry) => known.has(keyOf(entry))) + 1);
     known = new Set(now.map(keyOf));
-    for (const { title, detail, tone } of added) {
-      const text = detail ? `${title}, ${detail}` : title;
+    for (const { title, description, tone } of added) {
+      const text = description ? `${title}, ${description}` : title;
       if (tone === "danger") announce(text, { from: root });
       else announce(text, { priority: "whenever", topic: root, from: root });
     }
@@ -67,8 +67,8 @@ export function ActivityLog(props: ActivityLogProps) {
                     <span class="culmen-activity-log__gap">{",\u00a0"}</span>
                   </span>
                 </Show>
-                <Show when={entry().detail}>
-                  <span class="culmen-activity-log__detail">{entry().detail}</span>
+                <Show when={entry().description}>
+                  <span class="culmen-activity-log__description">{entry().description}</span>
                 </Show>
                 <Show when={entry().undo}>
                   {(undo) => (

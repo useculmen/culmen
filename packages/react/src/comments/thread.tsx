@@ -98,7 +98,7 @@ export function Thread({ panel, thread, isOpen, offers, mentions }: ThreadProps)
         >
           {about}
         </button>
-        {thread.unread && <Badge variant="accent">{t("comments.unread")}</Badge>}
+        {thread.unread && <Badge tone="accent">{t("comments.unread")}</Badge>}
         {(isResolved ? offers.reopen : offers.resolve) && (
           <IconButton
             className="culmen-comments__settle"
@@ -135,7 +135,7 @@ export function Thread({ panel, thread, isOpen, offers, mentions }: ThreadProps)
       {!isOpen && (replies > 0 || note) && (
         <p className="culmen-comments__more">
           {replies > 0 && <span>{t("comments.replies", { count: replies })}</span>}
-          {note && <Badge variant="accent">{note}</Badge>}
+          {note && <Badge tone="accent">{note}</Badge>}
         </p>
       )}
       {typing && typing.length > 0 && <TypingIndicator names={typing} />}

@@ -189,7 +189,7 @@ function ProjectPlanner(props: { view: View; tasks?: PlanTask[] }) {
                   </Button>
                 </Table.Header>
                 <Table.Cell>
-                  <Badge variant={badges[entry().status]}>{entry().status}</Badge>
+                  <Badge tone={badges[entry().status]}>{entry().status}</Badge>
                 </Table.Cell>
                 <Table.Cell style={{ "white-space": "nowrap" }}>{entry().owner}</Table.Cell>
                 <Table.Cell style={{ "white-space": "nowrap" }}>{datesOf(entry())}</Table.Cell>

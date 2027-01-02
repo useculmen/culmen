@@ -20,7 +20,7 @@ const pressFind = (target: Element) => {
 };
 
 export interface PdfViewerContract {
-  name: string;
+  fileName: string;
   src: string | Blob;
   library: PdfLoader;
   class?: string;
@@ -100,7 +100,7 @@ export function describePdfViewer(render: Render, renderLive?: RenderLive) {
   const mount = describeStatic<typeof spec, PdfViewerContract>(
     spec,
     render,
-    { name: "agreement.pdf", src: "/agreement.pdf", library: pending },
+    { fileName: "agreement.pdf", src: "/agreement.pdf", library: pending },
     renderPdfViewerMarkup,
   );
 
@@ -121,7 +121,7 @@ export function describePdfViewer(render: Render, renderLive?: RenderLive) {
 
     const open = async (props: Partial<PdfViewerContract> = {}, state = "ready") => {
       live = renderLive!(
-        { name: "agreement.pdf", src: agreement(), library: loadPdfLibrary, ...props },
+        { fileName: "agreement.pdf", src: agreement(), library: loadPdfLibrary, ...props },
         host,
       );
       const root = host.querySelector<HTMLElement>(".culmen-pdf-viewer")!;
@@ -401,7 +401,7 @@ export function describePdfViewer(render: Render, renderLive?: RenderLive) {
       const other = document.createElement("div");
       document.body.append(other);
       const second = renderLive!(
-        { name: "other.pdf", src: longFile(), library: loadPdfLibrary },
+        { fileName: "other.pdf", src: longFile(), library: loadPdfLibrary },
         other,
       );
       await open({ src: longFile() });

@@ -5,7 +5,12 @@ import { userEvent } from "vitest/browser";
 import { describeStatic } from "./static.ts";
 
 export const permissionFixture: readonly PermissionRule[] = [
-  { id: "mail", title: "Send email", detail: "To people outside the company", decision: "ask" },
+  {
+    id: "mail",
+    title: "Send email",
+    description: "To people outside the company",
+    decision: "ask",
+  },
   { id: "delete", title: "Delete invoices", decision: "deny", setBy: "Finance" },
 ];
 

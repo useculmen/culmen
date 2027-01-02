@@ -9,11 +9,11 @@ const meta = {
   component: Question,
   parameters: { spec },
   args: {
-    prompt: "Which database should I set up?",
+    question: "Which database should I set up?",
     options: [
-      { value: "postgres", label: "Postgres", detail: "Already runs in staging" },
-      { value: "sqlite", label: "SQLite", detail: "No server to manage" },
-      { value: "later", label: "Decide later", detail: "Keep the in-memory store for now" },
+      { value: "postgres", label: "Postgres", description: "Already runs in staging" },
+      { value: "sqlite", label: "SQLite", description: "No server to manage" },
+      { value: "later", label: "Decide later", description: "Keep the in-memory store for now" },
     ],
     onAnswer: fn(),
     onSkip: fn(),
@@ -33,13 +33,13 @@ export const Playground: Story = {};
 
 export const SeveralAnswers: Story = {
   args: {
-    prompt: "Which checks should run before each commit?",
+    question: "Which checks should run before each commit?",
     multiple: true,
     options: [
       { value: "format", label: "Format" },
       { value: "lint", label: "Lint" },
       { value: "types", label: "Type check" },
-      { value: "tests", label: "Tests", detail: "Only the tests the change affects" },
+      { value: "tests", label: "Tests", description: "Only the tests the change affects" },
     ],
   },
 };
@@ -54,7 +54,7 @@ export const Answered: Story = {
 
 export const ManyAnswers: Story = {
   args: {
-    prompt: "Which region should the database run in?",
+    question: "Which region should the database run in?",
     options: [
       "Frankfurt",
       "Ireland",

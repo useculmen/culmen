@@ -44,8 +44,8 @@ export interface FileUploadProps
   accept?: string | readonly string[];
   multiple?: boolean;
   maxFiles?: number;
-  minSize?: number;
-  maxSize?: number;
+  minFileSize?: number;
+  maxFileSize?: number;
   value?: File[];
   defaultValue?: File[];
   onValueChange?: (files: File[], details: ChangeDetails) => void;
@@ -55,7 +55,7 @@ export interface FileUploadProps
   savedFiles?: readonly SavedFile[];
   onRemoveSavedFile?: (id: string, details: ChangeDetails) => void;
   onReject?: (rejected: FileUploadRejection[]) => void;
-  prompt?: string;
+  dropLabel?: string;
   browseLabel?: string;
   filesLabel?: string;
   removeLabel?: (name: string) => string;

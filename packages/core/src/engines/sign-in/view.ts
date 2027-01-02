@@ -77,7 +77,7 @@ export const signInProblemText = (
   if (kind === "refused") return { title: message ?? t(refusals[work]), field };
   return {
     title: message ?? t("signIn.tooMany"),
-    detail: retryIn
+    description: retryIn
       ? t("signIn.retryIn", { time: waitTime(retryIn, locale) })
       : t("signIn.retryNow"),
     field: undefined,
@@ -164,7 +164,7 @@ export function createSignInFollower() {
 
     if (isNewAttempt && state.unused) say(signInUnusedText(state, view, t), "next");
     else if (isNewAttempt && problem)
-      say([problem.title, problem.detail].filter(Boolean).join(" "), "now");
+      say([problem.title, problem.description].filter(Boolean).join(" "), "now");
     else if (isNewCode && state.sentTo !== undefined) say(signInCodeText(state, t), "next");
   };
 }

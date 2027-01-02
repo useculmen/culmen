@@ -412,13 +412,13 @@ describe("checkGenerativeMarkdown", () => {
 
 <Crad title="A">x</Crad>
 <Card titel="A">
-  <Badge variant="nope">New</Badge>
+  <Badge tone="nope">New</Badge>
 </Card>
 <Button>Go</Button>`),
     ).toEqual([
       "<Crad> on line 3: There is no such component. Use only the components of the guide.",
       "<Card> on line 4: titel is not known. Known: aria-label, title, description, footer.",
-      '<Badge> on line 5: variant takes one of neutral, accent, success, warning, danger, not "nope".',
+      '<Badge> on line 5: tone takes one of neutral, accent, success, warning, danger, not "nope".',
       "<Button> on line 7: action is required: a string. Presses the button, as a click does.",
     ]);
   });
@@ -492,13 +492,13 @@ describe("checkGenerativeMarkdown", () => {
   });
 
   test("takes the functions of an app's own catalog", () => {
-    const source = '<Badge variant={{"@call": "toneOf", "args": {}}}>New</Badge>';
+    const source = '<Badge tone={{"@call": "toneOf", "args": {}}}>New</Badge>';
     expect(checkGenerativeMarkdown(source, specs, { functions: { toneOf: {} } })).toEqual([]);
     expect(problems(source)).toHaveLength(1);
   });
 
   test("keeps the report short", () => {
-    const long = problems(`<Badge variant="${"a".repeat(5000)}">New</Badge>\n`.repeat(60));
+    const long = problems(`<Badge tone="${"a".repeat(5000)}">New</Badge>\n`.repeat(60));
     expect(long).toHaveLength(50);
     expect(long[0]!.length).toBeLessThan(500);
   });
@@ -513,7 +513,7 @@ describe("checkGenerativeMarkdown", () => {
     "```html\n<Crad>New</Crad>\n```",
     '<NumberField label="Seats" min="1" max={10} value={{"@path": "/seats"}} />',
     '<TextField aria-label="Name" value={{"@path": "/name"}} />',
-    '<Badge variant={{"@path": "/tone"}}>New</Badge>',
+    '<Badge tone={{"@path": "/tone"}}>New</Badge>',
     '<Card title="Team">\n  Ten people.\n  <Card.Footer>Ends soon</Card.Footer>\n</Card>',
     '<Tabs label="Plans"><Tabs.Item value="a" label="A">*One*</Tabs.Item></Tabs>',
     '<Button action={{"event": {"name": "buy"}}} aria-label="Buy" size={null}>Buy</Button>',

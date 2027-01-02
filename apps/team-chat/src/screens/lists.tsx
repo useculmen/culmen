@@ -74,9 +74,9 @@ export function ActivityList() {
     return {
       id,
       title,
-      detail: plain(entry.text),
+      description: plain(entry.text),
       time,
-      isUnread: unread,
+      unread,
       by,
       href: link(id).href,
     };

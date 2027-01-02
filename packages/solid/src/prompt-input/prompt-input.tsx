@@ -180,7 +180,7 @@ export function PromptInput(props: PromptInputProps) {
 
   const limits = () => ({
     accept: merged.accept,
-    maxSize: merged.maxFileSize,
+    maxFileSize: merged.maxFileSize,
     maxFiles: merged.maxFiles,
   });
 
@@ -302,7 +302,9 @@ export function PromptInput(props: PromptInputProps) {
                   {option().value}
                 </span>
                 <Show when={option().description ?? option().label}>
-                  {(detail) => <span class="culmen-prompt-input__option-detail">{detail()}</span>}
+                  {(description) => (
+                    <span class="culmen-prompt-input__option-description">{description()}</span>
+                  )}
                 </Show>
               </li>
             )}

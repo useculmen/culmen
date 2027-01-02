@@ -18,10 +18,24 @@ const meta = {
   args: {
     "aria-label": "Agent activity",
     entries: [
-      { title: "Read the failing test", detail: "upload.test.ts", time: "10:41" },
-      { title: "Searched for the retry helper", detail: "4 matches in 2 files", time: "10:42" },
-      { title: "Fixed the retry loop", detail: "2 files changed", time: "10:43", tone: "success" },
-      { title: "Test run failed", detail: "3 of 128 tests failed", time: "10:44", tone: "danger" },
+      { title: "Read the failing test", description: "upload.test.ts", time: "10:41" },
+      {
+        title: "Searched for the retry helper",
+        description: "4 matches in 2 files",
+        time: "10:42",
+      },
+      {
+        title: "Fixed the retry loop",
+        description: "2 files changed",
+        time: "10:43",
+        tone: "success",
+      },
+      {
+        title: "Test run failed",
+        description: "3 of 128 tests failed",
+        time: "10:44",
+        tone: "danger",
+      },
       { title: "Reading the test output", time: "10:44" },
     ],
   },
@@ -39,10 +53,10 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 
 const steps: ActivityEntry[] = [
-  { title: "Read the failing test", detail: "upload.test.ts", time: "10:41" },
-  { title: "Searched for the retry helper", detail: "4 matches in 2 files", time: "10:42" },
-  { title: "Fixed the retry loop", detail: "2 files changed", time: "10:43", tone: "success" },
-  { title: "Test run failed", detail: "3 of 128 tests failed", time: "10:44", tone: "danger" },
+  { title: "Read the failing test", description: "upload.test.ts", time: "10:41" },
+  { title: "Searched for the retry helper", description: "4 matches in 2 files", time: "10:42" },
+  { title: "Fixed the retry loop", description: "2 files changed", time: "10:43", tone: "success" },
+  { title: "Test run failed", description: "3 of 128 tests failed", time: "10:44", tone: "danger" },
 ];
 
 export const AddsEntries: Story = {
@@ -68,13 +82,13 @@ export const LongEntries: Story = {
     entries: [
       {
         title: "Searched every package for the retry helper that wraps the upload client",
-        detail:
+        description:
           "packages/uploads/src/retry-with-exponential-backoff-and-jitter-for-multipart-uploads.ts",
         time: "10:42",
       },
       {
         title: "Test run failed",
-        detail: "Expected the second attempt to wait 400 ms but it waited 0 ms and then threw",
+        description: "Expected the second attempt to wait 400 ms but it waited 0 ms and then threw",
         time: "10:44",
         tone: "danger",
       },

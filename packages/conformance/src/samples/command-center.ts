@@ -13,7 +13,7 @@ export interface Run {
   log: ActivityEntry[];
   approval?: {
     title: string;
-    detail: string;
+    description: string;
     risk?: NonNullable<SpecProps<typeof approvalSpec>["risk"]>;
   };
   turn?: { text: string; streaming: boolean; tool: string; toolStatus: ToolCallStatus };
@@ -32,13 +32,18 @@ export const runs: Run[] = [
       { label: "Push the branch", status: "running" },
     ],
     log: [
-      { title: "Read the failing test", detail: "upload.test.ts", time: "10:41" },
-      { title: "Fixed the retry loop", detail: "2 files changed", time: "10:43", tone: "success" },
+      { title: "Read the failing test", description: "upload.test.ts", time: "10:41" },
+      {
+        title: "Fixed the retry loop",
+        description: "2 files changed",
+        time: "10:43",
+        tone: "success",
+      },
       { title: "Waiting for approval to push", time: "10:44" },
     ],
     approval: {
       title: "Allow git_push to run?",
-      detail: "Pushes the branch fix/upload-retry to origin. It changes no other branch.",
+      description: "Pushes the branch fix/upload-retry to origin. It changes no other branch.",
     },
   },
   {
@@ -54,7 +59,7 @@ export const runs: Run[] = [
     ],
     log: [
       { title: "Updated the dependency", time: "10:33" },
-      { title: "Fixing 14 type errors", detail: "6 files left", time: "10:39" },
+      { title: "Fixing 14 type errors", description: "6 files left", time: "10:39" },
     ],
   },
   {
@@ -73,7 +78,7 @@ export const runs: Run[] = [
     ],
     approval: {
       title: "Allow delete_keys to run?",
-      detail: "Deletes the two old staging keys. Services that still use them lose access.",
+      description: "Deletes the two old staging keys. Services that still use them lose access.",
       risk: "high",
     },
   },
@@ -87,7 +92,7 @@ export const runs: Run[] = [
       { label: "Read the merged changes", status: "done" },
       { label: "Draft the notes", status: "done" },
     ],
-    log: [{ title: "Opened a pull request", detail: "docs: 2.4 notes", time: "10:06" }],
+    log: [{ title: "Opened a pull request", description: "docs: 2.4 notes", time: "10:06" }],
   },
   {
     id: "run-412",
@@ -99,7 +104,9 @@ export const runs: Run[] = [
       { label: "Write the migration", status: "done" },
       { label: "Run it on staging", status: "failed" },
     ],
-    log: [{ title: "Migration failed on staging", detail: "A column is missing", tone: "danger" }],
+    log: [
+      { title: "Migration failed on staging", description: "A column is missing", tone: "danger" },
+    ],
   },
 ];
 
@@ -115,7 +122,7 @@ export const minuteStart: Run[] = [
       { label: "Compare the totals", status: "running" },
       { label: "Drop the old table", status: "pending" },
     ],
-    log: [{ title: "Copied the rows", detail: "48,210 invoices", time: "10:52" }],
+    log: [{ title: "Copied the rows", description: "48,210 invoices", time: "10:52" }],
     turn: { text: "", streaming: true, tool: "compare_totals", toolStatus: "running" },
   },
   {
@@ -135,10 +142,10 @@ export const minuteResponse =
 export const minutePieces = minuteResponse.match(/\S+\s*/g)!;
 
 export const minuteLog: ActivityEntry[] = [
-  { title: "Compared January to March", detail: "3 differences", time: "10:53" },
-  { title: "Read the payment records", detail: "3 invoices", time: "10:53" },
-  { title: "Corrected the cents", detail: "3 invoices", time: "10:54", tone: "success" },
-  { title: "Compared April to December", detail: "No differences", time: "10:54" },
+  { title: "Compared January to March", description: "3 differences", time: "10:53" },
+  { title: "Read the payment records", description: "3 invoices", time: "10:53" },
+  { title: "Corrected the cents", description: "3 invoices", time: "10:54", tone: "success" },
+  { title: "Compared April to December", description: "No differences", time: "10:54" },
 ];
 
 export const log = (run: Run, ...added: ActivityEntry[]) => [...run.log, ...added];

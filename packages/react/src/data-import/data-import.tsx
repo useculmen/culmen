@@ -222,8 +222,8 @@ export function DataImport<const F extends readonly ImportField[]>({
             label: t(importStepTexts[name]),
             reachable: !disabled && step !== "result" && index < current,
           }))}
-          current={current}
-          onCurrentChange={goBackTo}
+          step={current}
+          onStepChange={goBackTo}
         />
         <Heading
           key={step}

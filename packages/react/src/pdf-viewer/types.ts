@@ -5,7 +5,7 @@ import type { ComponentPropsWithRef, ReactNode } from "react";
 export type { PdfLibrary, PdfLoader, PdfMark } from "@culmen/core/engines/pdf";
 
 export interface PdfViewerProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
-  name: string;
+  fileName: string;
   src: string | Blob | undefined;
   library: PdfLoader;
   assets?: string | undefined;

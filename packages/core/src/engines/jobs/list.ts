@@ -15,14 +15,14 @@ import {
 
 export interface NewJob extends Pick<
   Job,
-  "title" | "detail" | "done" | "total" | "unit" | "by" | "canCancel" | "leaves"
+  "title" | "description" | "done" | "total" | "unit" | "by" | "canCancel" | "leaves"
 > {
   id?: string;
   status?: Extract<JobStatus, "pending" | "running" | "paused">;
 }
 
 export type JobChange = {
-  [Name in "title" | "detail" | "done" | "total" | "unit"]?: Job[Name] | undefined;
+  [Name in "title" | "description" | "done" | "total" | "unit"]?: Job[Name] | undefined;
 } & { status?: NonNullable<NewJob["status"]> };
 
 export interface JobHandle {

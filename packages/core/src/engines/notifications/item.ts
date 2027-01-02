@@ -9,9 +9,9 @@ export interface NotificationAction {
 export interface NotificationItem {
   id: string;
   title: string;
-  detail?: string | undefined;
+  description?: string | undefined;
   time: string;
-  isUnread?: boolean | undefined;
+  unread?: boolean | undefined;
   href?: string | undefined;
   by?: (Actor & { src?: string | undefined }) | undefined;
   actions?: readonly NotificationAction[] | undefined;
@@ -19,6 +19,6 @@ export interface NotificationItem {
 
 export const mostActions = 2;
 
-export const isUnread = (item: NotificationItem) => item.isUnread === true;
+export const isUnread = (item: NotificationItem) => item.unread === true;
 
 export type LinkPressDetails = ChangeDetails<"link-press"> & { event: MouseEvent };

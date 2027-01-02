@@ -192,7 +192,7 @@ export const importActions = (
             label: one.label,
             type: one.type,
             required: one.required ?? false,
-            ...(one.detail !== undefined && { detail: one.detail }),
+            ...(one.description !== undefined && { description: one.description }),
             ...(one.example !== undefined && { example: one.example }),
             ...("options" in one && { options: optionsOf(one).map(({ value }) => value) }),
           })),

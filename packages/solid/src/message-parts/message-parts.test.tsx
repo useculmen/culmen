@@ -124,10 +124,10 @@ test("folds tool calls in a row and keeps an open one, its element and the focus
 });
 
 test("says how long the calls of a line took when the app knows it", () => {
-  const toolCallSeconds = vi.fn((given: readonly { id: string }[]) => given.length * 2);
+  const toolCallDuration = vi.fn((given: readonly { id: string }[]) => given.length * 2);
   const container = mount({
     parts: [...calls("done", "done"), text("Then", false)],
-    toolCallSeconds,
+    toolCallDuration,
   });
   expect(container.querySelector(".culmen-tool-call-group__label")!.textContent).toBe(
     "2 steps, 4s",

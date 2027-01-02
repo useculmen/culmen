@@ -16,7 +16,7 @@ export interface FileUploadContract extends FieldContract, SpecProps<typeof spec
   accept?: string | readonly string[];
   multiple?: boolean;
   maxFiles?: number;
-  maxSize?: number;
+  maxFileSize?: number;
   defaultValue?: File[];
   onValueChange?: (files: File[]) => void;
   onReject?: (rejected: FileUploadRejectionContract[]) => void;
@@ -174,7 +174,7 @@ export function describeFileUpload(render: Render<FileUploadContract>, { scripte
 
     test("leaves out a file of the wrong type or size and says why", async () => {
       const onReject = vi.fn();
-      const { root, zone } = mount({ multiple: true, accept: ".pdf", maxSize: 1000, onReject });
+      const { root, zone } = mount({ multiple: true, accept: ".pdf", maxFileSize: 1000, onReject });
       drop(zone, [file("bill.png", 10, "image/png"), file("scan.pdf", 2000, "application/pdf")]);
       await vi.waitFor(() => expect(onReject).toHaveBeenCalled());
       expect(

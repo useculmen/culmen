@@ -30,19 +30,19 @@ const FileRow = memo(
 );
 
 interface FileTableProps {
-  name: string;
+  fileName: string;
   mediaType: string | undefined;
   text: string;
 }
 
-export function FileTable({ name, mediaType, text }: FileTableProps) {
+export function FileTable({ fileName, mediaType, text }: FileTableProps) {
   const { t } = useMessages(fileViewerMessages);
   const isTabbed =
-    languageOf(name) === "tsv" || !!mediaType?.startsWith("text/tab-separated-values");
+    languageOf(fileName) === "tsv" || !!mediaType?.startsWith("text/tab-separated-values");
   const table = useMemo(() => readTable(text, isTabbed), [text, isTabbed]);
   return (
     <>
-      <div className="culmen-file-viewer__table" role="region" aria-label={name} tabIndex={0}>
+      <div className="culmen-file-viewer__table" role="region" aria-label={fileName} tabIndex={0}>
         <Table.Root density="compact">
           <Table.Head>
             <Table.Row>

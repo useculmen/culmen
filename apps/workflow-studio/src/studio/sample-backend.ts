@@ -43,22 +43,22 @@ const resultOf = (step: Step, { ticket, isTest }: Run): StepResult => {
     tickets.find(({ subject }) => subject === ticket.subject) ?? {};
   switch (step.kind) {
     case "trigger":
-      return { detail: `${ticket.from}: ${ticket.subject}` };
+      return { description: `${ticket.from}: ${ticket.subject}` };
     case "check":
       return isUrgent
-        ? { output: "yes", detail: "Yes. The customer cannot go on." }
-        : { output: "no", detail: "No. It can wait for a reply." };
+        ? { output: "yes", description: "Yes. The customer cannot go on." }
+        : { output: "no", description: "No. It can wait for a reply." };
     case "write":
-      return { detail: `Hi ${ticket.from}, thank you for your message. Here is what to do.` };
+      return { description: `Hi ${ticket.from}, thank you for your message. Here is what to do.` };
     case "mail":
       if (hasNoAddress && step.settings["to"] === "The customer")
         throw new Error("This customer has no email address.");
       return {
-        detail: `${isTest ? "Not sent in a test. It goes" : "Sent"} to ${step.settings["to"]?.toLowerCase()}.`,
+        description: `${isTest ? "Not sent in a test. It goes" : "Sent"} to ${step.settings["to"]?.toLowerCase()}.`,
       };
     default:
       return {
-        detail: `${isTest ? "Not posted in a test. It goes to" : "Posted in"} ${step.settings["channel"]}.`,
+        description: `${isTest ? "Not posted in a test. It goes to" : "Posted in"} ${step.settings["channel"]}.`,
       };
   }
 };

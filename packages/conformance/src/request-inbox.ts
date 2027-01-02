@@ -11,7 +11,7 @@ export const requestFixture: readonly RequestRow[] = [
     title: "Run the database migration",
     kind: "approval",
     agent: "Release agent",
-    detail: "Adds a column to 2 million rows",
+    description: "Adds a column to 2 million rows",
     note: "Expires in 4 min",
     blocks: 2,
   },

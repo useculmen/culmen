@@ -337,7 +337,7 @@ export const ChatAnswered: Story = {
           How do I keep a chat scrolled to the newest reply?
         </Message>
         <div style={turn}>
-          <Reasoning seconds={6}>
+          <Reasoning duration={6}>
             The person wants the list to follow new output without pulling a reader away from older
             messages.
           </Reasoning>

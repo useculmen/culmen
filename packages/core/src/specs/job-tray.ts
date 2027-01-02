@@ -25,7 +25,7 @@ export default defineSpec({
     "While a job with `leaves` set to `lost` runs, the browser asks before the person closes the page.",
     "When a row or its button goes away while it has focus, focus moves to the button that takes its place, then to the next row, then to the title.",
     "A result is a link to a file. An address from `URL.createObjectURL` works too, and is gone after a reload, so it is not kept.",
-    "Give `jobs` its own status `paused` and a `detail` while the person is offline.",
+    "Give `jobs` its own status `paused` and a `description` while the person is offline.",
   ],
   parts: {
     root: { element: "section" },
@@ -39,7 +39,7 @@ export default defineSpec({
     icon: { element: "svg" },
     content: { element: "div" },
     name: { element: "span" },
-    detail: { element: "span" },
+    description: { element: "span" },
     progress: { element: "div" },
     meta: { element: "span" },
     status: { element: "span" },
@@ -66,7 +66,7 @@ export default defineSpec({
           required: true,
           holds: "What the app does, such as Export orders",
         },
-        detail: { type: "string", holds: "More about it, such as what it waits for" },
+        description: { type: "string", holds: "More about it, such as what it waits for" },
         status: {
           type: "option",
           options: ["pending", "running", "paused", "done", "failed", "canceled"],

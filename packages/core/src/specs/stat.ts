@@ -21,7 +21,7 @@ export default defineSpec({
     icon: { element: "svg" },
   },
   props: {
-    tone: { type: ["neutral", "positive", "negative"], default: "neutral" },
+    tone: { type: ["neutral", "success", "danger"], default: "neutral" },
   },
   data: {
     label: { type: "content", required: true, holds: "What the figure is" },
@@ -51,7 +51,7 @@ export default defineSpec({
     "The key figures at the top of a dashboard or a report, each inside a Card or a Grid cell",
     "A figure whose change matters: set tone to say whether the change is good or bad, and say the direction in the text",
     "A figure that opens the report behind it: pass href, and put no other link or button in that stat",
-    "A figure that went up or down: pass trend, which is the direction and not the tone, so a rise in refunds is trend up with tone negative",
+    "A figure that went up or down: pass trend, which is the direction and not the tone, so a rise in refunds is trend up with tone danger",
   ],
   doNotUseWhen: [
     "A value against a known range: use Meter",

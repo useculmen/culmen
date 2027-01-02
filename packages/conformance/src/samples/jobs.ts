@@ -18,7 +18,7 @@ export const runningJobs: readonly Job[] = [
   {
     id: "upload",
     title: "Upload product photos",
-    detail: "You are offline. The upload goes on when you are back.",
+    description: "You are offline. The upload goes on when you are back.",
     status: "paused",
     done: 48_000_000,
     total: 120_000_000,

@@ -40,7 +40,7 @@ export const OrderGrid: Story = {
         {...args}
         items={[
           { term: "Order", details: "#4821" },
-          { term: "Status", details: <Badge variant="success">Shipped</Badge> },
+          { term: "Status", details: <Badge tone="success">Shipped</Badge> },
           { term: "Placed", details: "October 14, 2026" },
           { term: "Customer", details: <Link href="#">Grace Lindqvist</Link> },
           { term: "Payment", details: "Visa ending 4242" },

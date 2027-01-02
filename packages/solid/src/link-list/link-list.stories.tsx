@@ -54,7 +54,7 @@ function Issues() {
             <Text truncate style={{ flex: 1 }}>
               {issue.title}
             </Text>
-            <Badge variant="neutral">{issue.state}</Badge>
+            <Badge tone="neutral">{issue.state}</Badge>
           </LinkList.Item>
         )}
       </For>

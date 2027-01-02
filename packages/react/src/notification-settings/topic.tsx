@@ -36,7 +36,7 @@ export function Topic({ topic, ways, changes, canChange, onPress }: TopicProps) 
       value,
       label,
       choice,
-      isOn: change?.value ?? choice?.isOn,
+      on: change?.value ?? choice?.on,
       isRunning: change?.isRunning,
       problem: change?.refusal && (change.refusal.message || t("notificationSettings.notSaved")),
     };
@@ -52,19 +52,19 @@ export function Topic({ topic, ways, changes, canChange, onPress }: TopicProps) 
         className="culmen-notification-settings__row"
         role="group"
         aria-labelledby={`${id}-label`}
-        aria-describedby={topic.detail ? `${id}-detail` : undefined}
+        aria-describedby={topic.description ? `${id}-description` : undefined}
       >
         <div className="culmen-notification-settings__text">
           <span className="culmen-notification-settings__label" id={`${id}-label`}>
             {topic.label}
           </span>
-          {topic.detail && (
-            <span className="culmen-notification-settings__detail" id={`${id}-detail`}>
-              {topic.detail}
+          {topic.description && (
+            <span className="culmen-notification-settings__description" id={`${id}-description`}>
+              {topic.description}
             </span>
           )}
         </div>
-        {cells.map(({ value, label, choice, isOn, problem }) => {
+        {cells.map(({ value, label, choice, on, problem }) => {
           if (!choice)
             return (
               <span key={value} className="culmen-notification-settings__none" aria-hidden="true">
@@ -81,11 +81,11 @@ export function Topic({ topic, ways, changes, canChange, onPress }: TopicProps) 
             <Checkbox
               key={value}
               className="culmen-notification-settings__way"
-              checked={isOn ?? false}
+              checked={on ?? false}
               aria-disabled={isLocked ? true : undefined}
               aria-describedby={describedBy.filter(Boolean).join(" ") || undefined}
               onCheckedChange={(next, { event }) => {
-                if (!isLocked) onPress({ topic: topic.id, way: value, isOn: next }, event);
+                if (!isLocked) onPress({ topic: topic.id, way: value, on: next }, event);
               }}
             >
               {label}

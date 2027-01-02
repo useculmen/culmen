@@ -18,7 +18,7 @@ import {
   firstViews,
   groupings,
   openOrders,
-  statusVariant,
+  statusTone,
   type Arrangement,
   type Order,
   type Place,
@@ -57,7 +57,7 @@ const columns = orderColumns.map((column): DataGridColumnProps<Order> =>
   column.key === "status"
     ? {
         ...column,
-        cell: (value) => <Badge variant={statusVariant[value as Status]}>{String(value)}</Badge>,
+        cell: (value) => <Badge tone={statusTone[value as Status]}>{String(value)}</Badge>,
       }
     : column,
 );

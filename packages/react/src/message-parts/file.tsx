@@ -68,7 +68,7 @@ export function File({ file: { id, kind, url: given, name: ownName }, media, onO
   }
   const row = (
     <>
-      <FilePreview name={ownName ?? ""} />
+      <FilePreview fileName={ownName ?? ""} />
       <span className="culmen-message-parts__name">{name}</span>
     </>
   );

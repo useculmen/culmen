@@ -79,7 +79,7 @@ export interface DataTableContract extends SpecProps<typeof spec> {
   onColumnWidthsChange?: (widths: Record<string, number>, details: ChangeDetails) => void;
   onPageSizeChange?: (size: number) => void;
   exportFormats?: readonly ExportFormat[];
-  exportName?: string;
+  fileName?: string;
   exportLimit?: number;
   onExport?: (request: ExportRequest, details: ChangeDetails) => void;
   exportRows?: ExportRowsOf<Person>;
@@ -1036,7 +1036,7 @@ export function describeDataTable(render: Render, { scripted = true } = {}) {
     });
 
     test("exports at once with one format and nothing selected", async () => {
-      const root = await mount({ ...csv, exportName: "Team: 2026" });
+      const root = await mount({ ...csv, fileName: "Team: 2026" });
       const heard = said(root);
       expect(part(root, "export")!.hasAttribute("aria-haspopup")).toBe(false);
       await userEvent.click(part(root, "export")!);

@@ -9,7 +9,7 @@ export function Example() {
       label="Forecast"
       host={{ name: "Acme", version: "1.0.0" }}
       html="<!doctype html><title>Forecast</title><p>Light rain in Lisbon</p>"
-      onToolCall={({ name }) => ({ content: [{ type: "text", text: `Ran ${name}` }] })}
+      onCallTool={({ name }) => ({ content: [{ type: "text", text: `Ran ${name}` }] })}
     />
   );
 }

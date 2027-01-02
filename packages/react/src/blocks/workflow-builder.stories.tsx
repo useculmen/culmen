@@ -252,7 +252,7 @@ function PublishStatus({ workflow }: WorkflowProps) {
     if (published === flow) return "Live";
     return published ? "Changes not live" : "Draft";
   });
-  return <Badge variant={status === "Live" ? "success" : "neutral"}>{status}</Badge>;
+  return <Badge tone={status === "Live" ? "success" : "neutral"}>{status}</Badge>;
 }
 
 function RunActions({ workflow }: WorkflowProps) {

@@ -21,7 +21,7 @@ test("follows a new deadline and status, and says only the result", async () => 
   expect(root.dataset.time).toBe("soon");
   set({ until: now + 120_000 });
   expect(root.textContent).toContain("2 minutes left");
-  set({ status: "failed", detail: "The money has left.", until: now - 1 });
+  set({ status: "failed", description: "The money has left.", until: now - 1 });
   await expect
     .poll(() => say.mock.calls.map(([text]) => text).filter(Boolean))
     .toEqual([expect.stringMatching(/^ Not undone · Too late .* · The money has left\. $/)]);

@@ -155,7 +155,7 @@ export function FileStep() {
       <FileUpload
         label={t("dataImport.file")}
         description={describeFile(fields, limits, t, locale)}
-        prompt={t("dataImport.dropFile")}
+        dropLabel={t("dataImport.dropFile")}
         browseLabel={t("dataImport.pickFile")}
         accept={importFileTypes}
         value={noFiles}

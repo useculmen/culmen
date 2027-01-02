@@ -13,7 +13,7 @@ export interface ReasoningProps
       ComponentPropsWithRef<"details">,
       keyof ReasoningSpecProps | keyof DisclosureProps | "children"
     > {
-  seconds?: number | undefined;
+  duration?: number | undefined;
   label?: string | undefined;
   children: ReactNode;
 }

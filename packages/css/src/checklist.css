@@ -140,7 +140,7 @@
     font-size: var(--culmen-font-size-200);
   }
 
-  .culmen-checklist__detail {
+  .culmen-checklist__task-description {
     flex-basis: 100%;
     min-inline-size: 0;
     color: var(--culmen-color-fg-muted);

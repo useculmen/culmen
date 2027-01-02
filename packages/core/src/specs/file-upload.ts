@@ -20,7 +20,7 @@ export default defineSpec({
     control: { element: "div" },
     dropzone: { element: "div" },
     icon: { element: "svg" },
-    prompt: { element: "p" },
+    dropLabel: { element: "p" },
     trigger: { element: "button" },
     list: { element: "div" },
     item: { element: "div" },
@@ -50,8 +50,8 @@ export default defineSpec({
     multiple: { type: "boolean", holds: "Whether more than one file can be chosen" },
     directory: { type: "boolean", holds: "Whether a person picks a whole folder" },
     maxFiles: { type: "number", holds: "The most files that can be chosen" },
-    minSize: { type: "number", holds: "The smallest file size, in bytes" },
-    maxSize: { type: "number", holds: "The largest file size, in bytes" },
+    minFileSize: { type: "number", holds: "The smallest file size, in bytes" },
+    maxFileSize: { type: "number", holds: "The largest file size, in bytes" },
   },
   actions: clearAction,
   other: {
@@ -66,7 +66,7 @@ export default defineSpec({
     onRemoveSavedFile:
       "Runs with the id of a saved file to remove; adds the remove button, and the app takes it out of savedFiles",
     onReject: "Runs with the files refused for their type, size or number, each with its reasons",
-    prompt: 'The text in the drop zone; default "Drag and drop files here"',
+    dropLabel: 'The text in the drop zone; default "Drag and drop files here"',
     browseLabel: 'The text of the button that opens the file dialog; default "Browse files"',
     filesLabel: 'The name of the list of chosen files; default "Files"',
     removeLabel: 'Returns the name of the remove button of a file; default "Remove {name}"',
@@ -79,7 +79,7 @@ export default defineSpec({
     },
   },
   markup: {
-    html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-file-upload"><div class="culmen-file-upload__dropzone"><svg class="culmen-icon culmen-file-upload__icon" data-size="md" aria-hidden="true"><use href="#upload"></use></svg><p class="culmen-file-upload__prompt">Drag and drop files here</p><button class="culmen-button culmen-file-upload__trigger" data-variant="outline" data-size="sm" type="button" id="input" aria-labelledby="label input" aria-describedby="description error">Browse files</button></div><div class="culmen-file-upload__list" role="list" aria-label="Files"><div class="culmen-file-upload__item" role="listitem" tabindex="0"><svg class="culmen-icon culmen-file-upload__file-icon" data-size="md" aria-hidden="true"><use href="#file-type-pdf"></use></svg><span class="culmen-file-upload__name">lease-2026.pdf</span><span class="culmen-file-upload__size">184 kB</span><button class="culmen-file-upload__remove" type="button" tabindex="-1" aria-label="Remove lease-2026.pdf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button></div></div></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
+    html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-file-upload"><div class="culmen-file-upload__dropzone"><svg class="culmen-icon culmen-file-upload__icon" data-size="md" aria-hidden="true"><use href="#upload"></use></svg><p class="culmen-file-upload__drop-label">Drag and drop files here</p><button class="culmen-button culmen-file-upload__trigger" data-variant="outline" data-size="sm" type="button" id="input" aria-labelledby="label input" aria-describedby="description error">Browse files</button></div><div class="culmen-file-upload__list" role="list" aria-label="Files"><div class="culmen-file-upload__item" role="listitem" tabindex="0"><svg class="culmen-icon culmen-file-upload__file-icon" data-size="md" aria-hidden="true"><use href="#file-type-pdf"></use></svg><span class="culmen-file-upload__name">lease-2026.pdf</span><span class="culmen-file-upload__size">184 kB</span><button class="culmen-file-upload__remove" type="button" tabindex="-1" aria-label="Remove lease-2026.pdf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button></div></div></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
     slots: {
       label: ".culmen-field__label",
       description: ".culmen-field__description",

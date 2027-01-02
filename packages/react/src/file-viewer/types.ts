@@ -7,7 +7,7 @@ export type FilePdf = Pick<
 >;
 
 export interface FileViewerProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
-  name: string;
+  fileName: string;
   mediaType?: string | undefined;
   text?: string | undefined;
   src?: string | Blob | undefined;

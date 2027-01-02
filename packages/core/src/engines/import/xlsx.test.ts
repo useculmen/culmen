@@ -577,11 +577,11 @@ test("takes 32,767 characters in a cell and refuses 40,000", async () => {
 test("a bomb and a file over the limit are refused", async () => {
   const bomb = await fileOf(`<row>${text("0".repeat(3_000_000))}</row>`);
   expect(bomb.size).toBeLessThan(10_000);
-  const cause = await problemOf(readFileTable(bomb, { limits: { maxSize: 200_000 } }));
+  const cause = await problemOf(readFileTable(bomb, { limits: { maxFileSize: 200_000 } }));
   expect(cause.problem).toEqual({ code: "unpacked", limit: 2_000_000 });
   expect(cause.message).toContain("holds more than 2 MB once it is unpacked");
   expect(
-    (await problemOf(readFileTable(bomb, { limits: { maxSize: 1000 } }))).problem,
+    (await problemOf(readFileTable(bomb, { limits: { maxFileSize: 1000 } }))).problem,
   ).toMatchObject({ code: "size", limit: 1000 });
 });
 

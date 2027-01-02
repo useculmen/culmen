@@ -26,7 +26,7 @@ afterEach(() => dispose());
 test("moves the current step when current changes, and completes every step past the end", () => {
   const [current, setCurrent] = createSignal(0);
   dispose = render(
-    () => <Stepper steps={stepperFixture.steps} current={current()} aria-label="Checkout" />,
+    () => <Stepper steps={stepperFixture.steps} step={current()} aria-label="Checkout" />,
     document.body,
   );
   flush();
@@ -48,8 +48,8 @@ test("goes back to an earlier step by key, and marks one that needs attention", 
           { label: "Payment" },
           { label: "Review", reachable: true },
         ]}
-        current={current()}
-        onCurrentChange={setCurrent}
+        step={current()}
+        onStepChange={setCurrent}
       />
     ),
     document.body,

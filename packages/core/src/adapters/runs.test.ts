@@ -479,7 +479,7 @@ test("asks for several fields at once, and sends them back typed", async () => {
       name: "name",
       label: "Name",
       type: "text",
-      detail: "Shows in the address",
+      description: "Shows in the address",
       required: true,
       min: 2,
     },

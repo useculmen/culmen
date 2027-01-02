@@ -13,7 +13,7 @@ const loadLibrary = async () => {
 export function Example() {
   return (
     <PdfViewer
-      name="agreement.pdf"
+      fileName="agreement.pdf"
       src="/agreement.pdf"
       library={loadLibrary}
       marks={[{ id: "credit", page: 2, quote: "a credit of 10 percent of the monthly fee" }]}

@@ -10,12 +10,12 @@ order by revenue desc
 limit 20`;
 
 export const columns: readonly CodeCompletion[] = [
-  { label: "customer_id", detail: "integer" },
-  { label: "created_at", detail: "timestamp" },
-  { label: "country", detail: "text" },
-  { label: "total", detail: "numeric" },
-  { label: "count", insert: "count()", detail: "function" },
-  { label: "sum", insert: "sum()", detail: "function" },
+  { label: "customer_id", description: "integer" },
+  { label: "created_at", description: "timestamp" },
+  { label: "country", description: "text" },
+  { label: "total", description: "numeric" },
+  { label: "count", insert: "count()", description: "function" },
+  { label: "sum", insert: "sum()", description: "function" },
 ];
 
 export const wrongQuery = `select name, totl
@@ -30,9 +30,9 @@ export const queryProblems: readonly CodeProblem[] = [
 export const formula = 'IF([Amount] > 1000, ROUND([Amount] * 0.9, 2), "No discount")';
 
 export const formulaFunctions: readonly CodeCompletion[] = [
-  { label: "IF", insert: "IF()", detail: "condition, then, else" },
-  { label: "ROUND", insert: "ROUND()", detail: "number, digits" },
-  { label: "SUM", insert: "SUM()", detail: "numbers" },
+  { label: "IF", insert: "IF()", description: "condition, then, else" },
+  { label: "ROUND", insert: "ROUND()", description: "number, digits" },
+  { label: "SUM", insert: "SUM()", description: "numbers" },
 ];
 
 export const settings = `{

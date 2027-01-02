@@ -38,7 +38,7 @@ export const labelOf = (change: HistoryChange, fields?: HistoryFields): string =
   change.label ?? fieldOf(change, fields)?.label ?? change.field;
 
 export const isSecretChange = (change: HistoryChange, fields?: HistoryFields): boolean =>
-  change.isSecret === true || fieldOf(change, fields)?.type === "password";
+  change.secret === true || fieldOf(change, fields)?.type === "password";
 
 export const isUnknownChange = (change: HistoryChange, fields?: HistoryFields): boolean =>
   isSecretChange(change, fields) || (change.before === undefined && change.after === undefined);

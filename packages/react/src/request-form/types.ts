@@ -13,7 +13,7 @@ export interface RequestFormProps
     > {
   title: string;
   fields: readonly FormField[];
-  detail?: string | undefined;
+  description?: string | undefined;
   submitLabel?: string | undefined;
   skipLabel?: string | undefined;
   onAnswer?: ((values: FormValues) => void) | undefined;

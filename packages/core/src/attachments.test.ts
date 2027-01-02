@@ -73,7 +73,7 @@ describe("checkAttachments", () => {
       file("d.txt", "text/plain", 5),
     ];
     expect(
-      reasons(checkAttachments(files, 1, { accept: "text/plain", maxSize: 10, maxFiles: 3 })),
+      reasons(checkAttachments(files, 1, { accept: "text/plain", maxFileSize: 10, maxFiles: 3 })),
     ).toEqual([
       ["a.txt", "c.txt"],
       [
@@ -103,7 +103,7 @@ describe("formatFileSize", () => {
 });
 
 describe("describeRejections", () => {
-  const limits = { maxSize: 2000, maxFiles: 2 };
+  const limits = { maxFileSize: 2000, maxFiles: 2 };
 
   it("says why each file was turned away, once per message", () => {
     expect(
@@ -127,7 +127,12 @@ describe("describeRejections", () => {
       "attachments.rejectedSize": "{name} ist größer als {max}.",
     });
     expect(
-      describeRejections([{ file: file("a.png"), reason: "size" }], { maxSize: 1500 }, t, "de-DE"),
+      describeRejections(
+        [{ file: file("a.png"), reason: "size" }],
+        { maxFileSize: 1500 },
+        t,
+        "de-DE",
+      ),
     ).toBe("a.png ist größer als 1,5 kB.");
   });
 });

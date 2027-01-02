@@ -40,7 +40,7 @@
     font-weight: var(--culmen-font-weight-semibold);
   }
 
-  .culmen-request-form__detail {
+  .culmen-request-form__description {
     margin: 0;
     color: var(--culmen-color-fg-muted);
   }

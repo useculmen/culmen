@@ -47,7 +47,7 @@ export default defineSpec({
         type: { type: "string", required: true, holds: "The media type, such as image/png" },
         status: {
           type: "option",
-          options: ["uploading", "ready", "failed"],
+          options: ["uploading", "done", "failed"],
           holds: "How far the upload is",
         },
         progress: { type: "number", holds: "How much has been sent, from 0 to 1" },
@@ -69,7 +69,7 @@ export default defineSpec({
       "Gets a file name and returns the accessible name of its remove button, Remove {name} by default",
   },
   markup: {
-    html: `<div class="culmen-attachments"><ul class="culmen-attachments__list" role="list" aria-label="Attachments">${item("name-1", "ready", "file-type-pdf", "design-brief.pdf", "184 kB")}${item("name-2", "uploading", "file-type-image", "retry-chart.png", "Uploading, 40%", "0.4")}${item("name-3", "failed", "file-type-log", "server.log", "Upload interrupted")}</ul><div class="culmen-live-region" aria-atomic="true" aria-live="polite"></div></div>`,
+    html: `<div class="culmen-attachments"><ul class="culmen-attachments__list" role="list" aria-label="Attachments">${item("name-1", "done", "file-type-pdf", "design-brief.pdf", "184 kB")}${item("name-2", "uploading", "file-type-image", "retry-chart.png", "Uploading, 40%", "0.4")}${item("name-3", "failed", "file-type-log", "server.log", "Upload interrupted")}</ul><div class="culmen-live-region" aria-atomic="true" aria-live="polite"></div></div>`,
     slots: {},
     attributes: {
       disabled: { on: ".culmen-attachments__remove", name: "disabled" },

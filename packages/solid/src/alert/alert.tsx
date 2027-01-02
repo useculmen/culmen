@@ -10,7 +10,7 @@ import { useMessages } from "../locale/locale.tsx";
 
 type AlertSpecProps = SpecProps<typeof spec>;
 
-export type AlertVariant = NonNullable<AlertSpecProps["variant"]>;
+export type AlertTone = NonNullable<AlertSpecProps["tone"]>;
 
 export interface AlertRootProps
   extends AlertSpecProps, Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof AlertSpecProps> {
@@ -22,15 +22,14 @@ export interface AlertCloseProps extends Omit<IconButtonProps, "icon" | "aria-la
 }
 
 function Root(props: AlertRootProps) {
-  const merged = merge({ variant: "neutral" } as const, props);
-  const rest = omit(merged, "variant", "icon", "class", "children");
-  const icon = () =>
-    merged.icon === false ? undefined : (merged.icon ?? alertIcons[merged.variant]);
+  const merged = merge({ tone: "neutral" } as const, props);
+  const rest = omit(merged, "tone", "icon", "class", "children");
+  const icon = () => (merged.icon === false ? undefined : (merged.icon ?? alertIcons[merged.tone]));
   return (
     <div
       {...rest}
       class={["culmen-alert", merged.class]}
-      data-variant={merged.variant}
+      data-tone={merged.tone}
       data-own-icon={merged.icon ? "" : undefined}
     >
       <Show when={icon()}>

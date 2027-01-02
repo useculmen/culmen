@@ -6,17 +6,17 @@ import { ToolCall } from "../tool-call/index.ts";
 import { ToolCallGroup } from "./index.ts";
 
 const calls = [
-  { id: "search", tool: "search_docs", status: "done", detail: "query: streaming markdown" },
-  { id: "read", tool: "read_file", status: "done", detail: "path: src/chat.tsx" },
-  { id: "test", tool: "run_tests", status: "failed", detail: "2 of 40 failed" },
+  { id: "search", tool: "search_docs", status: "done", description: "query: streaming markdown" },
+  { id: "read", tool: "read_file", status: "done", description: "path: src/chat.tsx" },
+  { id: "test", tool: "run_tests", status: "failed", description: "2 of 40 failed" },
 ] as const;
 
 export function Example() {
   return (
-    <ToolCallGroup calls={calls} seconds={12}>
+    <ToolCallGroup calls={calls} duration={12}>
       {(call) => (
         <ToolCall tool={call.tool} status={call.status}>
-          {call.detail}
+          {call.description}
         </ToolCall>
       )}
     </ToolCallGroup>

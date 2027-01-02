@@ -4,9 +4,9 @@ import "@culmen/css/code-field.css";
 import { CodeField } from "./index.ts";
 
 const columns = [
-  { label: "customer_id", detail: "integer" },
-  { label: "created_at", detail: "timestamp" },
-  { label: "count", insert: "count()", detail: "function" },
+  { label: "customer_id", description: "integer" },
+  { label: "created_at", description: "timestamp" },
+  { label: "count", insert: "count()", description: "function" },
 ];
 
 export function Example() {

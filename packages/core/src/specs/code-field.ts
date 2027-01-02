@@ -33,7 +33,7 @@ export default defineSpec({
     options: { element: "ul" },
     option: { element: "li" },
     optionLabel: { element: "span" },
-    optionDetail: { element: "span" },
+    optionDescription: { element: "span" },
     problems: { element: "ul" },
     problem: { element: "button" },
     place: { element: "span" },
@@ -65,7 +65,10 @@ export default defineSpec({
       of: {
         label: { type: "string", required: true, holds: "What the suggestion says" },
         insert: { type: "string", holds: "The text it writes, when that is not its label" },
-        detail: { type: "string", holds: "A few words beside it, such as the type of a column" },
+        description: {
+          type: "string",
+          holds: "A few words beside it, such as the type of a column",
+        },
       },
       holds: "What the field can suggest. A string is its own label",
     },

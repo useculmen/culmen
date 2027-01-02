@@ -51,7 +51,7 @@ export const ComparePlans: Story = {
             <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
               <Card.Title>{plan.name}</Card.Title>
               {plan.popular && (
-                <span className="culmen-badge" data-variant="accent">
+                <span className="culmen-badge" data-tone="accent">
                   Popular
                 </span>
               )}

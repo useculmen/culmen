@@ -79,7 +79,7 @@ test("accessGroups puts you first, then people by name, and the newest invitatio
     person("zoe"),
     invited("new", "2026-02-01"),
     person("bo"),
-    person("you", "viewer", { isYou: true }),
+    person("you", "viewer", { you: true }),
   ]);
   expect(people.map(({ id }) => id)).toEqual(["you", "bo", "zoe"]);
   expect(invitations.map(({ id }) => id)).toEqual(["new", "old"]);
@@ -115,7 +115,7 @@ test("an owner on the way out, or a role not yet saved, does not count as an own
 });
 
 test("asks only before you lower or remove yourself", () => {
-  const you = person("you", "editor", { isYou: true });
+  const you = person("you", "editor", { you: true });
   expect(needsConfirm(you, { kind: "remove" }, roles)).toBe(true);
   expect(needsConfirm(you, { kind: "role", role: "viewer" }, roles)).toBe(true);
   expect(needsConfirm(you, { kind: "role", role: "owner" }, roles)).toBe(false);

@@ -148,7 +148,7 @@ const TileContent = memo(function TileContent({ builder, label, metric, view }: 
   const series = [{ key: "value", label: name }];
   if (view === "figure")
     return (
-      <Stat.Root tone="positive">
+      <Stat.Root tone="success">
         <Stat.Value>{show(total)}</Stat.Value>
         <Stat.Change trend="up">{change}</Stat.Change>
       </Stat.Root>

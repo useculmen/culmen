@@ -8,7 +8,9 @@ function Label({ item }: { item: PanelMenuItem }) {
   return (
     <span className="culmen-artifact-panel__option">
       <span>{item.label}</span>
-      {item.detail && <span className="culmen-artifact-panel__option-detail">{item.detail}</span>}
+      {item.description && (
+        <span className="culmen-artifact-panel__option-description">{item.description}</span>
+      )}
     </span>
   );
 }

@@ -32,7 +32,7 @@ test("never shows the file that was swapped out while it loaded", async () => {
     "/first.md",
     (src) => (
       <StrictMode>
-        <FileViewer name={src.slice(1)} src={src} />
+        <FileViewer fileName={src.slice(1)} src={src} />
       </StrictMode>
     ),
     document.body,
@@ -60,7 +60,7 @@ test("shows the file again after it was hidden", async () => {
     "visible",
     (mode) => (
       <Activity mode={mode}>
-        <FileViewer name="notes.md" src={blob} />
+        <FileViewer fileName="notes.md" src={blob} />
       </Activity>
     ),
     document.body,
@@ -75,7 +75,7 @@ test("shows the file again after it was hidden", async () => {
 test("draws again only the row that changed", async () => {
   const { dispose, set } = mountWith(
     "a,b\n1,2\n3,4\n5,6",
-    (text) => <FileViewer name="data.csv" text={text} />,
+    (text) => <FileViewer fileName="data.csv" text={text} />,
     document.body,
   );
   await expect.poll(() => root().dataset["state"]).toBe("ready");
@@ -90,7 +90,7 @@ test("draws again only the row that changed", async () => {
 test("lets go of the address of a page once another page shows", async () => {
   const { dispose, set } = mountWith(
     "One",
-    (text) => <FileViewer name="page.html" text={text} />,
+    (text) => <FileViewer fileName="page.html" text={text} />,
     document.body,
   );
   await expect.poll(() => root().querySelector("iframe")?.src).toMatch(/^blob:/);
@@ -103,7 +103,7 @@ test("lets go of the address of a page once another page shows", async () => {
 
 test("offers the file when its viewer does not load", async () => {
   vi.mocked(loadView).mockRejectedValueOnce(new Error("offline"));
-  const dispose = mount(<FileViewer name="notes.md" src={blob} />, document.body);
+  const dispose = mount(<FileViewer fileName="notes.md" src={blob} />, document.body);
   await expect.poll(() => root().dataset["state"]).toBe("failed");
   expect(root().textContent).toContain("notes.md did not load.");
   dispose();
@@ -112,7 +112,7 @@ test("offers the file when its viewer does not load", async () => {
 test("leaves long code without colors", async () => {
   const { dispose, set } = mountWith(
     "const a = 1;",
-    (text) => <FileViewer name="a.ts" text={text} />,
+    (text) => <FileViewer fileName="a.ts" text={text} />,
     document.body,
   );
   await expect.poll(colored).toBeGreaterThan(0);

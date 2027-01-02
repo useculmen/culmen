@@ -36,7 +36,7 @@ export function AddList(props: AddListProps) {
             <span class="culmen-prompt-editor__tool-text">
               <span>{tool().label}</span>
               <Show when={tool().description}>
-                <span class="culmen-prompt-editor__option-detail">{tool().description}</span>
+                <span class="culmen-prompt-editor__option-description">{tool().description}</span>
               </Show>
             </span>
           </Menu.CheckboxItem>

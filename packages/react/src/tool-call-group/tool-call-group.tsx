@@ -57,7 +57,7 @@ const KeptCall = memo(Call) as typeof Call;
 
 export function ToolCallGroup<T extends GroupedToolCall>({
   calls: given,
-  seconds,
+  duration,
   open: openProp,
   defaultOpen = false,
   onOpenChange,
@@ -71,7 +71,7 @@ export function ToolCallGroup<T extends GroupedToolCall>({
   const open = openProp ?? opened;
   const calls = useKeptList(given);
   const isGroup = calls.length > 1;
-  const summary = useKept(summarizeToolCalls(calls, { seconds, locale, t }));
+  const summary = useKept(summarizeToolCalls(calls, { duration, locale, t }));
   const root = useRef<HTMLDivElement>(null);
   const attach = useMemo(() => mergeRefs(root, ref), [ref]);
   const [kept, setKept] = useState<readonly string[]>([]);

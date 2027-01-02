@@ -65,13 +65,13 @@
     grid-column: 2;
   }
 
-  .culmen-permission-rules__detail,
+  .culmen-permission-rules__description,
   .culmen-permission-rules__empty {
     color: var(--culmen-color-fg-muted);
     font-size: var(--culmen-font-size-200);
   }
 
-  .culmen-permission-rules__detail {
+  .culmen-permission-rules__description {
     grid-column: 2;
     grid-row: 2;
   }
@@ -98,7 +98,7 @@
     }
   }
 
-  .culmen-permission-rules__item:not(:has(> .culmen-permission-rules__detail))
+  .culmen-permission-rules__item:not(:has(> .culmen-permission-rules__description))
     > :is(
       .culmen-permission-rules__decision,
       .culmen-permission-rules__fixed,

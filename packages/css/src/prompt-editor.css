@@ -333,7 +333,7 @@
     font-weight: var(--culmen-font-weight-medium);
   }
 
-  .culmen-prompt-editor__option-detail {
+  .culmen-prompt-editor__option-description {
     overflow: hidden;
     color: var(--culmen-color-fg-muted);
     font-size: var(--culmen-font-size-200);

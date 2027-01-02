@@ -95,8 +95,8 @@ export const createOrders = () => {
         log(orderId, {
           id,
           title: "The assistant wrote to the customer",
-          detail: message,
-          undo: { until: outbox.add(id), detail: "Emails are sent when the time is over." },
+          description: message,
+          undo: { until: outbox.add(id), description: "Emails are sent when the time is over." },
         });
       }
       return request;
@@ -115,8 +115,8 @@ export const createOrders = () => {
       setUndo((id) => {
         if (!ids.includes(id)) return undefined;
         return back.has(id)
-          ? { status: "done", detail: "The email was not sent." }
-          : { status: "failed", detail: "The email had already left." };
+          ? { status: "done", description: "The email was not sent." }
+          : { status: "failed", description: "The email had already left." };
       });
     },
     holdEmails: async (ids: readonly string[]) => {

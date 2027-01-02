@@ -126,7 +126,7 @@ export const WithComponents: Story = {
         <p>Set the number of tries when you create the client.</p>
         <CodeBlock language="ts" code={"const client = createUploads({ retries: 3 });"} />
         <Alert
-          variant="warning"
+          tone="warning"
           title="Check your server first"
           description="It must accept the same upload twice."
         />

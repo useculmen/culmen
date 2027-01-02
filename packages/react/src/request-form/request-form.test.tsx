@@ -18,7 +18,7 @@ describeRequestForm(({ class: className, ...props }, container) =>
   mountView(
     <RequestForm
       title={requestFormTitle}
-      detail={requestFormDetail}
+      description={requestFormDetail}
       fields={requestFormFixture}
       onSkip={() => {}}
       {...props}

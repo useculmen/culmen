@@ -88,7 +88,7 @@ test("a live region is off before the browser first draws it", () => {
           </Message>
         </Conversation>
         <Spinner label="Loading" />
-        <FileViewer name="lease.docx" />
+        <FileViewer fileName="lease.docx" />
       </>
     );
   };
@@ -108,7 +108,7 @@ test("a tool reports only trouble, and every step at the level full", async () =
 
 const showCalls = (open: boolean, ...statuses: ToolCallStatus[]) => {
   const set = show(groupedCalls(...statuses), (calls) => (
-    <ToolCallGroup calls={calls} seconds={12} defaultOpen={open}>
+    <ToolCallGroup calls={calls} duration={12} defaultOpen={open}>
       {(call) => <ToolCall tool={call.tool} status={call.status} />}
     </ToolCallGroup>
   ));
@@ -409,7 +409,7 @@ test("an agent that stopped waiting is not read", async () => {
 });
 
 test("an artifact says each time that a version ends, also when it ends the same way again", async () => {
-  const set = show<ArtifactStatus>("writing", (status) => (
+  const set = show<ArtifactStatus>("running", (status) => (
     <ArtifactPanel
       items={[
         {
@@ -424,8 +424,8 @@ test("an artifact says each time that a version ends, also when it ends the same
     </ArtifactPanel>
   ));
   let heard: string[] = [];
-  for (const status of ["failed", "failed", "ready", "ready"] as const) {
-    await hear(() => set("writing"));
+  for (const status of ["failed", "failed", "done", "done"] as const) {
+    await hear(() => set("running"));
     heard = await hear(() => set(status));
   }
   const texts = heard.map((line) => line.slice(line.indexOf(" ") + 1));
@@ -530,7 +530,7 @@ test("the newest of several entries is read, and each failure", async () => {
   const more: ActivityEntry[] = [
     ...first,
     { title: "Fixed the loop" },
-    { title: "Tests failed", detail: "3 of 128", tone: "danger" },
+    { title: "Tests failed", description: "3 of 128", tone: "danger" },
     { title: "Trying again" },
   ];
   const set = show(first, (entries) => <ActivityLog entries={entries} />);
@@ -577,7 +577,9 @@ test("the next picture is read with its place", async () => {
 });
 
 test("a file that cannot be shown is said after one that can", async () => {
-  const set = show("notes.txt", (name) => <FileViewer name={name} src="data:text/plain,Hello" />);
+  const set = show("notes.txt", (name) => (
+    <FileViewer fileName={name} src="data:text/plain,Hello" />
+  ));
   await vi.waitFor(() =>
     expect(document.querySelector(".culmen-file-viewer")!.getAttribute("data-state")).toBe("ready"),
   );
@@ -586,7 +588,7 @@ test("a file that cannot be shown is said after one that can", async () => {
   ]);
 });
 
-const agreementFile = { name: "agreement.pdf", src: agreement(), library: loadPdfLibrary };
+const agreementFile = { fileName: "agreement.pdf", src: agreement(), library: loadPdfLibrary };
 
 const passages = [
   { id: "notice", quote: "a notice period of 90 days" },

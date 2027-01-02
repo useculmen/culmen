@@ -26,7 +26,7 @@ export const ExtraContext: Story = {};
 
 export const CountWithMeaning: Story = {
   render: (args) => (
-    <Badge variant="danger">
+    <Badge tone="danger">
       12<VisuallyHidden {...args}> unread messages</VisuallyHidden>
     </Badge>
   ),

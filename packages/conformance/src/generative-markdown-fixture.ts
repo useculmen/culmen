@@ -15,7 +15,7 @@ export const generativeMarkdownFixture = `Two plans fit your team.
   </Card>
 </Grid>
 
-<Alert title="Prices change on 1 March" variant="warning" />
+<Alert title="Prices change on 1 March" tone="warning" />
 
 How many seats do you need?
 

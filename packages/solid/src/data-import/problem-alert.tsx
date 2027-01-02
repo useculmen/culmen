@@ -14,7 +14,7 @@ export function ProblemAlert(props: {
   return (
     <Alert.Root
       class="culmen-data-import__missing"
-      variant="danger"
+      tone="danger"
       role="group"
       aria-labelledby={id}
       tabindex="-1"

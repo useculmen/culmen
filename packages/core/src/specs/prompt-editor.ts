@@ -68,7 +68,7 @@ export default defineSpec({
     optionGroupLabel: { element: "div" },
     optionLabel: { element: "span" },
     optionEmoji: { element: "span" },
-    optionDetail: { element: "span" },
+    optionDescription: { element: "span" },
     queue: { element: "ul" },
     queued: { element: "li" },
     queuedText: { element: "span" },

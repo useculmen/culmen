@@ -87,7 +87,7 @@ describe("createMcpAppHost", () => {
     host.setTool({ input, streaming: true });
     host.setTool({ input });
     host.setTool({ input: { ...input } });
-    host.setTool({ input, cancelled: "The person stopped it" });
+    host.setTool({ input, canceled: "The person stopped it" });
     expect(heard()).toEqual([
       ["tool-input-partial", { arguments: { city: "Lis" } }],
       ["tool-input-partial", { arguments: input }],

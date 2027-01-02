@@ -146,7 +146,7 @@ const moveBilling = async (start: StartAgent): Promise<Continue> => {
       kind: "approval",
       id: "key",
       title: "Create an API key for billing",
-      detail: "The key can read and write every invoice until someone removes it.",
+      description: "The key can read and write every invoice until someone removes it.",
       effect: "consequential",
     });
     if (!isApproved(await answered)) {
@@ -226,8 +226,8 @@ const fixUploads = async (start: StartAgent): Promise<Continue> => {
     id: "attempts",
     title: "How often should a failed upload try again?",
     options: [
-      { value: "3", label: "3 times", detail: "Gives up after about 1 second" },
-      { value: "5", label: "5 times", detail: "Gives up after about 6 seconds" },
+      { value: "3", label: "3 times", description: "Gives up after about 1 second" },
+      { value: "5", label: "5 times", description: "Gives up after about 6 seconds" },
     ],
     other: true,
   });
@@ -244,7 +244,7 @@ const fixUploads = async (start: StartAgent): Promise<Continue> => {
       kind: "approval",
       id: "push",
       title: "Push the branch fix/upload-retry",
-      detail: "It changes one file and no other branch.",
+      description: "It changes one file and no other branch.",
       effect: "change",
     });
     const isPushed = isApproved(await push.answered);

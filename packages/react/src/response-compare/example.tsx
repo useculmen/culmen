@@ -7,8 +7,13 @@ import { Markdown } from "../markdown/index.ts";
 import { ResponseCompare } from "./index.ts";
 
 const responses = [
-  { id: "swift", label: "Swift 2", detail: "1.2 s", text: "Pin the list to its end." },
-  { id: "deep", label: "Deep 2", detail: "8 s", text: "Follow only while the reader is there." },
+  { id: "swift", label: "Swift 2", description: "1.2 s", text: "Pin the list to its end." },
+  {
+    id: "deep",
+    label: "Deep 2",
+    description: "8 s",
+    text: "Follow only while the reader is there.",
+  },
 ];
 
 export function Example() {

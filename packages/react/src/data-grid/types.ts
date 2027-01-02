@@ -39,11 +39,11 @@ export interface DataGridProps<T extends object>
   defaultCollapsedGroups?: readonly string[] | undefined;
   people?: SharedPeople<GridPlace> | undefined;
   staged?: StagedChanges | undefined;
-  isOutline?: boolean | undefined;
+  outline?: boolean | undefined;
   empty?: ReactNode;
   toolbar?: ReactNode;
   exportFormats?: readonly ExportFormat[] | undefined;
-  exportName?: string | undefined;
+  fileName?: string | undefined;
   exportLimit?: number | undefined;
   onSortChange?: ((sort: DataTableSort | null, details: ChangeDetails) => void) | undefined;
   onColumnOrderChange?: ((order: string[], details: ChangeDetails) => void) | undefined;

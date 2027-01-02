@@ -126,5 +126,5 @@ test("a row that is refused for two reasons is one row", async () => {
   expect(importedRows(state.result!)).toBe(1);
   expect(describeCounts(state, t)).toEqual(["2 rows refused"]);
   expect(describeImport(state, t)?.text).toBe("1 row imported. 2 rows refused.");
-  expect(list.read()[0]!.detail).toBe("3 of 3 rows imported. 2 rows refused");
+  expect(list.read()[0]!.description).toBe("3 of 3 rows imported. 2 rows refused");
 });

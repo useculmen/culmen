@@ -28,16 +28,16 @@ import { PdfSearch } from "./pdf-search.tsx";
 import type { PdfViewerProps } from "./types.ts";
 
 function Notice({
-  name,
+  fileName,
   status,
   address,
 }: {
-  name: string;
+  fileName: string;
   status: Exclude<PdfStatus, "ready">;
   address: string | undefined;
 }) {
   const { t } = useMessages(pdfViewerMessages);
-  const message = t(`pdfViewer.${status}`, { name });
+  const message = t(`pdfViewer.${status}`, { name: fileName });
   const region = useNotice<HTMLParagraphElement>(() => (status === "loading" ? "" : message));
   return (
     <div className="culmen-pdf-viewer__notice">
@@ -45,7 +45,7 @@ function Notice({
         {message}
       </p>
       {status !== "loading" && address !== undefined && (
-        <Link href={address} download={name} target="_blank" rel="noopener noreferrer">
+        <Link href={address} download={fileName} target="_blank" rel="noopener noreferrer">
           {t("pdfViewer.download")}
         </Link>
       )}
@@ -64,7 +64,7 @@ function Missing() {
 }
 
 export function PdfViewer({
-  name,
+  fileName,
   src,
   library,
   assets,
@@ -221,7 +221,7 @@ export function PdfViewer({
               variant="ghost"
               size="sm"
               href={address}
-              download={name}
+              download={fileName}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={t("pdfViewer.download")}
@@ -247,12 +247,14 @@ export function PdfViewer({
           ref={viewport}
           className="culmen-pdf-viewer__viewport"
           role="region"
-          aria-label={name}
+          aria-label={fileName}
           tabIndex={0}
         >
           <div ref={pages} className="culmen-pdf-viewer__pages" />
         </div>
-        {state.status !== "ready" && <Notice name={name} status={state.status} address={address} />}
+        {state.status !== "ready" && (
+          <Notice fileName={fileName} status={state.status} address={address} />
+        )}
         {state.missing !== null && <Missing />}
       </div>
     </div>

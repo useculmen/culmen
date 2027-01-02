@@ -38,7 +38,7 @@ export interface ChatWidgetProps
   dockable?: boolean | undefined;
   unread?: number | undefined;
   greeting?: string | undefined;
-  onGreetingDismiss?: (() => void) | undefined;
+  onDismissGreeting?: (() => void) | undefined;
   launcherLabel?: string | undefined;
   launcherIcon?: IconSource | undefined;
 }

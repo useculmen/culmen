@@ -10,7 +10,7 @@ import { DashboardGrid } from "./dashboard-grid.tsx";
 import type { DashboardTile } from "./types.ts";
 
 interface ShopTile extends DashboardTile {
-  stat?: { value: string; change: string; trend: "up" | "down"; tone: "positive" | "negative" };
+  stat?: { value: string; change: string; trend: "up" | "down"; tone: "success" | "danger" };
   chart?: { kind: ChartKind; x: string; keys: Record<string, string>; rows: ShopRow[] };
 }
 
@@ -40,21 +40,21 @@ const tiles: ShopTile[] = [
     id: "revenue",
     label: "Revenue",
     x: 0,
-    stat: { value: "$48,200", change: "12% more than May", trend: "up", tone: "positive" },
+    stat: { value: "$48,200", change: "12% more than May", trend: "up", tone: "success" },
   },
   {
     ...stat,
     id: "orders",
     label: "Orders",
     x: 4,
-    stat: { value: "562", change: "8% more than May", trend: "up", tone: "positive" },
+    stat: { value: "562", change: "8% more than May", trend: "up", tone: "success" },
   },
   {
     ...stat,
     id: "refunds",
     label: "Refunds",
     x: 8,
-    stat: { value: "14", change: "3 more than May", trend: "up", tone: "negative" },
+    stat: { value: "14", change: "3 more than May", trend: "up", tone: "danger" },
   },
   {
     ...chart,

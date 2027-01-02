@@ -188,7 +188,7 @@ export const Files: Story = {
     })),
     children: (shown) => {
       const { name, text, src } = files.find((file) => file.name === shown.id)!;
-      return <FileViewer name={name} text={text} src={src} view={shown.view} />;
+      return <FileViewer fileName={name} text={text} src={src} view={shown.view} />;
     },
   },
 };
@@ -196,7 +196,7 @@ export const Files: Story = {
 export const StillWriting: Story = {
   args: {
     items: [
-      { ...releaseNotes, versions: [{ version: 1 }, { version: 2, status: "writing" }] },
+      { ...releaseNotes, versions: [{ version: 1 }, { version: 2, status: "running" }] },
       retryHelper,
     ],
     children: () => (

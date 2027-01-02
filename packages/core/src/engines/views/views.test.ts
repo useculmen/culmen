@@ -199,11 +199,11 @@ test("refuses what is no view, and marks a part that was damaged", () => {
 
 test("brings every version of a view up to the newest level", () => {
   const steps = [
-    { level: 2, component: "Chart", prop: "series/*/label", becomes: "name" },
+    { level: view.level + 1, component: "Chart", prop: "series/*/label", becomes: "name" },
   ] as const;
   const opened = openView(save(changeView(view, draft)), { steps });
   if ("problem" in opened) throw new Error(opened.problem);
-  expect(opened.view.level).toBe(2);
+  expect(opened.view.level).toBe(view.level + 1);
   for (const { components } of opened.view.versions)
     expect(Object.values(components).find(({ component }) => component === "Chart")).toMatchObject({
       series: [{ key: "done", name: "Done" }],
@@ -211,7 +211,7 @@ test("brings every version of a view up to the newest level", () => {
 });
 
 test("changes only parts of Culmen's own catalogue, and marks a part under a wrong name", () => {
-  const steps = [{ level: 2, component: "Text", becomes: "Prose" }] as const;
+  const steps = [{ level: view.level + 1, component: "Text", becomes: "Prose" }] as const;
   const components = {
     root: text("root"),
     other: text("other", { "@catalogId": "app" }),

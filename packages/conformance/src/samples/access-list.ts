@@ -6,10 +6,10 @@ import type {
 } from "@culmen/core/engines/access";
 
 export const teamRoles: readonly AccessRole[] = [
-  { value: "owner", label: "Owner", detail: "Runs the workspace and its billing." },
-  { value: "admin", label: "Admin", detail: "Manages people and settings." },
-  { value: "editor", label: "Editor", detail: "Creates and changes projects." },
-  { value: "viewer", label: "Viewer", detail: "Reads and comments." },
+  { value: "owner", label: "Owner", description: "Runs the workspace and its billing." },
+  { value: "admin", label: "Admin", description: "Manages people and settings." },
+  { value: "editor", label: "Editor", description: "Creates and changes projects." },
+  { value: "viewer", label: "Viewer", description: "Reads and comments." },
 ];
 
 export const teamEntries: readonly AccessEntry[] = [
@@ -19,7 +19,7 @@ export const teamEntries: readonly AccessEntry[] = [
     name: "Ada Okafor",
     email: "ada@acme.io",
     role: "owner",
-    isYou: true,
+    you: true,
   },
   { id: "grace", kind: "person", name: "Grace Lin", email: "grace@acme.io", role: "admin" },
   { id: "lena", kind: "person", name: "Lena Fischer", email: "lena@acme.io", role: "editor" },
@@ -29,7 +29,7 @@ export const teamEntries: readonly AccessEntry[] = [
     name: "Noor Aziz",
     email: "noor@studio-north.com",
     role: "viewer",
-    isOutside: true,
+    outside: true,
   },
   { id: "finance", kind: "group", name: "Finance", role: "viewer", setBy: "your company" },
   {
@@ -66,7 +66,7 @@ export const documentEntries: readonly AccessEntry[] = [
     name: "Ada Okafor",
     email: "ada@acme.io",
     role: "owner",
-    isYou: true,
+    you: true,
   },
   { id: "lena", kind: "person", name: "Lena Fischer", email: "lena@acme.io", role: "editor" },
   { id: "launch", kind: "group", name: "Launch team", role: "commenter" },
@@ -75,11 +75,15 @@ export const documentEntries: readonly AccessEntry[] = [
 export const documentGeneral: GeneralAccess = {
   value: "invited",
   options: [
-    { value: "invited", label: "Only people with access", detail: "The link works for them only." },
+    {
+      value: "invited",
+      label: "Only people with access",
+      description: "The link works for them only.",
+    },
     {
       value: "company",
       label: "Everyone at Acme",
-      detail: "Anyone at Acme with the link can view.",
+      description: "Anyone at Acme with the link can view.",
     },
   ],
 };

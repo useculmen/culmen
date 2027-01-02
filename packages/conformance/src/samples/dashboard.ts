@@ -1,7 +1,7 @@
 export const metrics = [
-  { value: "revenue", total: 48250, change: 12.4, tone: "positive", money: true },
-  { value: "orders", total: 1284, change: -2.3, tone: "negative", money: false },
-  { value: "refunds", total: 37, change: -8.6, tone: "positive", money: false },
+  { value: "revenue", total: 48250, change: 12.4, tone: "success", money: true },
+  { value: "orders", total: 1284, change: -2.3, tone: "danger", money: false },
+  { value: "refunds", total: 37, change: -8.6, tone: "success", money: false },
 ] as const;
 
 export type Metric = (typeof metrics)[number]["value"];

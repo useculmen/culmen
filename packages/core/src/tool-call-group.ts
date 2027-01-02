@@ -38,11 +38,11 @@ export const groupedToolCallMessages = { ...toolCallMessages, ...toolCallGroupMe
 export const summarizeToolCalls = (
   calls: readonly GroupedToolCall[],
   {
-    seconds,
+    duration,
     locale,
     t = translateGroup(groupedToolCallMessages, locale),
   }: {
-    seconds?: number | undefined;
+    duration?: number | undefined;
     locale?: string | undefined;
     t?: TranslateGroup<typeof groupedToolCallMessages>;
   } = {},
@@ -54,8 +54,8 @@ export const summarizeToolCalls = (
   const label = (unitDisplay: "narrow" | "long") =>
     list([
       t("toolCallGroup.steps", { count: calls.length }),
-      ...(isSettled && seconds !== undefined
-        ? [formatElapsed(seconds * 1000, locale, unitDisplay)]
+      ...(isSettled && duration !== undefined
+        ? [formatElapsed(duration * 1000, locale, unitDisplay)]
         : []),
     ]);
   const running = having("running");

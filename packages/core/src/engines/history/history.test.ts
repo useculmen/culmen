@@ -133,7 +133,7 @@ test.each<[string, HistoryChange, string]>([
 });
 
 test.each<[string, HistoryChange]>([
-  ["marked as secret", { field: "token", isSecret: true, before: "hunter1", after: "hunter2" }],
+  ["marked as secret", { field: "token", secret: true, before: "hunter1", after: "hunter2" }],
   ["of a password field", { field: "secret", before: "hunter1", after: "hunter2" }],
   [
     "in a row of a list",
@@ -323,7 +323,7 @@ test("restores the value from before an entry that changes a field twice", () =>
 
 test("keeps a field whose newest value is not known", () => {
   const first = entry("a", "2026-03-01", { field: "n", before: 1, after: 2 });
-  const hidden = entry("b", "2026-03-02", { field: "n", before: 2, after: 2, isSecret: true });
+  const hidden = entry("b", "2026-03-02", { field: "n", before: 2, after: 2, secret: true });
   const { back, stays } = restorePreview([hidden, first], "a");
   expect(back).toEqual([]);
   expect(stays).toMatchObject([{ field: "n", why: "later" }]);

@@ -60,7 +60,7 @@ export interface ApprovalRequest {
   kind: "approval";
   id: string;
   title: string;
-  detail?: string;
+  description?: string;
   effect: ActionEffect;
   toolCallId?: string;
   about?: Anchor;

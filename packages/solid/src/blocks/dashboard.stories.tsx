@@ -192,7 +192,7 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
         <AppShell.Main style={{ padding: `0.75rem ${edge} 1.5rem`, overflow: "auto" }}>
           <Stack gap="6">
             <Show when={load() === "failed"}>
-              <Alert.Root variant="danger">
+              <Alert.Root tone="danger">
                 <Alert.Title>{copy.failedTitle}</Alert.Title>
                 <Alert.Description>
                   <Stack gap="2" align="start">
@@ -337,7 +337,7 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
                                   {amount(product.revenue * range().scale, true)}
                                 </Table.Cell>
                                 <Table.Cell>
-                                  <Badge variant={product.trend === "up" ? "success" : "warning"}>
+                                  <Badge tone={product.trend === "up" ? "success" : "warning"}>
                                     {product.trend === "up" ? copy.rising : copy.falling}
                                   </Badge>
                                 </Table.Cell>

@@ -14,14 +14,14 @@ const figures = [
     value: "$48,250",
     change: "Up 12.4% from last month",
     trend: "up",
-    tone: "positive",
+    tone: "success",
   },
   {
     label: "Refunds",
     value: "$1,120",
     change: "Up 3.1% from last month",
     trend: "up",
-    tone: "negative",
+    tone: "danger",
   },
   {
     label: "Open orders",

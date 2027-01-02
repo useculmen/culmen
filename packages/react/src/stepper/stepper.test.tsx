@@ -24,7 +24,7 @@ afterEach(() => dispose());
 test("moves the current step when current changes, and completes every step past the end", () => {
   const changing = mountWith(
     0,
-    (current) => <Stepper steps={stepperFixture.steps} current={current} aria-label="Checkout" />,
+    (current) => <Stepper steps={stepperFixture.steps} step={current} aria-label="Checkout" />,
     document.body,
   );
   dispose = changing.dispose;
@@ -43,7 +43,7 @@ const steps: StepperStep[] = [
 
 const Moving = () => {
   const [current, setCurrent] = useState(2);
-  return <Stepper steps={steps} current={current} onCurrentChange={setCurrent} />;
+  return <Stepper steps={steps} step={current} onStepChange={setCurrent} />;
 };
 
 test("goes back to an earlier step by key, and marks one that needs attention", async () => {
@@ -67,8 +67,8 @@ test("stays on its step when the app keeps it, and keeps its own words for undef
   dispose = mount(
     <Stepper
       steps={steps}
-      current={2}
-      onCurrentChange={change}
+      step={2}
+      onStepChange={change}
       {...({ orientation: undefined } as object)}
       completedLabel={undefined}
       aria-label={undefined}

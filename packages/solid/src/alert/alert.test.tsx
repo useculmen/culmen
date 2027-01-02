@@ -48,9 +48,9 @@ describe("whole", () => {
 
 test("draws a whole alert from its props", () => {
   const container = document.body.appendChild(document.createElement("div"));
-  const dispose = render(() => <Alert title="Saved" variant="success" />, container);
+  const dispose = render(() => <Alert title="Saved" tone="success" />, container);
   flush();
-  expect(container.querySelector(".culmen-alert")!.getAttribute("data-variant")).toBe("success");
+  expect(container.querySelector(".culmen-alert")!.getAttribute("data-tone")).toBe("success");
   expect(container.querySelector(".culmen-alert__title")!.textContent).toBe("Saved");
   expect(container.querySelector(".culmen-alert__description")).toBeNull();
   dispose();

@@ -93,7 +93,7 @@ export function LoadState({
       data-view={view}
     >
       {view === "stale" && (
-        <Alert.Root variant="warning" className="culmen-load-state__stale">
+        <Alert.Root tone="warning" className="culmen-load-state__stale">
           <Alert.Title>{t("loadState.stale", { name: label })}</Alert.Title>
           {loaded && <Alert.Description>{loaded}</Alert.Description>}
           {onRetry && (

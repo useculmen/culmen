@@ -10,7 +10,7 @@ import { createStagedChanges } from "@culmen/core/engines/operate";
 import { type FilterField, type GridFilter } from "@culmen/core/filter";
 import { urlFilters, urlSort, type UrlCodec } from "@culmen/core/url-state";
 
-export const statusVariant = {
+export const statusTone = {
   "To pack": "warning",
   Packed: "accent",
   Shipped: "neutral",
@@ -18,9 +18,9 @@ export const statusVariant = {
   Cancelled: "danger",
 } as const;
 
-export type Status = keyof typeof statusVariant;
+export type Status = keyof typeof statusTone;
 
-const statuses = Object.keys(statusVariant) as Status[];
+const statuses = Object.keys(statusTone) as Status[];
 const deliveries = ["Standard", "Express", "Pickup"] as const;
 const packers = ["Ada Okafor", "Grace Lin", "Omar Haddad", "Lena Fischer"] as const;
 const firstNames = ["Mona", "Silas", "Carla", "Ken", "Priya", "Jonas", "Amara", "Tomas", "Wei"];

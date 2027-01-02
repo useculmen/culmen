@@ -12,7 +12,7 @@ export interface HandoffProps extends Omit<
   title: string;
   from: string;
   to?: string | undefined;
-  detail?: string | undefined;
+  description?: string | undefined;
   note?: string | undefined;
   status?: HandoffStatus | undefined;
   defaultStatus?: HandoffStatus | undefined;

@@ -6,8 +6,8 @@ const input = (value: string, key: number) =>
 const hint = (key: number) =>
   `<kbd class="culmen-kbd culmen-question__key" aria-hidden="true">${key}</kbd>`;
 
-const option = (key: number, value: string, label: string, detail: string) =>
-  `<label class="culmen-question__option">${input(value, key)}<span class="culmen-question__label">${label}</span><span class="culmen-question__detail">${detail}</span>${hint(key)}</label>`;
+const option = (key: number, value: string, label: string, description: string) =>
+  `<label class="culmen-question__option">${input(value, key)}<span class="culmen-question__label">${label}</span><span class="culmen-question__description">${description}</span>${hint(key)}</label>`;
 
 const button = (part: string, type: string, variant: string, label: string) =>
   `<button class="culmen-button culmen-question__${part}" data-variant="${variant}" data-size="sm" type="${type}"><span class="culmen-button__label">${label}</span></button>`;
@@ -27,12 +27,12 @@ export default defineSpec({
   parts: {
     root: { element: "form" },
     group: { element: "fieldset" },
-    prompt: { element: "legend" },
+    question: { element: "legend" },
     options: { element: "div" },
     option: { element: "label" },
     input: { element: "input" },
     label: { element: "span" },
-    detail: { element: "span" },
+    description: { element: "span" },
     key: { element: "kbd" },
     other: { element: "input" },
     note: { element: "label" },
@@ -47,14 +47,14 @@ export default defineSpec({
   },
   needsApp: true,
   data: {
-    prompt: { type: "string", required: true, holds: "What the agent asks" },
+    question: { type: "string", required: true, holds: "What the agent asks" },
     options: {
       type: "list",
       required: true,
       of: {
         value: { type: "string", required: true, holds: "What the app gets when it is chosen" },
         label: { type: "string", required: true, holds: "The answer" },
-        detail: { type: "string", holds: "What the answer means, in a few words" },
+        description: { type: "string", holds: "What the answer means, in a few words" },
       },
       holds: "The answers to choose from, the likeliest first",
     },
@@ -74,8 +74,8 @@ export default defineSpec({
     onSkip: "Adds the Skip button and runs when it is pressed",
   },
   markup: {
-    html: `<form class="culmen-question"><fieldset class="culmen-question__group"><legend class="culmen-question__prompt"></legend><div class="culmen-question__options">${option(1, "postgres", "Postgres", "Already runs in staging")}${option(2, "sqlite", "SQLite", "No server to manage")}${option(3, "later", "Decide later", "Keep the in-memory store for now")}<label class="culmen-question__option" data-other>${input("", 4)}<span class="culmen-question__label">Other</span>${hint(4)}</label><input class="culmen-text-field culmen-question__other" type="text" name="answer-other" pattern=".*\\S.*" aria-label="Your answer"></div><label class="culmen-question__note"><span class="culmen-question__note-label">Add a note</span><textarea class="culmen-text-area culmen-question__note-input" name="answer-note" rows="2"></textarea></label><div class="culmen-question__actions">${button("submit", "submit", "solid", "Submit")}${button("skip", "button", "ghost", "Skip")}</div></fieldset></form>`,
-    slots: { prompt: ".culmen-question__prompt" },
+    html: `<form class="culmen-question"><fieldset class="culmen-question__group"><legend class="culmen-question__question"></legend><div class="culmen-question__options">${option(1, "postgres", "Postgres", "Already runs in staging")}${option(2, "sqlite", "SQLite", "No server to manage")}${option(3, "later", "Decide later", "Keep the in-memory store for now")}<label class="culmen-question__option" data-other>${input("", 4)}<span class="culmen-question__label">Other</span>${hint(4)}</label><input class="culmen-text-field culmen-question__other" type="text" name="answer-other" pattern=".*\\S.*" aria-label="Your answer"></div><label class="culmen-question__note"><span class="culmen-question__note-label">Add a note</span><textarea class="culmen-text-area culmen-question__note-input" name="answer-note" rows="2"></textarea></label><div class="culmen-question__actions">${button("submit", "submit", "solid", "Submit")}${button("skip", "button", "ghost", "Skip")}</div></fieldset></form>`,
+    slots: { question: ".culmen-question__question" },
     attributes: { disabled: { on: ".culmen-question__group", name: "disabled" } },
   },
   dataAttributes: ["data-other"],

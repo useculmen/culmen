@@ -4,7 +4,7 @@ import {
   type ChangeDetails,
   type Emoji,
   type EmojiGroup,
-  type EmojiTone,
+  type SkinTone,
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/emoji-picker";
@@ -29,9 +29,9 @@ export type EmojiPickerProps = Omit<
     load?: (() => Promise<readonly EmojiGroup[]>) | undefined;
     custom?: readonly Emoji[] | undefined;
     recent?: readonly string[] | undefined;
-    tone?: EmojiTone | undefined;
-    defaultTone?: EmojiTone | undefined;
-    onToneChange?: ((tone: EmojiTone, details: ChangeDetails) => void) | undefined;
+    skinTone?: SkinTone | undefined;
+    defaultSkinTone?: SkinTone | undefined;
+    onSkinToneChange?: ((skinTone: SkinTone, details: ChangeDetails) => void) | undefined;
     onSelect?: ((emoji: Emoji, details: ChangeDetails) => void) | undefined;
   };
 
@@ -48,12 +48,12 @@ export function EmojiPicker(props: EmojiPickerProps) {
     "load",
     "custom",
     "recent",
-    "tone",
-    "defaultTone",
-    "onToneChange",
+    "skinTone",
+    "defaultSkinTone",
+    "onSkinToneChange",
     "onSelect",
   );
-  const [ownTone, setOwnTone] = createSignal<EmojiTone>();
+  const [ownSkinTone, setOwnSkinTone] = createSignal<SkinTone>();
   const popup = createLazyMenu(async () => {
     const [{ EmojiPanel }, groups] = await Promise.all([
       import("./emoji-panel.tsx"),
@@ -103,12 +103,12 @@ export function EmojiPicker(props: EmojiPickerProps) {
             groups={groups}
             custom={merged.custom ?? []}
             recent={merged.recent ?? []}
-            tone={merged.tone ?? ownTone() ?? merged.defaultTone ?? 0}
+            skinTone={merged.skinTone ?? ownSkinTone() ?? merged.defaultSkinTone ?? 0}
             open={popup.open() !== null}
             onClose={popup.close}
-            onToneChange={(tone, details) => {
-              merged.onToneChange?.(tone, details);
-              if (!details.canceled) setOwnTone(tone);
+            onSkinToneChange={(skinTone, details) => {
+              merged.onSkinToneChange?.(skinTone, details);
+              if (!details.canceled) setOwnSkinTone(skinTone);
             }}
             onSelect={(emoji, details) => merged.onSelect?.(emoji, details)}
           />

@@ -53,7 +53,7 @@ interface Place {
   ids: readonly string[];
 }
 
-const detail = (...texts: (string | undefined)[]) => texts.filter(Boolean).join(" · ");
+const joined = (...texts: (string | undefined)[]) => texts.filter(Boolean).join(" · ");
 
 const isSameList = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((value, index) => value === b[index]);
@@ -223,7 +223,7 @@ export function ArtifactPanel({
   const wantedView = givenView ?? ownView;
   const view = (views.find((entry) => entry.value === wantedView) ?? views[0])?.value ?? null;
   const shown: ArtifactShown | undefined = id === null ? undefined : { id, version, view };
-  const status = row?.versions.find((entry) => entry.version === version)?.status ?? "ready";
+  const status = row?.versions.find((entry) => entry.version === version)?.status ?? "done";
   const isOlder = version !== newest;
 
   const showVersion = (next: number, details: ArtifactPanelChange) => {
@@ -266,18 +266,18 @@ export function ArtifactPanel({
   const kindOf = ({ kind }: ArtifactRow) =>
     isArtifactKind(kind) ? t(`artifactPanel.${kind}`) : kind;
   const stateOf = (entry: ArtifactVersionRow | undefined) =>
-    entry?.status && entry.status !== "ready" ? t(`artifactPanel.${entry.status}`) : undefined;
+    entry?.status && entry.status !== "done" ? t(`artifactPanel.${entry.status}`) : undefined;
   const announcement = () => {
     const [only] = news.found;
     if (!only) return "";
     const { title, status: result, version: number, versions } = only;
     if (news.found.length > 1) return t("artifactPanel.severalNew", { count: news.found.length });
     if (versions > 1)
-      return t(result === "ready" ? "artifactPanel.versionReady" : "artifactPanel.versionFailed", {
+      return t(result === "done" ? "artifactPanel.versionReady" : "artifactPanel.versionFailed", {
         title,
         version: number,
       });
-    return t(result === "ready" ? "artifactPanel.isReady" : "artifactPanel.isFailed", { title });
+    return t(result === "done" ? "artifactPanel.isReady" : "artifactPanel.isFailed", { title });
   };
 
   const moveView = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -330,7 +330,7 @@ export function ArtifactPanel({
                 items={items.map((entry) => ({
                   value: entry.id,
                   label: entry.title,
-                  detail: detail(kindOf(entry), stateOf(newestVersion(entry))),
+                  description: joined(kindOf(entry), stateOf(newestVersion(entry))),
                 }))}
                 value={id}
                 onPick={(next, origin) => {
@@ -370,9 +370,9 @@ export function ArtifactPanel({
         {row && (
           <div className="culmen-artifact-panel__meta">
             <span className="culmen-artifact-panel__kind">{kindOf(row)}</span>
-            {status !== "ready" && (
+            {status !== "done" && (
               <span className="culmen-artifact-panel__status" data-status={status}>
-                {t(status === "failed" ? "artifactPanel.failed" : "artifactPanel.writing")}
+                {t(status === "failed" ? "artifactPanel.failed" : "artifactPanel.running")}
               </span>
             )}
             {version !== null && row.versions.length <= 1 && (
@@ -405,7 +405,7 @@ export function ArtifactPanel({
                     .map((entry) => ({
                       value: String(entry.version),
                       label: t("artifactPanel.version", { version: entry.version }),
-                      detail: detail(
+                      description: joined(
                         entry.version === newest ? t("artifactPanel.newest") : undefined,
                         stateOf(entry),
                         entry.note,
@@ -484,7 +484,7 @@ export function ArtifactPanel({
           aria-labelledby={
             hasViews ? tabId(views.findIndex((entry) => entry.value === view)) : titleId
           }
-          aria-busy={status === "writing" ? "true" : undefined}
+          aria-busy={status === "running" ? "true" : undefined}
         >
           {typeof children === "function" ? (
             <Fragment key={artifactKey(shown)}>{children(shown)}</Fragment>

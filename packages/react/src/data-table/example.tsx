@@ -27,7 +27,7 @@ const columns: DataTableColumnProps<Payment>[] = [
     key: "status",
     header: "Status",
     cell: (payment) => (
-      <Badge variant={payment.status === "Paid" ? "success" : "danger"}>{payment.status}</Badge>
+      <Badge tone={payment.status === "Paid" ? "success" : "danger"}>{payment.status}</Badge>
     ),
   },
   {

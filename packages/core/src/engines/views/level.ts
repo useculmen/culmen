@@ -8,7 +8,55 @@ export type CatalogStep = { readonly level: number; readonly component: string }
   | { readonly prop: string; readonly wasDefault: string | boolean }
 );
 
-export const catalogSteps: readonly CatalogStep[] = [];
+export const catalogSteps: readonly CatalogStep[] = [
+  { level: 2, component: "Alert", prop: "variant", becomes: "tone" },
+  { level: 2, component: "Badge", prop: "variant", becomes: "tone" },
+  { level: 2, component: "Sparkline", prop: "tone", option: "negative", becomes: "danger" },
+  { level: 2, component: "Sparkline", prop: "tone", option: "positive", becomes: "success" },
+  { level: 2, component: "Stat", prop: "tone", option: "negative", becomes: "danger" },
+  { level: 2, component: "Stat", prop: "tone", option: "positive", becomes: "success" },
+  { level: 2, component: "Text", prop: "tone", option: "default", becomes: "neutral" },
+  { level: 2, component: "Stepper", prop: "current", becomes: "step" },
+  {
+    level: 2,
+    component: "ArtifactPanel",
+    prop: "items/*/versions/*/status",
+    option: "ready",
+    becomes: "done",
+  },
+  {
+    level: 2,
+    component: "ArtifactPanel",
+    prop: "items/*/versions/*/status",
+    option: "writing",
+    becomes: "running",
+  },
+  {
+    level: 2,
+    component: "Attachments",
+    prop: "attachments/*/status",
+    option: "ready",
+    becomes: "done",
+  },
+  {
+    level: 2,
+    component: "CodeField",
+    prop: "completions/*/detail",
+    becomes: "description",
+  },
+  {
+    level: 2,
+    component: "RequestInbox",
+    prop: "items/*/detail",
+    becomes: "description",
+  },
+  {
+    level: 2,
+    component: "Timeline",
+    prop: "events/*/detail",
+    becomes: "description",
+  },
+];
 
 export const levelAfter = (steps: readonly CatalogStep[]) =>
   Math.max(1, ...steps.map(({ level }) => level));

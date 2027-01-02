@@ -82,8 +82,8 @@ export function Row(props: RowProps) {
             <Title />
           </a>
         </Show>
-        <Show when={props.item.detail}>
-          <span class="culmen-notification-center__detail">{props.item.detail}</span>
+        <Show when={props.item.description}>
+          <span class="culmen-notification-center__description">{props.item.description}</span>
         </Show>
         <Show when={props.clock}>
           <time class="culmen-notification-center__time" datetime={props.dateTime}>

@@ -50,7 +50,7 @@ export interface RequestFormProps
     > {
   title: string;
   fields: readonly FormField[];
-  detail?: string | undefined;
+  description?: string | undefined;
   submitLabel?: string | undefined;
   skipLabel?: string | undefined;
   onAnswer?: ((values: FormValues) => void) | undefined;
@@ -76,7 +76,7 @@ function FormControl(props: {
   const { t } = useMessages(requestFormMessages);
   const shared = () => ({
     label: props.field.label,
-    description: props.field.detail,
+    description: props.field.description,
     name: props.name,
     required:
       props.field.required === true && (props.field.type !== "choices" || !!props.field.min),
@@ -94,16 +94,17 @@ function FormControl(props: {
       input.defaultValue = defaultValue;
   });
   const items = () =>
-    (props.field.options ?? []).map(({ label, detail }, index) => ({
+    (props.field.options ?? []).map(({ label, description }, index) => ({
       value: String(index),
       label,
-      ...(detail === undefined ? {} : { description: detail }),
+      ...(description === undefined ? {} : { description }),
     }));
   const choices = () =>
     props.field.required ? items() : [...items(), { value: "", label: t("requestForm.none") }];
   const chosen = () => formChoice(props.field, props.field.value);
   const isLong = () =>
-    items().length > mostRadios && !props.field.options?.some(({ detail }) => detail !== undefined);
+    items().length > mostRadios &&
+    !props.field.options?.some(({ description }) => description !== undefined);
   const startsChosen = () =>
     typeof props.field.value === "object"
       ? props.field.value.flatMap((value) => formChoice(props.field, value) ?? [])
@@ -134,7 +135,7 @@ function FormControl(props: {
       <Match when={props.field.type === "boolean"}>
         <Checkbox
           name={props.name}
-          description={props.field.detail}
+          description={props.field.description}
           defaultChecked={props.field.value === true}
         >
           {props.field.label}
@@ -186,8 +187,12 @@ const isEnteringDay = () => !!document.activeElement?.closest(".culmen-date-pick
 export function RequestForm(props: RequestFormProps) {
   const { t } = useMessages(requestFormMessages);
   const merged = merge({ disabled: false } as const, props);
-  const request = createMemo<Pick<RequestFormProps, "title" | "detail" | "fields">>((last) =>
-    keepEqual(last, { title: merged.title, detail: merged.detail, fields: merged.fields }),
+  const request = createMemo<Pick<RequestFormProps, "title" | "description" | "fields">>((last) =>
+    keepEqual(last, {
+      title: merged.title,
+      description: merged.description,
+      fields: merged.fields,
+    }),
   );
   const [problems, setProblems] = createSignal<ReadonlyMap<string, FormProblem>>(() => {
     request();
@@ -198,7 +203,7 @@ export function RequestForm(props: RequestFormProps) {
     "disabled",
     "title",
     "fields",
-    "detail",
+    "description",
     "submitLabel",
     "skipLabel",
     "onAnswer",
@@ -244,8 +249,8 @@ export function RequestForm(props: RequestFormProps) {
     >
       <fieldset class="culmen-request-form__group" disabled={merged.disabled}>
         <legend class="culmen-request-form__title">{merged.title}</legend>
-        <Show when={merged.detail}>
-          <p class="culmen-request-form__detail">{merged.detail}</p>
+        <Show when={merged.description}>
+          <p class="culmen-request-form__description">{merged.description}</p>
         </Show>
         <div class="culmen-request-form__fields">
           <Show when={request()} keyed>

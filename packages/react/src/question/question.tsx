@@ -16,7 +16,7 @@ interface OptionProps {
   multiple: boolean;
   isOther?: boolean;
   label: ReactNode;
-  detail?: string | undefined;
+  description?: string | undefined;
 }
 
 const Option = memo(function Option({
@@ -27,7 +27,7 @@ const Option = memo(function Option({
   multiple,
   isOther = false,
   label,
-  detail,
+  description,
 }: OptionProps) {
   const key = answerKey(index);
   return (
@@ -43,7 +43,7 @@ const Option = memo(function Option({
         aria-keyshortcuts={key}
       />
       <span className="culmen-question__label">{label}</span>
-      {detail && <span className="culmen-question__detail">{detail}</span>}
+      {description && <span className="culmen-question__description">{description}</span>}
       {key && (
         <Kbd className="culmen-question__key" aria-hidden="true">
           {key}
@@ -55,7 +55,7 @@ const Option = memo(function Option({
 
 export function Question({
   disabled = false,
-  prompt,
+  question,
   options,
   multiple = false,
   allowOther = false,
@@ -113,9 +113,9 @@ export function Question({
       }}
     >
       <fieldset className="culmen-question__group" disabled={disabled}>
-        <legend className="culmen-question__prompt">{prompt}</legend>
+        <legend className="culmen-question__question">{question}</legend>
         <div className="culmen-question__options">
-          {options.map(({ value, label, detail }, index) => (
+          {options.map(({ value, label, description }, index) => (
             <Option
               key={value}
               index={index}
@@ -123,7 +123,7 @@ export function Question({
               value={value}
               multiple={multiple}
               label={label}
-              detail={detail}
+              description={description}
             />
           ))}
           {allowOther && (

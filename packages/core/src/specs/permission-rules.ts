@@ -28,7 +28,7 @@ export default defineSpec({
     item: { element: "li" },
     icon: { element: "svg" },
     rule: { element: "span" },
-    detail: { element: "span" },
+    description: { element: "span" },
     decision: { element: "div" },
     fixed: { element: "span" },
     remove: { element: "button" },
@@ -42,7 +42,7 @@ export default defineSpec({
       of: {
         id: { type: "string", required: true, holds: "What tells the rule apart" },
         title: { type: "string", required: true, holds: "What the rule is about" },
-        detail: { type: "string", holds: "Where it counts or what it covers" },
+        description: { type: "string", holds: "Where it counts or what it covers" },
         decision: {
           type: "option",
           options: permissionDecisions,
@@ -62,7 +62,7 @@ export default defineSpec({
       "Adds a remove button to each rule that has no setBy and runs when it is pressed, with its id; the app updates items",
   },
   markup: {
-    html: `<section class="culmen-permission-rules" aria-labelledby="title"><p class="culmen-permission-rules__title" id="title" tabindex="-1">What the agent may do</p><ul class="culmen-permission-rules__list" role="list"><li class="culmen-permission-rules__item" data-decision="ask">${icon("pending", " culmen-permission-rules__icon")}<span class="culmen-permission-rules__rule">Send email</span><span class="culmen-permission-rules__detail" id="mail-detail">To people outside the company</span><div class="culmen-native-select culmen-permission-rules__decision" data-size="sm" data-choices="Allow&#10;Ask first&#10;Never"><select class="culmen-native-select__input" aria-label="Send email" aria-describedby="mail-detail">${choices}</select></div><button aria-label="Remove the rule: Send email" aria-describedby="mail-detail" type="button" class="culmen-button culmen-icon-button culmen-permission-rules__remove" data-variant="ghost" data-size="sm"><span class="culmen-button__label">${icon("close")}</span></button></li><li class="culmen-permission-rules__item" data-decision="deny">${icon("rejection", " culmen-permission-rules__icon")}<span class="culmen-permission-rules__rule">Delete invoices</span><span class="culmen-permission-rules__detail" id="delete-detail">Set by Finance</span><span class="culmen-permission-rules__fixed">Never</span></li></ul></section>`,
+    html: `<section class="culmen-permission-rules" aria-labelledby="title"><p class="culmen-permission-rules__title" id="title" tabindex="-1">What the agent may do</p><ul class="culmen-permission-rules__list" role="list"><li class="culmen-permission-rules__item" data-decision="ask">${icon("pending", " culmen-permission-rules__icon")}<span class="culmen-permission-rules__rule">Send email</span><span class="culmen-permission-rules__description" id="mail-description">To people outside the company</span><div class="culmen-native-select culmen-permission-rules__decision" data-size="sm" data-choices="Allow&#10;Ask first&#10;Never"><select class="culmen-native-select__input" aria-label="Send email" aria-describedby="mail-description">${choices}</select></div><button aria-label="Remove the rule: Send email" aria-describedby="mail-description" type="button" class="culmen-button culmen-icon-button culmen-permission-rules__remove" data-variant="ghost" data-size="sm"><span class="culmen-button__label">${icon("close")}</span></button></li><li class="culmen-permission-rules__item" data-decision="deny">${icon("rejection", " culmen-permission-rules__icon")}<span class="culmen-permission-rules__rule">Delete invoices</span><span class="culmen-permission-rules__description" id="delete-description">Set by Finance</span><span class="culmen-permission-rules__fixed">Never</span></li></ul></section>`,
     slots: {},
     attributes: {},
   },

@@ -12,10 +12,10 @@ export function Example() {
           id: "delivered",
           time: "2026-08-20T14:05Z",
           title: "Delivered",
-          detail: "Signed for at the front desk",
+          description: "Signed for at the front desk",
           tone: "success",
         },
-        { id: "placed", time: "2026-08-19T16:30Z", title: "Order placed", detail: "3 items" },
+        { id: "placed", time: "2026-08-19T16:30Z", title: "Order placed", description: "3 items" },
       ]}
     />
   );

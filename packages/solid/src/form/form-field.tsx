@@ -58,10 +58,10 @@ const inputs: Partial<Record<string, { type: string; step?: string }>> = {
 };
 
 const itemsOf = (field: Field) =>
-  optionsOf(field).map(({ value, label, detail }) => ({
+  optionsOf(field).map(({ value, label, description }) => ({
     value,
     label,
-    ...(detail === undefined ? {} : { description: detail }),
+    ...(description === undefined ? {} : { description }),
   }));
 
 const peopleId = (id: string, { inputName }: FieldState) => `${partId(id, inputName)}-people`;
@@ -70,7 +70,7 @@ function useShared(props: OwnFieldProps) {
   const form = useForm();
   return () => ({
     label: props.own.field.label,
-    description: props.own.field.detail,
+    description: props.own.field.description,
     error: props.own.error,
     invalid: props.own.error !== undefined,
     required: props.own.field.required === true,
@@ -161,7 +161,9 @@ function ChoiceControl(props: OwnFieldProps) {
     const { control } = field();
     if (control) return control === "select";
     const options = optionsOf(field());
-    return options.length > mostRadios && !options.some(({ detail }) => detail !== undefined);
+    return (
+      options.length > mostRadios && !options.some(({ description }) => description !== undefined)
+    );
   };
   const value = () => props.own.value as string | null;
   return (
@@ -196,7 +198,7 @@ function BooleanControl(props: OwnFieldProps) {
   const id = createUniqueId();
   const help = createHelp(id, {
     get description() {
-      return props.own.field.detail;
+      return props.own.field.description;
     },
     get error() {
       return props.own.error;
@@ -212,7 +214,7 @@ function BooleanControl(props: OwnFieldProps) {
       fallback={
         <Checkbox
           name={props.own.inputName}
-          description={props.own.field.detail}
+          description={props.own.field.description}
           error={props.own.error}
           invalid={shared().invalid}
           disabled={shared().disabled}
@@ -255,7 +257,7 @@ function RangeControl(props: TypedFieldProps) {
   const days = (): readonly string[] => (props.own.value as readonly string[] | null) ?? ["", ""];
   const help = createHelp(id, {
     get description() {
-      return props.own.field.detail;
+      return props.own.field.description;
     },
     get error() {
       return props.own.error;
@@ -328,7 +330,7 @@ function ListControl(props: OwnFieldProps) {
   return (
     <FieldList
       label={field().label}
-      description={field().detail}
+      description={field().description}
       error={props.own.error}
       disabled={shared().disabled}
       aria-describedby={shared()["aria-describedby"]}

@@ -2,7 +2,7 @@ import type { TaskData } from "@culmen/conformance/samples/whiteboard";
 import { Badge } from "../badge/badge.tsx";
 import type { WhiteboardCustom } from "../whiteboard/whiteboard.tsx";
 
-const statusVariants = { "To do": "neutral", Doing: "accent", Done: "success" } as const;
+const statusTones = { "To do": "neutral", Doing: "accent", Done: "success" } as const;
 
 export function TaskCard(props: { item: WhiteboardCustom<TaskData> }) {
   const status = () => props.item.data?.status ?? "To do";
@@ -19,7 +19,7 @@ export function TaskCard(props: { item: WhiteboardCustom<TaskData> }) {
     >
       <strong>{props.item.text}</strong>
       <span style={{ display: "flex", gap: "var(--culmen-space-2)", "align-items": "center" }}>
-        <Badge variant={statusVariants[status()]}>{status()}</Badge>
+        <Badge tone={statusTones[status()]}>{status()}</Badge>
         {props.item.data?.owner}
       </span>
     </div>

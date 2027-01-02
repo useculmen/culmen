@@ -19,7 +19,7 @@ import {
   itemsTotal,
   latest,
   paid,
-  statusVariant,
+  statusTone,
   tax,
   usd,
   type Status,
@@ -92,7 +92,7 @@ function RecordPage(props: { status?: Status }) {
                   >
                     Order SO-6088
                   </Heading>
-                  <Badge variant={statusVariant[status()]}>{status()}</Badge>
+                  <Badge tone={statusTone[status()]}>{status()}</Badge>
                 </Stack>
                 <Text as="p" tone="muted">
                   Placed on March 9, 2026. Ship by March 13.

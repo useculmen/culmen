@@ -3,14 +3,14 @@ import spec from "@culmen/core/specs/question";
 import { describe, expect, test } from "vitest";
 import { describeStatic, type StaticContract } from "./static.ts";
 
-export type QuestionContract = StaticContract<typeof spec> & { prompt: string };
+export type QuestionContract = StaticContract<typeof spec> & { question: string };
 
 export type Render = (props: QuestionContract, container: HTMLElement) => () => void;
 
 export const questionFixture: readonly QuestionOption[] = [
-  { value: "postgres", label: "Postgres", detail: "Already runs in staging" },
-  { value: "sqlite", label: "SQLite", detail: "No server to manage" },
-  { value: "later", label: "Decide later", detail: "Keep the in-memory store for now" },
+  { value: "postgres", label: "Postgres", description: "Already runs in staging" },
+  { value: "sqlite", label: "SQLite", description: "No server to manage" },
+  { value: "later", label: "Decide later", description: "Keep the in-memory store for now" },
 ];
 
 const named = (label: HTMLLabelElement) =>
@@ -24,10 +24,10 @@ const radios = (root: HTMLElement) => [
 ];
 
 export function describeQuestion(render: Render) {
-  const mount = describeStatic(spec, render, { prompt: "Which database should I set up?" });
+  const mount = describeStatic(spec, render, { question: "Which database should I set up?" });
 
   describe("Question", () => {
-    test("groups the options under the prompt as one required choice", () => {
+    test("groups the options under the question as one required choice", () => {
       const root = mount();
       expect(root.querySelector("fieldset > legend")!.textContent).toBe(
         "Which database should I set up?",
@@ -37,9 +37,9 @@ export function describeQuestion(render: Render) {
       );
     });
 
-    test("names each option by its label and detail", () => {
+    test("names each option by its label and description", () => {
       expect(radios(mount()).map((input) => named(input.labels![0]!))).toEqual([
-        ...questionFixture.map((option) => option.label + option.detail),
+        ...questionFixture.map((option) => option.label + option.description),
         "Other",
       ]);
     });

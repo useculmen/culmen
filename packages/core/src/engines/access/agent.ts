@@ -46,23 +46,21 @@ export const accessOffers = (
         const state = session.read();
         return {
           ...(loading !== "done" && { status: loading }),
-          entries: entries.map(
-            ({ id, kind, name, email, role, status, setBy, isYou, isOutside }) => ({
-              id,
-              kind,
-              name,
-              role: entryState(state, id).value ?? role,
-              ...(email && { email }),
-              ...(kind === "invitation" && { status: status ?? "pending" }),
-              ...(setBy && { setBy }),
-              ...(isYou && { isYou }),
-              ...(isOutside && { isOutside }),
-            }),
-          ),
-          roles: roles().map(({ value, label: name, detail }) => ({
+          entries: entries.map(({ id, kind, name, email, role, status, setBy, you, outside }) => ({
+            id,
+            kind,
+            name,
+            role: entryState(state, id).value ?? role,
+            ...(email && { email }),
+            ...(kind === "invitation" && { status: status ?? "pending" }),
+            ...(setBy && { setBy }),
+            ...(you && { you }),
+            ...(outside && { outside }),
+          })),
+          roles: roles().map(({ value, label: name, description }) => ({
             value,
             label: name,
-            ...(detail && { detail }),
+            ...(description && { description }),
           })),
           ...(general && { general: entryState(state, generalAccess).value ?? general.value }),
           ...(canInvite && { invitation: draft() }),

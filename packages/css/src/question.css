@@ -28,7 +28,7 @@
     border: 0;
   }
 
-  .culmen-question__prompt {
+  .culmen-question__question {
     overflow-wrap: anywhere;
     padding: 0;
     padding-block-end: var(--culmen-space-3);
@@ -90,7 +90,7 @@
     font-weight: var(--culmen-font-weight-medium);
   }
 
-  .culmen-question__detail {
+  .culmen-question__description {
     grid-column: 2;
     color: var(--culmen-color-fg-muted);
   }

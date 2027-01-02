@@ -81,11 +81,11 @@ export function DataGrid<T extends object>({
   collapsedGroups: givenCollapsed,
   defaultCollapsedGroups,
   staged,
-  isOutline = false,
+  outline = false,
   empty,
   toolbar,
   exportFormats = noFormats,
-  exportName = label,
+  fileName = label,
   exportLimit,
   onSortChange,
   onColumnOrderChange,
@@ -315,7 +315,7 @@ export function DataGrid<T extends object>({
               formats={exportFormats}
               selected={range && grid.selectedRows()}
               limit={exportLimit}
-              request={(format, which) => grid.exportRequest(format, which, exportName)}
+              request={(format, which) => grid.exportRequest(format, which, fileName)}
               table={grid.exportTable}
               onExport={onExport}
               say={grid.announce}
@@ -326,7 +326,7 @@ export function DataGrid<T extends object>({
       <div
         ref={viewport}
         className="culmen-data-grid__viewport"
-        role={isOutline ? "treegrid" : "grid"}
+        role={outline ? "treegrid" : "grid"}
         aria-label={label}
         aria-rowcount={total === null ? -1 : lines.count + firstRow - 1}
         aria-colcount={columns.length}

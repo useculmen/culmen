@@ -61,7 +61,11 @@ test("a changed event draws its own row and no other", () => {
   }));
   const { set } = showEvents(events);
   expect(draws).toEqual(["one", "two"]);
-  set(events.map((event) => (event.id === "two" ? { ...event, detail: "Changed" } : { ...event })));
+  set(
+    events.map((event) =>
+      event.id === "two" ? { ...event, description: "Changed" } : { ...event },
+    ),
+  );
   expect(draws).toEqual(["one", "two"]);
   set([events[0]!, { ...events[1]!, title: <Title name="new" /> }]);
   expect(draws).toEqual(["one", "two", "new"]);

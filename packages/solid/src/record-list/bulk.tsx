@@ -193,7 +193,7 @@ export function createBulk<T extends object>({
       {(last) => (
         <Alert.Root
           class="culmen-record-list__notice"
-          variant={last().status === "failed" ? "danger" : "neutral"}
+          tone={last().status === "failed" ? "danger" : "neutral"}
         >
           <Alert.Title>{endText(last())}</Alert.Title>
           <Show when={last().failures.length > 0}>

@@ -6,7 +6,12 @@ import { PermissionRules } from "./permission-rules.tsx";
 export function Example() {
   const [rules, setRules] = createSignal<readonly PermissionRule[]>([
     { id: "read", title: "Read orders and invoices", decision: "allow" },
-    { id: "mail", title: "Send email", detail: "To people outside the company", decision: "ask" },
+    {
+      id: "mail",
+      title: "Send email",
+      description: "To people outside the company",
+      decision: "ask",
+    },
   ]);
   return (
     <PermissionRules

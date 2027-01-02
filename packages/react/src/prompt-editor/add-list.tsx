@@ -46,7 +46,7 @@ export function AddList({
           <span className="culmen-prompt-editor__tool-text">
             <span>{tool.label}</span>
             {tool.description && (
-              <span className="culmen-prompt-editor__option-detail">{tool.description}</span>
+              <span className="culmen-prompt-editor__option-description">{tool.description}</span>
             )}
           </span>
         </CheckboxItem>

@@ -16,7 +16,7 @@ export interface JobResult {
 export interface Job {
   id: string;
   title: string;
-  detail?: string;
+  description?: string;
   status: JobStatus;
   done?: number;
   total?: number | null;
@@ -78,7 +78,7 @@ const isEndedJob = (value: unknown): value is Job =>
   isOneOf(value["status"], ended) &&
   isCount(value["startedAt"]) &&
   isCount(value["endedAt"]) &&
-  isOptional(value["detail"], isText) &&
+  isOptional(value["description"], isText) &&
   isOptional(value["error"], isText) &&
   isOptional(value["done"], isCount) &&
   isOptional(value["total"], (total) => total === null || isCount(total)) &&

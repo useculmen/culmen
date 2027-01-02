@@ -44,7 +44,7 @@ export const requestRows = (
   requestItems(state, now).map((item) => {
     const { request, runId, blocks } = item;
     const agent = state.runs.get(runId)?.agentId;
-    const detail = request.kind === "approval" ? request.detail : undefined;
+    const description = request.kind === "approval" ? request.description : undefined;
     const note = noteOf?.(item);
     return {
       id: requestRowId(runId, request.id),
@@ -52,7 +52,7 @@ export const requestRows = (
       kind: request.kind,
       blocks: blocks.length,
       ...(agent === undefined ? {} : { agent }),
-      ...(detail === undefined ? {} : { detail }),
+      ...(description === undefined ? {} : { description }),
       ...(note === undefined ? {} : { note }),
     };
   });
@@ -128,7 +128,7 @@ export const runTimelineRows = (state: RunsState): RunTimelineRow[] => {
   return rowsUnder();
 };
 
-export const toolCallSeconds = (
+export const toolCallDuration = (
   { toolCalls }: Pick<RunState, "toolCalls">,
   calls: readonly { id: string }[],
 ): number | undefined => {

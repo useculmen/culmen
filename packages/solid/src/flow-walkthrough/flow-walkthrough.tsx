@@ -338,7 +338,7 @@ export function FlowWalkthrough<T extends FlowStep = FlowStep>(props: FlowWalkth
         <div class="culmen-flow-walkthrough__stages">
           <Stepper
             steps={stages().map((label) => ({ label }))}
-            current={stages().indexOf(current()?.stage ?? stage() ?? "")}
+            step={stages().indexOf(current()?.stage ?? stage() ?? "")}
             completedLabel={t("flowWalkthrough.earlier")}
           />
         </div>

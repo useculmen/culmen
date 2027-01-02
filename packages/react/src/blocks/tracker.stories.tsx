@@ -57,7 +57,7 @@ import {
   meridianIssues,
   people,
   priorities,
-  priorityVariant,
+  priorityTone,
   projects,
   rowId,
   stages,
@@ -688,7 +688,7 @@ function IssuesLoading() {
 
 function IssuesFailed({ tracker }: TrackerPart) {
   return (
-    <Alert.Root variant="danger" style={{ marginBlockStart: "0.5rem" }}>
+    <Alert.Root tone="danger" style={{ marginBlockStart: "0.5rem" }}>
       <Alert.Title>The issues did not load</Alert.Title>
       <Alert.Description>
         <Stack gap="2" align="start">
@@ -737,7 +737,7 @@ const cardContent = ({ issue }: { issue: Issue }) => (
     <Text tone="muted" size="sm">
       {issue.id}
     </Text>
-    <Badge variant={priorityVariant[issue.priority]}>{issue.priority}</Badge>
+    <Badge tone={priorityTone[issue.priority]}>{issue.priority}</Badge>
     <Avatar.Root size="sm" aria-label={issue.assignee} style={{ marginInlineStart: "auto" }}>
       <Avatar.Fallback>{initials(issue.assignee)}</Avatar.Fallback>
     </Avatar.Root>
@@ -847,7 +847,7 @@ const IssueRow = memo(function IssueRow({ tracker, issue }: TrackerPart & { issu
         field="priority"
         isOpen={changing === "priority"}
       >
-        <Badge variant={priorityVariant[priority]}>{priority}</Badge>
+        <Badge tone={priorityTone[priority]}>{priority}</Badge>
       </QuickButton>
       <QuickButton
         tracker={tracker}

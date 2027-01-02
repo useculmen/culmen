@@ -134,7 +134,7 @@ export function PromptInput({
     : [];
   const open = options.length > 0;
   const optionId = (index: number) => `${id}-option-${index}`;
-  const limits = { accept, maxSize: maxFileSize, maxFiles };
+  const limits = { accept, maxFileSize, maxFiles };
   const canAttach = attachable && !disabled;
   const isFilled = files.length > 0 || !isPromptEmpty([draft]);
   const isQueueing = streaming && onQueue !== undefined && isFilled;
@@ -277,7 +277,7 @@ export function PromptInput({
           aria-label={optionsLabel ?? t("promptInput.options")}
         >
           {options.map((option, index) => {
-            const detail = option.description ?? option.label;
+            const description = option.description ?? option.label;
             return (
               <li
                 key={option.value}
@@ -292,7 +292,9 @@ export function PromptInput({
                   {trigger?.char}
                   {option.value}
                 </span>
-                {detail && <span className="culmen-prompt-input__option-detail">{detail}</span>}
+                {description && (
+                  <span className="culmen-prompt-input__option-description">{description}</span>
+                )}
               </li>
             );
           })}

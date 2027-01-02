@@ -91,7 +91,7 @@ test("closes a tab by press or Delete, and keeps focus in the list", async () =>
           content: file,
           closable: file !== "four.ts",
         }))}
-        onItemClose={(value, { reason }) => {
+        onCloseItem={(value, { reason }) => {
           reasons.push(reason);
           setFiles((all) => all.filter((file) => file !== value));
         }}
@@ -165,7 +165,7 @@ test("closes one tab for a held key, and keeps focus when the app removes the ta
         label="Files"
         activation="manual"
         items={files.map((file) => ({ value: file, label: file, content: file, closable: true }))}
-        onItemClose={(value) => {
+        onCloseItem={(value) => {
           asked.push(value);
         }}
       />
@@ -204,7 +204,7 @@ const Closing = () => {
       label="Files"
       activation="manual"
       items={files.map((file) => ({ value: file, label: file, content: file, closable: true }))}
-      onItemClose={(value) => setFiles((all) => all.filter((file) => file !== value))}
+      onCloseItem={(value) => setFiles((all) => all.filter((file) => file !== value))}
     />
   );
 };

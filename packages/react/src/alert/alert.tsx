@@ -9,16 +9,16 @@ import { useMessages } from "../locale/locale.tsx";
 import { present } from "../present.ts";
 import type { AlertCloseProps, AlertPartProps, AlertProps, AlertRootProps } from "./types.ts";
 
-export function Root({ variant = "neutral", icon, className, children, ...rest }: AlertRootProps) {
+export function Root({ tone = "neutral", icon, className, children, ...rest }: AlertRootProps) {
   return (
     <div
       {...rest}
       className={classes("culmen-alert", className)}
-      data-variant={variant}
+      data-tone={tone}
       data-own-icon={icon ? "" : undefined}
     >
       {icon !== false && (
-        <Icon icon={icon ?? alertIcons[variant]} className="culmen-alert__icon" decorative />
+        <Icon icon={icon ?? alertIcons[tone]} className="culmen-alert__icon" decorative />
       )}
       {children}
     </div>

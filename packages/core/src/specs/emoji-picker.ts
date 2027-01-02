@@ -51,7 +51,7 @@ export default defineSpec({
     },
   },
   state: {
-    tone: { type: "number", holds: "The skin tone, from 0 for none to 5 for dark" },
+    skinTone: { type: "number", holds: "The skin tone, from 0 for none to 5 for dark" },
   },
   needsApp: true,
   other: {

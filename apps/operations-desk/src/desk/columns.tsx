@@ -1,9 +1,9 @@
-import { Badge, type BadgeVariant } from "@culmen/solid/badge";
+import { Badge, type BadgeTone } from "@culmen/solid/badge";
 import type { DataGridColumnProps } from "@culmen/solid/data-grid";
 import { showMoney } from "./format.ts";
 import { deliveries, packers, statuses, type Order, type Status } from "./sample.ts";
 
-const statusVariant: Record<Status, BadgeVariant> = {
+const statusTone: Record<Status, BadgeTone> = {
   "To pack": "warning",
   Packed: "accent",
   Shipped: "neutral",
@@ -12,7 +12,7 @@ const statusVariant: Record<Status, BadgeVariant> = {
 };
 
 export function StatusBadge(props: { status: Status }) {
-  return <Badge variant={statusVariant[props.status]}>{props.status}</Badge>;
+  return <Badge tone={statusTone[props.status]}>{props.status}</Badge>;
 }
 
 export const columns: DataGridColumnProps<Order>[] = [

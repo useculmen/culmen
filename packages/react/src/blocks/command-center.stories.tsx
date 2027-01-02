@@ -129,7 +129,15 @@ const summaryOf = ({ id, task, repository, status, started }: Run): RunSummary =
 
 const requestOf = ({ id, task, repository, approval }: Run) =>
   approval
-    ? [{ id, title: approval.title, kind: "approval" as const, agent: task, detail: repository }]
+    ? [
+        {
+          id,
+          title: approval.title,
+          kind: "approval" as const,
+          agent: task,
+          description: repository,
+        },
+      ]
     : [];
 
 const keepingEqual = <T,>(work: (fleet: readonly Run[]) => T) => {
@@ -232,7 +240,7 @@ const createCenter = ({ initial, load = "ready", data = runs }: CenterProps) => 
         turn: { ...invoices.turn!, text: minuteResponse, streaming: false, toolStatus: "done" },
         approval: {
           title: "Allow drop_table to run?",
-          detail: "Drops the table invoices_old. Reports that still read it stop working.",
+          description: "Drops the table invoices_old. Reports that still read it stop working.",
           risk: "high",
         },
       }),
@@ -401,7 +409,7 @@ function RunsLoading() {
 
 function RunsFailed({ center }: CenterPart) {
   return (
-    <Alert.Root variant="danger">
+    <Alert.Root tone="danger">
       <Alert.Title>The runs did not load</Alert.Title>
       <Alert.Description>
         <Stack gap="2" align="start">
@@ -594,7 +602,7 @@ function RunApproval({ center, request, detail }: RunApprovalProps) {
         onApprove={() => answer(true)}
         onDeny={() => answer(false)}
       >
-        {approval.detail}
+        {approval.description}
       </ApprovalRequest>
     </div>
   );

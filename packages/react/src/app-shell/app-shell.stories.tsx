@@ -75,7 +75,7 @@ export const HeaderWithActions: Story = {
                   <Card.Description>Design tokens</Card.Description>
                 </Card.Header>
                 <Card.Footer>
-                  <Badge variant="success">Live</Badge>
+                  <Badge tone="success">Live</Badge>
                 </Card.Footer>
               </Card.Root>
               <Card.Root>
@@ -84,7 +84,7 @@ export const HeaderWithActions: Story = {
                   <Card.Description>Docs site</Card.Description>
                 </Card.Header>
                 <Card.Footer>
-                  <Badge variant="warning">Review</Badge>
+                  <Badge tone="warning">Review</Badge>
                 </Card.Footer>
               </Card.Root>
             </Grid>

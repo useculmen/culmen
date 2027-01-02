@@ -12,8 +12,8 @@ const meta = {
   render: (args) => (
     <Stack {...args} style={{ inlineSize: "18rem" }}>
       <Badge>Draft</Badge>
-      <Badge variant="accent">In review</Badge>
-      <Badge variant="success">Published</Badge>
+      <Badge tone="accent">In review</Badge>
+      <Badge tone="success">Published</Badge>
     </Stack>
   ),
 } satisfies Meta<typeof Stack>;
@@ -36,8 +36,8 @@ export const Gaps: Story = {
       {spec.props.gap.type.map((gap) => (
         <Stack key={gap} gap={gap} style={{ inlineSize: "2rem" }}>
           <Badge>{gap}</Badge>
-          <Badge variant="accent">{gap}</Badge>
-          <Badge variant="success">{gap}</Badge>
+          <Badge tone="accent">{gap}</Badge>
+          <Badge tone="success">{gap}</Badge>
         </Stack>
       ))}
     </Stack>
@@ -56,10 +56,10 @@ export const Alignment: Story = {
           style={{ inlineSize: "18rem", minBlockSize: "3rem" }}
         >
           <Badge>{align}</Badge>
-          <Badge variant="accent" style={{ fontSize: "1.5rem" }}>
+          <Badge tone="accent" style={{ fontSize: "1.5rem" }}>
             Tall
           </Badge>
-          <Badge variant="success">Short</Badge>
+          <Badge tone="success">Short</Badge>
         </Stack>
       ))}
     </Stack>
@@ -78,8 +78,8 @@ export const Justification: Story = {
           style={{ inlineSize: "18rem" }}
         >
           <Badge>{justify}</Badge>
-          <Badge variant="accent">Two</Badge>
-          <Badge variant="success">Three</Badge>
+          <Badge tone="accent">Two</Badge>
+          <Badge tone="success">Three</Badge>
         </Stack>
       ))}
     </Stack>
@@ -90,11 +90,11 @@ export const Wrapping: Story = {
   render: (args) => (
     <Stack {...args} direction="row" gap="2" wrap style={{ inlineSize: "14rem" }}>
       <Badge>Design systems</Badge>
-      <Badge variant="accent">Accessibility</Badge>
-      <Badge variant="success">Solid</Badge>
-      <Badge variant="warning">Tokens</Badge>
+      <Badge tone="accent">Accessibility</Badge>
+      <Badge tone="success">Solid</Badge>
+      <Badge tone="warning">Tokens</Badge>
       <Badge>Documentation</Badge>
-      <Badge variant="danger">Breaking change</Badge>
+      <Badge tone="danger">Breaking change</Badge>
     </Stack>
   ),
 };

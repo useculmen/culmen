@@ -45,7 +45,7 @@ function RunDetail(props: { id: string; onRunAgain: (run: Run) => void }) {
             aria-label="Steps of the run"
             entries={current().steps.map((step) => ({
               title: step.label,
-              detail: step.detail ?? stepLooks[step.status].label,
+              description: step.description ?? stepLooks[step.status].label,
               time: clock.format(step.at),
               tone: stepLooks[step.status].tone,
             }))}
@@ -169,7 +169,7 @@ export function RunsPage(props: { open: string | null; onOpen: (id: string | nul
             header: "Status",
             sortable: true,
             cell: (run) => (
-              <Badge variant={stepLooks[run.status].badge}>{stepLooks[run.status].label}</Badge>
+              <Badge tone={stepLooks[run.status].badge}>{stepLooks[run.status].label}</Badge>
             ),
           },
           {

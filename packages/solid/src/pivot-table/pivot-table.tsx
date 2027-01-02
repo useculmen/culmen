@@ -287,7 +287,7 @@ export function PivotTable(props: PivotTableProps) {
       <DataGrid
         class="culmen-pivot-table__grid"
         aria-label={props["aria-label"]}
-        isOutline
+        outline
         density={props.density ?? "comfortable"}
         source={pivot.rows}
         columns={table().columns}

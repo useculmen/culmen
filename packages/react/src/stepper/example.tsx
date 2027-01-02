@@ -9,8 +9,8 @@ export function Example() {
   return (
     <Stepper
       steps={[{ label: "Cart" }, { label: "Delivery" }, { label: "Payment" }]}
-      current={step}
-      onCurrentChange={setStep}
+      step={step}
+      onStepChange={setStep}
     />
   );
 }

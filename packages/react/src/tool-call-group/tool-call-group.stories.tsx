@@ -112,7 +112,7 @@ export const LiveRun: Story = {
           Run the tools
         </Button>
         <Stack style={{ inlineSize: "100%" }}>
-          <ToolCallGroup calls={calls} seconds={4.2}>
+          <ToolCallGroup calls={calls} duration={4.2}>
             {draw}
           </ToolCallGroup>
         </Stack>

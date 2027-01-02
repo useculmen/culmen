@@ -23,7 +23,7 @@ test("follows a new deadline and status, and says only the result", async () => 
   setUndo({ until: now + 120_000 });
   flush();
   expect(root.textContent).toContain("2 minutes left");
-  setUndo({ status: "failed", detail: "The money has left.", until: now - 1 });
+  setUndo({ status: "failed", description: "The money has left.", until: now - 1 });
   flush();
   await expect
     .poll(() => say.mock.calls.map(([text]) => text).filter(Boolean))

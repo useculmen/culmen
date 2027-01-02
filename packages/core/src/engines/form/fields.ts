@@ -12,7 +12,7 @@ export type FieldProblemName = FormProblemName | "range" | "order";
 interface FieldBase {
   readonly name: string;
   readonly label: string;
-  readonly detail?: string;
+  readonly description?: string;
   readonly required?: boolean;
   readonly problems?: Partial<Readonly<Record<FieldProblemName, string>>>;
 }

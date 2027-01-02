@@ -249,10 +249,10 @@ test("an id that runs is refused and an ended one is replaced", async () => {
 test("a job the app drives itself hears a cancel and settles as canceled", () => {
   const list = createJobList();
   const upload = list.add({ id: "u", title: "Upload", canCancel: true, unit: "bytes" });
-  upload.update({ status: "paused", detail: "You are offline." });
-  expect(list.read()[0]).toMatchObject({ status: "paused", detail: "You are offline." });
-  upload.update({ status: "running", detail: undefined });
-  expect(list.read()[0]).not.toHaveProperty("detail");
+  upload.update({ status: "paused", description: "You are offline." });
+  expect(list.read()[0]).toMatchObject({ status: "paused", description: "You are offline." });
+  upload.update({ status: "running", description: undefined });
+  expect(list.read()[0]).not.toHaveProperty("description");
   list.cancel("u");
   expect(upload.signal.aborted).toBe(true);
   upload.fail("The upload stopped.");
@@ -604,7 +604,7 @@ test("puts the counts in words, and one ending or several", () => {
   expect(describeSummary({ running: 2, failed: 1, unseen: 1 }, "Work", t, "en-US")).toBe(
     "Work: 2 running, 1 failed, 1 new",
   );
-  expect(describeEnded([ended("A", { detail: "3 of 4 rows." })], t)).toBe(
+  expect(describeEnded([ended("A", { description: "3 of 4 rows." })], t)).toBe(
     "A is done. 3 of 4 rows.",
   );
   expect(describeEnded([ended("A", { status: "failed", error: "Offline" })], t)).toBe(

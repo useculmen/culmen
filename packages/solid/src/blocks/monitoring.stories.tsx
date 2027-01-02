@@ -28,7 +28,7 @@ import {
   failedRows,
   failedText,
   findService,
-  healthVariants,
+  healthTones,
   healthWords,
   incident,
   limits,
@@ -87,7 +87,7 @@ function Tile(props: {
   return (
     <Card.Root>
       <Card.Content>
-        <Stat.Root tone={props.worse ? "negative" : "neutral"}>
+        <Stat.Root tone={props.worse ? "danger" : "neutral"}>
           <Stat.Label>{props.label}</Stat.Label>
           <Stat.Value>{props.value}</Stat.Value>
           <Stat.Change {...(props.worse ? { trend: "up" } : {})}>{props.usual}</Stat.Change>
@@ -182,7 +182,7 @@ function AlertCard(props: {
       <Card.Content>
         <Stack gap="2">
           <Stack direction="row" align="center" gap="2" wrap>
-            <Badge variant={props.alert.level === "critical" ? "danger" : "warning"}>
+            <Badge tone={props.alert.level === "critical" ? "danger" : "warning"}>
               {props.alert.level === "critical" ? "Critical" : "Warning"}
             </Badge>
             <Text size="sm" tone="muted">{`Since ${props.alert.since}`}</Text>
@@ -191,7 +191,7 @@ function AlertCard(props: {
             {props.alert.title}
           </Heading>
           <Text as="p" size="sm" tone="muted">
-            {props.alert.detail}
+            {props.alert.description}
           </Text>
           <Stack direction="row" align="center" justify="between" gap="3" wrap>
             <Link href={props.href} onClick={() => props.onShow()}>
@@ -303,7 +303,7 @@ function Monitoring(props: { reading: Reading; initial?: string; load?: Load }) 
           <Show when={load() !== "loading"} fallback={<Loading />}>
             <Stack gap="6">
               <Show when={load() === "stopped"}>
-                <Alert.Root variant="warning">
+                <Alert.Root tone="warning">
                   <Alert.Title>{`No new readings since ${checkedAt}`}</Alert.Title>
                   <Alert.Description>
                     <Stack gap="2" align="start">
@@ -379,7 +379,7 @@ function Monitoring(props: { reading: Reading; initial?: string; load?: Load }) 
                       >
                         {service().name}
                       </Heading>
-                      <Badge variant={healthVariants[service().health]}>
+                      <Badge tone={healthTones[service().health]}>
                         {healthWords[service().health]}
                       </Badge>
                       <Show when={!isWhole()}>
@@ -429,7 +429,7 @@ function Monitoring(props: { reading: Reading; initial?: string; load?: Load }) 
                           key: "health",
                           header: "Health",
                           cell: (entry) => (
-                            <Badge variant={healthVariants[entry.health]}>
+                            <Badge tone={healthTones[entry.health]}>
                               {healthWords[entry.health]}
                             </Badge>
                           ),

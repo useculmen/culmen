@@ -97,7 +97,7 @@ const createTrip = () => {
         onDeny: () => keep("booked")(false),
       },
       question: {
-        prompt: "Which hotel?",
+        question: "Which hotel?",
         options: items("Harbor", "Garden"),
         onAnswer: ({ values }: QuestionAnswer) => keep("hotel")(values),
       },

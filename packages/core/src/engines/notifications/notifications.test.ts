@@ -24,7 +24,7 @@ const item = (id: string, more: Partial<NotificationItem> = {}): NotificationIte
   id,
   title: `Title ${id}`,
   time: "2026-03-12T11:05:00Z",
-  isUnread: true,
+  unread: true,
   ...more,
 });
 
@@ -134,7 +134,7 @@ describe("arrivals", () => {
     expect(session.follow(items("b", "a"))).toEqual([]);
     expect(idsOf(session.follow(items("d", "c", "b", "a", "z")))).toEqual(["d", "c"]);
     expect(session.follow(items("d", "c", "b", "a", "z"))).toEqual([]);
-    expect(session.follow([item("e", { isUnread: false }), ...items("d")])).toEqual([]);
+    expect(session.follow([item("e", { unread: false }), ...items("d")])).toEqual([]);
   });
 
   test("the first one in an empty list is told", () => {
@@ -160,7 +160,7 @@ describe("arrivals", () => {
 describe("the count", () => {
   test("follows the app and the changes that run", async () => {
     const session = createNotificationSession(() => {});
-    const given = [...items("b", "a"), item("read", { isUnread: false })];
+    const given = [...items("b", "a"), item("read", { unread: false })];
     expect(session.unread(given)).toBe(2);
     expect(session.unread(given, 140)).toBe(140);
     const { promise, resolve } = later();
@@ -235,7 +235,7 @@ describe("marking all beside other changes", () => {
     await session.setUnread("a", false, () => ({ error: "Offline" }));
     expect(session.itemStates(items("a")).get("a")!.refusal).toEqual({ message: "Offline" });
     await session.readAll(items("a"), () => ({ error: "No" }));
-    session.follow([item("a", { isUnread: false })]);
+    session.follow([item("a", { unread: false })]);
     expect(session.read().readAll).toBeUndefined();
     await session.readAll(items("a"), () => {});
     expect(session.itemStates(items("a")).get("a")!.refusal).toBeUndefined();
@@ -280,13 +280,13 @@ test("groups by the day in the time zone, each group with its own key", () => {
 });
 
 const topics: NotificationTopic[] = [
-  { id: "mentions", label: "Mentions", group: "Chat", choices: [{ way: "email", isOn: true }] },
+  { id: "mentions", label: "Mentions", group: "Chat", choices: [{ way: "email", on: true }] },
   { id: "news", label: "News", choices: [] },
   {
     id: "signin",
     label: "Sign-ins",
     group: "Chat",
-    choices: [{ way: "email", isOn: true, fixed: "Always sent" }],
+    choices: [{ way: "email", on: true, fixed: "Always sent" }],
   },
 ];
 
@@ -308,7 +308,7 @@ describe("agents", () => {
       session.setUnread(id, isUnread, async () => {
         await settled();
         if (refuse === id) return { error: "Locked" };
-        all = all.map((one) => (one.id === id ? { ...one, isUnread } : one));
+        all = all.map((one) => (one.id === id ? { ...one, unread: isUnread } : one));
       }),
     );
     offers.offer(
@@ -324,14 +324,14 @@ describe("agents", () => {
         .tools(by, async () => {}, new AbortController().signal)
         .find((tool) => tool.name === name)!
         .run(input);
-    const unread = () => idsOf(all.filter((one) => one.isUnread));
+    const unread = () => idsOf(all.filter((one) => one.unread));
     return { offers, recorded, run, setUnread, unread };
   };
 
   test("read what is unread, with the exact count", async () => {
     const { run } = setUp([
       ...Array.from({ length: 60 }, (_, index) => item(String(index))),
-      item("old", { isUnread: false }),
+      item("old", { unread: false }),
     ]);
     const { result } = (await run("readNotifications", { unreadOnly: true })) as unknown as {
       result: { unread: number; hasMore: boolean; notifications: unknown[] };
@@ -403,9 +403,9 @@ describe("agents", () => {
     expect(await tool!.run({})).toMatchObject({
       result: {
         topics: [
-          { id: "mentions", ways: [{ way: "email", label: "Email", isOn: false }] },
+          { id: "mentions", ways: [{ way: "email", label: "Email", on: false }] },
           { id: "news", ways: [] },
-          { id: "signin", ways: [{ isOn: true, fixed: "Always sent" }] },
+          { id: "signin", ways: [{ on: true, fixed: "Always sent" }] },
         ],
       },
     });

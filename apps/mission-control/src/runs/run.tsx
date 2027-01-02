@@ -164,7 +164,7 @@ export function RunPage(props: {
       <div role="alert">
         <Show when={unsent().length > 0}>
           <Alert
-            variant="danger"
+            tone="danger"
             title={`${props.run.agentId} did not get ${listed(unsent())}`}
             description="Check your connection, then send it again."
             actions={

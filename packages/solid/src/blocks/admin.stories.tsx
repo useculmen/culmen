@@ -22,7 +22,7 @@ import {
   memberFields,
   memberRoles,
   members,
-  statusVariant,
+  statusTone,
   type Member,
 } from "@culmen/conformance/samples/admin";
 import { withInvited, without, withRole } from "@culmen/conformance/samples/access-list";
@@ -172,7 +172,7 @@ function Members(props: {
         {
           key: "status",
           header: "Status",
-          cell: (member) => <Badge variant={statusVariant[member.status]}>{member.status}</Badge>,
+          cell: (member) => <Badge tone={statusTone[member.status]}>{member.status}</Badge>,
         },
         {
           key: "actions",

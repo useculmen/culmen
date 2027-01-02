@@ -36,17 +36,20 @@ export const Phrase: Story = {
 };
 
 const chats = [
-  { title: "Upload retries", detail: "The client gives up after one try, so add a second." },
-  { title: "Café menu", detail: "Two columns on a wide screen, with the prices on the right." },
-  { title: "Release notes", detail: "Say that uploads now continue after a lost connection." },
+  { title: "Upload retries", description: "The client gives up after one try, so add a second." },
+  {
+    title: "Café menu",
+    description: "Two columns on a wide screen, with the prices on the right.",
+  },
+  { title: "Release notes", description: "Say that uploads now continue after a lost connection." },
 ];
 
 export const SearchResults: Story = {
   render: () => {
     const [query, setQuery] = useState("upload");
     const results = chats.filter(
-      ({ title, detail }) =>
-        query.trim() === "" || findMatches(`${title}\n${detail}`, query).length > 0,
+      ({ title, description }) =>
+        query.trim() === "" || findMatches(`${title}\n${description}`, query).length > 0,
     );
     return (
       <Stack gap="4" style={{ inlineSize: "24rem" }}>
@@ -55,7 +58,7 @@ export const SearchResults: Story = {
           <Item
             key={chat.title}
             title={<Highlight text={chat.title} query={query} />}
-            description={<Highlight text={chat.detail} query={query} />}
+            description={<Highlight text={chat.description} query={query} />}
           />
         ))}
       </Stack>

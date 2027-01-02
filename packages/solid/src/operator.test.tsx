@@ -542,7 +542,7 @@ test("an agent cannot answer or approve in place of the person", async () => {
   const { agent } = mount(() => (
     <>
       <Question
-        prompt="Which scope?"
+        question="Which scope?"
         options={[{ value: "one", label: "One" }]}
         onAnswer={() => {}}
       />

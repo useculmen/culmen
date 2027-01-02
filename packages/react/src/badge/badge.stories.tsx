@@ -16,12 +16,12 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-export const Variants: Story = {
+export const Tones: Story = {
   render: () => (
     <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-      {spec.props.variant.type.map((variant) => (
-        <Badge key={variant} variant={variant}>
-          {variant}
+      {spec.props.tone.type.map((tone) => (
+        <Badge key={tone} tone={tone}>
+          {tone}
         </Badge>
       ))}
     </div>

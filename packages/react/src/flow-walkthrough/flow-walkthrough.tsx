@@ -281,7 +281,7 @@ export function FlowWalkthrough<T extends FlowStep = FlowStep>({
         <div className="culmen-flow-walkthrough__stages">
           <Stepper
             steps={stages.map((label) => ({ label }))}
-            current={stages.indexOf(current?.stage ?? stage ?? "")}
+            step={stages.indexOf(current?.stage ?? stage ?? "")}
             completedLabel={t("flowWalkthrough.earlier")}
           />
         </div>

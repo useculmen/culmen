@@ -4,7 +4,7 @@ import { emojiLists } from "./emoji-lists.ts";
 import {
   emojiRowOf,
   emojiRows,
-  emojiTones,
+  skinTones,
   moveEmoji,
   recentEmoji,
   searchEmoji,
@@ -37,11 +37,11 @@ test("the committed list is what the script writes from the package", () => {
 test("finds each recent emoji in any skin tone, and shows it once", () => {
   const toned = all.filter(({ tones }) => tones);
   expect(toned.length).toBeGreaterThan(200);
-  for (const tone of emojiTones)
+  for (const skinTone of skinTones)
     expect(
       recentEmoji(
         englishEmoji,
-        all.map((emoji) => toneEmoji(emoji, tone)),
+        all.map((emoji) => toneEmoji(emoji, skinTone)),
       ),
     ).toEqual(all);
   expect(recentEmoji(englishEmoji, ["👋🏽", "🎉", "👋", "unknown"]).map(({ name }) => name)).toEqual([

@@ -6,7 +6,7 @@ import {
   reactionChoices,
   reactionCount,
   reactionsMessages,
-  type EmojiTone,
+  type SkinTone,
   type Reaction,
   type ReactionChoice,
 } from "@culmen/core";
@@ -127,7 +127,7 @@ export function Reactions({
   const { t } = useMessages(reactionsMessages);
   const [open, setOpen] = useState(false);
   const choicesId = useId();
-  const [tone, setTone] = useState<EmojiTone>(0);
+  const [skinTone, setSkinTone] = useState<SkinTone>(0);
   const addButton = useRef<HTMLButtonElement>(null);
   const picker = useLazyMenu(addButton, () =>
     loadEmojiPanel(typeof anyEmoji === "function" ? anyEmoji : undefined),
@@ -253,10 +253,10 @@ export function Reactions({
           anchor={picker.loaded.anchor}
           label={t("reactions.any")}
           groups={picker.loaded.groups}
-          tone={tone}
+          skinTone={skinTone}
           open={picker.open !== null}
           onClose={picker.close}
-          onToneChange={setTone}
+          onSkinToneChange={setSkinTone}
           onSelect={({ character, name }, details) =>
             onReact({ ...changeOf(character), label: name }, details)
           }

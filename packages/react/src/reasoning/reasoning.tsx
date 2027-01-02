@@ -8,7 +8,7 @@ import type { ReasoningProps } from "./types.ts";
 
 export function Reasoning({
   streaming = false,
-  seconds,
+  duration,
   label,
   open,
   defaultOpen,
@@ -29,7 +29,7 @@ export function Reasoning({
       aria-busy={streaming ? "true" : undefined}
     >
       <summary {...disclosure.summary} className="culmen-reasoning__summary">
-        {label ?? reasoningLabel(streaming, seconds, t)}
+        {label ?? reasoningLabel(streaming, duration, t)}
       </summary>
       <div className="culmen-reasoning__content">{children}</div>
     </details>

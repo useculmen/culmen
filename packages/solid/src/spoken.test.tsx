@@ -235,7 +235,7 @@ test("a tool reports only trouble, and every step at the level full", async () =
 const showCalls = (open: boolean, ...statuses: ToolCallStatus[]) => {
   const [calls, setCalls] = createSignal(groupedCalls(...statuses));
   show(() => (
-    <ToolCallGroup calls={calls()} seconds={12} defaultOpen={open}>
+    <ToolCallGroup calls={calls()} duration={12} defaultOpen={open}>
       {(call) => <ToolCall tool={call().tool} status={call().status} />}
     </ToolCallGroup>
   ));
@@ -309,7 +309,7 @@ test("the newest of several entries is read, and each failure", async () => {
       setEntries((all) => [
         ...all,
         { title: "Fixed the loop" },
-        { title: "Tests failed", detail: "3 of 128", tone: "danger" },
+        { title: "Tests failed", description: "3 of 128", tone: "danger" },
         { title: "Trying again" },
       ]),
     ),
@@ -540,7 +540,7 @@ test("a second group of requests is read, also when its text is the same", async
 
 test("a file that cannot be shown is said after one that can", async () => {
   const [name, setName] = createSignal("notes.txt");
-  show(() => <FileViewer name={name()} src="data:text/plain,Hello" />);
+  show(() => <FileViewer fileName={name()} src="data:text/plain,Hello" />);
   await vi.waitFor(() =>
     expect(document.querySelector(".culmen-file-viewer")!.getAttribute("data-state")).toBe("ready"),
   );
@@ -549,7 +549,7 @@ test("a file that cannot be shown is said after one that can", async () => {
   ]);
 });
 
-const agreementFile = { name: "agreement.pdf", src: agreement(), library: loadPdfLibrary };
+const agreementFile = { fileName: "agreement.pdf", src: agreement(), library: loadPdfLibrary };
 
 const passages = [
   { id: "notice", quote: "a notice period of 90 days" },

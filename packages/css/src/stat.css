@@ -14,11 +14,11 @@
     font-size: var(--culmen-font-size-300);
     line-height: var(--culmen-font-line-height-normal);
 
-    &[data-tone="positive"] {
+    &[data-tone="success"] {
       --culmen-stat-change-fg: var(--culmen-color-success-text);
     }
 
-    &[data-tone="negative"] {
+    &[data-tone="danger"] {
       --culmen-stat-change-fg: var(--culmen-color-danger-text);
     }
   }

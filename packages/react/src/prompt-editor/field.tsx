@@ -97,7 +97,9 @@ function Option({ option, isEmoji }: { option: PromptOption; isEmoji: boolean })
         </span>
       )}
       <span className="culmen-prompt-editor__option-label">{label}</span>
-      {description && <span className="culmen-prompt-editor__option-detail">{description}</span>}
+      {description && (
+        <span className="culmen-prompt-editor__option-description">{description}</span>
+      )}
     </TriggerMenuItem>
   );
 }

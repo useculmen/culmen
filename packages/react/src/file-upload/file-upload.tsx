@@ -32,7 +32,7 @@ const Cross = () => (
 
 const Thumbnail = ({ name, src }: { name: string; src: string | File | undefined }) =>
   src ? (
-    <FilePreview name={name} src={src} />
+    <FilePreview fileName={name} src={src} />
   ) : (
     <Icon icon={fileTypeIcon(name)} className="culmen-file-upload__file-icon" decorative />
   );
@@ -101,8 +101,8 @@ export function FileUpload({
   accept,
   multiple,
   maxFiles,
-  minSize,
-  maxSize,
+  minFileSize,
+  maxFileSize,
   value,
   defaultValue,
   onValueChange,
@@ -112,7 +112,7 @@ export function FileUpload({
   savedFiles = [],
   onRemoveSavedFile,
   onReject,
-  prompt,
+  dropLabel,
   browseLabel,
   filesLabel,
   removeLabel,
@@ -148,8 +148,8 @@ export function FileUpload({
             multiple,
             directory,
             maxFiles,
-            minSize,
-            maxSize,
+            minSize: minFileSize,
+            maxSize: maxFileSize,
             value,
             defaultValue,
           })}
@@ -163,7 +163,9 @@ export function FileUpload({
         >
           <FileInputDropzone className="culmen-file-upload__dropzone">
             <Icon icon={uploadIcon} className="culmen-file-upload__icon" decorative />
-            <p className="culmen-file-upload__prompt">{prompt ?? t("fileUpload.prompt")}</p>
+            <p className="culmen-file-upload__drop-label">
+              {dropLabel ?? t("fileUpload.dropLabel")}
+            </p>
             <FileInputTrigger
               {...(rest as ComponentProps<typeof FileInputTrigger>)}
               id={control.id}

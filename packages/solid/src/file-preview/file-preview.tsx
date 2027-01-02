@@ -7,7 +7,7 @@ export interface FilePreviewProps extends Omit<
   JSX.HTMLAttributes<HTMLSpanElement>,
   "children" | "aria-hidden"
 > {
-  name: string;
+  fileName: string;
   src?: string | Blob | undefined;
 }
 
@@ -33,7 +33,7 @@ function Picture(props: PictureProps) {
 }
 
 export function FilePreview(props: FilePreviewProps) {
-  const rest = omit(props, "name", "src", "class");
+  const rest = omit(props, "fileName", "src", "class");
   const [read, setRead] = createSignal<string>();
   const [failed, setFailed] = createSignal<string>();
   const address = () => (typeof props.src === "string" ? props.src : read());
@@ -58,7 +58,7 @@ export function FilePreview(props: FilePreviewProps) {
       <Show
         when={shown()}
         keyed
-        fallback={<Icon icon={fileTypeIcon(props.name)} size="lg" decorative />}
+        fallback={<Icon icon={fileTypeIcon(props.fileName)} size="lg" decorative />}
       >
         {(src) => <Picture src={src} onFail={() => setFailed(src)} />}
       </Show>

@@ -30,7 +30,7 @@ interface RowProps {
 }
 
 export function Row({
-  item: { id, title, detail, href: given, by, actions = [] },
+  item: { id, title, description, href: given, by, actions = [] },
   state: { isUnread, isBusy, running, refusal },
   clock,
   dateTime,
@@ -81,7 +81,9 @@ export function Row({
         ) : (
           <span className="culmen-notification-center__text">{name}</span>
         )}
-        {detail && <span className="culmen-notification-center__detail">{detail}</span>}
+        {description && (
+          <span className="culmen-notification-center__description">{description}</span>
+        )}
         {clock && (
           <time className="culmen-notification-center__time" dateTime={dateTime}>
             {clock}

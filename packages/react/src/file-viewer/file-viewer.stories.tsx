@@ -10,7 +10,7 @@ const meta = {
   title: "Components/Data display/FileViewer",
   component: FileViewer,
   parameters: { spec },
-  args: { name: "release-notes.md" },
+  args: { fileName: "release-notes.md" },
   render: (args) => (
     <div style={{ width: "min(40rem, calc(100vw - 2rem))" }}>
       <FileViewer {...args} />
@@ -28,35 +28,35 @@ export const Markdown: Story = {
   },
 };
 
-export const Html: Story = { args: { name: "upload-report.html", text: htmlFixture } };
+export const Html: Story = { args: { fileName: "upload-report.html", text: htmlFixture } };
 
 export const HtmlSource: Story = {
-  args: { name: "upload-report.html", text: htmlFixture, view: "source" },
+  args: { fileName: "upload-report.html", text: htmlFixture, view: "source" },
 };
 
-export const Pdf: Story = { args: { name: "upload-report.pdf", src: pdfFixture() } };
+export const Pdf: Story = { args: { fileName: "upload-report.pdf", src: pdfFixture() } };
 
 export const PdfInPdfViewer: Story = {
-  args: { name: "agreement.pdf", src: agreement(), pdf: { library: loadPdfLibrary } },
+  args: { fileName: "agreement.pdf", src: agreement(), pdf: { library: loadPdfLibrary } },
   parameters: {
     ready: ".culmen-pdf-viewer__link",
     screenshot: { width: 960, height: 640 },
   },
 };
 
-export const Csv: Story = { args: { name: "uploads.csv", text: csvFixture } };
+export const Csv: Story = { args: { fileName: "uploads.csv", text: csvFixture } };
 
 export const Code: Story = {
   args: {
-    name: "retry.ts",
+    fileName: "retry.ts",
     text: "export const wait = (attempt: number) =>\n  new Promise((resolve) => setTimeout(resolve, 2 ** attempt * 100));\n",
   },
 };
 
 export const Image: Story = {
-  args: { name: "failed-uploads.svg", src: chartPicture, alt: "Failed uploads per day" },
+  args: { fileName: "failed-uploads.svg", src: chartPicture, alt: "Failed uploads per day" },
 };
 
 export const NoPreview: Story = {
-  args: { name: "report.docx", src: "https://example.com/report.docx" },
+  args: { fileName: "report.docx", src: "https://example.com/report.docx" },
 };

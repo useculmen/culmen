@@ -212,7 +212,7 @@ export function AccessList(props: AccessListProps) {
   const generalNote = () => {
     const { refusal } = general();
     if (refusal) return refusalText(refusal, t);
-    return props.general?.options.find(({ value }) => value === generalValue())?.detail;
+    return props.general?.options.find(({ value }) => value === generalValue())?.description;
   };
 
   const section = (kind: "people" | "invitations", attach: (element: HTMLUListElement) => void) => {

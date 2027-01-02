@@ -10,7 +10,7 @@ import {
   planReviewRow,
   runRows,
   runTimelineRows,
-  toolCallSeconds,
+  toolCallDuration,
   usageRow,
   type MessageChange,
   type ReportedEvent,
@@ -46,7 +46,13 @@ test("shows each open request with its agent, its note and how many runs it hold
     type: "request",
     at: 2,
     expiresAt: 100,
-    request: { kind: "approval", id: "r1", title: "Run it", detail: "users", effect: "change" },
+    request: {
+      kind: "approval",
+      id: "r1",
+      title: "Run it",
+      description: "users",
+      effect: "change",
+    },
   });
   report("db", {
     type: "request",
@@ -59,7 +65,7 @@ test("shows each open request with its agent, its note and how many runs it hold
       title: "Run it",
       kind: "approval",
       agent: "db-agent",
-      detail: "users",
+      description: "users",
       note: "Expires at 100",
       blocks: 1,
     },
@@ -486,7 +492,7 @@ test("adds up the time in which tool calls ran, without the waits and without co
     timing("seen-late", ["done", 9000]),
   ];
   const seconds = (...ids: string[]) =>
-    toolCallSeconds(
+    toolCallDuration(
       { toolCalls },
       ids.map((id) => ({ id })),
     );

@@ -89,7 +89,7 @@ export const promptLimits = ({
   maxFileSize,
 }: Pick<PromptSessionOptions, "accept" | "maxFiles" | "maxFileSize">): AttachmentLimits => ({
   accept,
-  maxSize: maxFileSize,
+  maxFileSize,
   maxFiles,
 });
 
