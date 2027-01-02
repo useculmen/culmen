@@ -10,9 +10,8 @@ describeMessageFeed((props, container) => {
     props.turns.map((text, index) => ({ id: String(index), text })),
   );
   const [jumpTo, setJumpTo] = createSignal(props.jumpTo);
-  const [loading, setLoading] = createSignal(props.loading ?? false);
-  const [loadFailed, setLoadFailed] = createSignal(props.loadFailed ?? false);
-  const rest = omit(props, "turns", "jumpTo", "loading", "loadFailed", "onStartReached");
+  const [status, setStatus] = createSignal(props.status);
+  const rest = omit(props, "turns", "jumpTo", "status", "onStartReached");
   const [ask, setAsk] = createSignal(true);
   const dispose = render(
     () => (
@@ -21,8 +20,7 @@ describeMessageFeed((props, container) => {
         items={turns()}
         itemKey={(turn) => turn.id}
         jumpTo={jumpTo()}
-        loading={loading()}
-        loadFailed={loadFailed()}
+        status={status()}
         onStartReached={ask() ? props.onStartReached : undefined}
       >
         {(turn) => <p style={{ margin: 0 }}>{turn().text}</p>}
@@ -48,9 +46,8 @@ describeMessageFeed((props, container) => {
       setTurns((current) => [...current.slice(0, -1), { ...current.at(-1)!, text }]);
       flush();
     },
-    setLoading: async (next, failed = false) => {
-      setLoading(next);
-      setLoadFailed(failed);
+    setStatus: async (next) => {
+      setStatus(next);
       flush();
     },
     stopAsking: async () => {

@@ -20,7 +20,7 @@ export interface SelectProps<Multiple extends boolean = false>
     FieldText,
     Omit<
       ComponentProps<typeof SelectTrigger>,
-      keyof SelectSpecProps | "children" | "className" | "name" | "type"
+      keyof SelectSpecProps | "children" | "className" | "render" | "name" | "type"
     > {
   className?: string | undefined;
   items: Choices;

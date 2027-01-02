@@ -123,10 +123,9 @@ export const AnswerWithReasoningAndSources: Story = {
           <MessageActions
             aria-label="Actions for this answer"
             copyText={answer}
-            liked={rating() === "like"}
-            disliked={rating() === "dislike"}
+            rating={rating()}
             onRetry={() => replay.start()}
-            onFeedback={setRating}
+            onRatingChange={setRating}
           />
         </Stack>
       </Stack>

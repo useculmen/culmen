@@ -1,4 +1,4 @@
-import { followScroll, scrollToEnd } from "@culmen/core";
+import { followScroll, scrollToEnd, type LoadStatus } from "@culmen/core";
 import { flushSync } from "react-dom";
 
 export interface Anchor {
@@ -16,8 +16,7 @@ export interface FeedView {
 export interface ShownFeed {
   view: FeedView;
   keys: readonly string[];
-  loading: boolean;
-  loadFailed: boolean;
+  status: LoadStatus;
   focusable: boolean;
   onStartReached: (() => void) | undefined;
   onJump: ((key: string) => void) | undefined;
@@ -81,7 +80,7 @@ export function createFeedView({ onView, onMeasure, onAway, onTarget, onFocused 
   const reachStart = () => {
     const first = shown.keys[0];
     if (first === undefined || first === reached || !shown.onStartReached) return;
-    if (shown.loading || shown.loadFailed) return;
+    if (shown.status !== "done") return;
     reached = first;
     shown.onStartReached();
   };
@@ -171,7 +170,7 @@ export function createFeedView({ onView, onMeasure, onAway, onTarget, onFocused 
 
   return {
     show: (next: ShownFeed) => {
-      if (shown?.loading && !next.loading) reached = undefined;
+      if (shown?.status !== next.status && next.status !== "running") reached = undefined;
       shown = next;
     },
     retry: () => {

@@ -10,7 +10,7 @@ export type HoverCardAlign = NonNullable<HoverCardSpecProps["align"]>;
 
 export type HoverCardRootProps = HoverCardProps;
 
-export type HoverCardTriggerProps = ComponentProps<typeof HoverCardTrigger>;
+export type HoverCardTriggerProps = Omit<ComponentProps<typeof HoverCardTrigger>, "render">;
 
 export interface HoverCardContentProps
   extends

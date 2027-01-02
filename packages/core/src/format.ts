@@ -1,4 +1,5 @@
 import { dateFormat } from "./date-format.ts";
+import { listFormat, numberFormat, relativeFormat } from "./intl-format.ts";
 import { formatDay } from "./message-feed.ts";
 
 export type DateStyle = "date" | "date-long" | "time" | "date-time" | "day" | "relative";
@@ -15,26 +16,6 @@ export type NumberStyle =
   | "percent"
   | { readonly currency: string }
   | { readonly unit: string };
-
-const cached = <T>(create: (locale: string | undefined, options: never) => T) => {
-  const made = new Map<string, T>();
-  return <O>(locale: string | undefined, options: O): T => {
-    const key = JSON.stringify([locale, options]);
-    const known = made.get(key) ?? create(locale, options as never);
-    made.set(key, known);
-    return known;
-  };
-};
-
-const numberFormat = cached(
-  (locale, options: Intl.NumberFormatOptions) => new Intl.NumberFormat(locale, options),
-);
-const relativeFormat = cached(
-  (locale, options: Intl.RelativeTimeFormatOptions) => new Intl.RelativeTimeFormat(locale, options),
-);
-const listFormat = cached(
-  (locale, options: Intl.ListFormatOptions) => new Intl.ListFormat(locale, options),
-);
 
 const calendarText = /^\d{4}-\d{2}-\d{2}$/;
 

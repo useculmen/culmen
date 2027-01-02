@@ -10,8 +10,7 @@ import {
 } from "@ui-sdk/solid/progress";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/progress";
-
-type Classed<P> = Omit<P, "class"> & { class?: string };
+import type { Classed } from "../classed.ts";
 
 export type ProgressRootProps = Classed<ComponentProps<typeof UiProgress>> & SpecProps<typeof spec>;
 export type ProgressLabelProps = Classed<ComponentProps<typeof UiProgressLabel>>;

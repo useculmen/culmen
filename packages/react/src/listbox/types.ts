@@ -18,6 +18,7 @@ export interface ListboxProps<Multiple extends boolean = false>
       ComponentProps<typeof Listbox<string, boolean>>,
       | keyof ListboxSpecProps
       | "className"
+      | "render"
       | "children"
       | "items"
       | "multiple"

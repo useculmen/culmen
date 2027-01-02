@@ -1,3 +1,5 @@
+import { numberFormat, pluralRules } from "./intl-format.ts";
+
 export type PluralMessage = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
 
 export type Message = string | PluralMessage;
@@ -27,11 +29,11 @@ export const formatMessage = (
   const template =
     typeof message === "string"
       ? message
-      : (message[new Intl.PluralRules(locale).select(Number(values["count"]))] ?? message.other);
+      : (message[pluralRules(locale, {}).select(Number(values["count"]))] ?? message.other);
   return template.replace(/\{(\w+)\}/g, (placeholder, name: string) => {
     const value = values[name];
     if (value === undefined) return placeholder;
-    return typeof value === "number" ? new Intl.NumberFormat(locale).format(value) : value;
+    return typeof value === "number" ? numberFormat(locale, {}).format(value) : value;
   });
 };
 

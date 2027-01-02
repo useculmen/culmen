@@ -30,7 +30,7 @@ const meta = {
           copyText="Hallo"
           visibility="always"
           onRetry={() => {}}
-          onFeedback={() => {}}
+          onRatingChange={() => {}}
         />
         <Pagination.Root pageCount={5} defaultPage={2}>
           <Pagination.List />

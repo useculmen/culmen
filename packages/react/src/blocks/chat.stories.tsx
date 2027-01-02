@@ -92,10 +92,9 @@ function AnswerActions() {
       aria-label="Actions for this answer"
       copyText={answer}
       visibility="always"
-      liked={rating === "like"}
-      disliked={rating === "dislike"}
+      rating={rating}
       onRetry={() => {}}
-      onFeedback={setRating}
+      onRatingChange={setRating}
     />
   );
 }

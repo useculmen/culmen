@@ -28,7 +28,10 @@ type PickerOptions = Omit<
 export interface DatePickerProps
   extends
     DatePickerSpecProps,
-    Omit<ComponentProps<typeof DatePickerInput>, keyof DatePickerSpecProps | "class" | "end"> {
+    Omit<
+      ComponentProps<typeof DatePickerInput>,
+      keyof DatePickerSpecProps | "class" | "render" | "end"
+    > {
   class?: string;
   label: JSX.Element;
   description?: JSX.Element;

@@ -106,3 +106,10 @@ test("Dialog's page shows which part takes size", () => {
   const [, content] = page(catalog, dialog, ["api"]).split("### Dialog.Content\n");
   expect(content?.split("###")[0]).toContain("- Props: `size`");
 });
+
+test.each(frameworks)("no part in %s takes the render prop of UI SDK", (framework) => {
+  const taking = catalog
+    .flatMap(({ api }) => api[framework] ?? [])
+    .filter(({ props }) => props.some(({ name }) => name === "render"));
+  expect(taking.map(({ name }) => name)).toEqual([]);
+});

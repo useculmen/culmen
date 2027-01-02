@@ -5,10 +5,9 @@ import {
   ResizableHandle as UiResizableHandle,
   ResizablePanel as UiResizablePanel,
 } from "@ui-sdk/solid/resizable";
+import type { Classed } from "../classed.ts";
 import { useMessages } from "../locale/locale.tsx";
 import { attributeChanges } from "../change.ts";
-
-type Classed<P> = Omit<P, "class"> & { class?: string };
 
 export type ResizableRootProps = Classed<ComponentProps<typeof UiResizable>>;
 export type ResizablePanelProps = Classed<ComponentProps<typeof UiResizablePanel>>;

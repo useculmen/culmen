@@ -81,9 +81,8 @@ export function AnswerContent(props: {
         <MessageActions
           aria-label={`Actions for the response from ${modelName(props.answer.model)}`}
           copyText={textOf(props.answer.parts)}
-          liked={props.answer.rating === "like"}
-          disliked={props.answer.rating === "dislike"}
-          onFeedback={props.onRate}
+          rating={props.answer.rating}
+          onRatingChange={props.onRate}
           onRetry={props.onRetry}
         />
       </Show>

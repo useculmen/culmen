@@ -43,7 +43,7 @@ export interface SelectProps<Multiple extends boolean = false>
     SelectSpecProps,
     Omit<
       ComponentProps<typeof SelectTrigger>,
-      keyof SelectSpecProps | "value" | "children" | "name" | "type" | "class"
+      keyof SelectSpecProps | "value" | "children" | "name" | "type" | "class" | "render"
     > {
   class?: string;
   label: JSX.Element;

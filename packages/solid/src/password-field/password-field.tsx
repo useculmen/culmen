@@ -23,7 +23,7 @@ export interface PasswordFieldProps
     PasswordFieldSpecProps,
     Omit<
       ComponentProps<typeof PasswordInputControl>,
-      keyof PasswordFieldSpecProps | "class" | "autoComplete" | "readOnly"
+      keyof PasswordFieldSpecProps | "class" | "render" | "autoComplete" | "readOnly"
     > {
   class?: string;
   label: JSX.Element;

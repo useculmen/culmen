@@ -4,7 +4,7 @@ import type spec from "@culmen/core/specs/hover-card";
 import {
   HoverCard as HoverCardRoot,
   HoverCardContent as HoverCardContentPart,
-  HoverCardTrigger,
+  HoverCardTrigger as HoverCardTriggerPart,
 } from "@ui-sdk/solid/hover-card";
 import { attributeChanges } from "../change.ts";
 
@@ -15,7 +15,7 @@ export type HoverCardAlign = NonNullable<HoverCardSpecProps["align"]>;
 
 export type HoverCardRootProps = ComponentProps<typeof HoverCardRoot>;
 
-export type HoverCardTriggerProps = ComponentProps<typeof HoverCardTrigger>;
+export type HoverCardTriggerProps = Omit<ComponentProps<typeof HoverCardTriggerPart>, "render">;
 
 export interface HoverCardContentProps
   extends
@@ -34,8 +34,12 @@ function Root(props: HoverCardRootProps) {
   return <HoverCardRoot {...attributeChanges(props, "onOpenChange")} />;
 }
 
+function Trigger(props: HoverCardTriggerProps) {
+  return <HoverCardTriggerPart {...props} />;
+}
+
 export const HoverCard = {
   Root,
-  Trigger: HoverCardTrigger,
+  Trigger,
   Content,
 };

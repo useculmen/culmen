@@ -14,7 +14,7 @@ export interface PasswordFieldProps
     FieldText,
     Omit<
       ComponentProps<typeof PasswordInputControl>,
-      keyof PasswordFieldSpecProps | "className" | "onChange"
+      keyof PasswordFieldSpecProps | "className" | "render" | "onChange"
     > {
   className?: string | undefined;
   name?: string;

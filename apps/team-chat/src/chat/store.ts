@@ -16,7 +16,7 @@ export interface Messages {
   entries: readonly Entry[];
   isLoaded: boolean;
   hasOlder: boolean;
-  status: "loading" | "done" | "failed";
+  status: "running" | "done" | "failed";
 }
 
 export interface ChatState extends Omit<Start, "people"> {
@@ -37,7 +37,7 @@ export const nothingYet: Messages = {
   entries: [],
   isLoaded: false,
   hasOlder: false,
-  status: "loading",
+  status: "running",
 };
 
 const isVisible = () => document.visibilityState === "visible";
@@ -96,7 +96,7 @@ export const createChat = (service: ChatService, start: Start) => {
     if (loading.has(place)) return;
     loading.add(place);
     const { entries: before, isLoaded } = state.messages[place] ?? nothingYet;
-    setMessages(place, { status: "loading" });
+    setMessages(place, { status: "running" });
     try {
       const page = await service.load(place, isLoaded ? before[0]?.id : undefined);
       setEntries(place, (now) => {

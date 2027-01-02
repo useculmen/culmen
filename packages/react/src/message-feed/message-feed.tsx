@@ -149,8 +149,7 @@ export function MessageFeed<T>({
   jumpTo,
   onJump,
   onStartReached,
-  loading = false,
-  loadFailed = false,
+  status = "done",
   describe,
   announce = true,
   estimateSize = 96,
@@ -176,8 +175,9 @@ export function MessageFeed<T>({
   const [target, setTarget] = useState<string>();
   const [active, setActive] = useState<string>();
   const [kept, setKept] = useState<string>();
-  const [hadProblem, setHadProblem] = useState(loadFailed);
-  const hasProblem = loadFailed || (hadProblem && loading);
+  const [hadProblem, setHadProblem] = useState(status === "failed");
+  const isLoading = status === "running";
+  const hasProblem = status === "failed" || (hadProblem && isLoading);
   if (hasProblem !== hadProblem) setHadProblem(hasProblem);
   const [feed] = useState(() =>
     createFeedView({
@@ -269,8 +269,7 @@ export function MessageFeed<T>({
     feed.show({
       view,
       keys,
-      loading,
-      loadFailed,
+      status,
       focusable: describe !== undefined,
       onStartReached,
       onJump,
@@ -309,7 +308,7 @@ export function MessageFeed<T>({
     >
       {hasProblem && (
         <LoadProblem
-          loading={loading}
+          loading={isLoading}
           onRetry={onStartReached && feed.retry}
           onRetryGone={feed.leaveRetry}
         />
@@ -320,7 +319,7 @@ export function MessageFeed<T>({
         className="culmen-conversation__viewport"
         role="log"
         aria-live={describe ? "off" : undefined}
-        aria-busy={loading ? "true" : undefined}
+        aria-busy={isLoading ? "true" : undefined}
         tabIndex={describe ? -1 : 0}
         onFocus={(event) => {
           onFocus?.(event);
@@ -375,7 +374,7 @@ export function MessageFeed<T>({
           })}
         </div>
       </div>
-      {loading && !hasProblem && (
+      {isLoading && !hasProblem && (
         <div className="culmen-message-feed__loading">
           <Spinner size="sm" label={t("messageFeed.loading")} />
         </div>

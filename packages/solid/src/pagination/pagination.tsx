@@ -11,10 +11,9 @@ import {
   PaginationNext as UiPaginationNext,
   PaginationPrevious as UiPaginationPrevious,
 } from "@ui-sdk/solid/pagination";
+import type { Classed } from "../classed.ts";
 import { useMessages } from "../locale/locale.tsx";
 import { attributeChanges } from "../change.ts";
-
-type Classed<P> = Omit<P, "class"> & { class?: string };
 
 export type PaginationRootProps = Classed<ComponentProps<typeof UiPagination>>;
 export type PaginationListProps = Classed<ComponentProps<typeof UiPaginationList>>;

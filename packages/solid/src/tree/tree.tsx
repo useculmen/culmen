@@ -21,10 +21,9 @@ import {
   TreeItemLabel as UiTreeItemLabel,
   type TreeItemData,
 } from "@ui-sdk/solid/tree";
+import type { Classed } from "../classed.ts";
 import { attributeChanges } from "../change.ts";
 import type { TreeMovesProps } from "./tree-moves.tsx";
-
-type Classed<P> = Omit<P, "class"> & { class?: string };
 
 export type TreeMode = "single" | "multiple" | "none";
 export type TreeRootProps<Mode extends TreeMode = "single"> = Classed<

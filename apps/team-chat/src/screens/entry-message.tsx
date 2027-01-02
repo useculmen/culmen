@@ -89,10 +89,11 @@ function Editing(props: { at: Spot; entry: Entry; onDone: () => void }) {
   const { at, entry, onDone } = props;
   const key = editKey(entry);
   const field = useRef<HTMLDivElement>(null);
+  const prompt = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (chat.drafts.has(key)) return;
     chat.drafts.set(key, { value: promptFromText(entry.text), files: [] });
-    field.current?.querySelector<HTMLElement>('[role="textbox"]')?.focus();
+    prompt.current?.focus();
   }, [chat, key, entry.text]);
   const close = () => {
     chat.drafts.delete(key);
@@ -110,6 +111,7 @@ function Editing(props: { at: Spot; entry: Entry; onDone: () => void }) {
       }}
     >
       <PromptEditor
+        ref={prompt}
         aria-label="Edit your message"
         defaultValue={chat.drafts.get(key)?.value ?? promptFromText(entry.text)}
         onValueChange={(value) => chat.drafts.set(key, { value, files: [] })}

@@ -29,10 +29,11 @@ function Chats(props: { ask: AskModel }) {
   const chat = createMemo(() => chats.find(openId()));
   const title = createMemo(() => chat()?.title ?? "New chat");
   let main!: HTMLElement;
+  let prompt!: HTMLDivElement;
   let hasChosen = false;
 
-  const promptField = () => main.querySelector<HTMLElement>('.composer [role="textbox"]');
-  const focusPrompt = () => promptField()?.focus();
+  const promptField = () => prompt;
+  const focusPrompt = () => prompt.focus();
   const open = (id: string | null) => {
     setRenaming(null);
     setOpenId(id);
@@ -119,7 +120,7 @@ function Chats(props: { ask: AskModel }) {
               {(current) => <ChatConversation chat={current()} />}
             </Show>
             <div class="composer">
-              <Composer chat={chat()} onCreate={open} />
+              <Composer chat={chat()} onCreate={open} fieldRef={(element) => (prompt = element)} />
             </div>
           </Sidebar.Inset>
         </Sidebar.Provider>

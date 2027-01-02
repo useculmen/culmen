@@ -1,6 +1,7 @@
 import "@culmen/css/conversation.css";
 import "@culmen/css/message-feed.css";
 import { describeMessageFeed, type Turn } from "@culmen/conformance/message-feed";
+import type { LoadStatus } from "@culmen/core";
 import { act, Activity, StrictMode, type ReactNode } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -10,29 +11,16 @@ import { mountWith } from "../story-support/mount.tsx";
 import { MessageFeed } from "./message-feed.tsx";
 
 describeMessageFeed(
-  (
-    {
-      class: className,
-      turns,
-      jumpTo,
-      loading = false,
-      loadFailed = false,
-      onStartReached,
-      ...props
-    },
-    container,
-  ) => {
+  ({ class: className, turns, jumpTo, status, onStartReached, ...props }, container) => {
     let given: {
       turns: Turn[];
       jumpTo: string | undefined;
-      loading: boolean;
-      loadFailed: boolean;
+      status: LoadStatus | undefined;
       onStartReached: (() => void) | undefined;
     } = {
       turns: turns.map((text, index) => ({ id: String(index), text })),
       jumpTo,
-      loading,
-      loadFailed,
+      status,
       onStartReached,
     };
     const { dispose, set } = mountWith(
@@ -44,8 +32,7 @@ describeMessageFeed(
           items={now.turns}
           itemKey={(turn) => turn.id}
           jumpTo={now.jumpTo}
-          loading={now.loading}
-          loadFailed={now.loadFailed}
+          status={now.status}
           onStartReached={now.onStartReached}
         >
           {(turn) => <p style={{ margin: 0 }}>{turn.text}</p>}
@@ -70,7 +57,7 @@ describeMessageFeed(
         }),
       rewriteLast: (text) =>
         change({ turns: [...given.turns.slice(0, -1), { ...given.turns.at(-1)!, text }] }),
-      setLoading: (next, failed = false) => change({ loading: next, loadFailed: failed }),
+      setStatus: (next) => change({ status: next }),
       stopAsking: () => change({ onStartReached: undefined }),
       jumpTo: (key) => change({ jumpTo: key }),
     };

@@ -37,7 +37,7 @@ export interface DatePickerProps
     DatePickerCalendarProps,
     Omit<
       ComponentProps<typeof DatePickerInput>,
-      keyof DatePickerSpecProps | keyof DatePickerCalendarProps | "className" | "end"
+      keyof DatePickerSpecProps | keyof DatePickerCalendarProps | "className" | "render" | "end"
     > {
   className?: string | undefined;
   name?: string;

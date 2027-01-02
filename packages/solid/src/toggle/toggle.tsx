@@ -10,7 +10,10 @@ type ToggleSpecProps = SpecProps<typeof spec>;
 export type ToggleVariant = NonNullable<ToggleSpecProps["variant"]>;
 export type ToggleSize = NonNullable<ToggleSpecProps["size"]>;
 
-export type ToggleProps = Omit<ComponentProps<typeof UiToggle>, "class" | keyof ToggleSpecProps> &
+export type ToggleProps = Omit<
+  ComponentProps<typeof UiToggle>,
+  "class" | "render" | keyof ToggleSpecProps
+> &
   ToggleSpecProps & { class?: string };
 
 export function Toggle(props: ToggleProps) {

@@ -1,5 +1,6 @@
 import { createContext, createEffect, createSignal, onSettled, useContext } from "solid-js";
-import type { JSX } from "@solidjs/web";
+import { isServer, type JSX } from "@solidjs/web";
+import { sharedConfig } from "solid-js/internal";
 import {
   applyThemeMode,
   createChange,
@@ -48,20 +49,22 @@ const write = (key: string | null, mode: ThemeMode) => {
 
 export function ThemeProvider(props: ThemeProviderProps) {
   const storageKey = () => (props.storageKey === undefined ? themeStorageKey : props.storageKey);
-  const [chosen, setChosen] = createSignal<ThemeMode>(
-    () => read(storageKey()) ?? props.defaultMode ?? "system",
-  );
+  const [chosen, setChosen] = createSignal<ThemeMode | undefined>(() => read(storageKey()));
+  const [isLocal, setLocal] = createSignal(!(isServer || sharedConfig.hydrating));
   const [prefersDark, setPrefersDark] = createSignal(false);
-  const mode = () => props.mode ?? chosen();
+  const initial = () => props.defaultMode ?? "system";
+  const applied = () => props.mode ?? chosen() ?? initial();
+  const mode = () => (isLocal() ? applied() : (props.mode ?? initial()));
   let requests = 0;
   onSettled(() => {
+    setLocal(true);
     const query = matchMedia("(prefers-color-scheme: dark)");
     const update = () => setPrefersDark(query.matches);
     update();
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   });
-  createEffect(mode, (next) => applyThemeMode(document.documentElement, next));
+  createEffect(applied, (next) => applyThemeMode(document.documentElement, next));
   return (
     <Theme
       value={{

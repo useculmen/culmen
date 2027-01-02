@@ -25,7 +25,7 @@ const meta = {
     "aria-label": "Actions for this answer",
     copyText: summary,
     onRetry: fn(),
-    onFeedback: fn(),
+    onRatingChange: fn(),
     visibility: "always",
   },
 } satisfies Meta<typeof MessageActions>;
@@ -36,9 +36,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const Liked: Story = { args: { liked: true } };
+export const Liked: Story = { args: { rating: "like" } };
 
-export const Disliked: Story = { args: { disliked: true } };
+export const Disliked: Story = { args: { rating: "dislike" } };
 
 export const OwnActions: Story = {
   render: () => (
@@ -60,11 +60,10 @@ export const RatingToggles: Story = {
     return (
       <MessageActions
         {...args}
-        liked={rating === "like"}
-        disliked={rating === "dislike"}
-        onFeedback={(next) => {
+        rating={rating}
+        onRatingChange={(next, details) => {
           setRating(next);
-          args.onFeedback?.(next);
+          args.onRatingChange?.(next, details);
         }}
       />
     );
@@ -87,15 +86,14 @@ export const UnderTheAnswer: Story = {
           <MessageActions
             {...args}
             copyText={answer}
-            liked={rating === "like"}
-            disliked={rating === "dislike"}
+            rating={rating}
             onRetry={() => {
               replay.start();
               args.onRetry?.();
             }}
-            onFeedback={(next) => {
+            onRatingChange={(next, details) => {
               setRating(next);
-              args.onFeedback?.(next);
+              args.onRatingChange?.(next, details);
             }}
           />
         </Stack>

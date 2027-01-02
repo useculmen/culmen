@@ -34,17 +34,13 @@ const toolNames: Record<string, string> = {
 export function AssistantPanel(props: { onClose: () => void }) {
   const { assistant, orders } = useContext(DeskContext);
   const send = (prompt: string) => void assistant.send(prompt);
-  let panel!: HTMLElement;
+  let prompt!: HTMLTextAreaElement;
   const decide = (allowed: boolean) => {
     assistant.approval()?.decide(allowed);
-    panel.querySelector("textarea")?.focus();
+    prompt.focus();
   };
   return (
-    <section
-      ref={(element) => (panel = element)}
-      class="assistant"
-      aria-labelledby="assistant-title"
-    >
+    <section class="assistant" aria-labelledby="assistant-title">
       <header class="bar">
         <Heading class="grow" id="assistant-title" level={2} size="md">
           Assistant
@@ -119,6 +115,7 @@ export function AssistantPanel(props: { onClose: () => void }) {
           <Suggestions aria-label="Suggested prompts" items={suggestions} onSelect={send} />
         </Show>
         <PromptInput
+          ref={(element) => (prompt = element)}
           aria-label="Message the assistant"
           placeholder="Ask about the orders"
           streaming={assistant.isWorking()}

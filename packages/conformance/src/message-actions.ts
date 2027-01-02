@@ -1,6 +1,6 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/message-actions";
-import { propCases, type SpecProps } from "@culmen/core";
+import { propCases, type ChangeDetails, type SpecProps } from "@culmen/core";
 import { pinIcon, type IconSource } from "@culmen/icons";
 import axe from "axe-core";
 import { drawnIcon, renderMarkup, structure } from "./markup.ts";
@@ -16,20 +16,28 @@ export interface MessageActionsContract extends SpecProps<typeof spec> {
   class?: string;
   copyText?: string | undefined;
   onRetry?: (() => void) | undefined;
-  onFeedback?: ((rating: "like" | "dislike" | null) => void) | undefined;
+  rating?: "like" | "dislike" | null;
+  defaultRating?: "like" | "dislike" | null;
+  onRatingChange?:
+    | ((rating: "like" | "dislike" | null, details: ChangeDetails) => void)
+    | undefined;
   actions?: readonly { icon: IconSource; label: string; onSelect: () => void }[];
 }
 
 export type Render = (props: MessageActionsContract, container: HTMLElement) => () => void;
 
 export const renderMessageActionsMarkup: Render = (
-  { copyLabel, retryLabel, likeLabel, dislikeLabel, ...props },
+  { copyLabel, retryLabel, likeLabel, dislikeLabel, rating, ...props },
   container,
 ) => {
   const dispose = renderMarkup(spec)(props, container);
   const labels = { copy: copyLabel, retry: retryLabel, like: likeLabel, dislike: dislikeLabel };
   for (const [part, label] of Object.entries(labels))
     container.querySelector(`.culmen-message-actions__${part}`)!.setAttribute("aria-label", label);
+  if (rating)
+    container
+      .querySelector(`.culmen-message-actions__${rating}`)!
+      .setAttribute("aria-pressed", "true");
   return dispose;
 };
 
@@ -102,7 +110,7 @@ export function describeMessageActions(render: Render, { scripted = true } = {})
     );
 
     test("is a named group whose rating buttons are toggles", () => {
-      const { root, like, dislike, status } = mount({ liked: true });
+      const { root, like, dislike, status } = mount({ rating: "like" });
       expect(root.getAttribute("role")).toBe("group");
       expect(root.getAttribute("aria-label")).toBe("Message actions");
       expect(like.getAttribute("aria-pressed")).toBe("true");
@@ -165,7 +173,7 @@ export function describeMessageActions(render: Render, { scripted = true } = {})
         await expect.poll(opacity).toBe("0");
         copy.focus();
         await expect.poll(opacity).toBe("1");
-        expect(getComputedStyle(mount({ liked: true }).root).opacity).toBe("1");
+        expect(getComputedStyle(mount({ rating: "like" }).root).opacity).toBe("1");
         expect(getComputedStyle(mount({ visibility: "always" }).root).opacity).toBe("1");
       },
     );
@@ -177,7 +185,7 @@ export function describeMessageActions(render: Render, { scripted = true } = {})
       const { root } = mount({
         copyText: undefined,
         onRetry: undefined,
-        onFeedback: undefined,
+        onRatingChange: undefined,
         actions: [{ icon: pinIcon, label: "Pin", onSelect }],
       });
       const buttons = [...root.querySelectorAll("button")];
@@ -203,15 +211,28 @@ export function describeMessageActions(render: Render, { scripted = true } = {})
     });
 
     test("rates the message, and clears the rating when pressed again", async () => {
-      const onFeedback = vi.fn();
-      const { like, dislike } = mount({ onFeedback });
+      const onRatingChange = vi.fn();
+      const { like, dislike } = mount({ onRatingChange });
+      const pressed = () => [like, dislike].map((button) => button.getAttribute("aria-pressed"));
       await userEvent.click(like);
+      expect(pressed()).toEqual(["true", "false"]);
       await userEvent.click(dislike);
-      expect(onFeedback.mock.calls).toEqual([["like"], ["dislike"]]);
-      onFeedback.mockClear();
-      const liked = mount({ onFeedback, liked: true });
-      await userEvent.click(liked.like);
-      expect(onFeedback.mock.calls).toEqual([[null]]);
+      expect(pressed()).toEqual(["false", "true"]);
+      await userEvent.click(dislike);
+      expect(pressed()).toEqual(["false", "false"]);
+      expect(onRatingChange.mock.calls.map(([rating]) => rating)).toEqual([
+        "like",
+        "dislike",
+        null,
+      ]);
+    });
+
+    test("starts from its default rating, and keeps the one the app holds", async () => {
+      const own = mount({ defaultRating: "dislike" });
+      expect(own.dislike.getAttribute("aria-pressed")).toBe("true");
+      const held = mount({ rating: null });
+      await userEvent.click(held.like);
+      expect(held.like.getAttribute("aria-pressed")).toBe("false");
     });
   });
 
@@ -219,7 +240,7 @@ export function describeMessageActions(render: Render, { scripted = true } = {})
     test.runIf(server.browser === "chromium")("marks a pressed rating with a border", async () => {
       await commands.emulateForcedColors(true);
       try {
-        const { like, dislike } = mount({ liked: true });
+        const { like, dislike } = mount({ rating: "like" });
         expect(getComputedStyle(like).borderTopColor).not.toBe(
           getComputedStyle(dislike).borderTopColor,
         );

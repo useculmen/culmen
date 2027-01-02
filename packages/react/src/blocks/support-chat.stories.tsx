@@ -128,9 +128,8 @@ function Reply({ message, isStreaming, isLast }: ReplyProps) {
           aria-label="Actions for this answer"
           copyText={message.text}
           visibility="always"
-          liked={rating === "like"}
-          disliked={rating === "dislike"}
-          onFeedback={setRating}
+          rating={rating}
+          onRatingChange={setRating}
         />
       )}
     </Stack>

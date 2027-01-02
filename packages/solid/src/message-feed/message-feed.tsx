@@ -22,6 +22,7 @@ import {
   readTime,
   scrollToEnd,
   windowMessages,
+  type LoadStatus,
   type MessageTime,
 } from "@culmen/core";
 import type { RunConnection } from "@culmen/core/engines/runs";
@@ -48,8 +49,7 @@ export interface MessageFeedProps<T> extends Omit<
   jumpTo?: string | undefined;
   onJump?: ((key: string) => void) | undefined;
   onStartReached?: (() => void) | undefined;
-  loading?: boolean;
-  loadFailed?: boolean;
+  status?: LoadStatus | undefined;
   describe?: ((item: T) => string | undefined) | undefined;
   announce?: boolean;
   estimateSize?: number;
@@ -142,10 +142,7 @@ function LoadProblem(props: { loading: boolean; onRetry: (() => void) | undefine
 
 export function MessageFeed<T>(props: MessageFeedProps<T>) {
   const { t, locale } = useMessages(messageFeedMessages);
-  const merged = merge(
-    { estimateSize: 96, overscan: 4, loading: false, loadFailed: false, announce: true } as const,
-    props,
-  );
+  const merged = merge({ estimateSize: 96, overscan: 4, announce: true } as const, props);
   const rest = omit(
     merged,
     "items",
@@ -156,8 +153,7 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
     "jumpTo",
     "onJump",
     "onStartReached",
-    "loading",
-    "loadFailed",
+    "status",
     "describe",
     "announce",
     "estimateSize",
@@ -248,11 +244,13 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
     if (viewport.scrollTop + shift < size) reachStart();
   };
 
+  const status = () => merged.status ?? "done";
+  const isLoading = () => status() === "running";
   const startReached = createMemo(() => merged.onStartReached);
   let reached: string | undefined;
   const reachStart = () => {
     const first = untrack(keys)[0];
-    const ask = untrack(() => (merged.loading || merged.loadFailed ? undefined : startReached()));
+    const ask = untrack(() => (status() === "done" ? startReached() : undefined));
     if (first === undefined || first === reached || !ask) return;
     reached = first;
     ask();
@@ -263,13 +261,13 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
     startReached()?.();
   };
   const hasProblem = createMemo<boolean>(
-    (had) => merged.loadFailed || (had === true && merged.loading),
+    (had) => status() === "failed" || (had === true && isLoading()),
   );
 
   createEffect(
-    () => merged.loading,
-    (loading) => {
-      if (!loading) reached = undefined;
+    status,
+    (now) => {
+      if (now !== "running") reached = undefined;
     },
     { defer: true },
   );
@@ -523,7 +521,7 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
       data-scrolled-away={away() ? "" : undefined}
     >
       <Show when={hasProblem()}>
-        <LoadProblem loading={merged.loading} onRetry={startReached() && retry} />
+        <LoadProblem loading={isLoading()} onRetry={startReached() && retry} />
       </Show>
       <div
         {...rest}
@@ -531,7 +529,7 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
         class="culmen-conversation__viewport"
         role="log"
         aria-live={merged.describe ? "off" : undefined}
-        aria-busy={merged.loading ? "true" : undefined}
+        aria-busy={isLoading() ? "true" : undefined}
         tabindex={merged.describe ? "-1" : "0"}
         onFocusIn={(event) => {
           callHandler(merged.onFocusIn, event);
@@ -614,7 +612,7 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
           </For>
         </div>
       </div>
-      <Show when={merged.loading && !hasProblem()}>
+      <Show when={isLoading() && !hasProblem()}>
         <div class="culmen-message-feed__loading">
           <Spinner size="sm" label={t("messageFeed.loading")} />
         </div>

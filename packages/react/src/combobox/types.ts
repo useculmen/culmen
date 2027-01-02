@@ -22,7 +22,7 @@ export interface ComboboxProps<Multiple extends boolean = false>
     FieldText,
     Omit<
       ComponentProps<typeof ComboboxInput>,
-      keyof ComboboxSpecProps | "name" | "className" | "multiple"
+      keyof ComboboxSpecProps | "name" | "className" | "render" | "multiple"
     > {
   className?: string | undefined;
   items: Choices;

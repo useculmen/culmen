@@ -1,9 +1,8 @@
 import { omit, type ComponentProps } from "solid-js";
 import { Menubar as UiMenubar } from "@ui-sdk/solid/menubar";
 import { MenuTrigger as UiMenuTrigger } from "@ui-sdk/solid/menu";
+import type { Classed } from "../classed.ts";
 import { Menu } from "../menu/menu.tsx";
-
-type Classed<P> = Omit<P, "class" | "render"> & { class?: string };
 
 export type MenubarRootProps = Classed<ComponentProps<typeof UiMenubar>>;
 export type MenubarTriggerProps = Classed<ComponentProps<typeof UiMenuTrigger>>;

@@ -38,6 +38,7 @@ import { Board } from "./board/board.tsx";
 import { Gantt } from "./gantt/gantt.tsx";
 import { ResourceTimeline } from "./resource-timeline/resource-timeline.tsx";
 import { Scheduler } from "./scheduler/scheduler.tsx";
+import { MessageActions } from "./message-actions/message-actions.tsx";
 import { MessageVersions } from "./message-versions/message-versions.tsx";
 import { Calendar } from "./calendar/calendar.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
@@ -291,6 +292,15 @@ const liveControl = panelPart(".culmen-live-view__control");
 const handoffDecline = panelPart(".culmen-handoff__decline");
 
 describeChanges([
+  {
+    name: "MessageActions",
+    reason: "trigger-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: (container) => container.querySelector("button:last-of-type")!.ariaPressed,
+    ...view((change) => <MessageActions aria-label="Answer" onRatingChange={change} />),
+  },
   {
     name: "Reactions",
     reason: "item-press",

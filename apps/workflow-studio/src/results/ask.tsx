@@ -84,6 +84,7 @@ export function Ask(props: {
   runs: readonly Run[];
   days: number;
   onKeep: (turn: Turn, components: ViewComponents) => void;
+  fieldRef: (element: HTMLTextAreaElement) => void;
 }) {
   const { turns, ask, stop, isStreaming, changing, setChangingId } =
     useContext(StudioContext).questions;
@@ -129,6 +130,7 @@ export function Ask(props: {
         )}
       </Show>
       <PromptInput
+        ref={props.fieldRef}
         aria-label="Ask about the results"
         placeholder={
           changing() ? "Say what to change, such as “Draw it as a line”" : "Ask about the results"

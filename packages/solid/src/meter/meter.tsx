@@ -10,8 +10,7 @@ import {
 } from "@ui-sdk/solid/meter";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/meter";
-
-type Classed<P> = Omit<P, "class"> & { class?: string };
+import type { Classed } from "../classed.ts";
 
 export type MeterRootProps = Classed<ComponentProps<typeof UiMeter>> & SpecProps<typeof spec>;
 export type MeterLabelProps = Classed<ComponentProps<typeof UiMeterLabel>>;

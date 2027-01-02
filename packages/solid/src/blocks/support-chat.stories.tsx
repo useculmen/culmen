@@ -124,9 +124,8 @@ function Reply(props: { message: SupportMessage; streaming: boolean; last: boole
           aria-label="Actions for this answer"
           copyText={props.message.text}
           visibility="always"
-          liked={rating() === "like"}
-          disliked={rating() === "dislike"}
-          onFeedback={setRating}
+          rating={rating()}
+          onRatingChange={setRating}
         />
       </Show>
     </Stack>

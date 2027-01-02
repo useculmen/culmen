@@ -1,11 +1,5 @@
-const formats = new Map<string, Intl.DateTimeFormat>();
+import { keptByOptions } from "./intl-format.ts";
 
-export const dateFormat = (
-  locale: string | undefined,
-  options: Intl.DateTimeFormatOptions,
-): Intl.DateTimeFormat => {
-  const key = JSON.stringify([locale, options]);
-  const known = formats.get(key) ?? new Intl.DateTimeFormat(locale, options);
-  formats.set(key, known);
-  return known;
-};
+export const dateFormat = keptByOptions(
+  (locale, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, options),
+);

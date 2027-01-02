@@ -12,7 +12,13 @@ import {
   untrack,
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { createChange, keepEqual, recordListMessages, type ChangeDetails } from "@culmen/core";
+import {
+  createChange,
+  keepEqual,
+  recordListMessages,
+  type ChangeDetails,
+  type LoadStatus,
+} from "@culmen/core";
 import { toggleColumn, type DataTableSort } from "@culmen/core/data-table";
 import type { RowSource } from "@culmen/core/engines/grid";
 import {
@@ -134,8 +140,7 @@ export interface RecordListTableProps<T extends object> extends RecordListShared
   getRowId: (row: T) => string;
   rows?: readonly T[];
   source?: RowSource<T>;
-  loading?: boolean;
-  loadFailed?: boolean;
+  status?: LoadStatus;
   outdated?: boolean;
   onRetry?: () => void;
   selection?: readonly string[];
@@ -186,8 +191,7 @@ export function RecordList<T extends object>(props: RecordListProps<T>) {
     "searchKeys",
     "groupings",
     "empty",
-    "loading",
-    "loadFailed",
+    "status",
     "outdated",
     "onRetry",
     "selection",
@@ -271,8 +275,8 @@ export function RecordList<T extends object>(props: RecordListProps<T>) {
   );
   const load = createMemo(() => {
     if (props.source) return loaded();
-    const { loading = false, loadFailed: failed = false, outdated = false } = table() ?? {};
-    return { loading, failed, outdated };
+    const { status, outdated = false } = table() ?? {};
+    return { loading: status === "running", failed: status === "failed", outdated };
   });
   const total = createMemo(() => {
     if (props.source) return loaded().total;

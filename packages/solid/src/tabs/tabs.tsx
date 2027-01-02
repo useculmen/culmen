@@ -11,12 +11,11 @@ import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/tabs";
 import { closeTab } from "@culmen/core/controls";
 import { closeIcon } from "@culmen/icons";
+import type { Classed } from "../classed.ts";
 import { attributeChanges, callHandler, changeFrom } from "../change.ts";
 import { Icon } from "../icon/icon.tsx";
 
 type TabsSpecProps = SpecProps<typeof spec>;
-
-type Classed<P> = Omit<P, "class"> & { class?: string };
 
 export type TabsOrientation = NonNullable<TabsSpecProps["orientation"]>;
 export type TabsActivation = NonNullable<TabsSpecProps["activation"]>;

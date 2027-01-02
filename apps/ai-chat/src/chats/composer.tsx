@@ -35,7 +35,11 @@ const promptFile = (file: File): PromptFile => {
   return { id: crypto.randomUUID(), name, size, type, url, ...(isPicture && { preview: url }) };
 };
 
-export function Composer(props: { chat: Chat | undefined; onCreate: (id: string) => void }) {
+export function Composer(props: {
+  chat: Chat | undefined;
+  onCreate: (id: string) => void;
+  fieldRef: (element: HTMLDivElement) => void;
+}) {
   const chats = useContext(ChatsContext);
   const [stored, setChosen] = createUrlState("models", urlList, {
     source: browserStorage("ai-chat-settings"),
@@ -65,6 +69,7 @@ export function Composer(props: { chat: Chat | undefined; onCreate: (id: string)
   };
   return (
     <PromptEditor
+      ref={props.fieldRef}
       aria-label="Message the chosen models"
       placeholder="Ask anything"
       suggestions={props.chat ? [] : ideas}

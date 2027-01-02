@@ -7,8 +7,7 @@ import {
   ScrollAreaThumb as UiThumb,
   ScrollAreaViewport as UiViewport,
 } from "@ui-sdk/solid/scroll-area";
-
-type Classed<P> = Omit<P, "class"> & { class?: string };
+import type { Classed } from "../classed.ts";
 
 export type ScrollAreaRootProps = Classed<ComponentProps<typeof UiScrollArea>>;
 export type ScrollAreaViewportProps = Classed<ComponentProps<typeof UiViewport>>;

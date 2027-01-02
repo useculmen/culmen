@@ -367,9 +367,7 @@ const checkNesting = (
   const avoided = isOuter(place)
     ? outer.filter(isOuter).find((each) => entry.spec.notInside?.includes(each.entry.spec.name))
     : undefined;
-  const around = isControl(place)
-    ? outer.findLast((each) => isControlElement(each) && each.props["render"] === undefined)
-    : undefined;
+  const around = isControl(place) ? outer.findLast(isControlElement) : undefined;
   const holder = holderOf(entry, framework);
   const isLoose =
     !place.bare &&

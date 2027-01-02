@@ -4,7 +4,7 @@
 
 - Install `@culmen/solid`, `@culmen/css`, `@culmen/tokens`, `@culmen/icons`, `@culmen/core`, `solid-js` and `@solidjs/web`.
 - With Vite, set `optimizeDeps: { exclude: ["@ui-sdk/core"] }` in the config. Without it the development server loads two copies, and overlays stop working together.
-- To let people switch between light and dark, wrap the app in `ThemeProvider` from `@culmen/solid/theme` and call `setMode` from `useTheme()`. It sets `data-mode` and remembers the choice.
+- To let people switch between light and dark, wrap the app in `ThemeProvider` from `@culmen/solid/theme` and call `setMode` from `useTheme()`. It sets `data-mode` and remembers the choice. When a server renders the page, also run `themeScript()` from `@culmen/core` as an inline script in `<head>`. Otherwise the page flashes in the wrong mode.
 - To use TanStack Form, install `@tanstack/form-core` and take `createForm`, `createField` and `useStore` from `@culmen/solid/tanstack-form`. `fieldProps(field())` from `@culmen/core/adapters/tanstack-form` gives a component its value, name and error, `checkedProps(field())` gives a Checkbox or Switch its name and state, and `formErrors` gives the errors of an ErrorSummary.
 
 ## Blocks

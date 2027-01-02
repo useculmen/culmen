@@ -13,12 +13,11 @@ import {
 } from "@ui-sdk/solid/carousel";
 import { carouselMessages, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/carousel";
+import type { Classed } from "../classed.ts";
 import { useMessages } from "../locale/locale.tsx";
 import { attributeChanges } from "../change.ts";
 
 type CarouselSpecProps = SpecProps<typeof spec>;
-
-type Classed<P> = Omit<P, "class"> & { class?: string };
 
 export type CarouselOrientation = NonNullable<CarouselSpecProps["orientation"]>;
 

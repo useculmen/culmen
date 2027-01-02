@@ -287,7 +287,7 @@ describe("checkPlan", () => {
     expect(holding(button, menu)).toEqual(inside("Menu.Trigger", "Button"));
   });
 
-  test("allows a control beside a trigger, in a holder and where render replaces the button", () => {
+  test("allows a control beside a trigger and in a holder", () => {
     const button = { component: "Button", props: { children: "Save" } };
     const holders: PlanNode[] = [
       { component: "Card.Root", children: [button] },
@@ -296,7 +296,6 @@ describe("checkPlan", () => {
         component: "Checkbox",
         children: [{ component: "Link", props: { href: "/", children: "Terms" } }],
       },
-      { component: "Toggle", props: { render: "link" }, children: [button] },
       {
         component: "Breadcrumb.Root",
         children: [
