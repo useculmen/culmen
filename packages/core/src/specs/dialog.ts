@@ -8,6 +8,7 @@ export default defineSpec({
   summary:
     "Opens a focused task above the page, keeps focus inside it while it is open and returns focus to the trigger when it closes.",
   behavior: [
+    "When the page sets viewport-fit=cover, it keeps clear of a phone's notch and home bar.",
     "Put the content in a body between the title and the actions. The body scrolls when it is too tall, and the title, close button and actions stay in place. On a screen under 30rem tall the whole dialog scrolls instead.",
     "A close button sits in the top corner and comes last in the tab order, so focus starts on the content.",
     "A press outside closes it, until someone changes a field in it. Then only Escape, a close button or the app closes it. closeOnOutsidePress overrides this, and onDismissAttempt reports a refused press.",

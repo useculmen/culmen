@@ -53,6 +53,7 @@ export function Sankey(props: SankeyProps) {
       totalLabel: t("sankey.total", { name: "{name}" }),
       ...plot.size(),
       format: props.format,
+      locale: locale(),
     }),
   );
   const summary = () => {

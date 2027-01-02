@@ -149,7 +149,7 @@ export function FileStep() {
       {file && (
         <p className="culmen-data-import__file">
           <span className="culmen-data-import__file-name">{file.name}</span>
-          <span className="culmen-data-import__file-size">{formatFileSize(file.size)}</span>
+          <span className="culmen-data-import__file-size">{formatFileSize(file.size, locale)}</span>
         </p>
       )}
       <FileUpload

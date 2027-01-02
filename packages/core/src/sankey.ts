@@ -1,4 +1,4 @@
-import { defaultChartFormat, isMissing, numeric, categoryLabel } from "./chart-base.ts";
+import { chartFormatIn, isMissing, numeric, categoryLabel } from "./chart-base.ts";
 import { wordLine, wordSize, wordsWidth, wrapWords } from "./chart-words.ts";
 import type { ChartCategory, ChartRow, ChartSpot, ChartTableRow } from "./chart.ts";
 import { formatMessage } from "./translate.ts";
@@ -16,6 +16,7 @@ export interface SankeyOptions {
   height: number;
   fontSize?: number | undefined;
   format?: ((value: number) => string) | undefined;
+  locale?: string | undefined;
 }
 
 export interface SankeyText {
@@ -301,7 +302,11 @@ const label = (nodes: readonly SankeyNode[], { step, thickness, last, height, sc
 
 export function sankeyLayout(options: SankeyOptions): SankeyLayout {
   const { data, source, target, value: field, width, height } = options;
-  const { targetLabel = target, valueLabel = field, format = defaultChartFormat } = options;
+  const {
+    targetLabel = target,
+    valueLabel = field,
+    format = chartFormatIn(options.locale),
+  } = options;
   const { flowLabel = "{source} to {target}", totalLabel = "{name} in total" } = options;
   const { fontSize = wordSize } = options;
   if (data.length > sankeyRows)

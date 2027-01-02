@@ -612,7 +612,15 @@
   }
 
   .culmen-sidebar__drawer {
-    padding: 0;
+    &[data-side="left"] {
+      padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px)
+        env(safe-area-inset-left, 0px);
+    }
+
+    &[data-side="right"] {
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px) 0;
+    }
   }
 
   @media (forced-colors: active) {

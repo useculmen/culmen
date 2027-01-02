@@ -8,6 +8,7 @@ export default defineSpec({
   summary:
     "The app's main navigation in a panel beside the page, which collapses off canvas or to icons, toggles with a shortcut and becomes a drawer when its provider is narrower than its breakpoint.",
   behavior: [
+    "On a narrow screen it opens as a drawer, which keeps clear of a phone's notch and home bar when the page sets viewport-fit=cover.",
     "A group can collapse from its label, which is then a button. Its links leave the page while it is closed, so a long list costs nothing.",
     "`SidebarSections` lets people put the groups in their own order. They drag a handle, press it to move the group up or down, or press Alt and an arrow key on it.",
     "An unread link has bold text and a dot that is named Unread. With a badge, the badge takes the place of the dot.",

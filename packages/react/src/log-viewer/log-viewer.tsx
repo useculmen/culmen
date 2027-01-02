@@ -112,10 +112,12 @@ const Line = memo(function Line({
       )}
       {source && (
         <>
-          <span className="culmen-log-viewer__source">{source} </span>
+          <span className="culmen-log-viewer__source" translate="no">
+            {source}{" "}
+          </span>
         </>
       )}
-      <span className="culmen-log-viewer__text">
+      <span className="culmen-log-viewer__text" translate="no">
         {logLineParts({ id: "", text }, query).map((part, index) => (
           <Part key={index} {...part} />
         ))}

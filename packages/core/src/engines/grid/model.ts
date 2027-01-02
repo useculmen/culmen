@@ -2,6 +2,7 @@ import { createChange, type ChangeDetails } from "../../change.ts";
 import type { DataTableSort } from "../../data-table.ts";
 import type { FilterRule } from "../../filter.ts";
 import type { Reference, ReferenceHidden } from "../../reference.ts";
+import { letterOf } from "../../letter-key.ts";
 import { columnsMessages } from "../../messages/columns.ts";
 import { translateGroup } from "../../translate.ts";
 import {
@@ -203,7 +204,14 @@ export interface GridOptions {
 
 export type GridKey = Pick<
   KeyboardEvent,
-  "key" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey" | "isComposing" | "getModifierState"
+  | "key"
+  | "code"
+  | "ctrlKey"
+  | "metaKey"
+  | "altKey"
+  | "shiftKey"
+  | "isComposing"
+  | "getModifierState"
 >;
 
 export type ChangeMaker = (
@@ -1484,7 +1492,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     rtl: boolean,
   ): "done" | "held" | undefined => {
     const jump = key.ctrlKey || key.metaKey;
-    const letter = key.key.toLowerCase();
+    const letter = letterOf(key);
     if (jump && !key.altKey && (letter === "z" || letter === "y")) {
       const redo = letter === "y" || key.shiftKey;
       replay(redo ? "redo" : "undo", make(redo ? "cell-redo" : "cell-undo"));

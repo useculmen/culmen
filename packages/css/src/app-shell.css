@@ -1,4 +1,8 @@
 @layer culmen.components {
+  :root:has(.culmen-app-shell__header):not(:has(.culmen-sidebar)) {
+    scroll-padding-block-start: calc(var(--culmen-space-12) + env(safe-area-inset-top, 0px));
+  }
+
   .culmen-app-shell {
     --culmen-app-shell-header-height: var(--culmen-space-12);
     --culmen-app-shell-header-bg: var(--culmen-color-bg-canvas);
@@ -54,6 +58,10 @@
     padding-inline: var(--culmen-space-4);
     border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
     background: var(--culmen-app-shell-header-bg);
+  }
+
+  .culmen-app-shell__header :where(:not([popover] *)) {
+    scroll-margin-block-start: calc(-1 * var(--culmen-space-12) - env(safe-area-inset-top, 0px));
   }
 
   .culmen-app-shell__main {

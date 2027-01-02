@@ -38,7 +38,7 @@
     overflow: hidden;
 
     &[popover] {
-      block-size: calc(100% - 2 * var(--culmen-space-4));
+      block-size: calc(100% - 2 * var(--culmen-dialog-edge-block));
     }
 
     & > .culmen-dialog__dismiss {

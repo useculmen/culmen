@@ -1,7 +1,7 @@
 import type { ChartLayoutFor, ChartSeriesLayout } from "./chart.ts";
 import {
   chartRows,
-  defaultChartFormat,
+  chartFormatIn,
   isMissing,
   margin,
   numeric,
@@ -28,10 +28,10 @@ const magnitude = (value: number) => Math.floor(Math.log10(Math.abs(value)) + 1e
 const digitsFor = (value: number, step: number) =>
   value === 0 || step === 0 ? 15 : Math.max(magnitude(value) - magnitude(step) + 1, 1);
 
-const tickLabels = (ticks: readonly number[], compactFrom: number) => {
+const tickLabels = (ticks: readonly number[], compactFrom: number, locale?: string) => {
   const step = ticks.length > 1 ? ticks[1]! - ticks[0]! : 0;
   return ticks.map((value) =>
-    new Intl.NumberFormat(undefined, {
+    new Intl.NumberFormat(locale, {
       ...(Math.abs(value) < compactFrom ? { useGrouping: false } : { notation: "compact" }),
       maximumSignificantDigits: digitsFor(value, step),
     }).format(value),
@@ -40,7 +40,7 @@ const tickLabels = (ticks: readonly number[], compactFrom: number) => {
 
 export const scatterLayout: ChartLayoutFor = (options) => {
   const { data, x: field, xLabel = field, bubble, bubbleLabel = bubble ?? "" } = options;
-  const { format = defaultChartFormat } = options;
+  const { format = chartFormatIn(options.locale) } = options;
   const table = chartRows(options);
   const rows = bubble
     ? table.map((row) => {
@@ -94,11 +94,11 @@ export const scatterLayout: ChartLayoutFor = (options) => {
     };
   });
   const given = options.series[0]?.format ?? options.format;
-  const formatOf = given ?? defaultChartFormat;
+  const formatOf = given ?? chartFormatIn(options.locale);
   const xValues = ticksIn(across, count);
-  const xLabels = tickLabels(xValues, 10_000);
+  const xLabels = tickLabels(xValues, 10_000, options.locale);
   const yValues = ticksIn(up, 5);
-  const yLabels = given ? yValues.map(given) : tickLabels(yValues, 0);
+  const yLabels = given ? yValues.map(given) : tickLabels(yValues, 0, options.locale);
   const plain = plainLayout(options, rows);
   return {
     ...plain,

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  isJsonText,
   jsonRows,
   jsonSummary,
   jsonTree,
@@ -21,21 +22,27 @@ const Entry = memo(function Entry({
   name,
   text,
   note,
+  isText,
 }: {
   kind: JsonRow["kind"];
   name: string | undefined;
   text: string;
   note: string | undefined;
+  isText: boolean;
 }) {
   return (
     <span className="culmen-json-view__entry" data-kind={kind}>
       {name !== undefined && (
         <>
-          <span className="culmen-json-view__key">{name}</span>
+          <span className="culmen-json-view__key" translate="no">
+            {name}
+          </span>
           {": "}
         </>
       )}
-      <span className="culmen-json-view__value">{text}</span>
+      <span className="culmen-json-view__value" translate={isText ? undefined : "no"}>
+        {text}
+      </span>
       {note && (
         <>
           {" "}
@@ -48,7 +55,9 @@ const Entry = memo(function Entry({
 
 const drawEntry = (item: TreeItemData) => {
   const { kind, name, text, note } = item as JsonRow;
-  return <Entry kind={kind} name={name} text={text} note={note} />;
+  return (
+    <Entry kind={kind} name={name} text={text} note={note} isText={isJsonText(item as JsonRow)} />
+  );
 };
 
 export function JsonView({

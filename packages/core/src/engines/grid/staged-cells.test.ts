@@ -98,6 +98,7 @@ test("undo after replacing a staged change returns to the value before it", asyn
   grid.press(
     {
       key: "z",
+      code: "KeyZ",
       ctrlKey: true,
       metaKey: false,
       altKey: false,

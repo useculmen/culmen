@@ -1,5 +1,6 @@
 import { hasCommandKey } from "../../controls.ts";
 import { keepEqual, keepEqualItems } from "../../keep-equal.ts";
+import { letterOf } from "../../letter-key.ts";
 import { safeUrl } from "../../message-files.ts";
 import type { pdfViewerMessages } from "../../messages/pdf-viewer.ts";
 import type { TranslateGroup } from "../../translate.ts";
@@ -123,7 +124,7 @@ export const pdfSearchResult = (
 };
 
 export const isFindKey = (event: KeyboardEvent) =>
-  event.key.toLowerCase() === "f" &&
+  letterOf(event) === "f" &&
   hasCommandKey(event) &&
   !event.shiftKey &&
   !event.altKey &&

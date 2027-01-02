@@ -24,6 +24,8 @@ export const chartFixture = {
 } as const;
 
 export interface ChartContract extends SpecProps<typeof spec> {
+  locale?: string;
+  messages?: Record<string, string>;
   class?: string;
   data?: readonly ChartRow[];
   x?: string;
@@ -205,6 +207,27 @@ export function describeChart(render: Render, { scripted = true } = {}) {
       expect(topLevel(rendered)).toEqual(topLevel(expected.firstElementChild!));
       expect(rendered.dataset.kind).toBe(props.kind ?? spec.props.kind.default);
     });
+
+    test.runIf(scripted)(
+      "writes its summary and its values in the language of the provider",
+      async () => {
+        const root = await mount({
+          locale: "de-DE",
+          messages: {
+            "chart.bar": "Balken",
+            "chart.summaryRange": "{kinds}diagramm f\u00fcr {names}, {from} bis {to}.",
+          },
+          data: [
+            { month: "Januar", desktop: 1_500_000, mobile: 1 },
+            { month: "Februar", desktop: 2_500_000, mobile: 1 },
+          ],
+        });
+        expect(part(root, "plot")!.getAttribute("aria-label")).toBe(
+          "Balkendiagramm f\u00fcr Desktop und Mobile, Januar bis Februar.",
+        );
+        expect(root.querySelector("tbody td")!.textContent).toBe("1,5\u00a0Mio.");
+      },
+    );
 
     test("names the figure and summarizes the plot", async () => {
       const root = await mount();

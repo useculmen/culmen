@@ -118,7 +118,7 @@ export function FileUpload({
   removeLabel,
   ...rest
 }: FileUploadProps) {
-  const { t } = useMessages(fileUploadMessages);
+  const { t, locale } = useMessages(fileUploadMessages);
   const removeText = (file: string) =>
     removeLabel?.(file) ?? t("fileUpload.remove", { name: file });
   const removeSaved = (saved: string, event: MouseEvent<HTMLButtonElement>) => {
@@ -192,7 +192,9 @@ export function FileUpload({
                     <span className="culmen-file-upload__name">{saved.name}</span>
                   )}
                   {saved.size !== undefined && (
-                    <span className="culmen-file-upload__size">{formatFileSize(saved.size)}</span>
+                    <span className="culmen-file-upload__size">
+                      {formatFileSize(saved.size, locale)}
+                    </span>
                   )}
                   {onRemoveSavedFile && (
                     <button
@@ -221,7 +223,9 @@ export function FileUpload({
                     src={file.type.startsWith("image/") ? file : undefined}
                   />
                   <span className="culmen-file-upload__name">{relativePath(file)}</span>
-                  <span className="culmen-file-upload__size">{formatFileSize(file.size)}</span>
+                  <span className="culmen-file-upload__size">
+                    {formatFileSize(file.size, locale)}
+                  </span>
                   <FileInputItemRemove
                     className="culmen-file-upload__remove"
                     aria-label={removeText(relativePath(file))}

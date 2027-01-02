@@ -154,6 +154,24 @@ export function describeDiffView(render: Render, { scripted = true } = {}) {
     });
   });
 
+  describe("DiffView header", () => {
+    test.skipIf(server.browser === "webkit")("stays clear of a focused button", () => {
+      const root = mount();
+      const [pre] = all(root, "pre");
+      const button = document.createElement("button");
+      pre!.prepend(button);
+      pre!.style.blockSize = "60rem";
+      const scroller = root.parentElement!;
+      scroller.style.cssText += "block-size: 16rem; overflow: auto";
+      scroller.scrollTop +=
+        button.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+      button.focus();
+      expect(button.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        all(root, "header")[0]!.getBoundingClientRect().bottom,
+      );
+    });
+  });
+
   describe("DiffView changed words", () => {
     test("marks them with a color and an underline", () => {
       const root = mount({ words: true });

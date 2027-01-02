@@ -2,7 +2,7 @@ import type { ChartBar, ChartLayoutFor, ChartTone } from "./chart.ts";
 import {
   characterWidth,
   chartRows,
-  defaultChartFormat,
+  chartFormatIn,
   isMissing,
   margin,
   numeric,
@@ -31,7 +31,7 @@ export const waterfallLayout: ChartLayoutFor = (options) => {
   const { data, series, total, totalLabel = "" } = options;
   if (series.length !== 1) throw new RangeError("A waterfall chart shows exactly one series.");
   const entry = series[0]!;
-  const format = entry.format ?? options.format ?? defaultChartFormat;
+  const format = entry.format ?? options.format ?? chartFormatIn(options.locale);
   let sum = 0;
   const steps = chartRows(options).map((row) => {
     const source = data[row.row]!;

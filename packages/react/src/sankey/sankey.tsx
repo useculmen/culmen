@@ -89,6 +89,7 @@ export function Sankey({
     totalLabel: t("sankey.total", { name: "{name}" }),
     ...plot.size,
     format,
+    locale,
   });
   const layout = useKept(useMemo(() => sankeyLayout(options), [options]));
   const largest = layout.stops

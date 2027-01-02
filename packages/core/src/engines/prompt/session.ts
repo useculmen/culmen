@@ -17,6 +17,7 @@ import { createChange, type ChangeDetails } from "../../change.ts";
 import { changeFrom } from "../../controls.ts";
 import { spaceDictation } from "../../dictation.ts";
 import type { Emoji } from "../../emoji-picker.ts";
+import { letterOf } from "../../letter-key.ts";
 import type { promptEditorMessages } from "../../messages/prompt-editor.ts";
 import type { promptInputMessages } from "../../messages/prompt-input.ts";
 import type { PromptFormat, PromptRange } from "../../prompt-format.ts";
@@ -384,7 +385,7 @@ export function createPromptSession({
   const formatByKey = (event: KeyboardEvent) => {
     if (!options().formatting || options().disabled || event.shiftKey || event.altKey) return;
     if (event.isComposing || !hasCommandKey(event)) return;
-    const wanted = keyFormats[event.key.toLowerCase()];
+    const wanted = keyFormats[letterOf(event)];
     if (!wanted) return;
     event.preventDefault();
     void format(wanted);

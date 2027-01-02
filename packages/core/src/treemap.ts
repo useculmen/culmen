@@ -1,4 +1,4 @@
-import { categoryLabel, defaultChartFormat, gap, isMissing, numeric } from "./chart-base.ts";
+import { categoryLabel, chartFormatIn, gap, isMissing, numeric } from "./chart-base.ts";
 import { wordLine, wordSize, wordsWidth, wrapWords } from "./chart-words.ts";
 import {
   chartSlots,
@@ -155,7 +155,7 @@ const textsIn = (
 export function treemapLayout(options: TreemapOptions): TreemapLayout {
   const { data, x, value: field, group: groupField, width, height } = options;
   const { valueLabel = field, groupLabel = groupField ?? "", shareLabel = "" } = options;
-  const { format = defaultChartFormat, locale, fontSize = wordSize } = options;
+  const { locale, format = chartFormatIn(locale), fontSize = wordSize } = options;
   if (data.length > treemapRows)
     throw new RangeError(
       `A treemap shows at most ${treemapRows} rows. Fold the smallest into an Other row.`,

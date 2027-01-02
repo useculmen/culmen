@@ -68,7 +68,7 @@ const lineSlots = (kind: ChartKind, { series }: ChartLayout) =>
     : [];
 
 export function Chart(props: ChartProps) {
-  const { t } = useMessages(chartMessages);
+  const { t, locale } = useMessages(chartMessages);
   const rest = omit(
     props,
     "aria-label",
@@ -115,6 +115,7 @@ export function Chart(props: ChartProps) {
     stacked: props.stacked ?? false,
     width: plot.size().width,
     height: plot.size().height,
+    locale: locale(),
     ...(props.xLabel ? { xLabel: props.xLabel } : {}),
     ...(props.format ? { format: props.format } : {}),
   }));
@@ -173,6 +174,8 @@ export function Chart(props: ChartProps) {
       props.series,
       layout().categories.map((category) => category.label),
       layout().targets,
+      t,
+      locale(),
     );
   const lines = createMemo(() => lineSlots(kind(), layout()));
   const legend = () => {

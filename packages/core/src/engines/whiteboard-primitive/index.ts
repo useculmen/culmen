@@ -17,6 +17,7 @@ import {
   type ResizeHandle,
   type Viewport,
 } from "@ui-sdk/core";
+import { letterOf } from "../../letter-key.ts";
 import { mergeText } from "../../merge-text.ts";
 import { createNewIds } from "../../new-ids.ts";
 import { createPendingEdits } from "../../pending-edits.ts";
@@ -2503,7 +2504,7 @@ export const whiteboardPrimitive = definePrimitive({
         },
         keydown: (event, { api, store }) => {
           if (isTyping(event.target) || isInMenu(event.target)) return;
-          const key = event.key.toLowerCase();
+          const key = letterOf(event);
           const isCommand = (event.ctrlKey || event.metaKey) && !event.altKey;
           if (isCommand && (key === "z" || key === "y")) {
             event.preventDefault();
@@ -2697,12 +2698,12 @@ export const whiteboardPrimitive = definePrimitive({
             else if (event.key === "Enter") api.open(key, event);
             else if (event.key === "F2") api.editAlone(key, event);
             else if (event.key === "Escape") api.goBack(key, event);
-            else if (event.key.toLowerCase() === "d" && isCommand && !event.shiftKey)
+            else if (letterOf(event) === "d" && isCommand && !event.shiftKey)
               api.duplicate(api.selectedOr(key), event);
-            else if (event.key.toLowerCase() === "g" && isCommand) {
+            else if (letterOf(event) === "g" && isCommand) {
               if (event.shiftKey) api.ungroup(event);
               else api.group(event);
-            } else if (event.key.toLowerCase() === "a" && isCommand)
+            } else if (letterOf(event) === "a" && isCommand)
               api.selection.toggleAll({ reason: "select-all" as never, event });
             else if (layer && !isCommand) {
               if (!store.get().selection.includes(key)) api.pick(key, event);

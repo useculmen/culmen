@@ -7,6 +7,10 @@ export default defineSpec({
   since: "0.2",
   summary:
     "The frame of an app page: a skip link to the main content, a sticky banner header and the main landmark. Holds a Sidebar layout or a single column.",
+  behavior: [
+    "When the page scrolls, a control that takes focus and a heading that a link jumps to stop below the header. Safari does this for the heading only. This is off on a page with a Sidebar, where it would make the page scroll when the first links of the sidebar take focus.",
+    "Set `scroll-padding-block-start` yourself on the element that scrolls when that is not the page, or when the header is taller than its default.",
+  ],
   parts: {
     root: { element: "div" },
     skip: { element: "a" },

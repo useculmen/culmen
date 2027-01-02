@@ -9,7 +9,7 @@ import type {
 } from "@culmen/core/engines/document";
 import type { SharedPeople, SharedText } from "@culmen/core/engines/together";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { server, userEvent } from "vitest/browser";
 import { clipboardEvent } from "./clipboard.ts";
 import { renderMarkup, structure, type Structure } from "./markup.ts";
 import { expectNoAxeViolations } from "./overlay.ts";
@@ -248,6 +248,22 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
   });
 
   describe("DocumentEditor", () => {
+    test.runIf(renderLive && server.browser === "chromium")(
+      "keeps the caret below the toolbar while it moves up",
+      async () => {
+        const lines = Array.from({ length: 60 }, (_, at) => `Line ${at}.`);
+        const { root, field } = await mount({ defaultValue: lines.join("\n\n") });
+        const scroller = root.parentElement!;
+        scroller.style.cssText += "; block-size: 20rem; overflow: auto";
+        await putCaretAfter(field, "Line 40.");
+        for (let at = 0; at < 20; at++) await userEvent.keyboard("{ArrowUp}");
+        expect(caret()).toBe("Line 20.");
+        const bars = root.querySelector(".culmen-document-editor__bars")!.getBoundingClientRect();
+        const line = getSelection()!.focusNode!.parentElement!.getBoundingClientRect();
+        expect(line.top).toBeGreaterThanOrEqual(bars.bottom);
+      },
+    );
+
     test.each(["light", "dark"])("passes axe in %s mode", async (mode) => {
       document.body.dataset.mode = mode;
       await mount({
