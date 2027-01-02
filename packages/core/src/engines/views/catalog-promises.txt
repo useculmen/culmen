@@ -51,8 +51,10 @@ ArtifactPanel/items/*/versions | takes | list
 ArtifactPanel/items/*/versions/*/note | may be left out
 ArtifactPanel/items/*/versions/*/note | takes | string
 ArtifactPanel/items/*/versions/*/status | may be left out
+ArtifactPanel/items/*/versions/*/status | takes | "done"
 ArtifactPanel/items/*/versions/*/status | takes | "failed"
 ArtifactPanel/items/*/versions/*/status | takes | "ready"
+ArtifactPanel/items/*/versions/*/status | takes | "running"
 ArtifactPanel/items/*/versions/*/status | takes | "writing"
 ArtifactPanel/items/*/versions/*/version | takes | number
 ArtifactPanel/items/*/views | may be left out
@@ -78,6 +80,7 @@ Attachments/attachments/*/progress | may be left out
 Attachments/attachments/*/progress | takes | number
 Attachments/attachments/*/size | takes | number
 Attachments/attachments/*/status | may be left out
+Attachments/attachments/*/status | takes | "done"
 Attachments/attachments/*/status | takes | "failed"
 Attachments/attachments/*/status | takes | "ready"
 Attachments/attachments/*/status | takes | "uploading"

@@ -51,18 +51,18 @@ test("shows the newest version when the one a person read is gone", () => {
 
 test("reports a version once, when the agent has finished it or gave up", () => {
   const before = [row("a", 1)];
-  const writing = [row("a", 1, [2, "writing"])];
+  const writing = [row("a", 1, [2, "running"])];
   expect(artifactNews(before, writing)).toEqual([]);
-  expect(artifactNews(writing, [row("a", 1, [2, "ready"])])).toEqual([
-    { id: "a", title: "Title a", version: 2, versions: 2, status: "ready" },
+  expect(artifactNews(writing, [row("a", 1, [2, "done"])])).toEqual([
+    { id: "a", title: "Title a", version: 2, versions: 2, status: "done" },
   ]);
   expect(artifactNews(writing, [row("a", 1, [2, "failed"])])).toMatchObject([{ status: "failed" }]);
-  expect(artifactNews([row("a", 1, 2)], [row("a", 1, [2, "ready"])])).toEqual([]);
+  expect(artifactNews([row("a", 1, 2)], [row("a", 1, [2, "done"])])).toEqual([]);
 });
 
 test("reports a new artifact, but no older version that is added later", () => {
   expect(artifactNews([row("a", 3)], [row("a", 1, 2, 3), row("b", 1)])).toMatchObject([
-    { id: "b", version: 1, status: "ready" },
+    { id: "b", version: 1, status: "done" },
   ]);
   expect(artifactNews([row("a", 1)], [])).toEqual([]);
 });

@@ -196,7 +196,7 @@ export function ArtifactPanel(props: ArtifactPanelProps) {
     { equals: (a, b) => a === b || (!!a && !!b && artifactKey(a) === artifactKey(b)) },
   );
   const status = (): ArtifactStatus =>
-    row()?.versions.find((entry) => entry.version === version())?.status ?? "ready";
+    row()?.versions.find((entry) => entry.version === version())?.status ?? "done";
   const older = () => version() !== newest();
 
   const showVersion = (next: number, details: Change) => {
@@ -290,18 +290,18 @@ export function ArtifactPanel(props: ArtifactPanelProps) {
   const kindOf = ({ kind }: ArtifactRow) =>
     isArtifactKind(kind) ? t(`artifactPanel.${kind}`) : kind;
   const stateOf = (entry: ArtifactVersionRow | undefined) =>
-    entry?.status && entry.status !== "ready" ? t(`artifactPanel.${entry.status}`) : undefined;
+    entry?.status && entry.status !== "done" ? t(`artifactPanel.${entry.status}`) : undefined;
   const announcement = (found: readonly ArtifactNews[]) => {
     const [only] = found;
     if (!only) return "";
     const { title, status: result, version: number, versions } = only;
     if (found.length > 1) return t("artifactPanel.severalNew", { count: found.length });
     if (versions > 1)
-      return t(result === "ready" ? "artifactPanel.versionReady" : "artifactPanel.versionFailed", {
+      return t(result === "done" ? "artifactPanel.versionReady" : "artifactPanel.versionFailed", {
         title,
         version: number,
       });
-    return t(result === "ready" ? "artifactPanel.isReady" : "artifactPanel.isFailed", { title });
+    return t(result === "done" ? "artifactPanel.isReady" : "artifactPanel.isFailed", { title });
   };
 
   const moveView = (event: KeyboardEvent & { currentTarget: HTMLDivElement }) => {
@@ -355,7 +355,7 @@ export function ArtifactPanel(props: ArtifactPanelProps) {
         aria-labelledby={
           hasViews() ? `${viewId}-${views().findIndex(({ value }) => value === view())}` : titleId
         }
-        aria-busy={status() === "writing" ? "true" : undefined}
+        aria-busy={status() === "running" ? "true" : undefined}
         tabindex="0"
       >
         <div ref={content} class="culmen-artifact-panel__content">
@@ -513,9 +513,9 @@ export function ArtifactPanel(props: ArtifactPanelProps) {
             {(item) => (
               <div class="culmen-artifact-panel__meta">
                 <span class="culmen-artifact-panel__kind">{kindOf(item())}</span>
-                <Show when={status() !== "ready"}>
+                <Show when={status() !== "done"}>
                   <span class="culmen-artifact-panel__status" data-status={status()}>
-                    {t(status() === "failed" ? "artifactPanel.failed" : "artifactPanel.writing")}
+                    {t(status() === "failed" ? "artifactPanel.failed" : "artifactPanel.running")}
                   </span>
                 </Show>
                 <Show when={version() !== null}>

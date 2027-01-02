@@ -116,7 +116,7 @@ export function Attachments(props: AttachmentsProps) {
             {(attachment) => {
               const nameId = createUniqueId();
               return (
-                <li class="culmen-attachments__item" data-status={attachment().status ?? "ready"}>
+                <li class="culmen-attachments__item" data-status={attachment().status ?? "done"}>
                   <Show
                     when={attachment().preview}
                     fallback={<Icon icon={fileTypeIcon(attachment().name)} size="lg" decorative />}
@@ -125,7 +125,7 @@ export function Attachments(props: AttachmentsProps) {
                   </Show>
                   <span class="culmen-attachments__name" id={nameId}>
                     <Show
-                      when={merged.onOpen && (attachment().status ?? "ready") === "ready"}
+                      when={merged.onOpen && (attachment().status ?? "done") === "done"}
                       fallback={attachment().name}
                     >
                       <button

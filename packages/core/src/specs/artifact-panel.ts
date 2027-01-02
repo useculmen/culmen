@@ -102,7 +102,7 @@ export default defineSpec({
               type: "option",
               options: artifactStatuses,
               holds:
-                "Whether the agent still writes it, has finished it or gave up. ready when left out",
+                "Whether the agent still writes it, has finished it or gave up. done when left out",
             },
             note: { type: "string", holds: "A short text for the list, such as what changed" },
           },

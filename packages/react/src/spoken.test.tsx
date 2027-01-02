@@ -409,7 +409,7 @@ test("an agent that stopped waiting is not read", async () => {
 });
 
 test("an artifact says each time that a version ends, also when it ends the same way again", async () => {
-  const set = show<ArtifactStatus>("writing", (status) => (
+  const set = show<ArtifactStatus>("running", (status) => (
     <ArtifactPanel
       items={[
         {
@@ -424,8 +424,8 @@ test("an artifact says each time that a version ends, also when it ends the same
     </ArtifactPanel>
   ));
   let heard: string[] = [];
-  for (const status of ["failed", "failed", "ready", "ready"] as const) {
-    await hear(() => set("writing"));
+  for (const status of ["failed", "failed", "done", "done"] as const) {
+    await hear(() => set("running"));
     heard = await hear(() => set(status));
   }
   const texts = heard.map((line) => line.slice(line.indexOf(" ") + 1));

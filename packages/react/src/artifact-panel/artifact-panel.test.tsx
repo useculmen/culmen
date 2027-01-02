@@ -227,7 +227,7 @@ describe("ArtifactPanel when a new version arrives", () => {
 
   test("says nothing while the agent writes, then says how it ended", async () => {
     const { show } = mount([row("a", 1)]);
-    await show(row("a", 2, {}, "writing"));
+    await show(row("a", 2, {}, "running"));
     expect(shown()).toContain("a2");
     expect(said()).toBe("");
     expect(part("status").textContent).toBe("Writing");
@@ -239,7 +239,7 @@ describe("ArtifactPanel when a new version arrives", () => {
   });
 
   test("keeps the content in place while it streams", async () => {
-    const { give } = mount([row("a", 1, {}, "writing")], { children: () => <p>One</p> });
+    const { give } = mount([row("a", 1, {}, "running")], { children: () => <p>One</p> });
     const paragraph = part("content").querySelector("p");
     give({ children: () => <p>One two</p> });
     expect(part("content").querySelector("p")).toBe(paragraph);

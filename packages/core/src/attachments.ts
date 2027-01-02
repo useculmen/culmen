@@ -1,7 +1,7 @@
 import type { attachmentsMessages } from "./messages/attachments.ts";
 import type { TranslateGroup } from "./translate.ts";
 
-export type AttachmentStatus = "uploading" | "ready" | "failed";
+export type AttachmentStatus = "uploading" | "done" | "failed";
 
 export interface Attachment {
   id: string;

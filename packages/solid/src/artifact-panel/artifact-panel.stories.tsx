@@ -203,7 +203,7 @@ export const Files: Story = {
 export const StillWriting: Story = {
   args: {
     items: [
-      { ...releaseNotes, versions: [{ version: 1 }, { version: 2, status: "writing" }] },
+      { ...releaseNotes, versions: [{ version: 1 }, { version: 2, status: "running" }] },
       retryHelper,
     ],
     children: () => (

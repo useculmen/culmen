@@ -237,4 +237,4 @@ export const canSubmitPrompt = ({
   !streaming &&
   !disabled &&
   (!empty || attachments.length > 0) &&
-  attachments.every((attachment) => (attachment.status ?? "ready") === "ready");
+  attachments.every((attachment) => (attachment.status ?? "done") === "done");

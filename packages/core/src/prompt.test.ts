@@ -105,7 +105,7 @@ describe("canSubmitPrompt", () => {
     expect(canSubmitPrompt(ready)).toBe(true);
     expect(canSubmitPrompt({ ...ready, empty: true })).toBe(false);
     expect(canSubmitPrompt({ ...ready, empty: true, attachments: [{}] })).toBe(true);
-    expect(canSubmitPrompt({ ...ready, attachments: [{ status: "ready" }, {}] })).toBe(true);
+    expect(canSubmitPrompt({ ...ready, attachments: [{ status: "done" }, {}] })).toBe(true);
     expect(canSubmitPrompt({ ...ready, attachments: [{}, { status: "uploading" }] })).toBe(false);
     expect(canSubmitPrompt({ ...ready, attachments: [{ status: "failed" }] })).toBe(false);
   });

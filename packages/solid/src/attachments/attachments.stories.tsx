@@ -137,7 +137,7 @@ export const Disabled: Story = { args: { disabled: true } };
 export const FinishAnUpload: Story = {
   render: (args) => {
     const [files, setFiles] = createSignal<readonly Attachment[]>([ready[0]!, uploading]);
-    const finish = (status: "ready" | "failed") =>
+    const finish = (status: "done" | "failed") =>
       setFiles((current) =>
         current.map((file) =>
           file.status === "uploading"
@@ -152,7 +152,7 @@ export const FinishAnUpload: Story = {
     return (
       <Stack gap="3" align="start" style={{ "inline-size": chatWidth }}>
         <Stack direction="row" gap="2">
-          <Button variant="outline" size="sm" onClick={() => finish("ready")}>
+          <Button variant="outline" size="sm" onClick={() => finish("done")}>
             Finish the upload
           </Button>
           <Button variant="outline" size="sm" onClick={() => finish("failed")}>

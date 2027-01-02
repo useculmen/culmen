@@ -8,7 +8,29 @@ export type CatalogStep = { readonly level: number; readonly component: string }
   | { readonly prop: string; readonly wasDefault: string | boolean }
 );
 
-export const catalogSteps: readonly CatalogStep[] = [];
+export const catalogSteps: readonly CatalogStep[] = [
+  {
+    level: 2,
+    component: "ArtifactPanel",
+    prop: "items/*/versions/*/status",
+    option: "ready",
+    becomes: "done",
+  },
+  {
+    level: 2,
+    component: "ArtifactPanel",
+    prop: "items/*/versions/*/status",
+    option: "writing",
+    becomes: "running",
+  },
+  {
+    level: 2,
+    component: "Attachments",
+    prop: "attachments/*/status",
+    option: "ready",
+    becomes: "done",
+  },
+];
 
 export const levelAfter = (steps: readonly CatalogStep[]) =>
   Math.max(1, ...steps.map(({ level }) => level));

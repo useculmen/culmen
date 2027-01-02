@@ -9,7 +9,7 @@ export const artifactPanelMessages = {
   "artifactPanel.code": "Code",
   "artifactPanel.image": "Picture",
   "artifactPanel.page": "Page",
-  "artifactPanel.writing": "Writing",
+  "artifactPanel.running": "Writing",
   "artifactPanel.failed": "Not finished",
   "artifactPanel.versions": "Versions",
   "artifactPanel.version": "Version {version}",

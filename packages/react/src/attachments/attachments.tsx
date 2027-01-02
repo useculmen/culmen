@@ -84,7 +84,7 @@ export function Attachments({
           aria-label={label ?? t("attachments.label")}
         >
           {attachments.map((attachment, index) => {
-            const { name, preview, progress, status = "ready" } = attachment;
+            const { name, preview, progress, status = "done" } = attachment;
             const nameId = `${id}-${index}`;
             const show = showText?.(attachment);
             return (
@@ -95,7 +95,7 @@ export function Attachments({
                   <Icon icon={fileTypeIcon(name)} size="lg" decorative />
                 )}
                 <span className="culmen-attachments__name" id={nameId}>
-                  {onOpen && status === "ready" ? (
+                  {onOpen && status === "done" ? (
                     <button
                       className="culmen-attachments__open"
                       type="button"
