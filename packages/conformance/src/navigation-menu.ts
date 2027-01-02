@@ -126,6 +126,14 @@ export function describeNavigationMenu(render: Render, { scripted = true } = {})
     });
   });
 
+  test("wraps onto another line when the screen is too narrow", () => {
+    const root = mount();
+    root.parentElement!.style.inlineSize = "10rem";
+    const { right } = root.getBoundingClientRect();
+    for (const control of topLevel(root))
+      expect(control.getBoundingClientRect().right).toBeLessThanOrEqual(right);
+  });
+
   describe.runIf(scripted)("NavigationMenu behavior", () => {
     test("opens a panel of links from its trigger and closes it with Escape", async () => {
       const root = mount();

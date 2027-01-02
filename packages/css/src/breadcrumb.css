@@ -78,6 +78,7 @@
   }
 
   .culmen-breadcrumb__page {
+    white-space: normal;
     color: var(--culmen-color-fg-default);
     font-weight: var(--culmen-font-weight-medium);
   }

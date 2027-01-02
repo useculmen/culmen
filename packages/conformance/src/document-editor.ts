@@ -509,6 +509,15 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
       expect(text()).toBe("## Goals\n\nBe **quick**\n\n1. one\n2. two");
     });
 
+    test("shows every tool to a mouse on a narrow page", async () => {
+      const { root } = await live();
+      root.parentElement!.style.inlineSize = "18rem";
+      const bar = root.querySelector("[role=toolbar]")!;
+      const { right } = bar.getBoundingClientRect();
+      for (const tool of bar.querySelectorAll("button"))
+        expect(tool.getBoundingClientRect().right).toBeLessThanOrEqual(right);
+    });
+
     test("lets the keyboard leave a list and reach the toolbar", async () => {
       const { root, field } = await live({ value: "- one\n- two" });
       caretAfter(field, "two");

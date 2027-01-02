@@ -103,6 +103,14 @@ export function describeBreadcrumb(render: Render) {
       }
     });
 
+    test("shows the whole name of the current page when there is little room", () => {
+      const root = mount();
+      root.parentElement!.style.inlineSize = "8rem";
+      const current = root.querySelector<HTMLElement>(".culmen-breadcrumb__page")!;
+      current.textContent = "Quarterly planning for the support team";
+      expect(current.scrollWidth).toBeLessThanOrEqual(current.clientWidth);
+    });
+
     test("gives every link a target at least 24 CSS pixels tall", () => {
       for (const target of targets(mount()))
         expect(target.getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
